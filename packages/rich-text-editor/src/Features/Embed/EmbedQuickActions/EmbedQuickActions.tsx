@@ -15,13 +15,13 @@ import {
 } from "#ui";
 
 import {
-  type AspectRatioValue,
   aspectRatioAttrName,
+  type AspectRatioValue,
   BlockAlign,
   isAspectRatioValue,
-  SourceUrl,
   OptionDropdown,
   type OptionDropdownOption,
+  SourceUrl,
 } from "../../_Utilities";
 
 const aspectRatioOptions: OptionDropdownOption<AspectRatioValue | null>[] = [

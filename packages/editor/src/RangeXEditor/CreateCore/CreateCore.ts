@@ -1,4 +1,4 @@
-import { type CreateFallbackRootEditable, createEditorAPI } from "@rangex/core";
+import { createEditorAPI, type CreateFallbackRootEditable } from "@rangex/core";
 
 import { glyphFormatterInlineTagsOrder } from "#constants";
 import { ensureSanitizerConfigured } from "#sanitizer";

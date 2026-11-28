@@ -1,8 +1,8 @@
 import { AdapterBus } from "#adapters";
 
 import type { ConfigureAdapterResult, RegisterAdapterResult } from "../AdapterFactories";
-import { registerAttrValidators } from "./RegisterAttrValidators";
 import type { RegisterAdaptersParams, RegisterAdaptersResult } from "./RegisterAdapters-types";
+import { registerAttrValidators } from "./RegisterAttrValidators";
 import { registerTableLimits } from "./RegisterTableLimits";
 
 /*

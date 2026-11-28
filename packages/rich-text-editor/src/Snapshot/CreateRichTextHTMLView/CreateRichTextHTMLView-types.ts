@@ -1,5 +1,5 @@
-import type { createHTMLView, SnapshotLimits, StoredSnapshot } from "@rangex/editor/snapshot";
 import type { HighlightCodeFn } from "@rangex/editor/code-block";
+import type { createHTMLView, SnapshotLimits, StoredSnapshot } from "@rangex/editor/snapshot";
 
 export interface CreateRichTextHTMLViewParams {
   storedSnapshot: StoredSnapshot;

@@ -15,18 +15,18 @@ import {
 } from "#ui";
 
 import {
-  type AspectRatioValue,
   aspectRatioAttrName,
+  type AspectRatioValue,
   BlockAlign,
   createImageAltAttrs,
   getImageAltText,
   isAspectRatioValue,
   isObjectFitValue,
-  SourceUrl,
+  objectFitAttrName,
   type ObjectFitValue,
   OptionDropdown,
   type OptionDropdownOption,
-  objectFitAttrName,
+  SourceUrl,
 } from "../../_Utilities";
 
 const objectFitOptions: OptionDropdownOption<ObjectFitValue>[] = [

@@ -1,5 +1,5 @@
-import type { createSnapshotView, SnapshotLimits, StoredSnapshot } from "@rangex/editor/snapshot";
 import type { HighlightCodeFn } from "@rangex/editor/code-block";
+import type { createSnapshotView, SnapshotLimits, StoredSnapshot } from "@rangex/editor/snapshot";
 
 export interface CreateRichTextSnapshotViewParams {
   storedSnapshot: StoredSnapshot;
