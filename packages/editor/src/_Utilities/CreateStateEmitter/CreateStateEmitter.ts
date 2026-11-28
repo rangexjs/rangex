@@ -1,4 +1,4 @@
-import { isDeepEqual } from "#utilities";
+import { isDeepEqual } from "../IsDeepEqual";
 
 export interface StateEmitter<State> {
   get(): State;

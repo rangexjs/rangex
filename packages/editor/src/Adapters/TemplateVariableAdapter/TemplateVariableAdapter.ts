@@ -1,11 +1,6 @@
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import {
-  createCaretMenuPort,
-  createEmitter,
-  createStateEmitter,
-  createUnwrapPort,
-} from "../_Utilities";
+import { createCaretMenuPort, createUnwrapPort } from "../_Utilities";
 import type {
   CreateTemplateVariableAdapterParams,
   CreateTemplateVariableAdapterResult,

@@ -1,14 +1,12 @@
 import type { InlineComponent } from "@rangex/core";
 
 import type { LinkAttrsShape } from "#dom-attrs";
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
   createCurrentComponentPort,
   createDOMAttrsPort,
-  createEmitter,
   createSelectionMenuPort,
-  createStateEmitter,
   createUnwrapPort,
 } from "../_Utilities";
 import { defaultLinkMenuSettings } from "./LinkAdapter-default";

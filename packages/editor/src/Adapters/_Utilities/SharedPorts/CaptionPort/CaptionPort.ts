@@ -1,5 +1,5 @@
-import { createEmitter } from "../../CreateEmitter";
-import { createStateEmitter } from "../../CreateStateEmitter";
+import { createEmitter, createStateEmitter } from "#utilities";
+
 import type {
   CaptionConfigPort,
   CaptionPosition,

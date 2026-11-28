@@ -1,13 +1,8 @@
 import type { BlockComponent, ListLocalName } from "@rangex/core";
 
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import {
-  createCurrentComponentPort,
-  createEmitter,
-  createStateEmitter,
-  createUnwrapPort,
-} from "../_Utilities";
+import { createCurrentComponentPort, createUnwrapPort } from "../_Utilities";
 import type {
   CreateListAdapterParams,
   CreateListAdapterResult,

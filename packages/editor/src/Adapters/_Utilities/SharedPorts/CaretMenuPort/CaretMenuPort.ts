@@ -1,4 +1,5 @@
-import { createStateEmitter } from "../../CreateStateEmitter";
+import { createStateEmitter } from "#utilities";
+
 import type {
   CaretMenuConfigPort,
   CaretMenuPublicPort,

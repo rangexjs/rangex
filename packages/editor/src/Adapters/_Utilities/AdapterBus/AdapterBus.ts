@@ -1,6 +1,7 @@
 import type { TableLimits } from "#constants";
 
-import { createEmitter } from "../CreateEmitter";
+import { createEmitter } from "#utilities";
+
 import type { AdapterName } from "../Utilities-types";
 import type {
   AttrValidatorsAdapterName,

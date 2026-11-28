@@ -1,6 +1,7 @@
 import type { Component } from "@rangex/core";
 
-import { createStateEmitter } from "../../CreateStateEmitter";
+import { createStateEmitter } from "#utilities";
+
 import type {
   CreateCurrentComponentPortResult,
   CurrentComponentConfigPort,

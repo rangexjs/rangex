@@ -1,6 +1,6 @@
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, extendObjectProperties } from "#utilities";
 
-import { createCaretMenuPort, createEmitter, createUnwrapPort } from "../_Utilities";
+import { createCaretMenuPort, createUnwrapPort } from "../_Utilities";
 import type {
   CreateMentionAdapterParams,
   CreateMentionAdapterResult,

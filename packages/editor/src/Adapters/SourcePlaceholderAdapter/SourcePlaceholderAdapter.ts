@@ -1,6 +1,6 @@
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import { createEmitter, createStateEmitter, sourceTypes } from "../_Utilities";
+import { sourceTypes } from "../_Utilities";
 import type {
   CreateSourcePlaceholderAdapterParams,
   CreateSourcePlaceholderAdapterResult,
