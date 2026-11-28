@@ -1,5 +1,5 @@
 import type { SnapshotSchema } from "@rangex/rich-text-editor";
-import { configureSanitizer, type SanitizerPolicy } from "@rangex/rich-text-editor/snapshot";
+import { configureSanitizer, type SanitizerPolicy } from "@rangex/rich-text-editor/sanitizer";
 
 import { embedAttrValidators } from "../ExtensionSettings";
 

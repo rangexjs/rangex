@@ -1,12 +1,7 @@
 export type {
-  AttributeRuleFn,
-  AttributeRuleParams,
-  AttributeRules,
-  ElementPolicy,
   FileSource,
   GetFileSourcesParams,
   GetFileSourcesResult,
-  SanitizerPolicy,
   SnapshotComponents,
   SnapshotLimits,
   SnapshotRoot,
@@ -19,7 +14,6 @@ export type {
   ValidateSnapshotSucceeded,
 } from "@rangex/editor/snapshot";
 export {
-  configureSanitizer,
   createSnapshotView,
   getFileSources,
   migrateStoredSnapshot,
