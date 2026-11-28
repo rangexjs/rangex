@@ -1,6 +1,7 @@
 import {
   createContentNamespace,
   createSelectionNamespace,
+  createSettingsNamespace,
   createSnapshotNamespace,
 } from "../Namespaces";
 import type { RangeXEditor } from "../RangeXEditor-types";
@@ -14,6 +15,7 @@ import type { CreateRangeXEditorParams, RangeXEditorInternals } from "./CreateRa
 export const createRangeXEditor = ({
   editorAPI,
   snapshotSchema,
+  settings: initialSettings,
   cleanupList,
 }: CreateRangeXEditorParams): RangeXEditor => {
   const content = createContentNamespace({ editorAPI });
@@ -21,6 +23,8 @@ export const createRangeXEditor = ({
   const selection = createSelectionNamespace({ editorAPI });
 
   const snapshot = createSnapshotNamespace({ editorAPI, snapshotSchema });
+
+  const settings = createSettingsNamespace({ editorAPI, initialSettings });
 
   const internals: RangeXEditorInternals = {
     isDestroyed: false,
@@ -37,6 +41,10 @@ export const createRangeXEditor = ({
 
     get snapshot() {
       return snapshot;
+    },
+
+    get settings() {
+      return settings;
     },
 
     destroy() {

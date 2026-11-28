@@ -12,6 +12,7 @@ export const createEditor = ({
   adapters,
   styles,
   placeholder,
+  settings = {},
 }: CreateEditorParams): CreateEditorResult => {
   const { editorAPI, storedSnapshotFailed } = createCore({
     licenseKey,
@@ -26,7 +27,12 @@ export const createEditor = ({
 
   const cleanupList = new Set<() => void>();
 
-  const editor = createRangeXEditor({ editorAPI, snapshotSchema, cleanupList });
+  const editor = createRangeXEditor({
+    editorAPI,
+    snapshotSchema,
+    settings,
+    cleanupList,
+  });
 
   const adaptersCleanup = registerAdapters({
     adapters,

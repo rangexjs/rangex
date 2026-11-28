@@ -49,13 +49,16 @@ export type {
   ContentNamespace,
   CreateEditorParams,
   CreateEditorResult,
+  EditorSettings,
   FocusParams,
   FocusPosition,
   LoadSnapshotResult,
   OnBlurCallbackFn,
   OnContentChangeCallbackFn,
   OnFocusCallbackFn,
+  OnLangUpdateCallbackFn,
   OnSelectionChangeCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,
@@ -64,7 +67,9 @@ export type {
   ResolvePlaceholderFn,
   ScrollIntoViewParams,
   SelectionNamespace,
+  SettingsNamespace,
   SnapshotNamespace,
+  UpdateSettingsParams,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";
 export type { SnapshotSchema } from "#snapshot";
