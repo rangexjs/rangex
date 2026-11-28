@@ -1,5 +1,6 @@
 export type { SourceResolveDetail } from "#adapters";
 export type {
+  OnCanInsertUpdateCallbackFn,
   ResolveOption,
   SourcePlaceholderPublicPort,
   SourcePlaceholderSettings,

@@ -1,4 +1,6 @@
 export type {
+  OnCanInsertUpdateCallbackFn,
+  OnFieldsUpdateCallbackFn,
   TemplateVariableFieldConfig,
   TemplateVariableFields,
   TemplateVariableFieldsConfig,

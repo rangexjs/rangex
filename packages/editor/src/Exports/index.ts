@@ -1,6 +1,5 @@
 export type {
   BlockContentLineLocalName,
-  EditorAPI,
   FailedStoredSnapshotValidation,
   ScopedEditablePlaceholder,
   ScopedEditablePlaceholderCondition,
@@ -16,8 +15,16 @@ export type {
   ChangeDOMAttrsResult,
   InsertRootLinePosition,
   MediaType,
-  SourceType,
+  OnAlignUpdateCallbackFn,
+  OnCaptionEnabledUpdateCallbackFn,
+  OnCaptionPositionUpdateCallbackFn,
+  OnCurrentComponentUpdateCallbackFn,
   OnDOMAttrsUpdateCallbackFn,
+  OnIsSelectionActiveUpdateCallbackFn,
+  OnQueryUpdateCallbackFn,
+  OnQuickActionsToggleCallbackFn,
+  OnSelectionMenuToggleCallbackFn,
+  SourceType,
   ValidateDOMAttrsResult,
 } from "#adapters";
 export type {

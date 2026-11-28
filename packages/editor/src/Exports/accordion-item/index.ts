@@ -3,6 +3,8 @@ export type {
   AccordionItemPublicPort,
   AccordionItemSettings,
   InsertParams,
+  OnCanInsertUpdateCallbackFn,
+  OnCanWrapUpdateCallbackFn,
   WrapParams,
 } from "#adapters/AccordionItem";
 export type {

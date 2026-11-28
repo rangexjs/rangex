@@ -4,6 +4,10 @@ export type {
   LinkDisplayText,
   LinkPublicPort,
   LinkSettings,
+  OnCanInsertUpdateCallbackFn,
+  OnLinkClickCallbackFn,
+  OnLinkMenuToggleCallbackFn,
+  OnLinkSelectionInCallbackFn,
 } from "#adapters/Link";
 export type {
   AnchorAttrs,

@@ -1,4 +1,13 @@
 export type {
+  OnCanInsertUpdateCallbackFn,
+  OnCellResizingUpdateCallbackFn,
+  OnCellTypeUpdateCallbackFn,
+  OnClearContentsUpdateCallbackFn,
+  OnContextMenuToggleCallbackFn,
+  OnInsertDeleteUpdateCallbackFn,
+  OnMergeSplitUpdateCallbackFn,
+  OnSectionTypeUpdateCallbackFn,
+  OnVerticalAlignmentUpdateCallbackFn,
   TableCellResizingAction,
   TableCellResizingState,
   TableCellTypeAction,

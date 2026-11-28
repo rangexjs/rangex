@@ -4,5 +4,7 @@ export type {
   FindReplacePublicPort,
   FindReplaceSearchResult,
   FindReplaceSettings,
+  OnCurrentIndexUpdateCallbackFn,
+  OnResultsUpdateCallbackFn,
 } from "#adapters/FindReplace";
 export { FindReplace } from "#rangex-editor";
