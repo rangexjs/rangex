@@ -72,6 +72,10 @@ export const createRichTextEditorInstance = ({
       editor.selection.focus(params);
     },
 
+    get isDestroyed() {
+      return internals.isDestroyed;
+    },
+
     destroy() {
       if (internals.isDestroyed) {
         return;

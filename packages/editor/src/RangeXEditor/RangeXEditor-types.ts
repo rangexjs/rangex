@@ -22,6 +22,7 @@ export interface RangeXEditor extends OptionalPublicPorts {
   readonly selection: SelectionNamespace;
   readonly snapshot: SnapshotNamespace;
   readonly settings: SettingsNamespace;
+  readonly isDestroyed: boolean;
   destroy(): void;
 }
 

@@ -28,6 +28,7 @@ export interface RichTextEditor {
   onThemeUpdate(callback: OnThemeUpdateCallbackFn): () => void;
   onContentChange(callback: OnContentChangeCallbackFn): () => void;
   focus(params: FocusParams): void;
+  readonly isDestroyed: boolean;
   destroy(): void;
 }
 

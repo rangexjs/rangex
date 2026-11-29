@@ -47,6 +47,10 @@ export const createRangeXEditor = ({
       return settings;
     },
 
+    get isDestroyed() {
+      return internals.isDestroyed;
+    },
+
     destroy() {
       if (internals.isDestroyed) {
         return;
