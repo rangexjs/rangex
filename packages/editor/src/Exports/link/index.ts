@@ -2,8 +2,14 @@ export type {
   ChangeDisplayTextParams,
   InsertParams,
   LinkDisplayText,
+  LinkMenuOpenTrigger,
+  LinkMenuSettings,
   LinkPublicPort,
   LinkSettings,
+  OnCanInsertUpdateCallbackFn,
+  OnLinkClickCallbackFn,
+  OnLinkMenuToggleCallbackFn,
+  OnLinkSelectionInCallbackFn,
 } from "#adapters/Link";
 export type {
   AnchorAttrs,

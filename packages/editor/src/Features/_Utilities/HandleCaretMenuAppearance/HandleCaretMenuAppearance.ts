@@ -1,4 +1,4 @@
-import { EditorRange, editorSelectionChangeEventType, selectionOutEventType } from "@rangex/core";
+import { EditorRange, editorSelectionChangeEventType, focusOutEventType } from "@rangex/core";
 
 import { createAnchoredOverlayController, positionToSelection } from "#engine-links";
 
@@ -35,7 +35,7 @@ export const handleCaretMenuAppearance = ({
   });
 
   const unsubscribeEditorBlurClose = editorAPI.subscribeEditorEvent({
-    type: selectionOutEventType,
+    type: focusOutEventType,
     callback: () => {
       if (!anchorController.isOpen) {
         return;

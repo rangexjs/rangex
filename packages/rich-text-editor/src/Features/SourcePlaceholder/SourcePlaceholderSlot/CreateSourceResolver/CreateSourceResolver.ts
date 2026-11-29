@@ -1,4 +1,5 @@
-import type { FileId, MediaType, SourceType } from "@rangex/editor";
+import type { MediaType, SourceType } from "@rangex/editor";
+import type { FileId } from "@rangex/editor/snapshot";
 import { createSignal, onCleanup } from "solid-js";
 
 import {

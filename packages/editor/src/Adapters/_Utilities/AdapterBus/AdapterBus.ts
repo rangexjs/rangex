@@ -1,13 +1,13 @@
 import type { TableLimits } from "#constants";
+import { createEmitter } from "#utilities";
 
-import { createEmitter } from "../CreateEmitter";
 import type { AdapterName } from "../Utilities-types";
 import type {
   AttrValidatorsAdapterName,
   AttrValidatorsByAdapter,
-  SourceResolveDetail,
   OnSourceResolveCallbackFn,
   OnSwapToSourcePlaceholderCallbackFn,
+  SourceResolveDetail,
 } from "./AdapterBus-types";
 
 export const sourceTypes = ["audio", "embed", "image", "video"] satisfies AdapterName[];

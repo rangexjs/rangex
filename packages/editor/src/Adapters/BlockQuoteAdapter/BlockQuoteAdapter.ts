@@ -1,13 +1,8 @@
 import type { BlockComponent } from "@rangex/core";
 
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import {
-  createCurrentComponentPort,
-  createEmitter,
-  createStateEmitter,
-  createUnwrapPort,
-} from "../_Utilities";
+import { createCurrentComponentPort, createUnwrapPort } from "../_Utilities";
 import type {
   BlockQuoteConfigPort,
   BlockQuoteConfigPortProps,

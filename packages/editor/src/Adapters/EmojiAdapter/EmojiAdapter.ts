@@ -1,6 +1,6 @@
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, extendObjectProperties } from "#utilities";
 
-import { createCaretMenuPort, createEmitter } from "../_Utilities";
+import { createCaretMenuPort } from "../_Utilities";
 import { defaultEmojiItems } from "./EmojiAdapter-default";
 import type {
   CreateEmojiAdapterParams,

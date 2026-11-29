@@ -1,8 +1,8 @@
 import { detectMediaFileType } from "../_Utilities";
 import { createFileDropzone } from "./CreateFileDropzone";
 import { createSourceResolver } from "./CreateSourceResolver";
-import { SourcePicker } from "./SourcePicker";
 import { NoSupportedSourceTypes } from "./NoSupportedSourceTypes";
+import { SourcePicker } from "./SourcePicker";
 import type { SourcePlaceholderSlotProps } from "./SourcePlaceholderSlot-types";
 import { StatusIndicator } from "./StatusIndicator";
 

@@ -1,14 +1,12 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AccordionItemAttrsShape } from "#dom-attrs";
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
   createCurrentComponentPort,
   createDOMAttrsPort,
-  createEmitter,
   createRemovePort,
-  createStateEmitter,
   createUnwrapPort,
 } from "../_Utilities";
 import type {

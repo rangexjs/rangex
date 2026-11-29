@@ -1,6 +1,6 @@
 import type { ComponentAttrs, ComponentAttrsShape } from "#dom-attrs";
+import { createStateEmitter } from "#utilities";
 
-import { createStateEmitter } from "../../CreateStateEmitter";
 import type {
   CreateDOMAttrsPortResult,
   DOMAttrsConfigPort,

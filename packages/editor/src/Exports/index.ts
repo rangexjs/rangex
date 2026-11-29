@@ -1,10 +1,8 @@
 export type {
   BlockContentLineLocalName,
-  EditorAPI,
   ScopedEditablePlaceholder,
   ScopedEditablePlaceholderCondition,
   ScopedEditablePlaceholderOptions,
-  StoredSnapshot,
 } from "@rangex/core";
 export type {
   BlockAlignValue,
@@ -15,8 +13,18 @@ export type {
   ChangeDOMAttrsResult,
   InsertRootLinePosition,
   MediaType,
-  SourceType,
+  OnAlignUpdateCallbackFn,
+  OnCaptionEnabledUpdateCallbackFn,
+  OnCaptionPositionUpdateCallbackFn,
+  OnCurrentComponentUpdateCallbackFn,
   OnDOMAttrsUpdateCallbackFn,
+  OnIsSelectionActiveUpdateCallbackFn,
+  OnQueryUpdateCallbackFn,
+  OnQuickActionsToggleCallbackFn,
+  OnSelectionMenuToggleCallbackFn,
+  QuickActionsPublicPort,
+  SelectionMenuPublicPort,
+  SourceType,
   ValidateDOMAttrsResult,
 } from "#adapters";
 export type {
@@ -45,15 +53,28 @@ export type {
 } from "#dom-attrs";
 export type {
   AdapterFactoryValue,
+  ContentNamespace,
   CreateEditorParams,
   CreateEditorResult,
+  EditorSettings,
+  FocusParams,
+  FocusPosition,
+  OnContentChangeCallbackFn,
+  OnFocusInCallbackFn,
+  OnFocusOutCallbackFn,
+  OnLangUpdateCallbackFn,
+  OnSelectionChangeCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,
   PlaceholderOwner,
   RangeXEditor,
   ResolvePlaceholderFn,
+  ScrollIntoViewParams,
+  SelectionNamespace,
+  SettingsNamespace,
+  SnapshotNamespace,
+  UpdateSettingsParams,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";
-export type { SnapshotSchema } from "#snapshot";
-export type { FileId } from "#storage";

@@ -1,4 +1,4 @@
-import type { Emitter } from "../CreateEmitter";
+import type { Emitter } from "#utilities";
 
 interface ResizeMove {
   deltaPx: number;

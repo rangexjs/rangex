@@ -1,9 +1,9 @@
 import {
   nestedEditableRole,
   nestedEditableRoleSelector,
-  type TableSectionLocalName,
   tableRole,
   tableRoleSelector,
+  type TableSectionLocalName,
 } from "@rangex/core";
 
 import { verticalAlignAttr } from "#constants";

@@ -18,8 +18,8 @@ import {
   FormField,
   Icon,
   InputTextField,
-  Spinning,
   showInputFieldError,
+  Spinning,
   TextFieldWrapper,
 } from "#ui";
 import { createDebouncer } from "#utilities";
@@ -107,7 +107,7 @@ export const FindReplaceToolbarButton = () => {
     },
   );
 
-  const replaceDisabled = createMemo(() => replaceButtonDisabled() || !!$readOnly?.checked());
+  const replaceDisabled = createMemo(() => replaceButtonDisabled() || !!$readOnly?.isEnabled());
 
   const findInputAnchorName = "--find-input-anchor-name";
 

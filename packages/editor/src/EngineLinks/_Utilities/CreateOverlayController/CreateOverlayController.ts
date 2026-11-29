@@ -9,11 +9,11 @@ import type {
   ApplyAnchorPositionParams,
   CreateAnchoredOverlayControllerParams,
   CreateCloseWatcherParams,
+  CreateLightDismissParams,
+  CreateLightDismissResult,
   CreatePopoverOverlayControllerParams,
   HideParams,
   PopoverOverlayController,
-  CreateLightDismissParams,
-  CreateLightDismissResult,
 } from "./CreateOverlayController-types";
 
 const hideAnchoredClass = "hide-anchored";

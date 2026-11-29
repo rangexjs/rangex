@@ -10,6 +10,7 @@ export default defineConfig(() => ({
   server: { port: 3000 },
   fmt: {
     ignorePatterns: ["**/*.md"],
+    sortImports: {},
     sortTailwindcss: {
       stylesheet: "./packages/rich-text-editor/src/ComponentStyles/global.css",
     },
@@ -20,6 +21,7 @@ export default defineConfig(() => ({
     rules: {
       "import/no-default-export": "warn",
       "no-negated-condition": "warn",
+      "sort-imports": ["warn", { ignoreDeclarationSort: true, ignoreCase: true }],
       "typescript/parameter-properties": "warn",
       curly: ["warn", "all"],
       "typescript/prefer-for-of": "warn",

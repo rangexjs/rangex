@@ -5,16 +5,13 @@ import {
   createComponentAttrValidators,
   type ElementAttrsShape,
   type ElementDescriptor,
-  type ValidateAttrFn,
 } from "../_Utilities";
 import type {
   CreateRootAttrValidatorsParams,
   CreateRootAttrValidatorsResult,
 } from "./RootDOMAttrs-types";
 
-const rootElementAttrsShape = {
-  spellcheck: "optional",
-} as const satisfies ElementAttrsShape;
+const rootElementAttrsShape = {} as const satisfies ElementAttrsShape;
 
 const rootElement: ElementDescriptor = {
   localName: "div",
@@ -25,20 +22,6 @@ const rootElement: ElementDescriptor = {
 export const rootAttrsShape = {
   root: rootElementAttrsShape,
 } as const satisfies ComponentAttrsShape;
-
-const validateSpellcheck: ValidateAttrFn<string | null> = ({ value }) => {
-  const allowedSpellchecks = new Set(["true", "false"]);
-
-  if (!allowedSpellchecks.has(value)) {
-    return {
-      kind: "fallback",
-      reason: 'must be "true" or "false"',
-      value: null,
-    };
-  }
-
-  return null;
-};
 
 /*
  * Creates the Root's attribute validators: the defaults, replaced by the given ones of the same attributes (see
@@ -51,9 +34,7 @@ export const createRootAttrValidators = (
     componentAttrsShape: rootAttrsShape,
     elementDescriptors: { root: rootElement },
     defaultValidators: {
-      root: {
-        spellcheck: validateSpellcheck,
-      },
+      root: {},
     },
     validatorOverrides,
   });

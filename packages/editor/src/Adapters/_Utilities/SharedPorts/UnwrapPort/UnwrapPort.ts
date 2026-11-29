@@ -1,4 +1,5 @@
-import { createEmitter } from "../../CreateEmitter";
+import { createEmitter } from "#utilities";
+
 import type {
   CreateUnwrapPortResult,
   OnUnwrapCallbackFn,

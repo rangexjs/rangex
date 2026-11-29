@@ -1,4 +1,4 @@
-import type { SourceType, RangeXEditor } from "@rangex/editor";
+import type { RangeXEditor, SourceType } from "@rangex/editor";
 
 import type { SourceResolveDetailSettings } from "../CreateSourceResolveDetail";
 

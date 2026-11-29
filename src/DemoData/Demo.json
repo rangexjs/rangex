@@ -22,7 +22,7 @@
     "allowedGlyphFormatterStyleAttrNames": null,
     "allowedGlyphFormatterInlineTags": null,
     "editState": "true",
-    "domAttrs": { "spellcheck": "false" },
+    "domAttrs": {},
     "childNodes": [
       {
         "editorRole": "content-line",

@@ -1,6 +1,6 @@
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import { createCaretMenuPort, createEmitter, createStateEmitter } from "../_Utilities";
+import { createCaretMenuPort } from "../_Utilities";
 import type {
   CommandMenuAvailableItems,
   CommandMenuConfigPort,

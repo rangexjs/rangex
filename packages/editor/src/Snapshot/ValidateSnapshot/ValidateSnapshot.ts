@@ -1,4 +1,4 @@
-import { type StoredSnapshot, snapshotManager, validateStoredSnapshot } from "@rangex/core";
+import { snapshotManager, type StoredSnapshot, validateStoredSnapshot } from "@rangex/core";
 
 import { glyphFormatterInlineTagsOrder } from "#constants";
 import { ensureSanitizerConfigured } from "#sanitizer";

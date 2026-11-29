@@ -1,12 +1,10 @@
 import { componentsName } from "#constants";
-import { extendObjectProperties } from "#utilities";
+import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
   createDuplicatePort,
-  createEmitter,
   createInsertRootLinePort,
   createRemovePort,
-  createStateEmitter,
   createUnwrapPort,
 } from "../_Utilities";
 import type {

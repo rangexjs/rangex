@@ -1,2 +1,7 @@
-export type { ReadOnlyPublicPort, ReadOnlySettings } from "#adapters/ReadOnly";
+export type {
+  OnIsEnabledUpdateCallbackFn,
+  ReadOnlyPublicPort,
+  ReadOnlySettings,
+  ToggleParams,
+} from "#adapters/ReadOnly";
 export { ReadOnly } from "#rangex-editor";

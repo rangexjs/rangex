@@ -41,6 +41,10 @@ Exceptions to the one-folder-per-extension rule:
 - `Formatting/` has one factory per format (`Bold`, `FontSize`, …) instead of a single port. Each reads its field from `FormattingPublicPort`; shared types are in `Formatting/_Utilities`, with `FromFormattingToReactivePort` in place of `PreserveUndefined`.
 - `ReactivePorts/_Utilities/SharedPorts/CaretMenu` wraps the caret-menu port that several extensions share; the CommandMenu, Emoji, Mention and TemplateVariable ports call it internally. It takes a defined port, so there is no `undefined` handling.
 
+## Reactive namespaces (`src/ReactiveNamespaces/`)
+
+One folder per editor namespace that has state (`Settings/`). Each wraps the `RangeXEditor`'s namespace (`editor.settings`) into a `Reactive<Name>Namespace` of Solid accessors, the same way as a reactive port: each state field is a signal seeded from the namespace's getter and kept in sync by its `on<Field>Update` listener. Namespaces always exist on the editor, so there is no `undefined` pass-through. Call them inside a Solid owner too.
+
 ## Shared utilities (`src/_Utilities/`)
 
 - `FloatingPortal` — renders children into an editor-provided mount element and applies `class` to that element.
