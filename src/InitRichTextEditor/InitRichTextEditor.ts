@@ -1,8 +1,4 @@
-import {
-  createRichTextEditor,
-  type Extension,
-  type StoredSnapshot,
-} from "@rangex/rich-text-editor";
+import { createRichTextEditor, type Extension } from "@rangex/rich-text-editor";
 import { AccordionItem } from "@rangex/rich-text-editor/accordion-item";
 import { Audio } from "@rangex/rich-text-editor/audio";
 import { BlockQuote } from "@rangex/rich-text-editor/block-quote";
@@ -21,6 +17,7 @@ import { Mention } from "@rangex/rich-text-editor/mention";
 import { ReadOnly } from "@rangex/rich-text-editor/read-only";
 import { Separator } from "@rangex/rich-text-editor/separator";
 import { Shortcuts } from "@rangex/rich-text-editor/shortcuts";
+import type { StoredSnapshot } from "@rangex/rich-text-editor/snapshot";
 import { SourcePlaceholder } from "@rangex/rich-text-editor/source-placeholder";
 import { Symbols } from "@rangex/rich-text-editor/symbols";
 import { Table } from "@rangex/rich-text-editor/table";

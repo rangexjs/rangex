@@ -1,10 +1,8 @@
 export type {
   BlockContentLineLocalName,
-  FailedStoredSnapshotValidation,
   ScopedEditablePlaceholder,
   ScopedEditablePlaceholderCondition,
   ScopedEditablePlaceholderOptions,
-  StoredSnapshot,
 } from "@rangex/core";
 export type {
   BlockAlignValue,
@@ -24,6 +22,8 @@ export type {
   OnQueryUpdateCallbackFn,
   OnQuickActionsToggleCallbackFn,
   OnSelectionMenuToggleCallbackFn,
+  QuickActionsPublicPort,
+  SelectionMenuPublicPort,
   SourceType,
   ValidateDOMAttrsResult,
 } from "#adapters";
@@ -59,7 +59,6 @@ export type {
   EditorSettings,
   FocusParams,
   FocusPosition,
-  LoadSnapshotResult,
   OnBlurCallbackFn,
   OnContentChangeCallbackFn,
   OnFocusCallbackFn,
@@ -79,5 +78,3 @@ export type {
   UpdateSettingsParams,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";
-export type { SnapshotSchema } from "#snapshot";
-export type { FileId } from "#storage";

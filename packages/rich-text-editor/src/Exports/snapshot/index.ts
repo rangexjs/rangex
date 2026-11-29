@@ -1,7 +1,10 @@
 export type {
+  FailedStoredSnapshotValidation,
+  FileId,
   FileSource,
   GetFileSourcesParams,
   GetFileSourcesResult,
+  LoadSnapshotResult,
   SnapshotComponents,
   SnapshotLimits,
   SnapshotRoot,

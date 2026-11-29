@@ -2,6 +2,8 @@ export type {
   ChangeDisplayTextParams,
   InsertParams,
   LinkDisplayText,
+  LinkMenuOpenTrigger,
+  LinkMenuSettings,
   LinkPublicPort,
   LinkSettings,
   OnCanInsertUpdateCallbackFn,

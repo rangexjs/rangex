@@ -1,4 +1,5 @@
-import type { FileId, RangeXEditor } from "@rangex/editor";
+import type { RangeXEditor } from "@rangex/editor";
+import type { FileId } from "@rangex/editor/snapshot";
 
 import type { DetectSourceUrlTypeSettings } from "../_Utilities";
 

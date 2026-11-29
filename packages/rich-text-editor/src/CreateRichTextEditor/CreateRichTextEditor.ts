@@ -1,10 +1,10 @@
 import { createEditor } from "@rangex/editor";
 
+import { defaultToolbarButtonsLayout } from "#constants";
 import { createStateEmitter } from "#utilities";
 
 import type { ThemeValue } from "../App";
 import { getEditorStyles } from "../EngineStyles";
-import { defaultToolbarButtonsLayout } from "./_Utilities";
 import { createEditorStyle } from "./CreateEditorStyle";
 import type {
   CreateRichTextEditorParams,

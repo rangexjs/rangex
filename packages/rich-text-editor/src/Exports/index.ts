@@ -1,10 +1,7 @@
 export type {
   EditorSettings,
-  FailedStoredSnapshotValidation,
-  FileId,
   FocusParams,
   FocusPosition,
-  LoadSnapshotResult,
   OnContentChangeCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
@@ -16,14 +13,13 @@ export type {
   ScopedEditablePlaceholderOptions,
   UpdateSettingsParams,
 } from "@rangex/editor";
-export type { SnapshotSchema, StoredSnapshot } from "@rangex/editor/snapshot";
 export type {
-  Extension,
-  ExtensionComponents,
-  ExtensionFloatingComponents,
-  ExtensionToolbarButtons,
-  RegisterFn,
-} from "#extensions";
+  ToolbarButtonGroup,
+  ToolbarButtonRow,
+  ToolbarButtonsLayout,
+  ToolbarButtonValue,
+} from "#constants";
+export type { Extension } from "#extensions";
 export type {
   CreateRichTextEditorParams,
   CreateRichTextEditorResult,
@@ -31,4 +27,5 @@ export type {
   RichTextEditor,
 } from "../CreateRichTextEditor";
 export { createRichTextEditor } from "../CreateRichTextEditor";
+export { defaultToolbarButtonsLayout } from "#constants";
 export type { ThemeValue } from "../App";

@@ -1,13 +1,15 @@
 import type {
-  FailedStoredSnapshotValidation,
   FocusParams,
-  LoadSnapshotResult,
   OnContentChangeCallbackFn,
   ResolvePlaceholderFn,
-  SnapshotSchema,
-  StoredSnapshot,
   UpdateSettingsParams,
 } from "@rangex/editor";
+import type {
+  FailedStoredSnapshotValidation,
+  LoadSnapshotResult,
+  SnapshotSchema,
+  StoredSnapshot,
+} from "@rangex/editor/snapshot";
 
 import type { ToolbarButtonsLayout } from "#constants";
 import type { Extension } from "#extensions";

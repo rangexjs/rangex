@@ -1,4 +1,4 @@
-import type { ToolbarButtonsLayout } from "#constants";
+import type { ToolbarButtonsLayout } from "./ToolbarButtonsLayout";
 
 export const defaultToolbarButtonsLayout: ToolbarButtonsLayout = [
   [

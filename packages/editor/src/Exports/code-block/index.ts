@@ -6,6 +6,7 @@ export type {
   GetHighlightInfoParams,
   HighlightCodeFn,
   HighlightInfo,
+  InsertParams,
   OnCanInsertUpdateCallbackFn,
   OnCanWrapUpdateCallbackFn,
   OnLanguageUpdateCallbackFn,
@@ -14,6 +15,7 @@ export type {
   ThemedCodeLines,
   ValidateLanguageResult,
   ValidateThemeResult,
+  WrapParams,
 } from "#adapters/CodeBlock";
 export type {
   CodeBlockAttrs,

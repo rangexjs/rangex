@@ -3,3 +3,5 @@ import { createClientOnlyFn } from "../ServerStubs";
 
 export const createRichTextEditor: typeof createRichTextEditorFn =
   createClientOnlyFn("createRichTextEditor");
+
+export { defaultToolbarButtonsLayout } from "#constants";

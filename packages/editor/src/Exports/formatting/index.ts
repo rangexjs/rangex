@@ -23,6 +23,7 @@ export type {
   FormattingTextAlignState,
   FormattingTogglePressed,
   FormattingUnderlineState,
+  FormattingWhenMixed,
   OnBackgroundColorUpdateCallbackFn,
   OnBoldUpdateCallbackFn,
   OnCodeUpdateCallbackFn,
