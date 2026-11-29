@@ -10,7 +10,8 @@ import type { CreateRangeXEditorParams, RangeXEditorInternals } from "./CreateRa
 /*
  * Builds the RangeXEditor instance: its namespaces and lifecycle methods. Adapters add their public ports to it later.
  * destroy() runs every cleanup in the given list, including the ones added after this call, then destroys the engine.
- * Calling it again does nothing.
+ * Calling it again does nothing. After destroy(), only isDestroyed can be read: the namespaces and ports must not be
+ * used.
  */
 export const createRangeXEditor = ({
   editorAPI,

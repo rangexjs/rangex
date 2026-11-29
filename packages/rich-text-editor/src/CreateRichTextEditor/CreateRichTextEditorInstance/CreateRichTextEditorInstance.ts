@@ -6,7 +6,8 @@ import type {
 
 /*
  * Builds the RichTextEditor object returned to the consumer. destroy() runs every cleanup in the given list, in order.
- * Calling it again does nothing.
+ * Calling it again does nothing. After destroy(), only isDestroyed can be read: the other members must not be used,
+ * except setting the theme, which does nothing.
  */
 export const createRichTextEditorInstance = ({
   editor,
