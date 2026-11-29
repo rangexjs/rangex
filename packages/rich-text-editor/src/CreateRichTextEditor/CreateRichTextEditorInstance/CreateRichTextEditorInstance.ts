@@ -31,6 +31,12 @@ export const createRichTextEditorInstance = ({
       return editorStyle;
     },
 
+    get isEmpty() {
+      const { isEmpty } = editor.content;
+
+      return isEmpty;
+    },
+
     get theme() {
       return theme();
     },
@@ -44,6 +50,22 @@ export const createRichTextEditorInstance = ({
       const storedSnapshot = editor.snapshot.create();
 
       return storedSnapshot;
+    },
+
+    loadStoredSnapshot(storedSnapshot) {
+      const loadSnapshotResult = editor.snapshot.load(storedSnapshot);
+
+      return loadSnapshotResult;
+    },
+
+    onContentChange(callback) {
+      const unsubscribe = editor.content.onChange(callback);
+
+      return unsubscribe;
+    },
+
+    focus(params) {
+      editor.selection.focus(params);
     },
 
     destroy() {

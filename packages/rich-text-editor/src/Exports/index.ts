@@ -1,5 +1,11 @@
 export type {
+  EditorSettings,
+  FailedStoredSnapshotValidation,
   FileId,
+  FocusParams,
+  FocusPosition,
+  LoadSnapshotResult,
+  OnContentChangeCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,
@@ -8,6 +14,7 @@ export type {
   ScopedEditablePlaceholder,
   ScopedEditablePlaceholderCondition,
   ScopedEditablePlaceholderOptions,
+  UpdateSettingsParams,
 } from "@rangex/editor";
 export type { SnapshotSchema, StoredSnapshot } from "@rangex/editor/snapshot";
 export type {

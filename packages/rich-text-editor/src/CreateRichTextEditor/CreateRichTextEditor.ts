@@ -21,6 +21,7 @@ export const createRichTextEditor = ({
   toolbarButtonsLayout = defaultToolbarButtonsLayout,
   theme: initialTheme = "system",
   placeholder,
+  settings,
 }: CreateRichTextEditorParams): CreateRichTextEditorResult => {
   const [theme, setTheme] = createSignal<ThemeValue>(initialTheme);
 
@@ -28,13 +29,14 @@ export const createRichTextEditor = ({
 
   const styles = getEditorStyles();
 
-  const { editor, editorContainer, containerStyles } = createEditor({
+  const { editor, editorContainer, containerStyles, storedSnapshotFailed } = createEditor({
     licenseKey,
     storedSnapshot,
     snapshotSchema,
     adapters,
     styles,
     placeholder,
+    settings,
   });
 
   const { editorStyle, cleanup: editorStyleCleanup } = createEditorStyle({ containerStyles });
@@ -69,5 +71,5 @@ export const createRichTextEditor = ({
     cleanupList,
   });
 
-  return richTextEditor;
+  return { richTextEditor, storedSnapshotFailed };
 };

@@ -1,4 +1,13 @@
-import type { ResolvePlaceholderFn, SnapshotSchema, StoredSnapshot } from "@rangex/editor";
+import type {
+  FailedStoredSnapshotValidation,
+  FocusParams,
+  LoadSnapshotResult,
+  OnContentChangeCallbackFn,
+  ResolvePlaceholderFn,
+  SnapshotSchema,
+  StoredSnapshot,
+  UpdateSettingsParams,
+} from "@rangex/editor";
 
 import type { ToolbarButtonsLayout } from "#constants";
 import type { Extension } from "#extensions";
@@ -8,8 +17,12 @@ import type { ThemeValue } from "../App/EditorContainer";
 export interface RichTextEditor {
   readonly editorHost: HTMLDivElement;
   readonly editorStyle: CSSStyleSheet;
+  readonly isEmpty: boolean;
   theme: ThemeValue;
   createStoredSnapshot(): StoredSnapshot;
+  loadStoredSnapshot(storedSnapshot: StoredSnapshot): LoadSnapshotResult;
+  onContentChange(callback: OnContentChangeCallbackFn): () => void;
+  focus(params: FocusParams): void;
   destroy(): void;
 }
 
@@ -21,6 +34,10 @@ export interface CreateRichTextEditorParams {
   toolbarButtonsLayout?: ToolbarButtonsLayout;
   theme?: ThemeValue;
   placeholder?: ResolvePlaceholderFn;
+  settings?: UpdateSettingsParams;
 }
 
-export interface CreateRichTextEditorResult extends RichTextEditor {}
+export interface CreateRichTextEditorResult {
+  richTextEditor: RichTextEditor;
+  storedSnapshotFailed: FailedStoredSnapshotValidation | null;
+}

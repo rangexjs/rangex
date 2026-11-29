@@ -86,7 +86,7 @@ export const initRichTextEditor = () => {
     }
   })();
 
-  const richTextEditor = createRichTextEditor({
+  const { richTextEditor } = createRichTextEditor({
     licenseKey,
     storedSnapshot: snapshot as StoredSnapshot,
     snapshotSchema,
