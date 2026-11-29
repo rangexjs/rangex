@@ -27,6 +27,7 @@ export type {
 export type {
   CreateRichTextEditorParams,
   CreateRichTextEditorResult,
+  OnThemeUpdateCallbackFn,
   RichTextEditor,
 } from "../CreateRichTextEditor";
 export { createRichTextEditor } from "../CreateRichTextEditor";

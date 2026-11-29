@@ -1,5 +1,6 @@
 import type { RangeXEditor } from "@rangex/editor";
-import type { Accessor, Setter } from "solid-js";
+
+import type { StateEmitter } from "#utilities";
 
 import type { ThemeValue } from "../../App";
 
@@ -7,8 +8,7 @@ export interface CreateRichTextEditorInstanceParams {
   editor: RangeXEditor;
   editorHost: HTMLDivElement;
   editorStyle: CSSStyleSheet;
-  theme: Accessor<ThemeValue>;
-  setTheme: Setter<ThemeValue>;
+  themeState: StateEmitter<ThemeValue>;
   cleanupList: Set<() => void>;
 }
 

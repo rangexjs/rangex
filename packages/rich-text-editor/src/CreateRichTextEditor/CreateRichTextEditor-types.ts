@@ -14,6 +14,8 @@ import type { Extension } from "#extensions";
 
 import type { ThemeValue } from "../App/EditorContainer";
 
+export type OnThemeUpdateCallbackFn = (theme: ThemeValue) => void;
+
 export interface RichTextEditor {
   readonly editorHost: HTMLDivElement;
   readonly editorStyle: CSSStyleSheet;
@@ -21,6 +23,7 @@ export interface RichTextEditor {
   theme: ThemeValue;
   createStoredSnapshot(): StoredSnapshot;
   loadStoredSnapshot(storedSnapshot: StoredSnapshot): LoadSnapshotResult;
+  onThemeUpdate(callback: OnThemeUpdateCallbackFn): () => void;
   onContentChange(callback: OnContentChangeCallbackFn): () => void;
   focus(params: FocusParams): void;
   destroy(): void;

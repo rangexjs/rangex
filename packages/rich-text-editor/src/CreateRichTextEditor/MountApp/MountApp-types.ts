@@ -1,9 +1,9 @@
 import type { RangeXEditor } from "@rangex/editor";
-import type { Accessor } from "solid-js";
 
 import type { ToolbarButtonsLayout } from "#constants";
 import type { UIOptions } from "#context";
 import type { Extension, ExtensionComponents } from "#extensions";
+import type { StateEmitter } from "#utilities";
 
 import type { ThemeValue } from "../../App";
 
@@ -14,8 +14,7 @@ export interface MountAppParams {
   components: ExtensionComponents;
   uiOptions: UIOptions;
   toolbarButtonsLayout: ToolbarButtonsLayout;
-  theme: Accessor<ThemeValue>;
-  onThemeChange: (theme: ThemeValue) => void;
+  themeState: StateEmitter<ThemeValue>;
 }
 
 export interface MountAppResult {

@@ -1,5 +1,6 @@
 import { createEditor } from "@rangex/editor";
-import { createSignal } from "solid-js";
+
+import { createStateEmitter } from "#utilities";
 
 import type { ThemeValue } from "../App";
 import { getEditorStyles } from "../EngineStyles";
@@ -23,7 +24,7 @@ export const createRichTextEditor = ({
   placeholder,
   settings,
 }: CreateRichTextEditorParams): CreateRichTextEditorResult => {
-  const [theme, setTheme] = createSignal<ThemeValue>(initialTheme);
+  const themeState = createStateEmitter<ThemeValue>(initialTheme);
 
   const { adapters, components, uiOptions } = resolveExtensions({ extensions });
 
@@ -48,8 +49,7 @@ export const createRichTextEditor = ({
     components,
     uiOptions,
     toolbarButtonsLayout,
-    theme,
-    onThemeChange: setTheme,
+    themeState,
   });
 
   const editorCleanup = () => {
@@ -66,8 +66,7 @@ export const createRichTextEditor = ({
     editor,
     editorHost,
     editorStyle,
-    theme,
-    setTheme,
+    themeState,
     cleanupList,
   });
 

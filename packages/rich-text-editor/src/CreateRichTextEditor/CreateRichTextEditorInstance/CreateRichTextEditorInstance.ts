@@ -1,5 +1,3 @@
-import { flush } from "solid-js";
-
 import type { RichTextEditor } from "../CreateRichTextEditor-types";
 import type {
   CreateRichTextEditorInstanceParams,
@@ -14,8 +12,7 @@ export const createRichTextEditorInstance = ({
   editor,
   editorHost,
   editorStyle,
-  theme,
-  setTheme,
+  themeState,
   cleanupList,
 }: CreateRichTextEditorInstanceParams): RichTextEditor => {
   const internals: RichTextEditorInternals = {
@@ -38,12 +35,13 @@ export const createRichTextEditorInstance = ({
     },
 
     get theme() {
-      return theme();
+      const theme = themeState.get();
+
+      return theme;
     },
 
     set theme(value) {
-      setTheme(value);
-      flush();
+      themeState.set(value);
     },
 
     createStoredSnapshot() {
@@ -56,6 +54,12 @@ export const createRichTextEditorInstance = ({
       const loadSnapshotResult = editor.snapshot.load(storedSnapshot);
 
       return loadSnapshotResult;
+    },
+
+    onThemeUpdate(callback) {
+      const unsubscribe = themeState.subscribe(callback);
+
+      return unsubscribe;
     },
 
     onContentChange(callback) {

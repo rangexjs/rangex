@@ -1,7 +1,7 @@
 import { render } from "@solidjs/web";
-import { onHydrationEnd, runWithOwner } from "solid-js";
+import { createSignal, onCleanup, onHydrationEnd, runWithOwner } from "solid-js";
 
-import { App } from "../../App";
+import { App, type ThemeValue } from "../../App";
 import type { MountAppInternals, MountAppParams, MountAppResult } from "./MountApp-types";
 
 /*
@@ -16,8 +16,7 @@ export const mountApp = ({
   components,
   uiOptions,
   toolbarButtonsLayout,
-  theme,
-  onThemeChange,
+  themeState,
 }: MountAppParams): MountAppResult => {
   const editorHost = document.createElement("div");
   editorHost.classList.add("h-full");
@@ -37,8 +36,16 @@ export const mountApp = ({
       register?.(editor);
     }
 
-    internals.dispose = render(
-      () => (
+    internals.dispose = render(() => {
+      const [theme, setTheme] = createSignal(themeState.get());
+
+      onCleanup(themeState.subscribe(setTheme));
+
+      const onThemeChange = (value: ThemeValue) => {
+        themeState.set(value);
+      };
+
+      return (
         <App
           theme={theme}
           onThemeChange={onThemeChange}
@@ -48,9 +55,8 @@ export const mountApp = ({
           editor={editor}
           editorContainer={editorContainer}
         />
-      ),
-      editorHost,
-    );
+      );
+    }, editorHost);
   };
 
   // The UI mounts asynchronously, never inside the caller's synchronous scope. A Solid host typically calls this from
