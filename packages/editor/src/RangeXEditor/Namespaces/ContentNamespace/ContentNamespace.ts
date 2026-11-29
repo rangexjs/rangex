@@ -1,9 +1,9 @@
 import type { MergedFormatsStyles, TextFormatInlineTags } from "@rangex/core";
 
 import { glyphFormatterInlineTagsOrder } from "#constants";
-import { isScopedEditableEmpty } from "#engine-links";
 
 import type { ContentNamespace, CreateContentNamespaceParams } from "./ContentNamespace-types";
+import { isContentEmpty } from "./IsContentEmpty";
 
 const clearedStyles: MergedFormatsStyles = {
   lineHeight: null,
@@ -37,7 +37,7 @@ export const createContentNamespace = ({
 
   const contentNamespace: ContentNamespace = {
     get isEmpty() {
-      const isEmpty = isScopedEditableEmpty({ scopedEditable: rootEditable });
+      const isEmpty = isContentEmpty({ rootEditable });
 
       return isEmpty;
     },
@@ -54,7 +54,6 @@ export const createContentNamespace = ({
     },
 
     clear() {
-      // TODO: also check the line's tag, styles and pending format once the engine exposes them on the ContentLine
       if (contentNamespace.isEmpty) {
         return;
       }

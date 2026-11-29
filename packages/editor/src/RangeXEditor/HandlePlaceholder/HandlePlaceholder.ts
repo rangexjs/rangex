@@ -161,7 +161,7 @@ export const handlePlaceholder = ({
   syncPlaceholder();
 
   const unsubscribeSelectionIn = editorAPI.subscribeEditorEvent({
-    type: "selection-in",
+    type: "focus-in",
     callback: () => {
       isFocused = true;
       syncPlaceholder();
@@ -183,7 +183,7 @@ export const handlePlaceholder = ({
   });
 
   const unsubscribeSelectionOut = editorAPI.subscribeEditorEvent({
-    type: "selection-out",
+    type: "focus-out",
     callback: () => {
       isFocused = false;
       syncPlaceholder();

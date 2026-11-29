@@ -21,7 +21,7 @@ export const createSelectionNamespace = ({
 
   const selectionNamespace: SelectionNamespace = {
     get isFocused() {
-      const isFocused = editorAPI.getIsSelectionActive();
+      const isFocused = editorAPI.getIsFocused();
 
       return isFocused;
     },
@@ -60,9 +60,9 @@ export const createSelectionNamespace = ({
       range.scrollIntoView(params);
     },
 
-    onFocus(callback) {
+    onFocusIn(callback) {
       const unsubscribe = editorAPI.subscribeEditorEvent({
-        type: "selection-in",
+        type: "focus-in",
         callback: () => {
           callback();
         },
@@ -71,9 +71,9 @@ export const createSelectionNamespace = ({
       return unsubscribe;
     },
 
-    onBlur(callback) {
+    onFocusOut(callback) {
       const unsubscribe = editorAPI.subscribeEditorEvent({
-        type: "selection-out",
+        type: "focus-out",
         callback: () => {
           callback();
         },

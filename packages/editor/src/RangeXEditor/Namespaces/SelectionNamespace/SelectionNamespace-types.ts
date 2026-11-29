@@ -8,9 +8,9 @@ export interface FocusParams {
 
 export interface ScrollIntoViewParams extends ScrollIntoViewOptions {}
 
-export type OnFocusCallbackFn = () => void;
+export type OnFocusInCallbackFn = () => void;
 
-export type OnBlurCallbackFn = () => void;
+export type OnFocusOutCallbackFn = () => void;
 
 export type OnSelectionChangeCallbackFn = () => void;
 
@@ -20,8 +20,8 @@ export interface SelectionNamespace {
   blur(): void;
   getText(): string;
   scrollIntoView(params: ScrollIntoViewParams): void;
-  onFocus(callback: OnFocusCallbackFn): () => void;
-  onBlur(callback: OnBlurCallbackFn): () => void;
+  onFocusIn(callback: OnFocusInCallbackFn): () => void;
+  onFocusOut(callback: OnFocusOutCallbackFn): () => void;
   onChange(callback: OnSelectionChangeCallbackFn): () => void;
 }
 
