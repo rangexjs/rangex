@@ -6,7 +6,8 @@ import type { HandleCaretMenuAppearanceParams } from "./HandleCaretMenuAppearanc
 
 /*
  * Wires a caret-anchored overlay's appearance to the engine: on selection change, pushes the query `getQuery` finds
- * at the caret and shows the overlay near the cursor, or hides it when there's none. Also closes on editor blur or
+ * at the caret and shows the overlay near the cursor, or hides it when there's none or it starts with whitespace
+ * (a trigger followed by a space stays plain text). Also closes on editor blur or
  * Escape. Any close resets the query to null, so the query is non-null exactly while the overlay is open.
  */
 export const handleCaretMenuAppearance = ({
@@ -76,11 +77,18 @@ export const handleCaretMenuAppearance = ({
 
         const { startText, startOffset } = range;
 
-        return getQuery({
+        const queryResult = getQuery({
           editorAPI,
           fromText: startText,
           fromOffset: startOffset,
         });
+
+        // A trigger followed by whitespace (`/ `, `@ `) is plain text, not a menu query
+        if (queryResult && /^\s/.test(queryResult.query)) {
+          return null;
+        }
+
+        return queryResult;
       })();
 
       const query = result ? result.query : null;
