@@ -1,8 +1,10 @@
+import { type ThemeValue, useAppStateContext } from "#context";
+
 import { EditorArea } from "../EditorArea";
 import { EditorToolbar } from "../EditorToolbar";
 import { MenuBar } from "../MenuBar";
 import { StatusBar } from "../StatusBar";
-import type { EditorContainerProps, ThemeValue } from "./EditorContainer-types";
+import type { EditorContainerProps } from "./EditorContainer-types";
 
 const colorSchemeMap: Record<ThemeValue, string> = {
   light: "light",
@@ -11,15 +13,17 @@ const colorSchemeMap: Record<ThemeValue, string> = {
 };
 
 export const EditorContainer = (props: EditorContainerProps) => {
-  const colorScheme = () => colorSchemeMap[props.theme()];
+  const appState = useAppStateContext();
+
+  const colorScheme = () => colorSchemeMap[appState.theme()];
 
   return (
     <div
       class="grid h-full grid-rows-[auto_auto_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
-      data-color-scheme={props.theme()}
+      data-color-scheme={appState.theme()}
       style={{ "color-scheme": colorScheme() }}
     >
-      <MenuBar class="row-start-1" theme={props.theme} onThemeChange={props.onThemeChange} />
+      <MenuBar class="row-start-1" />
       <EditorToolbar
         class="row-start-2"
         toolbarButtonsLayout={props.toolbarButtonsLayout}

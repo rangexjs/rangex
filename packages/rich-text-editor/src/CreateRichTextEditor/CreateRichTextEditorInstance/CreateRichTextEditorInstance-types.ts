@@ -1,17 +1,16 @@
 import type { RangeXEditor } from "@rangex/editor";
 
-import type { StateEmitter } from "#utilities";
-
-import type { ThemeValue } from "../../App";
+import type { AppStateEmitters } from "../CreateStateEmitters";
 
 export interface CreateRichTextEditorInstanceParams {
   editor: RangeXEditor;
   editorHost: HTMLDivElement;
   editorStyle: CSSStyleSheet;
-  themeState: StateEmitter<ThemeValue>;
+  stateEmitters: AppStateEmitters;
   cleanupList: Set<() => void>;
 }
 
 export interface RichTextEditorInternals {
   isDestroyed: boolean;
+  isEnabledBeforeLock: boolean;
 }

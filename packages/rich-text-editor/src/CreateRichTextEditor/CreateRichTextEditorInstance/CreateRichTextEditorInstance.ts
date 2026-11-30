@@ -7,16 +7,20 @@ import type {
 /*
  * Builds the RichTextEditor object returned to the consumer. destroy() runs every cleanup in the given list, in order.
  * Calling it again does nothing. After destroy(), only isDestroyed can be read: the other members must not be used.
+ *
+ * Locking needs the ReadOnly extension: setting isLocked throws without it. Locking saves the user's read-only choice
+ * and forces read-only on; unlocking restores the saved choice.
  */
 export const createRichTextEditorInstance = ({
   editor,
   editorHost,
   editorStyle,
-  themeState,
+  stateEmitters,
   cleanupList,
 }: CreateRichTextEditorInstanceParams): RichTextEditor => {
   const internals: RichTextEditorInternals = {
     isDestroyed: false,
+    isEnabledBeforeLock: false,
   };
 
   const richTextEditor: RichTextEditor = {
@@ -35,13 +39,41 @@ export const createRichTextEditorInstance = ({
     },
 
     get theme() {
-      const theme = themeState.get();
+      const theme = stateEmitters.theme.get();
 
       return theme;
     },
 
     set theme(value) {
-      themeState.set(value);
+      stateEmitters.theme.set(value);
+    },
+
+    get isLocked() {
+      const isLocked = stateEmitters.isLocked.get();
+
+      return isLocked;
+    },
+
+    set isLocked(value) {
+      const { readOnly } = editor;
+
+      if (!readOnly) {
+        throw new Error("Locking the editor requires the ReadOnly extension.");
+      }
+
+      if (value === stateEmitters.isLocked.get()) {
+        return;
+      }
+
+      if (value) {
+        internals.isEnabledBeforeLock = readOnly.isEnabled;
+
+        readOnly.toggle({ force: true });
+      } else {
+        readOnly.toggle({ force: internals.isEnabledBeforeLock });
+      }
+
+      stateEmitters.isLocked.set(value);
     },
 
     createStoredSnapshot() {
@@ -57,7 +89,13 @@ export const createRichTextEditorInstance = ({
     },
 
     onThemeUpdate(callback) {
-      const unsubscribe = themeState.subscribe(callback);
+      const unsubscribe = stateEmitters.theme.subscribe(callback);
+
+      return unsubscribe;
+    },
+
+    onIsLockedUpdate(callback) {
+      const unsubscribe = stateEmitters.isLocked.subscribe(callback);
 
       return unsubscribe;
     },

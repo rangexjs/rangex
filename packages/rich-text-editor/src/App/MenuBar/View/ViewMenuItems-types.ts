@@ -1,8 +1,5 @@
-import type { Accessor } from "solid-js";
-
-import type { ThemeValue } from "../../EditorContainer";
+import type { AppState } from "#context";
 
 export interface CreateViewMenuItemsParams {
-  theme: Accessor<ThemeValue>;
-  onThemeChange: (theme: ThemeValue) => void;
+  appState: AppState;
 }

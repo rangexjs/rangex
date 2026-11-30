@@ -1,12 +1,13 @@
 import { ReadOnly } from "@rangex/solid";
 
-import { useEditorContext } from "#context";
+import { useAppStateContext, useEditorContext } from "#context";
 import { Icon } from "#ui";
 
 import { ToolbarButton } from "../../_Utilities";
 
 export const ReadOnlyToolbarButton = () => {
   const editor = useEditorContext();
+  const appState = useAppStateContext();
   const { readOnly } = editor;
 
   if (!readOnly) {
@@ -23,6 +24,7 @@ export const ReadOnlyToolbarButton = () => {
     <span>
       <ToolbarButton
         checked={$readOnly.isEnabled()}
+        disabled={appState.isLocked()}
         onClick={onClick}
         aria-pressed={`${$readOnly.isEnabled()}`}
       >

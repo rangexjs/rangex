@@ -1,8 +1,35 @@
 import { render } from "@solidjs/web";
 import { createSignal, onCleanup, onHydrationEnd, runWithOwner } from "solid-js";
 
-import { App, type ThemeValue } from "../../App";
+import type { AppState } from "#context";
+
+import { App } from "../../App";
+import type { AppStateEmitters } from "../CreateStateEmitters";
 import type { MountAppInternals, MountAppParams, MountAppResult } from "./MountApp-types";
+
+/*
+ * Mirrors the RichTextEditor's state emitters into signals for the UI. Must run inside the render root, which owns the
+ * subscriptions.
+ */
+const createAppState = (stateEmitters: AppStateEmitters) => {
+  const [theme, setTheme] = createSignal(stateEmitters.theme.get());
+  const [isLocked, setIsLocked] = createSignal(stateEmitters.isLocked.get());
+
+  onCleanup(stateEmitters.theme.subscribe(setTheme));
+  onCleanup(stateEmitters.isLocked.subscribe(setIsLocked));
+
+  const appState: AppState = {
+    theme,
+
+    setTheme(value) {
+      stateEmitters.theme.set(value);
+    },
+
+    isLocked,
+  };
+
+  return appState;
+};
 
 /*
  * Creates the editor's host element and mounts the UI into it, asynchronously (see below). Runs the extensions'
@@ -16,7 +43,7 @@ export const mountApp = ({
   components,
   uiOptions,
   toolbarButtonsLayout,
-  themeState,
+  stateEmitters,
 }: MountAppParams): MountAppResult => {
   const editorHost = document.createElement("div");
   editorHost.classList.add("h-full");
@@ -37,18 +64,11 @@ export const mountApp = ({
     }
 
     internals.dispose = render(() => {
-      const [theme, setTheme] = createSignal(themeState.get());
-
-      onCleanup(themeState.subscribe(setTheme));
-
-      const onThemeChange = (value: ThemeValue) => {
-        themeState.set(value);
-      };
+      const appState = createAppState(stateEmitters);
 
       return (
         <App
-          theme={theme}
-          onThemeChange={onThemeChange}
+          appState={appState}
           components={components}
           uiOptions={uiOptions}
           toolbarButtonsLayout={toolbarButtonsLayout}

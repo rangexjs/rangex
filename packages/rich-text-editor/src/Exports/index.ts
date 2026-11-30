@@ -23,9 +23,10 @@ export type { Extension } from "#extensions";
 export type {
   CreateRichTextEditorParams,
   CreateRichTextEditorResult,
+  OnIsLockedUpdateCallbackFn,
   OnThemeUpdateCallbackFn,
   RichTextEditor,
 } from "../CreateRichTextEditor";
 export { createRichTextEditor } from "../CreateRichTextEditor";
 export { defaultToolbarButtonsLayout } from "#constants";
-export type { ThemeValue } from "../App";
+export type { ThemeValue } from "#context";
