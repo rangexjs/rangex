@@ -1,16 +1,15 @@
 import type { RangeXEditor } from "@rangex/editor";
-import { type Accessor, type Component, For } from "solid-js";
+import { type Component, For } from "solid-js";
 
 import type { ToolbarButtonsLayout } from "#constants";
-import type { UIOptions } from "#context";
-import { EditorContext, UIOptionsContext } from "#context";
+import type { AppState, UIOptions } from "#context";
+import { AppStateContext, EditorContext, UIOptionsContext } from "#context";
 import type { ExtensionComponents } from "#extensions";
 
-import { EditorContainer, type ThemeValue } from "./EditorContainer";
+import { EditorContainer } from "./EditorContainer";
 
 export interface AppProps {
-  theme: Accessor<ThemeValue>;
-  onThemeChange: (theme: ThemeValue) => void;
+  appState: AppState;
   components: ExtensionComponents;
   uiOptions: UIOptions;
   toolbarButtonsLayout: ToolbarButtonsLayout;
@@ -21,19 +20,19 @@ export interface AppProps {
 export const App: Component<AppProps> = (props) => {
   return (
     <EditorContext value={props.editor}>
-      <UIOptionsContext value={props.uiOptions}>
-        <EditorContainer
-          theme={props.theme}
-          onThemeChange={props.onThemeChange}
-          toolbarButtonsLayout={props.toolbarButtonsLayout}
-          toolbarButtons={props.components.toolbarButtons}
-          statusBarComponents={props.components.statusBarComponents}
-          editorContainer={props.editorContainer}
-        />
-        <For each={props.components.floatingComponents}>
-          {(FloatingComponent) => <FloatingComponent />}
-        </For>
-      </UIOptionsContext>
+      <AppStateContext value={props.appState}>
+        <UIOptionsContext value={props.uiOptions}>
+          <EditorContainer
+            toolbarButtonsLayout={props.toolbarButtonsLayout}
+            toolbarButtons={props.components.toolbarButtons}
+            statusBarComponents={props.components.statusBarComponents}
+            editorContainer={props.editorContainer}
+          />
+          <For each={props.components.floatingComponents}>
+            {(FloatingComponent) => <FloatingComponent />}
+          </For>
+        </UIOptionsContext>
+      </AppStateContext>
     </EditorContext>
   );
 };

@@ -1,10 +1,7 @@
 import type { MenuItem } from "../_Utilities";
 import type { CreateViewMenuItemsParams } from "./ViewMenuItems-types";
 
-export const createViewMenuItems = ({
-  theme,
-  onThemeChange,
-}: CreateViewMenuItemsParams): MenuItem[] => [
+export const createViewMenuItems = ({ appState }: CreateViewMenuItemsParams): MenuItem[] => [
   {
     type: "submenu",
     label: "Theme",
@@ -12,20 +9,20 @@ export const createViewMenuItems = ({
       {
         type: "button",
         label: "Light",
-        checked: () => theme() === "light",
-        onClick: () => onThemeChange("light"),
+        checked: () => appState.theme() === "light",
+        onClick: () => appState.setTheme("light"),
       },
       {
         type: "button",
         label: "Dark",
-        checked: () => theme() === "dark",
-        onClick: () => onThemeChange("dark"),
+        checked: () => appState.theme() === "dark",
+        onClick: () => appState.setTheme("dark"),
       },
       {
         type: "button",
         label: "System",
-        checked: () => theme() === "system",
-        onClick: () => onThemeChange("system"),
+        checked: () => appState.theme() === "system",
+        onClick: () => appState.setTheme("system"),
       },
     ],
   },

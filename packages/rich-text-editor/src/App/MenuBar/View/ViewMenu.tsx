@@ -1,16 +1,16 @@
 import { createUniqueId } from "solid-js";
 
+import { useAppStateContext } from "#context";
+
 import { Menu, MenuBarButton } from "../_Utilities";
-import type { ViewMenuProps } from "./ViewMenu-types";
 import { createViewMenuItems } from "./ViewMenuItems";
 
-export const ViewMenu = (props: ViewMenuProps) => {
+export const ViewMenu = () => {
+  const appState = useAppStateContext();
+
   const popoverId = createUniqueId();
 
-  const items = createViewMenuItems({
-    theme: props.theme,
-    onThemeChange: props.onThemeChange,
-  });
+  const items = createViewMenuItems({ appState });
 
   return (
     <span>

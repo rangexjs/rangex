@@ -1,9 +1,7 @@
 import { createEditor } from "@rangex/editor";
 
 import { defaultToolbarButtonsLayout } from "#constants";
-import { createStateEmitter } from "#utilities";
 
-import type { ThemeValue } from "../App";
 import { getEditorStyles } from "../EngineStyles";
 import { createEditorStyle } from "./CreateEditorStyle";
 import type {
@@ -11,6 +9,7 @@ import type {
   CreateRichTextEditorResult,
 } from "./CreateRichTextEditor-types";
 import { createRichTextEditorInstance } from "./CreateRichTextEditorInstance";
+import { createStateEmitters } from "./CreateStateEmitters";
 import { mountApp } from "./MountApp";
 import { resolveExtensions } from "./ResolveExtensions";
 
@@ -20,12 +19,10 @@ export const createRichTextEditor = ({
   snapshotSchema,
   extensions,
   toolbarButtonsLayout = defaultToolbarButtonsLayout,
-  theme: initialTheme = "system",
+  theme,
   placeholder,
   settings,
 }: CreateRichTextEditorParams): CreateRichTextEditorResult => {
-  const themeState = createStateEmitter<ThemeValue>(initialTheme);
-
   const { adapters, components, uiOptions } = resolveExtensions({ extensions });
 
   const styles = getEditorStyles();
@@ -40,6 +37,8 @@ export const createRichTextEditor = ({
     settings,
   });
 
+  const stateEmitters = createStateEmitters({ theme });
+
   const { editorStyle, cleanup: editorStyleCleanup } = createEditorStyle({ containerStyles });
 
   const { editorHost, cleanup: appCleanup } = mountApp({
@@ -49,7 +48,7 @@ export const createRichTextEditor = ({
     components,
     uiOptions,
     toolbarButtonsLayout,
-    themeState,
+    stateEmitters,
   });
 
   const editorCleanup = () => {
@@ -66,7 +65,7 @@ export const createRichTextEditor = ({
     editor,
     editorHost,
     editorStyle,
-    themeState,
+    stateEmitters,
     cleanupList,
   });
 

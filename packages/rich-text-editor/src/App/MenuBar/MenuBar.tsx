@@ -8,6 +8,6 @@ export const MenuBar = (props: MenuBarProps) => (
       props.class,
     ]}
   >
-    <ViewMenu theme={props.theme} onThemeChange={props.onThemeChange} />
+    <ViewMenu />
   </div>
 );

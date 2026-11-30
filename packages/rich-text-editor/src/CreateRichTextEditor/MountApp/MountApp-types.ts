@@ -3,9 +3,8 @@ import type { RangeXEditor } from "@rangex/editor";
 import type { ToolbarButtonsLayout } from "#constants";
 import type { UIOptions } from "#context";
 import type { Extension, ExtensionComponents } from "#extensions";
-import type { StateEmitter } from "#utilities";
 
-import type { ThemeValue } from "../../App";
+import type { AppStateEmitters } from "../CreateStateEmitters";
 
 export interface MountAppParams {
   editor: RangeXEditor;
@@ -14,7 +13,7 @@ export interface MountAppParams {
   components: ExtensionComponents;
   uiOptions: UIOptions;
   toolbarButtonsLayout: ToolbarButtonsLayout;
-  themeState: StateEmitter<ThemeValue>;
+  stateEmitters: AppStateEmitters;
 }
 
 export interface MountAppResult {
