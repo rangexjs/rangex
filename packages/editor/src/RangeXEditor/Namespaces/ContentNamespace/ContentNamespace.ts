@@ -1,6 +1,7 @@
 import type { MergedFormatsStyles, TextFormatInlineTags } from "@rangex/core";
 
 import { glyphFormatterInlineTagsOrder } from "#constants";
+import { getRootPlainText } from "#engine-links";
 
 import type { ContentNamespace, CreateContentNamespaceParams } from "./ContentNamespace-types";
 import { isContentEmpty } from "./IsContentEmpty";
@@ -43,12 +44,7 @@ export const createContentNamespace = ({
     },
 
     getText() {
-      const text = editorAPI.getPlainText({
-        fromNode: rootEditable,
-        fromOffset: 0,
-        toNode: rootEditable,
-        toOffset: rootEditable.$$childNodes.length,
-      });
+      const text = getRootPlainText({ editorAPI });
 
       return text;
     },
