@@ -11,6 +11,7 @@ export const LineHandler = (settings: LineHandlerExtensionSettings): Extension =
     components: {
       toolbarButtons: {},
       floatingComponents: [LineHandlerOverlay],
+      statusBarComponents: [],
     },
   };
 };

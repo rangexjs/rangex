@@ -15,6 +15,7 @@ export const UndoRedo = (settings: UndoRedoExtensionSettings): Extension => {
         [toolbarButtonsName.historyForward]: HistoryForwardToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

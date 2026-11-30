@@ -18,6 +18,7 @@ export const TemplateVariable = <FieldName extends string>(
         [toolbarButtonsName.templateVariable]: TemplateVariableToolbarButton,
       },
       floatingComponents: [TemplateVariableCaretMenu],
+      statusBarComponents: [],
     },
     uiOptions: {
       templateVariable: { dropdown },

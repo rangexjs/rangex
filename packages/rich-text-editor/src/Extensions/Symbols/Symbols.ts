@@ -14,6 +14,7 @@ export const Symbols = (settings: SymbolsExtensionSettings): Extension => {
         [toolbarButtonsName.symbols]: SymbolsToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

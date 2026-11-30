@@ -11,6 +11,7 @@ export const Video = (settings: VideoExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [VideoQuickActions],
+      statusBarComponents: [],
     },
   };
 };

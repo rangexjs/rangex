@@ -13,6 +13,7 @@ export const Mention = (settings: MentionExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [MentionCaretMenu],
+      statusBarComponents: [],
     },
     uiOptions: {
       mention: { getItems },

@@ -1,6 +1,7 @@
 import { EditorArea } from "../EditorArea";
 import { EditorToolbar } from "../EditorToolbar";
 import { MenuBar } from "../MenuBar";
+import { StatusBar } from "../StatusBar";
 import type { EditorContainerProps, ThemeValue } from "./EditorContainer-types";
 
 const colorSchemeMap: Record<ThemeValue, string> = {
@@ -14,7 +15,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
 
   return (
     <div
-      class="grid h-full grid-rows-[auto_auto_1fr] overflow-clip rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+      class="grid h-full grid-rows-[auto_auto_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
       data-color-scheme={props.theme()}
       style={{ "color-scheme": colorScheme() }}
     >
@@ -25,6 +26,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
         toolbarButtons={props.toolbarButtons}
       />
       <EditorArea class="row-start-3">{props.editorContainer}</EditorArea>
+      <StatusBar class="row-start-4" components={props.statusBarComponents} />
     </div>
   );
 };

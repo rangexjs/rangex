@@ -14,6 +14,7 @@ export const BlockQuote = (settings: BlockQuoteExtensionSettings): Extension => 
         [toolbarButtonsName.blockQuote]: BlockQuoteToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

@@ -14,6 +14,7 @@ export const TodoList = (settings: TodoListExtensionSettings): Extension => {
         [toolbarButtonsName.checkboxList]: CheckboxListToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

@@ -11,6 +11,7 @@ export const Embed = (settings: EmbedExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [EmbedQuickActions],
+      statusBarComponents: [],
     },
   };
 };

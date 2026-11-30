@@ -12,6 +12,7 @@ export const createServerExtension = (): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

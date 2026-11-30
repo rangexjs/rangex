@@ -11,6 +11,7 @@ export const Image = (settings: ImageExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [ImageQuickActions],
+      statusBarComponents: [],
     },
   };
 };

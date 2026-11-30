@@ -9,6 +9,7 @@ export const Shortcuts = (settings: ShortcutsExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

@@ -14,6 +14,7 @@ export const SourcePlaceholder = (settings: SourcePlaceholderExtensionSettings):
         [toolbarButtonsName.sourcePlaceholder]: SourcePlaceholderToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
     register: (editor) => {
       registerSourcePlaceholder({ editor, settings });

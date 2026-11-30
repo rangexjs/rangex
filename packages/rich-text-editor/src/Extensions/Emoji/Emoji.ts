@@ -11,6 +11,7 @@ export const Emoji = (settings: EmojiExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [EmojiCaretMenu],
+      statusBarComponents: [],
     },
   };
 };

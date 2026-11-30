@@ -14,6 +14,7 @@ export const Link = (settings: LinkExtensionSettings): Extension => {
         [toolbarButtonsName.link]: LinkToolbarButton,
       },
       floatingComponents: [LinkSelectionMenu, LinkMenu],
+      statusBarComponents: [],
     },
   };
 };

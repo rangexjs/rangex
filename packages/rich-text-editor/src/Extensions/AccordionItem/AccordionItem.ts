@@ -14,6 +14,7 @@ export const AccordionItem = (settings: AccordionItemExtensionSettings): Extensi
         [toolbarButtonsName.customComponent]: CustomComponentToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };
