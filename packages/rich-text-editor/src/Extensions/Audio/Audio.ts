@@ -11,6 +11,7 @@ export const Audio = (settings: AudioExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [AudioQuickActions],
+      statusBarComponents: [],
     },
   };
 };

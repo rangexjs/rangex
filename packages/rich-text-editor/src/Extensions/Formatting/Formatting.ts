@@ -67,6 +67,7 @@ export const Formatting = (settings: FormattingExtensionSettings): Extension => 
         [toolbarButtonsName.underline]: UnderlineToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
     uiOptions: {
       formatting: { fontFamilyOptions },

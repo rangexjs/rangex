@@ -34,6 +34,7 @@ export const Table = (settings: TableExtensionSettings): Extension => {
         [toolbarButtonsName.table]: TableToolbarButton,
       },
       floatingComponents: [TableContextMenu],
+      statusBarComponents: [],
     },
     uiOptions: {
       table: {

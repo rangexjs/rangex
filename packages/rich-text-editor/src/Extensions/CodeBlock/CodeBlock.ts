@@ -16,6 +16,7 @@ export const CodeBlock = (settings: CodeBlockExtensionSettings): Extension => {
         [toolbarButtonsName.codeBlock]: CodeBlockToolbarButton,
       },
       floatingComponents: [CodeBlockQuickActions],
+      statusBarComponents: [],
     },
     uiOptions: {
       codeBlock: { languages, themes, defaultLanguage, defaultTheme },

@@ -14,6 +14,7 @@ export const FindReplace = (settings: FindReplaceExtensionSettings): Extension =
         [toolbarButtonsName.findReplace]: FindReplaceToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

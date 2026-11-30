@@ -14,6 +14,7 @@ export const ReadOnly = (settings: ReadOnlyExtensionSettings): Extension => {
         [toolbarButtonsName.readOnly]: ReadOnlyToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

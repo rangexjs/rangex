@@ -1,6 +1,7 @@
 import type { AccordionItemAdapter } from "../AccordionItemAdapter";
 import type { AudioAdapter } from "../AudioAdapter";
 import type { BlockQuoteAdapter } from "../BlockQuoteAdapter";
+import type { CharacterCountAdapter } from "../CharacterCountAdapter";
 import type { CodeBlockAdapter } from "../CodeBlockAdapter";
 import type { CommandMenuAdapter } from "../CommandMenuAdapter";
 import type { EmbedAdapter } from "../EmbedAdapter";
@@ -36,6 +37,7 @@ export interface AdapterMap {
   accordionItem: AccordionItemAdapter;
   audio: AudioAdapter;
   blockQuote: BlockQuoteAdapter;
+  characterCount: CharacterCountAdapter;
   codeBlock: CodeBlockAdapter;
   commandMenu: CommandMenuAdapter;
   embed: EmbedAdapter;

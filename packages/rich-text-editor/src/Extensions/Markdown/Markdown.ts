@@ -9,6 +9,7 @@ export const Markdown = (settings: MarkdownExtensionSettings): Extension => {
     components: {
       toolbarButtons: {},
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

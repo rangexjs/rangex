@@ -14,6 +14,7 @@ export const Separator = (settings: SeparatorExtensionSettings): Extension => {
         [toolbarButtonsName.customComponent]: CustomComponentToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

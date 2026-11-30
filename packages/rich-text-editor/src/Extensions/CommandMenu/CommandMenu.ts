@@ -11,6 +11,7 @@ export const CommandMenu = (settings: CommandMenuExtensionSettings): Extension =
     components: {
       toolbarButtons: {},
       floatingComponents: [CommandMenuCaretMenu],
+      statusBarComponents: [],
     },
   };
 };

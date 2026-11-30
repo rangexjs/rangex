@@ -2,6 +2,7 @@ import { createRichTextEditor, type Extension } from "@rangex/rich-text-editor";
 import { AccordionItem } from "@rangex/rich-text-editor/accordion-item";
 import { Audio } from "@rangex/rich-text-editor/audio";
 import { BlockQuote } from "@rangex/rich-text-editor/block-quote";
+import { CharacterCount } from "@rangex/rich-text-editor/character-count";
 import { CodeBlock } from "@rangex/rich-text-editor/code-block";
 import { CommandMenu } from "@rangex/rich-text-editor/command-menu";
 import { Embed } from "@rangex/rich-text-editor/embed";
@@ -46,6 +47,7 @@ export const initRichTextEditor = () => {
     AccordionItem({}),
     Audio({}),
     BlockQuote({}),
+    CharacterCount({}),
     Embed({}),
     Emoji({}),
     SourcePlaceholder(sourcePlaceholderSettings),

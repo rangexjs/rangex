@@ -8,9 +8,12 @@ export type ExtensionToolbarButtons = Partial<Record<ToolbarButtonValue, Compone
 
 export type ExtensionFloatingComponents = Component[];
 
+export type ExtensionStatusBarComponents = Component[];
+
 export interface ExtensionComponents {
   toolbarButtons: ExtensionToolbarButtons;
   floatingComponents: ExtensionFloatingComponents;
+  statusBarComponents: ExtensionStatusBarComponents;
 }
 
 export type RegisterFn = (editor: RangeXEditor) => void;

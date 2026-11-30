@@ -15,6 +15,7 @@ export const List = (settings: ListExtensionSettings): Extension => {
         [toolbarButtonsName.unorderedList]: UnorderedListToolbarButton,
       },
       floatingComponents: [],
+      statusBarComponents: [],
     },
   };
 };

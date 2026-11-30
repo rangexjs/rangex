@@ -27,6 +27,7 @@ export const App: Component<AppProps> = (props) => {
           onThemeChange={props.onThemeChange}
           toolbarButtonsLayout={props.toolbarButtonsLayout}
           toolbarButtons={props.components.toolbarButtons}
+          statusBarComponents={props.components.statusBarComponents}
           editorContainer={props.editorContainer}
         />
         <For each={props.components.floatingComponents}>
