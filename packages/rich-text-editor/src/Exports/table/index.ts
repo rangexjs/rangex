@@ -7,5 +7,6 @@ export type {
   TableMergeSplitAction,
   TableSectionTypeAction,
   TableVerticalAlignmentAction,
+  TableWidthMode,
 } from "@rangex/editor/table";
 export type { TableContextMenuUIOptions } from "#context";

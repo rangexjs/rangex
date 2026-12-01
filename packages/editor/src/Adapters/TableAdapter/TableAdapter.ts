@@ -1,8 +1,12 @@
-import type { BlockComponent } from "@rangex/core";
+import type { BlockComponent, TableWidthMode } from "@rangex/core";
 
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
-import { createCurrentComponentPort, createUnwrapPort } from "../_Utilities";
+import {
+  createCurrentComponentPort,
+  createQuickActionsPort,
+  createUnwrapPort,
+} from "../_Utilities";
 import type {
   CreateTableAdapterParams,
   CreateTableAdapterResult,
@@ -12,6 +16,7 @@ import type {
   OnChangeMergeSplitCallbackFn,
   OnChangeSectionTypeCallbackFn,
   OnChangeVerticalAlignmentCallbackFn,
+  OnChangeWidthModeCallbackFn,
   OnClearContentsCallbackFn,
   OnContextMenuToggleCallbackFn,
   OnInsertCallbackFn,
@@ -88,6 +93,7 @@ export const createTableAdapter = (
   const clearContentsState = createStateEmitter<TableClearContentsState>({
     disabled: true,
   });
+  const widthModeState = createStateEmitter<TableWidthMode>("full");
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
@@ -99,9 +105,11 @@ export const createTableAdapter = (
   const changeCellResizingEmitter = createEmitter<OnChangeCellResizingCallbackFn>();
   const clearContentsEmitter = createEmitter<OnClearContentsCallbackFn>();
   const contextMenuToggleEmitter = createEmitter<OnContextMenuToggleCallbackFn>();
+  const changeWidthModeEmitter = createEmitter<OnChangeWidthModeCallbackFn>();
 
   const unwrapPort = createUnwrapPort();
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
+  const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
   const updateState = ({
     canInsert,
@@ -113,6 +121,7 @@ export const createTableAdapter = (
     verticalAlignment,
     cellResizing,
     clearContents,
+    widthMode,
   }: UpdateStateParams) => {
     if (canInsert !== undefined) {
       canInsertState.set(canInsert);
@@ -146,6 +155,10 @@ export const createTableAdapter = (
       clearContentsState.set(clearContents);
     }
 
+    if (widthMode !== undefined) {
+      widthModeState.set(widthMode);
+    }
+
     if (contextMenuOpen !== undefined) {
       internals.contextMenuOpen = contextMenuOpen;
 
@@ -163,6 +176,10 @@ export const createTableAdapter = (
 
       get limits() {
         return tableLimits;
+      },
+
+      get quickActions() {
+        return quickActionsPort.configPort;
       },
 
       updateState(params) {
@@ -204,6 +221,10 @@ export const createTableAdapter = (
       onClear(callback) {
         return clearContentsEmitter.subscribe(callback);
       },
+
+      onChangeWidthMode(callback) {
+        return changeWidthModeEmitter.subscribe(callback);
+      },
     } satisfies TableConfigPortProps,
   );
 
@@ -217,6 +238,10 @@ export const createTableAdapter = (
 
       get limits() {
         return tableLimits;
+      },
+
+      get quickActions() {
+        return quickActionsPort.publicPort;
       },
 
       get canInsert() {
@@ -255,6 +280,10 @@ export const createTableAdapter = (
         return clearContentsState.get();
       },
 
+      get widthMode() {
+        return widthModeState.get();
+      },
+
       onCanInsertUpdate(callback) {
         return canInsertState.subscribe(callback);
       },
@@ -291,6 +320,10 @@ export const createTableAdapter = (
         return clearContentsState.subscribe(callback);
       },
 
+      onWidthModeUpdate(callback) {
+        return widthModeState.subscribe(callback);
+      },
+
       insert(params) {
         insertEmitter.emit(params);
       },
@@ -321,6 +354,10 @@ export const createTableAdapter = (
 
       clear() {
         clearContentsEmitter.emit();
+      },
+
+      changeWidthMode(widthMode) {
+        changeWidthModeEmitter.emit(widthMode);
       },
     } satisfies TablePublicPortProps,
   );

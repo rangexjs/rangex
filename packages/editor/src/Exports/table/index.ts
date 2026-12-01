@@ -1,3 +1,4 @@
+export type { TableWidthMode } from "@rangex/core";
 export type {
   InsertParams,
   OnCanInsertUpdateCallbackFn,
@@ -9,6 +10,7 @@ export type {
   OnMergeSplitUpdateCallbackFn,
   OnSectionTypeUpdateCallbackFn,
   OnVerticalAlignmentUpdateCallbackFn,
+  OnWidthModeUpdateCallbackFn,
   TableCellResizingAction,
   TableCellResizingState,
   TableCellTypeAction,
