@@ -1,0 +1,5 @@
+[data-rx-editor-role="block-component"][data-rx-name="table"] {
+  /* Without it, the table's border isn't visible when it overflows */
+  padding-inline: 1px;
+  overflow-x: auto;
+}

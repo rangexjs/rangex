@@ -11,13 +11,15 @@ import { createTableStorage } from "#storage";
 import type { CreateTableParams, CreateTableResult } from "./CreateTable-types";
 
 /*
- * Builds a table block component with the given row/column counts, by the tableDefinition.
+ * Builds a table block component with the given row/column counts, by the tableDefinition. It starts in the "full"
+ * WidthMode, filling its container.
  */
 export const createTable = ({ rows, cols }: CreateTableParams): CreateTableResult => {
   const {
     minColWidth,
     minRowHeight,
     defaultRowHeight,
+    defaultColWidth,
     tableCellsEditable,
     cellNestedEditableProps,
   } = tableDefinition;
@@ -28,7 +30,9 @@ export const createTable = ({ rows, cols }: CreateTableParams): CreateTableResul
     minColWidth,
     minRowHeight,
     defaultRowHeight,
+    defaultColWidth,
     tableCellsEditable,
+    widthMode: "full",
     cellNestedEditableProps: { ...cellNestedEditableProps },
   });
 

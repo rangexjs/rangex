@@ -217,9 +217,10 @@ const resolveTableHeight = ({ tableDraft }: ResolveTableHeightParams) => {
 };
 
 /*
- * Validates the engine's Table: its settings must match the tableDefinition, and its size the given limits. The
- * cells' settings carry no attributes, so theirs are dropped, as are the attributes of the Table and every node in it
- * but the cells' NestedEditables. The grid itself is left to the engine's validation.
+ * Validates the engine's Table: its settings must match the tableDefinition, and its size the given limits. Its
+ * WidthMode changes as the Table is resized, so it's left to the engine's validation. The cells' settings carry no
+ * attributes, so theirs are dropped, as are the attributes of the Table and every node in it but the cells'
+ * NestedEditables. The grid itself is left to the engine's validation.
  */
 const validateTableNode = ({
   componentDraft,
@@ -237,6 +238,7 @@ const validateTableNode = ({
     minColWidth,
     minRowHeight,
     defaultRowHeight,
+    defaultColWidth,
     tableCellsEditable,
     cellNestedEditableProps,
     customStorage,
@@ -246,6 +248,7 @@ const validateTableNode = ({
     minColWidth,
     minRowHeight,
     defaultRowHeight,
+    defaultColWidth,
     tableCellsEditable,
     cellNestedEditableProps,
     customStorage,
