@@ -387,7 +387,7 @@ const resolveEdgeDrag = ({
  * Shows a handle below the hovered table and one right of it. Dragging the row handle adds rows past the table's bottom
  * and removes the empty last ones it covers; the column handle does the same with columns, switching a "full" table to
  * the "exact" WidthMode. A click adds one row or column. Snapshots are cancelled during a drag, and one is registered
- * when it ends. Returns a cleanup function.
+ * when it ends, refocusing the editor. Returns a cleanup function.
  */
 export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdgeHandlesParams) => {
   const { rowHandleEl, colHandleEl } = configPort;
@@ -565,6 +565,8 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
         const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
         snapshotTimeline.registerSnapshotBoundary();
+
+        editorAPI.focus();
       },
       { signal },
     );

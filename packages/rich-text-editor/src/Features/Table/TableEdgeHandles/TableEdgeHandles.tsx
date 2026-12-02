@@ -13,10 +13,7 @@ interface EdgeHandleProps {
 const EdgeHandle = (props: EdgeHandleProps) => (
   <FloatingPortal mount={props.mount} class={props.portalClass}>
     <div
-      class={[
-        "btn-neutral-solid flex items-center justify-center rounded-sm",
-        props.handleClass,
-      ]}
+      class={["btn-neutral-solid flex items-center justify-center rounded-sm", props.handleClass]}
       title={props.title}
     >
       <Icon name="Plus" class="size-2" />
