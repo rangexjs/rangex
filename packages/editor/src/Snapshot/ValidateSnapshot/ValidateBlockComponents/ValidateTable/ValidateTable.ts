@@ -363,7 +363,7 @@ const validateTable = ({
       content: { type: "custom" },
       editState: "inherit",
       shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: true,
+      shouldSelectOnNavigation: false,
       customStorage: tableStoragePattern,
     },
   });

@@ -42,7 +42,7 @@ export const createTable = ({ rows, cols }: CreateTableParams): CreateTableResul
       name: componentsName.table,
       content: { type: "custom" },
       customStorage: createTableStorage(),
-      shouldSelectOnNavigation: true,
+      shouldSelectOnNavigation: false,
       shouldSelectBeforeRemove: true,
       editState: "inherit",
       childNodes: [table],
