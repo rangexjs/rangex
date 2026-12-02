@@ -1,5 +1,8 @@
 [data-rx-editor-role="table-cell"] {
-  &:where([data-rx-interactive-multi-cell-selected="true"]) {
+  &:where(
+    [data-rx-interactive-multi-cell-selected="true"],
+    [data-rx-interactive-within-cell-selection="true"]
+  ) {
     position: relative;
 
     &::before {
@@ -8,7 +11,16 @@
       position: absolute;
       inset: 0;
     }
+  }
 
+  &:where([data-rx-interactive-within-cell-selection="true"]):not(
+      [data-rx-interactive-multi-cell-selected="true"]
+    )::before {
+    inset: -1px;
+    border: 1px solid light-dark(var(--color-sky-500), var(--color-sky-400));
+  }
+
+  &:where([data-rx-interactive-multi-cell-selected="true"]) {
     &:not(
         [data-rx-interactive-anchor-cell="true"],
         [data-rx-interactive-focus-cell="true"]
