@@ -20,12 +20,6 @@
     animation: 1.1s linear infinite caret-blinking;
   }
 
-  &[data-rx-interactive-editor-state="idle"] {
-    transition-property: top, left;
-    transition-duration: 100ms;
-    transition-timing-function: ease-out;
-  }
-
   &[data-rx-interactive-display-type="block"] {
     width: anchor-size(width);
     height: 1px;
