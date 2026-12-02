@@ -1,4 +1,4 @@
-import type { EditorAPI, Table, TableCell } from "@rangex/core";
+import type { EditorAPI, Table } from "@rangex/core";
 
 import type { TableConfigPort } from "#adapters/Table";
 
@@ -26,12 +26,6 @@ export interface GetVerticalAlignmentButtonsStateParams {
 }
 
 export interface GetVerticalAlignmentButtonsStateResult extends VerticalAlignmentState {}
-
-export interface IsTableCellEmptyParams {
-  tableCell: TableCell;
-}
-
-export type IsTableCellEmptyResult = boolean;
 
 export interface IsClearContentsDisabledParams {
   editorAPI: EditorAPI;

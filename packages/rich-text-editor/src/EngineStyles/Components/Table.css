@@ -6,6 +6,7 @@
     margin-block: 8px;
 
     & > [data-rx-name="table"] {
+      padding-block-end: var(--table-row-handle-space, 0px);
       scrollbar-width: thin;
       scrollbar-color: light-dark(var(--color-neutral-300), var(--color-neutral-700)) transparent;
 
@@ -14,7 +15,7 @@
       }
 
       @container style(not (--rx-table-scroll: none)) {
-        padding-block-end: 8px;
+        padding-block-end: calc(var(--table-row-handle-space, 0px) + 8px);
       }
     }
 

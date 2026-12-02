@@ -1,12 +1,12 @@
 import { nestedEditableRole, nestedEditableRoleSelector } from "@rangex/core";
 
 import { verticalAlignAttr } from "#constants";
-import { isScopedEditableEmpty } from "#engine-links";
 
 import {
   getActiveTableCells,
   getCommonTableCellFromSelection,
   getTableCapacity,
+  isTableCellEmpty,
 } from "../../_Utilities";
 import type {
   CellTypeState,
@@ -15,8 +15,6 @@ import type {
   GetVerticalAlignmentButtonsStateParams,
   IsClearContentsDisabledParams,
   IsClearContentsDisabledResult,
-  IsTableCellEmptyParams,
-  IsTableCellEmptyResult,
   UpdateTableContextMenuButtonsStateParams,
   VerticalAlignmentState,
 } from "./UpdateTableContextMenuButtonsState-types";
@@ -79,18 +77,6 @@ const getVerticalAlignmentButtonsState = ({
   }
 
   return verticalAlignmentState;
-};
-
-const isTableCellEmpty = ({ tableCell }: IsTableCellEmptyParams): IsTableCellEmptyResult => {
-  const nestedEditable = tableCell.$$querySelector(nestedEditableRoleSelector);
-
-  if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-    throw new Error("NestedEditable's type is invalid.");
-  }
-
-  const isEmpty = isScopedEditableEmpty({ scopedEditable: nestedEditable });
-
-  return isEmpty;
 };
 
 const isClearContentsDisabled = ({

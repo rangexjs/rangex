@@ -7,13 +7,15 @@ import type {
   OverlayRegistration,
 } from "./OverlayAppearanceHandler-types";
 
+const defaultHideDelayMs = 100;
+
 /**
  * Centralizes the hover-driven show/hide mechanics for block-attribute overlays. A component
  * registers its overlay element(s) plus `shouldShow`/`onShow`/`onClose` hooks — the handler
  * decides *when* to show/hide based on pointer/focus activity, the registrant decides *how*.
  *
  * Hiding is gated on `pointerOver`/`focusWithin` so focus or a lingering pointer keeps the
- * overlay open, with a short delay tolerating the move from block to overlay.
+ * overlay open, with a delay (`hideDelayMs`, per registration) tolerating the move from block to overlay.
  */
 export const createOverlayAppearanceHandler = ({
   editorAPI,
@@ -58,7 +60,7 @@ export const createOverlayAppearanceHandler = ({
       registration.currentBlock = null;
       registration.pointerOver = false;
       registration.focusWithin = false;
-    }, 100);
+    }, registration.hideDelayMs);
   };
 
   const cancelHide = (registration: OverlayRegistration) => {
@@ -132,7 +134,14 @@ export const createOverlayAppearanceHandler = ({
   });
 
   const overlayAppearanceHandler: OverlayAppearanceHandler = {
-    registerComponent({ popover, extraElements = [], shouldShow, onShow, onClose }) {
+    registerComponent({
+      popover,
+      extraElements = [],
+      shouldShow,
+      onShow,
+      onClose,
+      hideDelayMs = defaultHideDelayMs,
+    }) {
       const abortController = new AbortController();
       const { signal } = abortController;
 
@@ -141,6 +150,7 @@ export const createOverlayAppearanceHandler = ({
         shouldShow,
         onShow,
         onClose,
+        hideDelayMs,
         currentBlock: null,
         hideTimeoutId: NaN,
         abortController,

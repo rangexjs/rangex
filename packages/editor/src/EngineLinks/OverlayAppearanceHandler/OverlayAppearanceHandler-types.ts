@@ -35,6 +35,7 @@ export interface OverlayRegistration {
   shouldShow: OnOverlayShouldShowFn;
   onShow: OnOverlayShowFn;
   onClose: OnOverlayCloseFn;
+  hideDelayMs: number;
   currentBlock: CurrentBlock;
   hideTimeoutId: number;
   abortController: AbortController;
@@ -48,6 +49,7 @@ export interface RegisterOverlayParams {
   shouldShow: OnOverlayShouldShowFn;
   onShow: OnOverlayShowFn;
   onClose: OnOverlayCloseFn;
+  hideDelayMs?: number;
 }
 
 export interface RegisterOverlayResult {

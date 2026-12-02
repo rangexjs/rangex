@@ -45,7 +45,9 @@ export const createTableAdapter = (
   const tableLimits = adapterBus.getTableLimits();
 
   const contextMenuEl = document.createElement("div");
-  floatingContainer.append(contextMenuEl);
+  const rowHandleEl = document.createElement("div");
+  const colHandleEl = document.createElement("div");
+  floatingContainer.append(contextMenuEl, rowHandleEl, colHandleEl);
 
   const internals: TableInternals = {
     // Rest
@@ -174,6 +176,14 @@ export const createTableAdapter = (
         return contextMenuEl;
       },
 
+      get rowHandleEl() {
+        return rowHandleEl;
+      },
+
+      get colHandleEl() {
+        return colHandleEl;
+      },
+
       get limits() {
         return tableLimits;
       },
@@ -234,6 +244,14 @@ export const createTableAdapter = (
     {
       get contextMenuEl() {
         return contextMenuEl;
+      },
+
+      get rowHandleEl() {
+        return rowHandleEl;
+      },
+
+      get colHandleEl() {
+        return colHandleEl;
       },
 
       get limits() {

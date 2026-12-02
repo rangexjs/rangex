@@ -34,3 +34,8 @@
     }
   }
 }
+
+/* Adds space below the table for the row handle */
+[data-rx-editor-role="block-component"][data-rx-name="table"] {
+  --table-row-handle-space: 18px;
+}
