@@ -3,12 +3,26 @@ import { FloatingPortal } from "@rangex/solid";
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
 
-const handleClass = [
-  "flex size-full items-center justify-center rounded-sm",
-  "bg-neutral-100 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-600",
-  "dark:bg-neutral-800 dark:text-neutral-500 dark:hover:bg-neutral-700 dark:hover:text-neutral-300",
-  "transition-colors",
-];
+interface EdgeHandleProps {
+  mount: HTMLElement;
+  portalClass: string;
+  handleClass: string;
+  title: string;
+}
+
+const EdgeHandle = (props: EdgeHandleProps) => (
+  <FloatingPortal mount={props.mount} class={props.portalClass}>
+    <div
+      class={[
+        "btn-neutral-solid flex items-center justify-center rounded-sm",
+        props.handleClass,
+      ]}
+      title={props.title}
+    >
+      <Icon name="Plus" class="size-2" />
+    </div>
+  </FloatingPortal>
+);
 
 export const TableEdgeHandles = () => {
   const editor = useEditorContext();
@@ -20,20 +34,19 @@ export const TableEdgeHandles = () => {
 
   return (
     <>
-      <FloatingPortal mount={table.rowHandleEl} class="mt-1 cursor-ns-resize">
-        <div class={["h-3.5", handleClass]} title="Click to add a row, drag to add or remove rows">
-          <Icon name="Plus" class="size-3" />
-        </div>
-      </FloatingPortal>
+      <EdgeHandle
+        mount={table.rowHandleEl}
+        portalClass="mt-1 cursor-ns-resize"
+        handleClass="h-4"
+        title="Click to add a row, drag to add or remove rows"
+      />
 
-      <FloatingPortal mount={table.colHandleEl} class="ml-1 cursor-ew-resize">
-        <div
-          class={["w-3.5", handleClass]}
-          title="Click to add a column, drag to add or remove columns"
-        >
-          <Icon name="Plus" class="size-3" />
-        </div>
-      </FloatingPortal>
+      <EdgeHandle
+        mount={table.colHandleEl}
+        portalClass="ml-1 cursor-ew-resize"
+        handleClass="w-4 h-full"
+        title="Click to add a column, drag to add or remove columns"
+      />
     </>
   );
 };
