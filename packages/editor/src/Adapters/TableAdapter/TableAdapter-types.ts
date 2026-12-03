@@ -128,8 +128,8 @@ export interface UpdateStateParams extends TableState {}
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
   readonly contextMenuEl: HTMLDivElement;
-  readonly rowHandleEl: HTMLDivElement;
-  readonly colHandleEl: HTMLDivElement;
+  readonly rowEdgeHandleEl: HTMLDivElement;
+  readonly colEdgeHandleEl: HTMLDivElement;
   readonly quickActions: QuickActionsConfigPort;
 
   updateState(params: UpdateStateParams): void;
@@ -152,8 +152,8 @@ export interface TableConfigPort
 export interface TablePublicPortProps {
   readonly limits: TableLimits;
   readonly contextMenuEl: HTMLDivElement;
-  readonly rowHandleEl: HTMLDivElement;
-  readonly colHandleEl: HTMLDivElement;
+  readonly rowEdgeHandleEl: HTMLDivElement;
+  readonly colEdgeHandleEl: HTMLDivElement;
   readonly quickActions: QuickActionsPublicPort;
 
   readonly canInsert: boolean;

@@ -390,11 +390,11 @@ const resolveEdgeDrag = ({
  * when it ends, refocusing the editor. Returns a cleanup function.
  */
 export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdgeHandlesParams) => {
-  const { rowHandleEl, colHandleEl } = configPort;
+  const { rowEdgeHandleEl, colEdgeHandleEl } = configPort;
 
   const handleEls: Record<TableEdgeAxis, HTMLDivElement> = {
-    row: rowHandleEl,
-    col: colHandleEl,
+    row: rowEdgeHandleEl,
+    col: colEdgeHandleEl,
   };
 
   let dragState: TableEdgeDragState | null = null;
@@ -402,12 +402,12 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
   const overlayAppearanceHandler = createOverlayAppearanceHandler({ editorAPI });
 
   const rowAnchorController = createAnchoredOverlayController({
-    element: rowHandleEl,
+    element: rowEdgeHandleEl,
     options: { lightDismiss: false, closeOnEscape: false },
   });
 
   const colAnchorController = createAnchoredOverlayController({
-    element: colHandleEl,
+    element: colEdgeHandleEl,
     options: { lightDismiss: false, closeOnEscape: false },
   });
 
@@ -444,8 +444,8 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
 
   const { getCurrentBlock, cleanup: registrationCleanup } =
     overlayAppearanceHandler.registerComponent({
-      popover: rowHandleEl,
-      extraElements: [colHandleEl],
+      popover: rowEdgeHandleEl,
+      extraElements: [colEdgeHandleEl],
       hideDelayMs: handleHideDelayMs,
       shouldShow({ blockComponent }) {
         const isTable = blockComponent.$$name === componentsName.table;

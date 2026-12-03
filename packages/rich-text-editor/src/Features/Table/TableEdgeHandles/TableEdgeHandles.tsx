@@ -32,14 +32,14 @@ export const TableEdgeHandles = () => {
   return (
     <>
       <EdgeHandle
-        mount={table.rowHandleEl}
+        mount={table.rowEdgeHandleEl}
         portalClass="mt-1 cursor-ns-resize"
         handleClass="h-4"
         title="Click to add a row, drag to add or remove rows"
       />
 
       <EdgeHandle
-        mount={table.colHandleEl}
+        mount={table.colEdgeHandleEl}
         portalClass="ml-1 cursor-ew-resize"
         handleClass="w-4 h-full"
         title="Click to add a column, drag to add or remove columns"

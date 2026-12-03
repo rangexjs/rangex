@@ -45,9 +45,9 @@ export const createTableAdapter = (
   const tableLimits = adapterBus.getTableLimits();
 
   const contextMenuEl = document.createElement("div");
-  const rowHandleEl = document.createElement("div");
-  const colHandleEl = document.createElement("div");
-  floatingContainer.append(contextMenuEl, rowHandleEl, colHandleEl);
+  const rowEdgeHandleEl = document.createElement("div");
+  const colEdgeHandleEl = document.createElement("div");
+  floatingContainer.append(contextMenuEl, rowEdgeHandleEl, colEdgeHandleEl);
 
   const internals: TableInternals = {
     // Rest
@@ -176,12 +176,12 @@ export const createTableAdapter = (
         return contextMenuEl;
       },
 
-      get rowHandleEl() {
-        return rowHandleEl;
+      get rowEdgeHandleEl() {
+        return rowEdgeHandleEl;
       },
 
-      get colHandleEl() {
-        return colHandleEl;
+      get colEdgeHandleEl() {
+        return colEdgeHandleEl;
       },
 
       get limits() {
@@ -246,12 +246,12 @@ export const createTableAdapter = (
         return contextMenuEl;
       },
 
-      get rowHandleEl() {
-        return rowHandleEl;
+      get rowEdgeHandleEl() {
+        return rowEdgeHandleEl;
       },
 
-      get colHandleEl() {
-        return colHandleEl;
+      get colEdgeHandleEl() {
+        return colEdgeHandleEl;
       },
 
       get limits() {
