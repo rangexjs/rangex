@@ -40,15 +40,15 @@
 
   &[data-rx-interactive-anchor-cell="true"]::before {
     background-color: light-dark(
-      color(from var(--color-primary-500) srgb r g b / 0.12),
-      color(from var(--color-primary-600) srgb r g b / 0.08)
+      color(from var(--color-primary-500) srgb r g b / 0.04),
+      color(from var(--color-primary-600) srgb r g b / 0.04)
     );
   }
 
   &[data-rx-interactive-focus-cell="true"]::before {
     background-color: light-dark(
-      color(from var(--color-primary-500) srgb r g b / 0.2),
-      color(from var(--color-primary-600) srgb r g b / 0.15)
+      color(from var(--color-primary-500) srgb r g b / 0.1),
+      color(from var(--color-primary-600) srgb r g b / 0.1)
     );
   }
 }
@@ -66,13 +66,13 @@
     inset-inline: anchor(--rx-cell-selection-start start) anchor(--rx-cell-selection-end end);
     border: 1px solid light-dark(var(--color-primary-500), var(--color-primary-600));
     background-color: light-dark(
-      color(from var(--color-primary-500) srgb r g b / 0.1),
-      color(from var(--color-primary-600) srgb r g b / 0.1)
+      color(from var(--color-primary-500) srgb r g b / 0.03),
+      color(from var(--color-primary-600) srgb r g b / 0.03)
     );
   }
 }
 
 /* Adds space below the table for the row handle */
 [data-rx-editor-role="block-component"][data-rx-name="table"] {
-  --table-row-handle-space: 18px;
+  --table-row-handle-space: 22px;
 }
