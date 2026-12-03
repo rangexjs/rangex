@@ -1,5 +1,6 @@
 import {
   type BlockComponent,
+  blockComponentRole,
   nestedEditableRole,
   nestedEditableRoleSelector,
   snapshotBeforeAddEventType,
@@ -8,7 +9,7 @@ import {
 } from "@rangex/core";
 
 import { componentsName } from "#constants";
-import { createAnchoredOverlayController, createOverlayAppearanceHandler } from "#engine-links";
+import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 import { assertNever } from "#utilities";
 
 import { getTableParts } from "../../_Utilities";
@@ -399,8 +400,6 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
 
   let dragState: TableEdgeDragState | null = null;
 
-  const overlayAppearanceHandler = createOverlayAppearanceHandler({ editorAPI });
-
   const rowAnchorController = createAnchoredOverlayController({
     element: rowEdgeHandleEl,
     options: { lightDismiss: false, closeOnEscape: false },
@@ -442,23 +441,20 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
     colAnchorController.hide({});
   };
 
-  const { getCurrentBlock, cleanup: registrationCleanup } =
-    overlayAppearanceHandler.registerComponent({
-      popover: rowEdgeHandleEl,
-      extraElements: [colEdgeHandleEl],
-      hideDelayMs: handleHideDelayMs,
-      shouldShow({ blockComponent }) {
-        const isTable = blockComponent.$$name === componentsName.table;
-
-        return isTable && editorAPI.getIsTextAreaEditable();
-      },
-      onShow({ blockComponent }) {
-        showHandles(blockComponent);
-      },
-      onClose() {
-        hideHandles();
-      },
-    });
+  const { getCurrentElement, cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
+    editorAPI,
+    when: (element): element is BlockComponent =>
+      element.$$editorRole === blockComponentRole && element.$$name === componentsName.table,
+    overlay: rowEdgeHandleEl,
+    extraElements: [colEdgeHandleEl],
+    hideDelayMs: handleHideDelayMs,
+    onShow({ element }) {
+      showHandles(element);
+    },
+    onClose() {
+      hideHandles();
+    },
+  });
 
   const unsubscribeSnapshotBeforeAdd = editorAPI.subscribeEditorEvent({
     type: snapshotBeforeAddEventType,
@@ -484,7 +480,7 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
     handleEl.addEventListener(
       "pointerdown",
       (event) => {
-        const blockComponent = getCurrentBlock();
+        const blockComponent = getCurrentElement();
 
         if (event.button !== 0 || !blockComponent || !editorAPI.getIsTextAreaEditable()) {
           return;
@@ -575,8 +571,7 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
   return () => {
     abortController.abort();
     unsubscribeSnapshotBeforeAdd();
-    registrationCleanup();
-    overlayAppearanceHandler.cleanup();
+    hoverOverlayTriggerCleanup();
     rowAnchorController.cleanup();
     colAnchorController.cleanup();
   };
