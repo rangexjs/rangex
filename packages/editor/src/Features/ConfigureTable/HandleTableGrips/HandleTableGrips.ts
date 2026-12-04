@@ -223,8 +223,7 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
   const { getCurrentElement, cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
     editorAPI,
     when: (element): element is TableCell => element.$$editorRole === tableCellRole,
-    overlay: rowGripEl,
-    extraElements: [colGripEl],
+    overlays: [rowGripEl, colGripEl],
     hideDelayMs: gripHideDelayMs,
     onShow({ element }) {
       hideGrips();

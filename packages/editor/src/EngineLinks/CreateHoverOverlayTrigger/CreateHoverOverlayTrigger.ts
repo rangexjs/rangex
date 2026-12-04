@@ -8,17 +8,16 @@ import type {
 const defaultHideDelayMs = 100;
 
 /**
- * Shows an overlay for the hovered element that `when` accepts, and hides it `hideDelayMs` after the pointer and focus
- * have left both the element and the overlay, and no drag started from the overlay is running. Moving into a nested
- * accepted element switches the overlay to it, and moving back out switches it to the closest accepted ancestor under
- * the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Returns the current element's
- * getter and a cleanup function.
+ * Shows the overlays for the hovered element that `when` accepts, and hides them `hideDelayMs` after the pointer and
+ * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
+ * nested accepted element switches the overlays to it, and moving back out switches them to the closest accepted
+ * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Returns the
+ * current element's getter and a cleanup function.
  */
 export const createHoverOverlayTrigger = <T extends EditorElement>({
   editorAPI,
   when,
-  overlay,
-  extraElements = [],
+  overlays,
   hideDelayMs = defaultHideDelayMs,
   onShow,
   onClose,
@@ -28,8 +27,6 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   let pointerOver = false;
   let focusWithin = false;
   let dragging = false;
-
-  const trackedElements = [overlay, ...extraElements];
 
   const getTargetElement = (event: Event) => {
     const { currentTarget } = event;
@@ -143,8 +140,8 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   const abortController = new AbortController();
   const { signal } = abortController;
 
-  for (const trackedElement of trackedElements) {
-    trackedElement.addEventListener(
+  for (const overlay of overlays) {
+    overlay.addEventListener(
       "pointerenter",
       () => {
         pointerOver = true;
@@ -153,7 +150,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       { signal },
     );
 
-    trackedElement.addEventListener(
+    overlay.addEventListener(
       "pointerleave",
       () => {
         pointerOver = false;
@@ -162,7 +159,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       { signal },
     );
 
-    trackedElement.addEventListener(
+    overlay.addEventListener(
       "dragstart",
       () => {
         dragging = true;
@@ -171,7 +168,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       { signal },
     );
 
-    trackedElement.addEventListener(
+    overlay.addEventListener(
       "dragend",
       () => {
         dragging = false;
@@ -180,7 +177,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       { signal },
     );
 
-    trackedElement.addEventListener(
+    overlay.addEventListener(
       "focusin",
       () => {
         focusWithin = true;
@@ -189,14 +186,14 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       { signal },
     );
 
-    trackedElement.addEventListener(
+    overlay.addEventListener(
       "focusout",
       (event) => {
         const { relatedTarget } = event;
 
         if (
           relatedTarget instanceof Node &&
-          trackedElements.some((element) => element.contains(relatedTarget))
+          overlays.some((element) => element.contains(relatedTarget))
         ) {
           return;
         }

@@ -29,8 +29,7 @@ export type OnOverlayCloseFn<T extends EditorElement> = (
 export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
   when: OverlayElementPredicateFn<T>;
-  overlay: HTMLElement;
-  extraElements?: HTMLElement[];
+  overlays: HTMLElement[];
   hideDelayMs?: number;
   onShow: OnOverlayShowFn<T>;
   onClose: OnOverlayCloseFn<T>;

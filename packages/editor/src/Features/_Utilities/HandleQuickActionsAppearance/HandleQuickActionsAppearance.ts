@@ -34,7 +34,7 @@ export const handleQuickActionsAppearance = ({
     editorAPI,
     when: (element): element is BlockComponent =>
       element.$$editorRole === blockComponentRole && element.$$name === componentName,
-    overlay: anchorController.element,
+    overlays: [anchorController.element],
     onShow({ element }) {
       anchorController.hide({});
 

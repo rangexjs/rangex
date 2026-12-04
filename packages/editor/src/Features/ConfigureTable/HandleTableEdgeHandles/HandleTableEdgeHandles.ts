@@ -445,8 +445,7 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
     editorAPI,
     when: (element): element is BlockComponent =>
       element.$$editorRole === blockComponentRole && element.$$name === componentsName.table,
-    overlay: rowEdgeHandleEl,
-    extraElements: [colEdgeHandleEl],
+    overlays: [rowEdgeHandleEl, colEdgeHandleEl],
     hideDelayMs: handleHideDelayMs,
     onShow({ element }) {
       showHandles(element);
