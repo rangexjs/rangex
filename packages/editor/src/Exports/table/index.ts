@@ -1,11 +1,13 @@
 export type { TableWidthMode } from "@rangex/core";
 export type {
+  GripDragStartParams,
   InsertParams,
   OnCanInsertUpdateCallbackFn,
   OnCellResizingUpdateCallbackFn,
   OnCellTypeUpdateCallbackFn,
   OnClearContentsUpdateCallbackFn,
   OnContextMenuToggleCallbackFn,
+  OnGripsToggleCallbackFn,
   OnInsertDeleteUpdateCallbackFn,
   OnMergeSplitUpdateCallbackFn,
   OnSectionTypeUpdateCallbackFn,
@@ -16,6 +18,7 @@ export type {
   TableCellTypeAction,
   TableCellTypeState,
   TableClearContentsState,
+  TableGripAxis,
   TableInsertDeleteAction,
   TableInsertDeleteState,
   TableMergeSplitAction,

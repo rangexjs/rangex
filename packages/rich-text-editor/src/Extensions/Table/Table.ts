@@ -5,6 +5,7 @@ import type { TableContextMenuUIOptions } from "#context";
 import {
   TableContextMenu,
   TableEdgeHandles,
+  TableGrips,
   TableQuickActions,
   TableToolbarButton,
 } from "#features";
@@ -38,7 +39,7 @@ export const Table = (settings: TableExtensionSettings): Extension => {
       toolbarButtons: {
         [toolbarButtonsName.table]: TableToolbarButton,
       },
-      floatingComponents: [TableContextMenu, TableQuickActions, TableEdgeHandles],
+      floatingComponents: [TableContextMenu, TableQuickActions, TableEdgeHandles, TableGrips],
       statusBarComponents: [],
     },
     uiOptions: {

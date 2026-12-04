@@ -12,6 +12,7 @@ import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMe
 import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
 import { handleTableContextMenuVisibility } from "./HandleTableContextMenuVisibility";
 import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
+import { handleTableGrips } from "./HandleTableGrips";
 import { handleTableInsertion } from "./HandleTableInsertion";
 import { handleTablePlacementState } from "./HandleTablePlacementState";
 import { handleTableWidthMode } from "./HandleTableWidthMode";
@@ -96,6 +97,11 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     editorAPI,
   });
 
+  const gripsCleanup = handleTableGrips({
+    configPort,
+    editorAPI,
+  });
+
   return () => {
     selectionComponentCleanup();
     placementStateCleanup();
@@ -107,6 +113,7 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     quickActionsCleanup();
     widthModeCleanup();
     edgeHandlesCleanup();
+    gripsCleanup();
     anchorController.cleanup();
   };
 };

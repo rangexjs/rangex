@@ -94,6 +94,7 @@ export interface TableState {
   clearContents?: TableClearContentsState;
   widthMode?: TableWidthMode;
   contextMenuOpen?: boolean;
+  gripsOpen?: boolean;
 }
 
 export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
@@ -106,6 +107,7 @@ export type OnCellResizingUpdateCallbackFn = (value: TableCellResizingState) => 
 export type OnClearContentsUpdateCallbackFn = (value: TableClearContentsState) => void;
 export type OnWidthModeUpdateCallbackFn = (value: TableWidthMode) => void;
 export type OnContextMenuToggleCallbackFn = () => void;
+export type OnGripsToggleCallbackFn = () => void;
 
 export interface InsertParams {
   row: number;
@@ -113,6 +115,15 @@ export interface InsertParams {
 }
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
+
+export type TableGripAxis = "row" | "col";
+
+export interface GripDragStartParams {
+  axis: TableGripAxis;
+  dragEvent: DragEvent;
+}
+
+export type OnGripDragStartCallbackFn = (params: GripDragStartParams) => void;
 
 export type OnChangeSectionTypeCallbackFn = (action: TableSectionTypeAction) => void;
 export type OnChangeMergeSplitCallbackFn = (action: TableMergeSplitAction) => void;
@@ -130,10 +141,13 @@ export interface TableConfigPortProps {
   readonly contextMenuEl: HTMLDivElement;
   readonly rowEdgeHandleEl: HTMLDivElement;
   readonly colEdgeHandleEl: HTMLDivElement;
+  readonly rowGripEl: HTMLDivElement;
+  readonly colGripEl: HTMLDivElement;
   readonly quickActions: QuickActionsConfigPort;
 
   updateState(params: UpdateStateParams): void;
   setContextMenu(params: { open: boolean }): void;
+  setGrips(params: { open: boolean }): void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onChangeSectionType(callback: OnChangeSectionTypeCallbackFn): () => void;
@@ -144,6 +158,7 @@ export interface TableConfigPortProps {
   onChangeCellResizing(callback: OnChangeCellResizingCallbackFn): () => void;
   onClear(callback: OnClearContentsCallbackFn): () => void;
   onChangeWidthMode(callback: OnChangeWidthModeCallbackFn): () => void;
+  onGripDragStart(callback: OnGripDragStartCallbackFn): () => void;
 }
 
 export interface TableConfigPort
@@ -154,10 +169,13 @@ export interface TablePublicPortProps {
   readonly contextMenuEl: HTMLDivElement;
   readonly rowEdgeHandleEl: HTMLDivElement;
   readonly colEdgeHandleEl: HTMLDivElement;
+  readonly rowGripEl: HTMLDivElement;
+  readonly colGripEl: HTMLDivElement;
   readonly quickActions: QuickActionsPublicPort;
 
   readonly canInsert: boolean;
   readonly contextMenuOpen: boolean;
+  readonly gripsOpen: boolean;
   readonly sectionType: TableSectionTypeState;
   readonly mergeSplit: TableMergeSplitState;
   readonly insertDelete: TableInsertDeleteState;
@@ -177,6 +195,7 @@ export interface TablePublicPortProps {
   onClearContentsUpdate(callback: OnClearContentsUpdateCallbackFn): () => void;
   onWidthModeUpdate(callback: OnWidthModeUpdateCallbackFn): () => void;
   onContextMenuToggle(callback: OnContextMenuToggleCallbackFn): () => void;
+  onGripsToggle(callback: OnGripsToggleCallbackFn): () => void;
 
   insert(params: InsertParams): void;
   changeSectionType(action: TableSectionTypeAction): void;
@@ -187,6 +206,7 @@ export interface TablePublicPortProps {
   changeCellResizing(action: TableCellResizingAction): void;
   clear(): void;
   changeWidthMode(widthMode: TableWidthMode): void;
+  gripDragStart(params: GripDragStartParams): void;
 }
 
 export interface TablePublicPort
@@ -194,6 +214,7 @@ export interface TablePublicPort
 
 export interface TableInternals {
   contextMenuOpen: boolean;
+  gripsOpen: boolean;
 }
 
 export interface TableAdapter {

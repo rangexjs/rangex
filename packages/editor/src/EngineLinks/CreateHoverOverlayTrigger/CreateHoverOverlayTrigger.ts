@@ -9,9 +9,10 @@ const defaultHideDelayMs = 100;
 
 /**
  * Shows an overlay for the hovered element that `when` accepts, and hides it `hideDelayMs` after the pointer and focus
- * have left both the element and the overlay. Moving into a nested accepted element switches the overlay to it, and
- * moving back out switches it to the closest accepted ancestor under the pointer. The handler decides when to show and
- * hide, `onShow`/`onClose` decide how. Returns the current element's getter and a cleanup function.
+ * have left both the element and the overlay, and no drag started from the overlay is running. Moving into a nested
+ * accepted element switches the overlay to it, and moving back out switches it to the closest accepted ancestor under
+ * the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Returns the current element's
+ * getter and a cleanup function.
  */
 export const createHoverOverlayTrigger = <T extends EditorElement>({
   editorAPI,
@@ -26,6 +27,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   let hideTimeoutId = NaN;
   let pointerOver = false;
   let focusWithin = false;
+  let dragging = false;
 
   const trackedElements = [overlay, ...extraElements];
 
@@ -66,7 +68,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   };
 
   const scheduleHide = () => {
-    if (pointerOver || focusWithin) {
+    if (pointerOver || focusWithin || dragging) {
       return;
     }
 
@@ -82,6 +84,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       currentElement = null;
       pointerOver = false;
       focusWithin = false;
+      dragging = false;
     }, hideDelayMs);
   };
 
@@ -154,6 +157,24 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       "pointerleave",
       () => {
         pointerOver = false;
+        scheduleHide();
+      },
+      { signal },
+    );
+
+    trackedElement.addEventListener(
+      "dragstart",
+      () => {
+        dragging = true;
+        cancelHide();
+      },
+      { signal },
+    );
+
+    trackedElement.addEventListener(
+      "dragend",
+      () => {
+        dragging = false;
         scheduleHide();
       },
       { signal },

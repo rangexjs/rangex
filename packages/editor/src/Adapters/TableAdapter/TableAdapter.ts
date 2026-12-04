@@ -19,6 +19,8 @@ import type {
   OnChangeWidthModeCallbackFn,
   OnClearContentsCallbackFn,
   OnContextMenuToggleCallbackFn,
+  OnGripDragStartCallbackFn,
+  OnGripsToggleCallbackFn,
   OnInsertCallbackFn,
   TableCellResizingState,
   TableCellTypeState,
@@ -47,11 +49,14 @@ export const createTableAdapter = (
   const contextMenuEl = document.createElement("div");
   const rowEdgeHandleEl = document.createElement("div");
   const colEdgeHandleEl = document.createElement("div");
-  floatingContainer.append(contextMenuEl, rowEdgeHandleEl, colEdgeHandleEl);
+  const rowGripEl = document.createElement("div");
+  const colGripEl = document.createElement("div");
+  floatingContainer.append(contextMenuEl, rowEdgeHandleEl, colEdgeHandleEl, rowGripEl, colGripEl);
 
   const internals: TableInternals = {
     // Rest
     contextMenuOpen: false,
+    gripsOpen: false,
   };
 
   // States
@@ -107,7 +112,9 @@ export const createTableAdapter = (
   const changeCellResizingEmitter = createEmitter<OnChangeCellResizingCallbackFn>();
   const clearContentsEmitter = createEmitter<OnClearContentsCallbackFn>();
   const contextMenuToggleEmitter = createEmitter<OnContextMenuToggleCallbackFn>();
+  const gripsToggleEmitter = createEmitter<OnGripsToggleCallbackFn>();
   const changeWidthModeEmitter = createEmitter<OnChangeWidthModeCallbackFn>();
+  const gripDragStartEmitter = createEmitter<OnGripDragStartCallbackFn>();
 
   const unwrapPort = createUnwrapPort();
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
@@ -116,6 +123,7 @@ export const createTableAdapter = (
   const updateState = ({
     canInsert,
     contextMenuOpen,
+    gripsOpen,
     sectionType,
     mergeSplit,
     insertDelete,
@@ -166,6 +174,12 @@ export const createTableAdapter = (
 
       contextMenuToggleEmitter.emit();
     }
+
+    if (gripsOpen !== undefined) {
+      internals.gripsOpen = gripsOpen;
+
+      gripsToggleEmitter.emit();
+    }
   };
 
   const configPort: TableConfigPort = extendObjectProperties(
@@ -184,6 +198,14 @@ export const createTableAdapter = (
         return colEdgeHandleEl;
       },
 
+      get rowGripEl() {
+        return rowGripEl;
+      },
+
+      get colGripEl() {
+        return colGripEl;
+      },
+
       get limits() {
         return tableLimits;
       },
@@ -198,6 +220,10 @@ export const createTableAdapter = (
 
       setContextMenu({ open }) {
         updateState({ contextMenuOpen: open });
+      },
+
+      setGrips({ open }) {
+        updateState({ gripsOpen: open });
       },
 
       onInsert(callback) {
@@ -235,6 +261,10 @@ export const createTableAdapter = (
       onChangeWidthMode(callback) {
         return changeWidthModeEmitter.subscribe(callback);
       },
+
+      onGripDragStart(callback) {
+        return gripDragStartEmitter.subscribe(callback);
+      },
     } satisfies TableConfigPortProps,
   );
 
@@ -254,6 +284,14 @@ export const createTableAdapter = (
         return colEdgeHandleEl;
       },
 
+      get rowGripEl() {
+        return rowGripEl;
+      },
+
+      get colGripEl() {
+        return colGripEl;
+      },
+
       get limits() {
         return tableLimits;
       },
@@ -268,6 +306,10 @@ export const createTableAdapter = (
 
       get contextMenuOpen() {
         return internals.contextMenuOpen;
+      },
+
+      get gripsOpen() {
+        return internals.gripsOpen;
       },
 
       get sectionType() {
@@ -308,6 +350,10 @@ export const createTableAdapter = (
 
       onContextMenuToggle(callback) {
         return contextMenuToggleEmitter.subscribe(callback);
+      },
+
+      onGripsToggle(callback) {
+        return gripsToggleEmitter.subscribe(callback);
       },
 
       onSectionTypeUpdate(callback) {
@@ -376,6 +422,10 @@ export const createTableAdapter = (
 
       changeWidthMode(widthMode) {
         changeWidthModeEmitter.emit(widthMode);
+      },
+
+      gripDragStart(params) {
+        gripDragStartEmitter.emit(params);
       },
     } satisfies TablePublicPortProps,
   );
