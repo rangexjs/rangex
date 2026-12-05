@@ -11,22 +11,25 @@ const defaultHideDelayMs = 100;
  * Shows the overlays for the hovered element that `when` accepts, and hides them `hideDelayMs` after the pointer and
  * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
  * nested accepted element switches the overlays to it, and moving back out switches them to the closest accepted
- * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Returns the
- * current element's getter and a cleanup function.
+ * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Overlays can be
+ * added and removed at any time; removing one drops the hover, focus or drag it was holding. Returns the current
+ * element's getter, `addOverlays`/`removeOverlays` and a cleanup function.
  */
 export const createHoverOverlayTrigger = <T extends EditorElement>({
   editorAPI,
   when,
-  overlays,
+  overlays = [],
   hideDelayMs = defaultHideDelayMs,
   onShow,
   onClose,
 }: CreateHoverOverlayTriggerParams<T>): CreateHoverOverlayTriggerResult<T> => {
   let currentElement: T | null = null;
   let hideTimeoutId = NaN;
-  let pointerOver = false;
-  let focusWithin = false;
-  let dragging = false;
+  let pointerOverElement = false;
+
+  const hoveredOverlays = new Set<HTMLElement>();
+  const focusedOverlays = new Set<HTMLElement>();
+  const draggedOverlays = new Set<HTMLElement>();
 
   const getTargetElement = (event: Event) => {
     const { currentTarget } = event;
@@ -65,7 +68,12 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   };
 
   const scheduleHide = () => {
-    if (pointerOver || focusWithin || dragging) {
+    if (
+      pointerOverElement ||
+      hoveredOverlays.size > 0 ||
+      focusedOverlays.size > 0 ||
+      draggedOverlays.size > 0
+    ) {
       return;
     }
 
@@ -79,14 +87,11 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
       onClose({ element: currentElement });
 
       currentElement = null;
-      pointerOver = false;
-      focusWithin = false;
-      dragging = false;
     }, hideDelayMs);
   };
 
   const show = (element: T) => {
-    pointerOver = true;
+    pointerOverElement = true;
     cancelHide();
 
     if (currentElement === element) {
@@ -131,20 +136,28 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
           return;
         }
 
-        pointerOver = false;
+        pointerOverElement = false;
         scheduleHide();
       },
     },
   });
 
-  const abortController = new AbortController();
-  const { signal } = abortController;
+  const overlayAbortControllers = new Map<HTMLElement, AbortController>();
 
-  for (const overlay of overlays) {
+  const addOverlay = (overlay: HTMLElement) => {
+    if (overlayAbortControllers.has(overlay)) {
+      return;
+    }
+
+    const overlayAbortController = new AbortController();
+    const { signal } = overlayAbortController;
+
+    overlayAbortControllers.set(overlay, overlayAbortController);
+
     overlay.addEventListener(
       "pointerenter",
       () => {
-        pointerOver = true;
+        hoveredOverlays.add(overlay);
         cancelHide();
       },
       { signal },
@@ -153,7 +166,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     overlay.addEventListener(
       "pointerleave",
       () => {
-        pointerOver = false;
+        hoveredOverlays.delete(overlay);
         scheduleHide();
       },
       { signal },
@@ -162,7 +175,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     overlay.addEventListener(
       "dragstart",
       () => {
-        dragging = true;
+        draggedOverlays.add(overlay);
         cancelHide();
       },
       { signal },
@@ -171,7 +184,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     overlay.addEventListener(
       "dragend",
       () => {
-        dragging = false;
+        draggedOverlays.delete(overlay);
         scheduleHide();
       },
       { signal },
@@ -180,7 +193,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     overlay.addEventListener(
       "focusin",
       () => {
-        focusWithin = true;
+        focusedOverlays.add(overlay);
         cancelHide();
       },
       { signal },
@@ -188,29 +201,58 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
 
     overlay.addEventListener(
       "focusout",
-      (event) => {
-        const { relatedTarget } = event;
-
-        if (
-          relatedTarget instanceof Node &&
-          overlays.some((element) => element.contains(relatedTarget))
-        ) {
-          return;
-        }
-
-        focusWithin = false;
+      () => {
+        focusedOverlays.delete(overlay);
         scheduleHide();
       },
       { signal },
     );
-  }
+  };
+
+  const removeOverlay = (overlay: HTMLElement) => {
+    const overlayAbortController = overlayAbortControllers.get(overlay);
+
+    if (!overlayAbortController) {
+      return;
+    }
+
+    overlayAbortController.abort();
+    overlayAbortControllers.delete(overlay);
+
+    hoveredOverlays.delete(overlay);
+    focusedOverlays.delete(overlay);
+    draggedOverlays.delete(overlay);
+  };
+
+  const addOverlays = (...elements: HTMLElement[]) => {
+    for (const element of elements) {
+      addOverlay(element);
+    }
+  };
+
+  const removeOverlays = (...elements: HTMLElement[]) => {
+    for (const element of elements) {
+      removeOverlay(element);
+    }
+
+    scheduleHide();
+  };
+
+  addOverlays(...overlays);
 
   return {
     getCurrentElement: () => currentElement,
+    addOverlays,
+    removeOverlays,
     cleanup: () => {
       unsubscribePointerEnter();
       unsubscribePointerLeave();
-      abortController.abort();
+
+      for (const overlayAbortController of overlayAbortControllers.values()) {
+        overlayAbortController.abort();
+      }
+
+      overlayAbortControllers.clear();
       cancelHide();
     },
   };

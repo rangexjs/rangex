@@ -29,7 +29,7 @@ export type OnOverlayCloseFn<T extends EditorElement> = (
 export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
   when: OverlayElementPredicateFn<T>;
-  overlays: HTMLElement[];
+  overlays?: HTMLElement[];
   hideDelayMs?: number;
   onShow: OnOverlayShowFn<T>;
   onClose: OnOverlayCloseFn<T>;
@@ -37,5 +37,7 @@ export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
 
 export interface CreateHoverOverlayTriggerResult<T extends EditorElement> {
   getCurrentElement: () => T | null;
+  addOverlays: (...elements: HTMLElement[]) => void;
+  removeOverlays: (...elements: HTMLElement[]) => void;
   cleanup: () => void;
 }
