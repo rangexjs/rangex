@@ -2,7 +2,13 @@ import { Table as TableFactory } from "@rangex/editor/table";
 
 import { toolbarButtonsName } from "#constants";
 import type { TableContextMenuUIOptions } from "#context";
-import { TableContextMenu, TableToolbarButton } from "#features";
+import {
+  TableContextMenu,
+  TableEdgeHandles,
+  TableGrips,
+  TableQuickActions,
+  TableToolbarButton,
+} from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { TableExtensionSettings } from "./Table-types";
@@ -33,7 +39,7 @@ export const Table = (settings: TableExtensionSettings): Extension => {
       toolbarButtons: {
         [toolbarButtonsName.table]: TableToolbarButton,
       },
-      floatingComponents: [TableContextMenu],
+      floatingComponents: [TableContextMenu, TableQuickActions, TableEdgeHandles, TableGrips],
       statusBarComponents: [],
     },
     uiOptions: {

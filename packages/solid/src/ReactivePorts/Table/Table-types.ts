@@ -6,6 +6,7 @@ import type {
   TableMergeSplitState,
   TableSectionTypeState,
   TableVerticalAlignmentState,
+  TableWidthMode,
 } from "@rangex/editor/table";
 import type { Accessor } from "solid-js";
 
@@ -18,6 +19,7 @@ export interface ReactiveTablePort {
   verticalAlignment: Accessor<TableVerticalAlignmentState>;
   cellResizing: Accessor<TableCellResizingState>;
   clearContents: Accessor<TableClearContentsState>;
+  widthMode: Accessor<TableWidthMode>;
   currentComponent: Accessor<HTMLElement | null>;
   isSelectionActive: Accessor<boolean>;
 }

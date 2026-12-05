@@ -1,4 +1,4 @@
-import type { BlockComponent } from "@rangex/core";
+import type { BlockComponent, TableWidthMode } from "@rangex/core";
 
 import type { TableLimits } from "#constants";
 
@@ -6,6 +6,8 @@ import type {
   CreateAdapterParams,
   CurrentComponentConfigPort,
   CurrentComponentPublicPort,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -90,7 +92,9 @@ export interface TableState {
   verticalAlignment?: TableVerticalAlignmentState;
   cellResizing?: TableCellResizingState;
   clearContents?: TableClearContentsState;
+  widthMode?: TableWidthMode;
   contextMenuOpen?: boolean;
+  gripsOpen?: boolean;
 }
 
 export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
@@ -101,7 +105,9 @@ export type OnCellTypeUpdateCallbackFn = (value: TableCellTypeState) => void;
 export type OnVerticalAlignmentUpdateCallbackFn = (value: TableVerticalAlignmentState) => void;
 export type OnCellResizingUpdateCallbackFn = (value: TableCellResizingState) => void;
 export type OnClearContentsUpdateCallbackFn = (value: TableClearContentsState) => void;
+export type OnWidthModeUpdateCallbackFn = (value: TableWidthMode) => void;
 export type OnContextMenuToggleCallbackFn = () => void;
+export type OnGripsToggleCallbackFn = () => void;
 
 export interface InsertParams {
   row: number;
@@ -110,6 +116,15 @@ export interface InsertParams {
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 
+export type TableGripAxis = "row" | "col";
+
+export interface GripDragStartParams {
+  axis: TableGripAxis;
+  dragEvent: DragEvent;
+}
+
+export type OnGripDragStartCallbackFn = (params: GripDragStartParams) => void;
+
 export type OnChangeSectionTypeCallbackFn = (action: TableSectionTypeAction) => void;
 export type OnChangeMergeSplitCallbackFn = (action: TableMergeSplitAction) => void;
 export type OnChangeInsertDeleteCallbackFn = (action: TableInsertDeleteAction) => void;
@@ -117,15 +132,22 @@ export type OnChangeCellTypeCallbackFn = (action: TableCellTypeAction) => void;
 export type OnChangeVerticalAlignmentCallbackFn = (action: TableVerticalAlignmentAction) => void;
 export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) => void;
 export type OnClearContentsCallbackFn = () => void;
+export type OnChangeWidthModeCallbackFn = (widthMode: TableWidthMode) => void;
 
 export interface UpdateStateParams extends TableState {}
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
   readonly contextMenuEl: HTMLDivElement;
+  readonly rowEdgeHandleEl: HTMLDivElement;
+  readonly colEdgeHandleEl: HTMLDivElement;
+  readonly rowGripEl: HTMLDivElement;
+  readonly colGripEl: HTMLDivElement;
+  readonly quickActions: QuickActionsConfigPort;
 
   updateState(params: UpdateStateParams): void;
   setContextMenu(params: { open: boolean }): void;
+  setGrips(params: { open: boolean }): void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onChangeSectionType(callback: OnChangeSectionTypeCallbackFn): () => void;
@@ -135,6 +157,8 @@ export interface TableConfigPortProps {
   onChangeVerticalAlignment(callback: OnChangeVerticalAlignmentCallbackFn): () => void;
   onChangeCellResizing(callback: OnChangeCellResizingCallbackFn): () => void;
   onClear(callback: OnClearContentsCallbackFn): () => void;
+  onChangeWidthMode(callback: OnChangeWidthModeCallbackFn): () => void;
+  onGripDragStart(callback: OnGripDragStartCallbackFn): () => void;
 }
 
 export interface TableConfigPort
@@ -143,9 +167,15 @@ export interface TableConfigPort
 export interface TablePublicPortProps {
   readonly limits: TableLimits;
   readonly contextMenuEl: HTMLDivElement;
+  readonly rowEdgeHandleEl: HTMLDivElement;
+  readonly colEdgeHandleEl: HTMLDivElement;
+  readonly rowGripEl: HTMLDivElement;
+  readonly colGripEl: HTMLDivElement;
+  readonly quickActions: QuickActionsPublicPort;
 
   readonly canInsert: boolean;
   readonly contextMenuOpen: boolean;
+  readonly gripsOpen: boolean;
   readonly sectionType: TableSectionTypeState;
   readonly mergeSplit: TableMergeSplitState;
   readonly insertDelete: TableInsertDeleteState;
@@ -153,6 +183,7 @@ export interface TablePublicPortProps {
   readonly verticalAlignment: TableVerticalAlignmentState;
   readonly cellResizing: TableCellResizingState;
   readonly clearContents: TableClearContentsState;
+  readonly widthMode: TableWidthMode;
 
   onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
   onSectionTypeUpdate(callback: OnSectionTypeUpdateCallbackFn): () => void;
@@ -162,7 +193,9 @@ export interface TablePublicPortProps {
   onVerticalAlignmentUpdate(callback: OnVerticalAlignmentUpdateCallbackFn): () => void;
   onCellResizingUpdate(callback: OnCellResizingUpdateCallbackFn): () => void;
   onClearContentsUpdate(callback: OnClearContentsUpdateCallbackFn): () => void;
+  onWidthModeUpdate(callback: OnWidthModeUpdateCallbackFn): () => void;
   onContextMenuToggle(callback: OnContextMenuToggleCallbackFn): () => void;
+  onGripsToggle(callback: OnGripsToggleCallbackFn): () => void;
 
   insert(params: InsertParams): void;
   changeSectionType(action: TableSectionTypeAction): void;
@@ -172,6 +205,8 @@ export interface TablePublicPortProps {
   changeVerticalAlignment(action: TableVerticalAlignmentAction): void;
   changeCellResizing(action: TableCellResizingAction): void;
   clear(): void;
+  changeWidthMode(widthMode: TableWidthMode): void;
+  gripDragStart(params: GripDragStartParams): void;
 }
 
 export interface TablePublicPort
@@ -179,6 +214,7 @@ export interface TablePublicPort
 
 export interface TableInternals {
   contextMenuOpen: boolean;
+  gripsOpen: boolean;
 }
 
 export interface TableAdapter {

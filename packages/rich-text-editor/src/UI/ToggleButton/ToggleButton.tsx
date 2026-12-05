@@ -3,6 +3,7 @@ import { createMemo } from "solid-js";
 export interface ToggleButtonProps {
   checked: boolean;
   label: string;
+  disabled?: boolean;
   onClick?: () => void;
 }
 
@@ -24,6 +25,7 @@ export const ToggleButton = (props: ToggleButtonProps) => {
       class="toggle-button"
       aria-checked={`${props.checked}`}
       aria-label={props.label}
+      disabled={props.disabled}
       style={{
         "anchor-scope": toggleButtonAnchor,
         "anchor-name": toggleButtonAnchor,

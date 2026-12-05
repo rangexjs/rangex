@@ -1,4 +1,6 @@
-import { createAnchoredOverlayController, createOverlayAppearanceHandler } from "#engine-links";
+import { type BlockComponent, blockComponentRole } from "@rangex/core";
+
+import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 
 import type { HandleQuickActionsAppearanceParams } from "./HandleQuickActionsAppearance-types";
 
@@ -19,10 +21,6 @@ export const handleQuickActionsAppearance = ({
   componentName,
   anchorStyle = defaultAnchorStyle,
 }: HandleQuickActionsAppearanceParams) => {
-  const overlayAppearanceHandler = createOverlayAppearanceHandler({
-    editorAPI,
-  });
-
   const anchorController = createAnchoredOverlayController({
     element: quickActionsPort.element,
     options: {
@@ -32,17 +30,17 @@ export const handleQuickActionsAppearance = ({
     },
   });
 
-  const { cleanup: registrationCleanup } = overlayAppearanceHandler.registerComponent({
-    popover: anchorController.element,
-    shouldShow({ blockComponent }) {
-      return blockComponent.$$name === componentName;
-    },
-    onShow({ blockComponent }) {
+  const { cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
+    editorAPI,
+    when: (element): element is BlockComponent =>
+      element.$$editorRole === blockComponentRole && element.$$name === componentName,
+    overlays: [anchorController.element],
+    onShow({ element }) {
       anchorController.hide({});
 
-      port.updateCurrentComponent({ hoverComponent: blockComponent });
+      port.updateCurrentComponent({ hoverComponent: element });
 
-      anchorController.show(blockComponent, {
+      anchorController.show(element, {
         clear: true,
         position: "absolute",
         ...anchorStyle,
@@ -56,8 +54,7 @@ export const handleQuickActionsAppearance = ({
   });
 
   return () => {
-    overlayAppearanceHandler.cleanup();
-    registrationCleanup();
+    hoverOverlayTriggerCleanup();
     anchorController.cleanup();
   };
 };

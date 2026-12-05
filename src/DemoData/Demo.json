@@ -980,7 +980,7 @@
                             "name": "table",
                             "content": { "type": "custom" },
                             "shouldSelectBeforeRemove": true,
-                            "shouldSelectOnNavigation": true,
+                            "shouldSelectOnNavigation": false,
                             "editState": "inherit",
                             "domAttrs": {},
                             "childNodes": [
@@ -988,12 +988,14 @@
                                 "editorRole": "table",
                                 "uniqueId": "1787561150973-1497774928",
                                 "customStorage": null,
-                                "colGroups": [280, 720],
+                                "colGroups": [112, 288],
                                 "rowGroups": [40, 40, 40, 40, 40, 40, 40, 40],
                                 "minColWidth": 40,
                                 "minRowHeight": 40,
                                 "defaultRowHeight": 40,
+                                "defaultColWidth": 100,
                                 "tableCellsEditable": "true",
+                                "widthMode": "full",
                                 "tableCellProps": {
                                   "domAttrs": {}
                                 },

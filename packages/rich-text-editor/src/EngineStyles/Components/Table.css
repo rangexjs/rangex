@@ -1,6 +1,53 @@
 [data-rx-editor-role="block-component-line"] {
-  &:has([data-rx-name="table"]) {
+  &:has(> [data-rx-name="table"]) {
+    --scroll-shadow-color: light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.55));
+
+    position: relative;
     margin-block: 8px;
+
+    & > [data-rx-name="table"] {
+      padding-block-end: var(--table-row-handle-space, 0px);
+      scrollbar-width: thin;
+      scrollbar-color: light-dark(var(--color-neutral-300), var(--color-neutral-700)) transparent;
+
+      &:hover {
+        scrollbar-color: light-dark(var(--color-neutral-400), var(--color-neutral-600)) transparent;
+      }
+
+      @container style(not (--rx-table-scroll: none)) {
+        padding-block-end: calc(var(--table-row-handle-space, 0px) + 8px);
+      }
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    &::before {
+      left: 0;
+      box-shadow: inset 14px 0 12px -10px var(--scroll-shadow-color);
+
+      @container style(--rx-table-scroll: middle) or style(--rx-table-scroll: end) {
+        opacity: 1;
+      }
+    }
+
+    &::after {
+      right: 0;
+      box-shadow: inset -14px 0 12px -10px var(--scroll-shadow-color);
+
+      @container style(--rx-table-scroll: start) or style(--rx-table-scroll: middle) {
+        opacity: 1;
+      }
+    }
   }
 
   table,

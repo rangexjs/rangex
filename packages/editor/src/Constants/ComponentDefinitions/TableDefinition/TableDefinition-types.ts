@@ -11,7 +11,7 @@ export interface TableCellNestedEditableDefinition extends Pick<
 
 export interface TableDefinition extends Pick<
   CreateTableParams,
-  "minColWidth" | "minRowHeight" | "defaultRowHeight" | "tableCellsEditable"
+  "minColWidth" | "minRowHeight" | "defaultRowHeight" | "defaultColWidth" | "tableCellsEditable"
 > {
   cellNestedEditableProps: TableCellNestedEditableDefinition;
 }

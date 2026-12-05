@@ -223,13 +223,15 @@ const handleCellResizing = ({ configPort, editorAPI }: HandleCellResizingParams)
       const totalSelectedWidth = colGroups
         .slice(startColIndex, endColIndex + 1)
         .reduce((sum, w) => sum + w, 0);
-      const equalWidth = Math.round(totalSelectedWidth / count);
+      const equalWidth = Math.floor(totalSelectedWidth / count);
+      const remainder = totalSelectedWidth - equalWidth * count;
 
+      /** The first columns take 1px each of the remainder, so none gets narrower than the average. */
       for (let i = startColIndex; i <= endColIndex; i++) {
-        colGroups[i] = equalWidth;
+        const extraWidth = i - startColIndex < remainder ? 1 : 0;
+
+        colGroups[i] = equalWidth + extraWidth;
       }
-      /** Last column absorbs the rounding remainder to keep the sum exactly 1000. */
-      colGroups[endColIndex] = totalSelectedWidth - equalWidth * (count - 1);
 
       table.$$resizeCols({ colGroups });
     };

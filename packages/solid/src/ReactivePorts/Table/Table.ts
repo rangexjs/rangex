@@ -19,6 +19,7 @@ export const Table = <T extends TablePublicPort | undefined>(
   const [verticalAlignment, setVerticalAlignment] = createSignal(publicPort.verticalAlignment);
   const [cellResizing, setCellResizing] = createSignal(publicPort.cellResizing);
   const [clearContents, setClearContents] = createSignal(publicPort.clearContents);
+  const [widthMode, setWidthMode] = createSignal(publicPort.widthMode);
   const [currentComponent, setCurrentComponent] = createSignal(publicPort.currentComponent);
   const [isSelectionActive, setIsSelectionActive] = createSignal(publicPort.isSelectionActive);
 
@@ -30,6 +31,7 @@ export const Table = <T extends TablePublicPort | undefined>(
   onCleanup(publicPort.onVerticalAlignmentUpdate(setVerticalAlignment));
   onCleanup(publicPort.onCellResizingUpdate(setCellResizing));
   onCleanup(publicPort.onClearContentsUpdate(setClearContents));
+  onCleanup(publicPort.onWidthModeUpdate(setWidthMode));
   onCleanup(publicPort.onCurrentComponentUpdate(setCurrentComponent));
   onCleanup(publicPort.onIsSelectionActiveUpdate(setIsSelectionActive));
 
@@ -42,6 +44,7 @@ export const Table = <T extends TablePublicPort | undefined>(
     verticalAlignment,
     cellResizing,
     clearContents,
+    widthMode,
     currentComponent,
     isSelectionActive,
   };

@@ -1,0 +1,47 @@
+/*
+ * --rx-table-scroll tells how the table is scrolled horizontally: "none" (it doesn't overflow), "start", "middle" or
+ * "end". It's set on the line, so the line and everything in it can read it.
+ * Each state has its own animation, applied only within its part of the scroll range, with no fill. A finished scroll
+ * animation keeps its value in Chrome when the table stops overflowing, so the middle and end states end 1px past the
+ * scroll range, never finishing.
+ */
+[data-rx-editor-role="block-component-line"]:has(> [data-rx-name="table"]) {
+  --rx-table-scroll: none;
+  timeline-scope: --rx-table-scroll;
+  animation-name: rx-table-scroll-middle, rx-table-scroll-start, rx-table-scroll-end;
+  animation-timing-function: linear;
+  animation-fill-mode: none;
+  animation-timeline: --rx-table-scroll;
+  animation-range:
+    0% calc(100% + 1px),
+    0% 1px,
+    calc(100% - 1px) calc(100% + 1px);
+
+  & > [data-rx-name="table"] {
+    /* Without it, the table's border isn't visible when it overflows */
+    padding-inline: 1px;
+    overflow-x: auto;
+    scroll-timeline: --rx-table-scroll inline;
+  }
+}
+
+@keyframes rx-table-scroll-middle {
+  from,
+  to {
+    --rx-table-scroll: middle;
+  }
+}
+
+@keyframes rx-table-scroll-start {
+  from,
+  to {
+    --rx-table-scroll: start;
+  }
+}
+
+@keyframes rx-table-scroll-end {
+  from,
+  to {
+    --rx-table-scroll: end;
+  }
+}

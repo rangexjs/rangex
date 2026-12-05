@@ -2,17 +2,23 @@ import { componentsName } from "#constants";
 import { createAnchoredOverlayController, createBlockComponentPlacement } from "#engine-links";
 import { addERClass } from "#utilities";
 
-import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
+import {
+  handleComponentUnwrap,
+  handleQuickActionsAppearance,
+  handleSelectionComponent,
+} from "../_Utilities";
 import type { ConfigureTableParams } from "./ConfigureTable-types";
 import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
 import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
 import { handleTableContextMenuVisibility } from "./HandleTableContextMenuVisibility";
+import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
+import { handleTableGrips } from "./HandleTableGrips";
 import { handleTableInsertion } from "./HandleTableInsertion";
 import { handleTablePlacementState } from "./HandleTablePlacementState";
+import { handleTableWidthMode } from "./HandleTableWidthMode";
 
 /*
- * Wires up all table feature handlers (insertion, toolbar state, context-menu visibility,
- * button state, and button interactions) and returns their combined cleanup.
+ * Wires up all table feature handlers and returns their combined cleanup.
  */
 export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureTableParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
@@ -70,6 +76,32 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     blockComponentPlacement,
   });
 
+  const quickActionsCleanup = handleQuickActionsAppearance({
+    port: configPort,
+    quickActionsPort: configPort.quickActions,
+    editorAPI,
+    componentName: componentsName.table,
+    anchorStyle: {
+      bottom: "calc(anchor(top) + 4px)",
+      "justify-self": "anchor-center",
+    },
+  });
+
+  const widthModeCleanup = handleTableWidthMode({
+    configPort,
+    editorAPI,
+  });
+
+  const edgeHandlesCleanup = handleTableEdgeHandles({
+    configPort,
+    editorAPI,
+  });
+
+  const gripsCleanup = handleTableGrips({
+    configPort,
+    editorAPI,
+  });
+
   return () => {
     selectionComponentCleanup();
     placementStateCleanup();
@@ -78,6 +110,10 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     contextMenuStateCleanup();
     contextMenuInteractionCleanup();
     tableInsertionCleanup();
+    quickActionsCleanup();
+    widthModeCleanup();
+    edgeHandlesCleanup();
+    gripsCleanup();
     anchorController.cleanup();
   };
 };

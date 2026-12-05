@@ -18,6 +18,7 @@ export const tableDefinition = {
   minColWidth: 40,
   minRowHeight: 40,
   defaultRowHeight: 40,
+  defaultColWidth: 100,
   tableCellsEditable: "true",
   cellNestedEditableProps: {
     allowedComponents: [
