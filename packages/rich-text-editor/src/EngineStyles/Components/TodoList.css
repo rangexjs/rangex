@@ -55,11 +55,12 @@
             }
           }
 
-          &:has(> [data-part-name="todo-checkbox"]:checked) {
-            & [data-rx-editor-role="content-line"] {
-              text-decoration: line-through;
-              opacity: 0.5;
-            }
+          &
+            > [data-part-name="todo-checkbox"]:checked
+            ~ [data-rx-editor-role="nested-editable"]
+            > [data-rx-editor-role="content-line"] {
+            text-decoration: line-through;
+            opacity: 0.5;
           }
         }
       }
