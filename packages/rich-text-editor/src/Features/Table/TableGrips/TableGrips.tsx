@@ -41,6 +41,7 @@ const Grip = (props: GripProps) => {
     unsubscribeGripsToggle();
   });
 
+  // TODO: Bring (or copy) certain functionalities from TableContextMenu to the grip's menu.
   const onClick = () => {
     // Not implemented yet
   };
@@ -91,7 +92,11 @@ const Grip = (props: GripProps) => {
           }}
           id={popoverId}
           popover="auto"
-          class="rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs [position-area:bottom_span-right] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400"
+          class={[
+            // TODO: Remove once the grip's menu has items.
+            "hidden!",
+            "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs [position-area:bottom_span-right] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+          ]}
         >
           No items yet
         </div>
