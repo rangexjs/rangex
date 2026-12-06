@@ -42,7 +42,10 @@
 
       & > [data-rx-editor-role="nested-editable"] {
         width: 100%;
-        cursor: var(--rx-accordion-summary-editable-cursor, pointer);
+
+        @container style(--rx-mode: editor) {
+          cursor: text;
+        }
       }
 
       /* The chevron: drawn in the text color through the icon's shape, so it's never part of the content */

@@ -23,16 +23,30 @@ to it.
 
 Add a new engine style to whichever bucket matches what it styles, not to `Base` by default.
 
-## File naming
-
-Within any bucket, a style file is named for which mode(s) it applies to:
-
-- `X.css` — common, used in both editor mode and view mode.
-- `X.editor.css` — editor mode only.
-- `X.view.css` — view mode only.
+## Modes
 
 "Editor mode" is a live, interactive `RangeXEditor` instance. "View mode" is rendered, non-interactive HTML output
 (see [Snapshot.md](Snapshot.md)).
+
+Style files are split by whether what they style is ever part of the rendered view:
+
+- `X.css` — common, loaded in both modes. Everything inside the RootEditable goes here, its editor-only rules
+  included.
+- `X.editor.css` — loaded in editor mode only, for what never renders in view mode: widgets, `::highlight()`.
+
+The mode is the `--rx-mode` custom property, set by `Base/Base.editor.css` (`:host { --rx-mode: editor; }`) and
+`Base/Base.view.css` (`:host, :root { --rx-mode: view; }`). In a common file, editor-only rules sit behind a style
+query:
+
+```css
+@container style(--rx-mode: editor) {
+  [data-rx-editor-role="content-line"][data-rx-interactive-placeholder]::before {
+    /* … */
+  }
+}
+```
+
+`@keyframes` stay at the top level, outside the query. A `.editor.css` file needs no query.
 
 ## Build functions
 
@@ -43,8 +57,8 @@ concatenation.
 - **`buildCommonStyleText()`** — no params. Concatenates every `*.css` (common) file across all four buckets.
 - **`buildEditorStyleText(styles: string)`** — `buildCommonStyleText()` + every `*.editor.css` file across all four
   buckets + the caller's own `styles` string (the CSS a consumer passes into `createEditor`).
-- **`buildViewStyleText(styles: string)`** — same as `buildEditorStyleText`, but with every `*.view.css` file
-  instead, and the caller's `styles` string coming from whoever is producing the view output.
+- **`buildViewStyleText(styles: string)`** — same as `buildEditorStyleText`, but with `Base.view.css` instead of the
+  `*.editor.css` files, and the caller's `styles` string coming from whoever is producing the view output.
 
 The `styles` parameter in both cases is the consumer's own CSS, layered on top of the engine's required styles — it
 is not where the engine's own styles are supplied.
