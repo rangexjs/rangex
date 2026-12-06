@@ -88,12 +88,14 @@ const Grip = (props: GripProps) => {
           id={popoverId}
           popover="auto"
           class={[
-            // TODO: Remove once the grip's menu has items.
-            "hidden!",
-            "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs [position-area:bottom_span-right] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+            "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+            {
+              "[position-area:left_span-all] [position-try:flip-inline]": props.axis === "row",
+              "[position-area:top_span-all] [position-try:flip-block]": props.axis === "col",
+            },
           ]}
         >
-          No items yet
+          Coming soon
         </div>
       </span>
     </FloatingPortal>
