@@ -1,21 +1,17 @@
-[data-rx-editor-role="block-component-line"] {
-  &:has(> [data-rx-name="video"]) {
-    margin-block: 8px;
+[data-rx-editor-role="block-component-line"]:has(> [data-rx-name="video"]) {
+  margin-block: 8px;
+}
+
+@scope ([data-rx-name="video"]) to (:scope [data-rx-editor-role$="-component"]) {
+  figure {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
   }
 
-  [data-rx-editor-role="block-component"] {
-    &[data-rx-name="video"] {
-      & figure {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin: 0;
-      }
-
-      & video {
-        display: block;
-        max-width: 100%;
-      }
-    }
+  video {
+    display: block;
+    max-width: 100%;
   }
 }

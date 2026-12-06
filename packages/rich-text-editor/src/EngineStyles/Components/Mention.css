@@ -1,5 +1,5 @@
-[data-rx-editor-role="inline-component"] {
-  &:where([data-rx-name="mention"]) {
+@scope ([data-rx-name="mention"]) to (:scope [data-rx-editor-role$="-component"]) {
+  :scope {
     padding: 2px 4px;
     border-radius: 2px;
     background-color: light-dark(

@@ -1,5 +1,5 @@
-[data-rx-name="link"] {
-  & a {
+@scope ([data-rx-name="link"]) to (:scope [data-rx-editor-role$="-component"]) {
+  a {
     color: light-dark(var(--color-violet-700), var(--color-violet-400));
   }
 }
