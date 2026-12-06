@@ -1,9 +1,4 @@
 [data-rx-editor-role="block-component-line"] {
-  /* Lets it shrink below its content's width, so content wider than the line (e.g. a table) can't widen it */
-  & > [data-rx-editor-role="block-component"] {
-    min-width: 0;
-  }
-
   &[data-block-align="left"] {
     & > :nth-child(1) {
       flex-grow: 0;
