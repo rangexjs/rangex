@@ -4,6 +4,7 @@ import { createUniqueId, onCleanup } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon, IconName } from "#ui";
+import { hidePopoverIfOpen } from "#utilities";
 
 interface GripProps {
   table: TablePublicPort;
@@ -22,13 +23,7 @@ const Grip = (props: GripProps) => {
       throw new Error("SubMenu can't be undefined.");
     }
 
-    if (subMenu.matches(":popover-open")) {
-      // Force a synchronous reflow before hiding — otherwise the popover can
-      // briefly animate from a stale, not-yet-committed style.
-      // oxlint-disable-next-line no-unused-expressions -- Reading offsetHeight forces a synchronous reflow
-      subMenu.offsetHeight;
-      subMenu.hidePopover();
-    }
+    hidePopoverIfOpen(subMenu, { instant: true });
   };
 
   const unsubscribeGripsToggle = props.table.onGripsToggle(() => {
