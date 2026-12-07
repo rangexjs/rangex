@@ -8,7 +8,7 @@ import {
   useUIOptionsContext,
 } from "#context";
 
-import { type CaretItemFn, CaretMenu } from "../../_Utilities";
+import { type CaretItemFn, CaretMenu, type CaretMenuItem } from "../../_Utilities";
 
 export const MentionCaretMenu = () => {
   const editor = useEditorContext();
@@ -78,8 +78,8 @@ export const MentionCaretMenu = () => {
   };
 
   const items = () =>
-    loadedItems().map((item): CaretItemFn => {
-      return ({ isActive }) => {
+    loadedItems().map((item): CaretMenuItem => {
+      const render: CaretItemFn = ({ isActive }) => {
         const [hasImageError, setHasImageError] = createSignal(false);
 
         return (
@@ -115,6 +115,8 @@ export const MentionCaretMenu = () => {
           </button>
         );
       };
+
+      return { label: getDisplayText(item), render };
     });
 
   const onSelect = (index: number) => {
@@ -129,7 +131,9 @@ export const MentionCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={mention.caretMenu}
+      editor={editor}
+      caretMenu={mention.caretMenu}
+      $caretMenu={$mention.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-64 min-w-48"

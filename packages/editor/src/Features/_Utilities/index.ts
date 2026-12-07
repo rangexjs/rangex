@@ -7,6 +7,7 @@ export * from "./HandleBlockResizeAppearance";
 export * from "./HandleCaptionPlaceholder";
 export * from "./HandleCaptionState";
 export * from "./HandleCaretMenuAppearance";
+export * from "./HandleCaretMenuNavigation";
 export * from "./HandleComponentUnwrap";
 export * from "./HandleDOMAttrs";
 export * from "./HandleInsertRootLine";

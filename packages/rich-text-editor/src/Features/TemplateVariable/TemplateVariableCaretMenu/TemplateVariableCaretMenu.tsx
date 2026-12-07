@@ -3,7 +3,12 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext, useUIOptionsContext } from "#context";
 
-import { type CaretItemFn, CaretMenu, filterCaretMenuItems } from "../../_Utilities";
+import {
+  type CaretItemFn,
+  CaretMenu,
+  type CaretMenuItem,
+  filterCaretMenuItems,
+} from "../../_Utilities";
 
 export const TemplateVariableCaretMenu = () => {
   const editor = useEditorContext();
@@ -36,8 +41,8 @@ export const TemplateVariableCaretMenu = () => {
   );
 
   const items = () =>
-    filteredItems().map((item): CaretItemFn => {
-      return ({ isActive }) => (
+    filteredItems().map((item): CaretMenuItem => {
+      const render: CaretItemFn = ({ isActive }) => (
         <button
           type="button"
           class={[
@@ -49,6 +54,8 @@ export const TemplateVariableCaretMenu = () => {
           {getLabel(item.fieldName)}
         </button>
       );
+
+      return { label: getLabel(item.fieldName), render };
     });
 
   const onSelect = (index: number) => {
@@ -63,7 +70,9 @@ export const TemplateVariableCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={templateVariable.caretMenu}
+      editor={editor}
+      caretMenu={templateVariable.caretMenu}
+      $caretMenu={$templateVariable.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-56 min-w-40"

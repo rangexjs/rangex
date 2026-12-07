@@ -29,6 +29,7 @@ export const createEditor = ({
 
   const editor = createRangeXEditor({
     editorAPI,
+    floatingContainer,
     snapshotSchema,
     settings,
     cleanupList,

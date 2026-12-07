@@ -3,7 +3,12 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 
-import { type CaretItemFn, CaretMenu, filterCaretMenuItems } from "../../_Utilities";
+import {
+  type CaretItemFn,
+  CaretMenu,
+  type CaretMenuItem,
+  filterCaretMenuItems,
+} from "../../_Utilities";
 
 const MAX_RESULTS = 16;
 
@@ -27,8 +32,8 @@ export const EmojiCaretMenu = () => {
   );
 
   const items = () =>
-    filteredItems().map((item): CaretItemFn => {
-      return ({ isActive }) => (
+    filteredItems().map((item): CaretMenuItem => {
+      const render: CaretItemFn = ({ isActive }) => (
         <button
           type="button"
           class={[
@@ -41,6 +46,8 @@ export const EmojiCaretMenu = () => {
           <span class="truncate text-sm text-neutral-600 dark:text-neutral-300">:{item.name}:</span>
         </button>
       );
+
+      return { label: item.name, render };
     });
 
   const onSelect = (index: number) => {
@@ -55,7 +62,9 @@ export const EmojiCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={emoji.caretMenu}
+      editor={editor}
+      caretMenu={emoji.caretMenu}
+      $caretMenu={$emoji.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-56 min-w-40"

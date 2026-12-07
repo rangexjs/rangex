@@ -1,5 +1,6 @@
 import {
   createContentNamespace,
+  createLiveRegionNamespace,
   createSelectionNamespace,
   createSettingsNamespace,
   createSnapshotNamespace,
@@ -15,6 +16,7 @@ import type { CreateRangeXEditorParams, RangeXEditorInternals } from "./CreateRa
  */
 export const createRangeXEditor = ({
   editorAPI,
+  floatingContainer,
   snapshotSchema,
   settings: initialSettings,
   cleanupList,
@@ -26,6 +28,8 @@ export const createRangeXEditor = ({
   const snapshot = createSnapshotNamespace({ editorAPI, snapshotSchema });
 
   const settings = createSettingsNamespace({ editorAPI, initialSettings });
+
+  const liveRegion = createLiveRegionNamespace({ floatingContainer });
 
   const internals: RangeXEditorInternals = {
     isDestroyed: false,
@@ -46,6 +50,10 @@ export const createRangeXEditor = ({
 
     get settings() {
       return settings;
+    },
+
+    get liveRegion() {
+      return liveRegion;
     },
 
     get isDestroyed() {

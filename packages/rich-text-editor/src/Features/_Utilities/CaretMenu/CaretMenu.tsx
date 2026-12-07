@@ -1,7 +1,7 @@
-import type { CaretMenuPublicPort } from "@rangex/editor";
-import { FloatingPortal } from "@rangex/solid";
+import type { CaretMenuPublicPort, RangeXEditor } from "@rangex/editor";
+import { FloatingPortal, type ReactiveCaretMenuPort } from "@rangex/solid";
 import type { JSX } from "@solidjs/web";
-import { type Accessor, createEffect, createSignal, For, onCleanup, onSettled } from "solid-js";
+import { type Accessor, createEffect, createMemo, For, onCleanup } from "solid-js";
 
 interface CaretItemParams {
   index: Accessor<number>;
@@ -10,97 +10,72 @@ interface CaretItemParams {
 
 export type CaretItemFn = (params: CaretItemParams) => JSX.Element;
 
+export interface CaretMenuItem {
+  label: string;
+  render: CaretItemFn;
+}
+
 export interface CaretMenuProps {
-  caretMenuPort: CaretMenuPublicPort;
-  items: Accessor<CaretItemFn[]>;
+  editor: RangeXEditor;
+  caretMenu: CaretMenuPublicPort;
+  $caretMenu: ReactiveCaretMenuPort;
+  items: Accessor<CaretMenuItem[]>;
   onSelect: (index: number) => void;
   class?: JSX.ClassValue;
 }
 
 export const CaretMenu = (props: CaretMenuProps) => {
-  const [activeIndex, setActiveIndex] = createSignal(0);
-  const isEntryActive = (index: number) => activeIndex() === index;
-
   let listEl: HTMLUListElement | undefined;
 
-  const resetList = () => {
-    setActiveIndex(0);
-    props.caretMenuPort.element.scrollTo({ top: 0 });
-  };
+  const activeLabel = createMemo(() => {
+    if (props.$caretMenu.query() === null) {
+      return "";
+    }
+
+    const activeItem = props.items().at(props.$caretMenu.activeIndex());
+
+    return activeItem?.label ?? "";
+  });
 
   createEffect(
-    () => props.items(),
-    () => {
-      resetList();
+    () => activeLabel(),
+    (label) => {
+      props.editor.liveRegion.text = label;
     },
   );
 
-  const queryUpdateCleanup = props.caretMenuPort.onQueryUpdate(() => {
-    resetList();
+  createEffect(
+    () => props.items(),
+    (items) => {
+      props.caretMenu.changeItemCount(items.length);
+      props.caretMenu.element.scrollTo({ top: 0 });
+    },
+  );
+
+  createEffect(
+    () => props.$caretMenu.activeIndex(),
+    (activeIndex) => {
+      if (!listEl) {
+        throw new Error("List can't be undefined.");
+      }
+
+      const activeListItem = [...listEl.children].at(activeIndex);
+
+      activeListItem?.scrollIntoView({ block: "nearest" });
+    },
+  );
+
+  const commitCleanup = props.caretMenu.onCommit(() => {
+    props.onSelect(props.caretMenu.activeIndex);
   });
 
   onCleanup(() => {
-    queryUpdateCleanup();
-  });
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (!listEl) {
-      throw new Error("List can't be undefined.");
-    }
-
-    if (props.caretMenuPort.query === null) {
-      return;
-    }
-
-    if (
-      event.key !== "ArrowUp" &&
-      event.key !== "ArrowDown" &&
-      event.key !== "Enter" &&
-      event.key !== "Tab"
-    ) {
-      return;
-    }
-
-    const items = props.items();
-
-    if (!items.length) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (event.key === "Enter" || event.key === "Tab") {
-      props.onSelect(activeIndex());
-      return;
-    }
-
-    const delta = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-    const nextIndex = (activeIndex() + delta + items.length) % items.length;
-
-    setActiveIndex(nextIndex);
-
-    const activeListItem = [...listEl.children].at(nextIndex);
-
-    if (!activeListItem) {
-      console.warn("ActiveListItem wasn't found.");
-      return;
-    }
-
-    activeListItem.scrollIntoView({ block: "nearest" });
-  };
-
-  onSettled(() => {
-    document.addEventListener("keydown", onKeyDown, { capture: true });
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown, { capture: true });
-    };
+    commitCleanup();
   });
 
   return (
     <FloatingPortal
-      mount={props.caretMenuPort.element}
+      mount={props.caretMenu.element}
       class={[
         "z-20 max-h-[min(100%,360px)] scrollbar-thin overflow-y-auto rounded-lg border border-neutral-300 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900",
         props.class,
@@ -110,14 +85,14 @@ export const CaretMenu = (props: CaretMenuProps) => {
       <ul ref={listEl} class="flex flex-col gap-0.5 p-1">
         <For each={props.items()}>
           {(item, index) => {
-            const isActive = () => isEntryActive(index());
+            const isActive = () => props.$caretMenu.activeIndex() === index();
             return (
               <li
                 class="scroll-my-0.5"
                 onPointerDown={(event) => event.preventDefault()}
-                onPointerMove={() => setActiveIndex(index())}
+                onPointerMove={() => props.caretMenu.changeActiveIndex(index())}
               >
-                {item({ index, isActive })}
+                {item.render({ index, isActive })}
               </li>
             );
           }}

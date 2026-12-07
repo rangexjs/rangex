@@ -1,5 +1,6 @@
 import {
   handleCaretMenuAppearance,
+  handleCaretMenuNavigation,
   handleComponentUnwrap,
   validateTemplateVariableFieldName,
   validateTemplateVariableFieldValue,
@@ -62,6 +63,11 @@ export const configureTemplateVariable = ({
     getQuery: getTemplateVariableQuery,
   });
 
+  const caretMenuNavigationCleanup = handleCaretMenuNavigation({
+    port: configPort.caretMenu,
+    editorAPI,
+  });
+
   return () => {
     placementStateCleanup();
     insertionCleanup();
@@ -69,5 +75,6 @@ export const configureTemplateVariable = ({
     selectCleanup();
     unwrapCleanup();
     caretMenuCleanup();
+    caretMenuNavigationCleanup();
   };
 };

@@ -4,7 +4,12 @@ import { createMemo } from "solid-js";
 import { useEditorContext, useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
 
-import { type CaretItemFn, CaretMenu, filterCaretMenuItems } from "../../_Utilities";
+import {
+  type CaretItemFn,
+  CaretMenu,
+  type CaretMenuItem,
+  filterCaretMenuItems,
+} from "../../_Utilities";
 import type { CommandMenuAction } from "./BuildCommandMenuActions";
 import { buildCommandMenuActions } from "./BuildCommandMenuActions";
 
@@ -47,8 +52,8 @@ export const CommandMenuCaretMenu = () => {
   };
 
   const items = () =>
-    entries().map(({ action }): CaretItemFn => {
-      return ({ isActive }) => (
+    entries().map(({ action }): CaretMenuItem => {
+      const render: CaretItemFn = ({ isActive }) => (
         <button
           type="button"
           class={[
@@ -61,6 +66,8 @@ export const CommandMenuCaretMenu = () => {
           <span>{action.label}</span>
         </button>
       );
+
+      return { label: action.label, render };
     });
 
   const onSelect = (index: number) => {
@@ -75,7 +82,9 @@ export const CommandMenuCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={commandMenu.caretMenu}
+      editor={editor}
+      caretMenu={commandMenu.caretMenu}
+      $caretMenu={$commandMenu.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-64 min-w-48"

@@ -5,5 +5,9 @@ export type {
   CaretMenuPublicPort,
   CaretMenuQuery,
   CaretMenuState,
+  OnActiveIndexUpdateCallbackFn,
+  OnChangeActiveIndexCallbackFn,
+  OnChangeItemCountCallbackFn,
+  OnCommitCallbackFn,
   OnQueryUpdateCallbackFn,
 } from "./CaretMenuPort-types";
