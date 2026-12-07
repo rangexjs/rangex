@@ -6,7 +6,6 @@ import type { UpdateSettingsParams } from "../Namespaces";
 
 export interface CreateRangeXEditorParams {
   editorAPI: EditorAPI;
-  floatingContainer: HTMLDivElement;
   snapshotSchema: SnapshotSchema;
   settings: UpdateSettingsParams;
   cleanupList: Set<() => void>;

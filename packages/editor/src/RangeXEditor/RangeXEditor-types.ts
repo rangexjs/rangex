@@ -7,7 +7,6 @@ import type { AdapterFactoryValue } from "./AdapterFactories";
 import type { ResolvePlaceholderFn } from "./HandlePlaceholder";
 import type {
   ContentNamespace,
-  LiveRegionNamespace,
   SelectionNamespace,
   SettingsNamespace,
   SnapshotNamespace,
@@ -23,7 +22,6 @@ export interface RangeXEditor extends OptionalPublicPorts {
   readonly selection: SelectionNamespace;
   readonly snapshot: SnapshotNamespace;
   readonly settings: SettingsNamespace;
-  readonly liveRegion: LiveRegionNamespace;
   readonly isDestroyed: boolean;
   destroy(): void;
 }

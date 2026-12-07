@@ -64,7 +64,6 @@ export type {
   OnContentChangeCallbackFn,
   OnFocusInCallbackFn,
   OnFocusOutCallbackFn,
-  LiveRegionNamespace,
   OnLangUpdateCallbackFn,
   OnSelectionChangeCallbackFn,
   OnSpellcheckUpdateCallbackFn,

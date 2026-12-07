@@ -1,7 +1,7 @@
-import type { CaretMenuPublicPort, RangeXEditor } from "@rangex/editor";
+import type { CaretMenuPublicPort } from "@rangex/editor";
 import { FloatingPortal, type ReactiveCaretMenuPort } from "@rangex/solid";
 import type { JSX } from "@solidjs/web";
-import { type Accessor, createEffect, createMemo, For, onCleanup } from "solid-js";
+import { type Accessor, createEffect, For, onCleanup } from "solid-js";
 
 interface CaretItemParams {
   index: Accessor<number>;
@@ -10,39 +10,16 @@ interface CaretItemParams {
 
 export type CaretItemFn = (params: CaretItemParams) => JSX.Element;
 
-export interface CaretMenuItem {
-  label: string;
-  render: CaretItemFn;
-}
-
 export interface CaretMenuProps {
-  editor: RangeXEditor;
   caretMenu: CaretMenuPublicPort;
   $caretMenu: ReactiveCaretMenuPort;
-  items: Accessor<CaretMenuItem[]>;
+  items: Accessor<CaretItemFn[]>;
   onSelect: (index: number) => void;
   class?: JSX.ClassValue;
 }
 
 export const CaretMenu = (props: CaretMenuProps) => {
   let listEl: HTMLUListElement | undefined;
-
-  const activeLabel = createMemo(() => {
-    if (props.$caretMenu.query() === null) {
-      return "";
-    }
-
-    const activeItem = props.items().at(props.$caretMenu.activeIndex());
-
-    return activeItem?.label ?? "";
-  });
-
-  createEffect(
-    () => activeLabel(),
-    (label) => {
-      props.editor.liveRegion.text = label;
-    },
-  );
 
   createEffect(
     () => props.items(),
@@ -92,7 +69,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => props.caretMenu.changeActiveIndex(index())}
               >
-                {item.render({ index, isActive })}
+                {item({ index, isActive })}
               </li>
             );
           }}
