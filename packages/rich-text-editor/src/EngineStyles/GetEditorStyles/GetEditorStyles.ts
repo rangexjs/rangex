@@ -1,66 +1,14 @@
-import {
-  Colors,
-  EngineGlobalStyles,
-  EngineGlobalStylesEditor,
-  WidgetElementsEditor,
-} from "../Base";
-import {
-  AccordionItem,
-  AccordionItemEditor,
-  Audio,
-  BlockQuote,
-  CodeBlock,
-  ComponentEditor,
-  Embed,
-  Image,
-  Link,
-  LinkEditor,
-  List,
-  Mention,
-  Separator,
-  Table,
-  TableEditor,
-  TemplateVariable,
-  TodoList,
-  Video,
-} from "../Components";
-import {
-  ContentLine,
-  ContentLineEditor,
-  GlyphFormatterEditor,
-  RootEditable,
-  RootEditableEditor,
-} from "../EditorElements";
+import { EngineGlobalStylesEditor, WidgetElementsEditor } from "../Base";
+import { getCommonStyles } from "../GetCommonStyles";
 
 /*
- * Builds the custom style text for the live editor: shared component/base styles plus the editor-only styles.
+ * Builds the custom style text for the live editor: the common styles plus the styles of what only exists in the
+ * editor.
  */
 export const getEditorStyles = () => {
-  const baseCommon = Colors + EngineGlobalStyles;
-  const baseEditor = EngineGlobalStylesEditor + WidgetElementsEditor;
+  const commonStyles = getCommonStyles();
 
-  const componentsCommon =
-    AccordionItem +
-    Audio +
-    BlockQuote +
-    CodeBlock +
-    Embed +
-    Image +
-    Link +
-    List +
-    Mention +
-    Separator +
-    Table +
-    TemplateVariable +
-    TodoList +
-    Video;
-  const componentsEditor = AccordionItemEditor + ComponentEditor + LinkEditor + TableEditor;
+  const editorStyles = commonStyles + EngineGlobalStylesEditor + WidgetElementsEditor;
 
-  const editorElementsCommon = ContentLine + RootEditable;
-  const editorElementsEditor = ContentLineEditor + GlyphFormatterEditor + RootEditableEditor;
-
-  const common = baseCommon + componentsCommon + editorElementsCommon;
-  const editor = baseEditor + componentsEditor + editorElementsEditor;
-
-  return common + editor;
+  return editorStyles;
 };

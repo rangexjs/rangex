@@ -4,6 +4,7 @@ import { createUniqueId, onCleanup } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon, IconName } from "#ui";
+import { hidePopoverIfOpen } from "#utilities";
 
 interface GripProps {
   table: TablePublicPort;
@@ -22,13 +23,7 @@ const Grip = (props: GripProps) => {
       throw new Error("SubMenu can't be undefined.");
     }
 
-    if (subMenu.matches(":popover-open")) {
-      // Force a synchronous reflow before hiding — otherwise the popover can
-      // briefly animate from a stale, not-yet-committed style.
-      // oxlint-disable-next-line no-unused-expressions -- Reading offsetHeight forces a synchronous reflow
-      subMenu.offsetHeight;
-      subMenu.hidePopover();
-    }
+    hidePopoverIfOpen(subMenu, { instant: true });
   };
 
   const unsubscribeGripsToggle = props.table.onGripsToggle(() => {
@@ -93,12 +88,14 @@ const Grip = (props: GripProps) => {
           id={popoverId}
           popover="auto"
           class={[
-            // TODO: Remove once the grip's menu has items.
-            "hidden!",
-            "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs [position-area:bottom_span-right] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+            "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+            {
+              "[position-area:left_span-all] [position-try:flip-inline]": props.axis === "row",
+              "[position-area:top_span-all] [position-try:flip-block]": props.axis === "col",
+            },
           ]}
         >
-          No items yet
+          Coming soon
         </div>
       </span>
     </FloatingPortal>

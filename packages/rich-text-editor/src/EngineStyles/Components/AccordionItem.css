@@ -1,62 +1,68 @@
-[data-rx-editor-role="block-component-line"] {
-  &:has([data-rx-name="accordion-item"]) {
-    margin-block: 8px;
-  }
+[data-rx-editor-role="block-component-line"]:has(> [data-rx-name="accordion-item"]) {
+  margin-block: 8px;
+}
 
-  & :where([data-rx-name="accordion-item"]) {
-    details {
-      --accordion-padding: 12px;
+@scope ([data-rx-name="accordion-item"]) to (:scope [data-rx-editor-role$="-component"]) {
+  details {
+    --accordion-padding: 10px;
 
-      border: 1px solid light-dark(var(--color-neutral-200), var(--color-neutral-800));
-      border-radius: 12px;
-      background-color: light-dark(
-        color(from var(--color-neutral-300) srgb r g b / 0.1),
-        color(from var(--color-neutral-700) srgb r g b / 0.1)
+    border: 1px solid
+      light-dark(
+        color(from var(--color-neutral-200) srgb r g b / 0.4),
+        color(from var(--color-neutral-800) srgb r g b / 0.4)
       );
+    border-radius: 12px;
+    background-color: light-dark(
+      color(from var(--color-neutral-200) srgb r g b / 0.1),
+      color(from var(--color-neutral-800) srgb r g b / 0.1)
+    );
 
-      &::details-content {
-        overflow: clip;
-        height: 0px;
-        transition:
-          height 300ms,
-          content-visibility 300ms allow-discrete;
-      }
+    &::details-content {
+      overflow: clip;
+      height: 0px;
+      transition:
+        height 300ms,
+        content-visibility 300ms allow-discrete;
+    }
 
-      &[open]::details-content {
-        height: auto;
-      }
+    &[open]::details-content {
+      height: auto;
+    }
+
+    & > [data-rx-editor-role="nested-editable"] {
+      padding: 0px var(--accordion-padding) var(--accordion-padding) var(--accordion-padding);
+    }
+
+    &[open] > summary::after {
+      rotate: 180deg;
+    }
+
+    & > summary {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--accordion-padding);
+      outline: none;
+      cursor: pointer;
 
       & > [data-rx-editor-role="nested-editable"] {
-        padding: 0px var(--accordion-padding) var(--accordion-padding) var(--accordion-padding);
+        width: 100%;
+
+        @container style(--rx-mode: editor) {
+          cursor: text;
+        }
       }
 
-      &[open] > summary::after {
-        rotate: -90deg;
-      }
-
-      & > summary {
-        display: flex;
-        justify-content: space-between;
-        padding: var(--accordion-padding);
-        outline: none;
-        cursor: pointer;
-
-        & > [data-rx-editor-role="nested-editable"] {
-          width: 100%;
-        }
-
-        /* The chevron: drawn in the text color through the icon's shape, so it's never part of the content */
-        &::after {
-          content: "";
-          flex-shrink: 0;
-          align-self: center;
-          height: 20px;
-          width: 20px;
-          margin-left: 8px;
-          background-color: light-dark(var(--color-primary-400), var(--color-primary-600));
-          mask: url("./Icons/CaretCircleLeft.svg") center / contain no-repeat;
-          transition: rotate 300ms;
-        }
+      /* The chevron: drawn through the icon's shape, so it's never part of the content */
+      &::after {
+        content: "";
+        flex-shrink: 0;
+        align-self: center;
+        height: 14px;
+        width: 14px;
+        margin-left: 8px;
+        background-color: light-dark(var(--color-neutral-400), var(--color-neutral-500));
+        mask: url("./Icons/CaretDown.svg") center / contain no-repeat;
+        transition: rotate 300ms;
       }
     }
   }

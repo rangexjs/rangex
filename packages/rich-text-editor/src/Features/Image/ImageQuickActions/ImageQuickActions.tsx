@@ -13,6 +13,7 @@ import {
   TextFieldWrapper,
   ToggleButton,
 } from "#ui";
+import { hidePopoverIfOpen } from "#utilities";
 
 import {
   aspectRatioAttrName,
@@ -147,13 +148,7 @@ export const ImageQuickActions = () => {
         throw new Error("Nested popover shouldn't be undefined.");
       }
 
-      if (nestedPopover.matches(":popover-open")) {
-        // Force a synchronous reflow before hiding — otherwise the popover can
-        // briefly animate from a stale, not-yet-committed style.
-        // oxlint-disable-next-line no-unused-expressions -- Reading offsetHeight forces a synchronous reflow
-        nestedPopover.offsetHeight;
-        nestedPopover.hidePopover();
-      }
+      hidePopoverIfOpen(nestedPopover, { instant: true });
     }
   };
 

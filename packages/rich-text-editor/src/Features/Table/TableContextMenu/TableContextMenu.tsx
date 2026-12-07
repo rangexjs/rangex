@@ -3,7 +3,7 @@ import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 import { useEditorContext, useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
-import { assertNever } from "#utilities";
+import { assertNever, hidePopoverIfOpen } from "#utilities";
 
 import {
   type ActionItem,
@@ -144,13 +144,7 @@ export const TableContextMenu = () => {
       throw new Error("SubMenu can't be undefined.");
     }
 
-    if (subMenu.matches(":popover-open")) {
-      // Force a synchronous reflow before hiding — otherwise the popover can
-      // briefly animate from a stale, not-yet-committed style.
-      // oxlint-disable-next-line no-unused-expressions -- Reading offsetHeight forces a synchronous reflow
-      subMenu.offsetHeight;
-      subMenu.hidePopover();
-    }
+    hidePopoverIfOpen(subMenu, { instant: true });
   };
 
   const unsubscribeIsOpen = table.onContextMenuToggle(() => {

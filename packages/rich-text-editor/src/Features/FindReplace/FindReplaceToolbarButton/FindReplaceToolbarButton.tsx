@@ -271,6 +271,25 @@ export const FindReplaceToolbarButton = () => {
     { defer: true },
   );
 
+  const onFindKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (searchDebouncer.isScheduled()) {
+      searchDebouncer.flush();
+      return;
+    }
+
+    if (event.shiftKey) {
+      findPreviousMatch();
+    } else {
+      findNextMatch();
+    }
+  };
+
   const navigateToIndex = (index: number) => {
     findReplace.navigateToIndex({ index });
   };
@@ -292,7 +311,7 @@ export const FindReplaceToolbarButton = () => {
     [
       {
         controls: includeNonEditableContentControls,
-        text: "Include non-editable content",
+        text: "Search locked content",
       },
     ],
   ];
@@ -356,6 +375,7 @@ export const FindReplaceToolbarButton = () => {
                     class="font-mono"
                     onFocus={() => setHasFindFocus(true)}
                     onBlur={() => setHasFindFocus(false)}
+                    onKeyDown={onFindKeyDown}
                     spellcheck={false}
                     {...findControls}
                   />
@@ -446,7 +466,7 @@ export const FindReplaceToolbarButton = () => {
           <FindReplaceResults
             currentIndex={$findReplace.currentIndex}
             results={$findReplace.results}
-            onClick={(index) => navigateToIndex(index)}
+            onNavigate={(index) => navigateToIndex(index)}
           />
           <div class="flex justify-end gap-3">
             <button

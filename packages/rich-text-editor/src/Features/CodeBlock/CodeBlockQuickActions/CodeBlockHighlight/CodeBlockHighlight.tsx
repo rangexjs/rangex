@@ -5,6 +5,7 @@ import { createMemo, createUniqueId, onCleanup } from "solid-js";
 
 import type { CodeBlockUIOptions } from "#context";
 import { Icon } from "#ui";
+import { hidePopoverIfOpen } from "#utilities";
 
 import { OptionDropdown } from "../../../_Utilities";
 
@@ -100,13 +101,7 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
       throw new Error("OptionsPopover shouldn't be undefined.");
     }
 
-    if (optionsPopover.matches(":popover-open")) {
-      // Force a synchronous reflow before hiding — otherwise the popover can
-      // briefly animate from a stale, not-yet-committed style.
-      // oxlint-disable-next-line no-unused-expressions -- Reading offsetHeight forces a synchronous reflow
-      optionsPopover.offsetHeight;
-      optionsPopover.hidePopover();
-    }
+    hidePopoverIfOpen(optionsPopover, { instant: true });
   };
 
   const unsubscribeIsOpen = props.codeBlock.quickActions.onToggle(() => {
