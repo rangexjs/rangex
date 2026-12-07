@@ -1,4 +1,4 @@
-import { createEmitter, createStateEmitter } from "#utilities";
+import { addERClass, createEmitter, createStateEmitter } from "#utilities";
 
 import type {
   CaretMenuConfigPort,
@@ -16,6 +16,7 @@ export const createCaretMenuPort = ({
   floatingContainer,
 }: CreateCaretMenuPortParams): CreateCaretMenuPortResult => {
   const element = document.createElement("div");
+  addERClass(element, "caret-menu");
   floatingContainer.append(element);
 
   // States

@@ -54,7 +54,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
     <FloatingPortal
       mount={props.caretMenu.element}
       class={[
-        "z-20 max-h-[min(100%,360px)] scrollbar-thin overflow-y-auto rounded-lg border border-neutral-300 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900",
+        "caret-menu z-20 max-h-[min(100%,360px)] scrollbar-thin overflow-y-auto rounded-lg border border-neutral-300 bg-white shadow-md dark:border-neutral-700 dark:bg-neutral-900",
         props.class,
         { hidden: !props.items().length },
       ]}
@@ -65,7 +65,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
             const isActive = () => props.$caretMenu.activeIndex() === index();
             return (
               <li
-                class="scroll-my-0.5"
+                class="scroll-my-1"
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => props.caretMenu.changeActiveIndex(index())}
               >

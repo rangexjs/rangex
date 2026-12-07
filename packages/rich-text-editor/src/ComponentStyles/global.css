@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./Button.css";
+@import "./CaretMenu.css";
 @import "./MenuButton.css";
 @import "./TextField.css";
 @import "./ToggleButton.css";

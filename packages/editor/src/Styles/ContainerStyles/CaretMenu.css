@@ -1,0 +1,40 @@
+/*
+ * --rx-caret-menu-scroll tells how the caret menu is scrolled vertically: "none" (it doesn't overflow), "start",
+ * "middle" or "end". It's set on the menu, so the menu and everything in it can read it.
+ * Each state has its own animation, applied only within its part of the scroll range, with no fill. A finished scroll
+ * animation keeps its value in Chrome when the menu stops overflowing, so the middle and end states end 1px past the
+ * scroll range, never finishing.
+ */
+[data-er-class~="caret-menu"] {
+  --rx-caret-menu-scroll: none;
+  scroll-timeline: --rx-caret-menu-scroll block;
+  animation-name: rx-caret-menu-scroll-middle, rx-caret-menu-scroll-start, rx-caret-menu-scroll-end;
+  animation-timing-function: linear;
+  animation-fill-mode: none;
+  animation-timeline: --rx-caret-menu-scroll;
+  animation-range:
+    0% calc(100% + 1px),
+    0% 1px,
+    calc(100% - 1px) calc(100% + 1px);
+}
+
+@keyframes rx-caret-menu-scroll-middle {
+  from,
+  to {
+    --rx-caret-menu-scroll: middle;
+  }
+}
+
+@keyframes rx-caret-menu-scroll-start {
+  from,
+  to {
+    --rx-caret-menu-scroll: start;
+  }
+}
+
+@keyframes rx-caret-menu-scroll-end {
+  from,
+  to {
+    --rx-caret-menu-scroll: end;
+  }
+}
