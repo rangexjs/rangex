@@ -5,7 +5,7 @@ export interface EditorSettings {
   lang: string | null;
 }
 
-export interface UpdateSettingsParams extends Partial<EditorSettings> {}
+export interface InitialEditorSettings extends Partial<EditorSettings> {}
 
 export type OnSpellcheckUpdateCallbackFn = (spellcheck: boolean | null) => void;
 
@@ -16,12 +16,13 @@ export interface SettingsNamespace {
   readonly lang: string | null;
   onSpellcheckUpdate(callback: OnSpellcheckUpdateCallbackFn): () => void;
   onLangUpdate(callback: OnLangUpdateCallbackFn): () => void;
-  update(params: UpdateSettingsParams): void;
+  setSpellcheck(spellcheck: boolean | null): void;
+  setLang(lang: string | null): void;
 }
 
 export interface CreateSettingsNamespaceParams {
   editorAPI: EditorAPI;
-  initialSettings: UpdateSettingsParams;
+  initialSettings: InitialEditorSettings;
 }
 
 export interface SetHostAttrParams {

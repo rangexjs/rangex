@@ -77,6 +77,6 @@ export type {
   SelectionNamespace,
   SettingsNamespace,
   SnapshotNamespace,
-  UpdateSettingsParams,
+  InitialEditorSettings,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";
