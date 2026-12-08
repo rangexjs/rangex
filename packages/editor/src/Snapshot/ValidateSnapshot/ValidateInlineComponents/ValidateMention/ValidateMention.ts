@@ -1,6 +1,6 @@
 import { inlineComponentRole, nestedEditableRole } from "@rangex/core";
 
-import { componentsName, mentionDefinition } from "#constants";
+import { mentionDefinition } from "#constants";
 import { mentionStoragePattern } from "#storage";
 
 import { formatNodePath, resolveDraftStorage, validateNestedEditableState } from "../../_Utilities";
@@ -34,11 +34,7 @@ const validateMention = ({
     inlineComponentDraft: componentDraft,
     expectedState: {
       editorRole: inlineComponentRole,
-      name: componentsName.mention,
-      content: { type: "custom" },
-      editState: "false",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...mentionDefinition.inlineComponent,
       domAttrs: {},
       customStorage: mentionStoragePattern,
     },
@@ -75,7 +71,7 @@ const validateMention = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...mentionDefinition.nestedEditableProps,
+      ...mentionDefinition.nestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -95,7 +91,7 @@ export const createMentionValidator = ({
   validateStorage,
 }: CreateMentionValidatorParams): CreateMentionValidatorResult => {
   return {
-    name: componentsName.mention,
+    name: mentionDefinition.inlineComponent.name,
     validate: ({ componentDraft }) => validateMention({ componentDraft, validateStorage }),
   };
 };

@@ -5,7 +5,7 @@ import {
   createHTMLLayout,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { separatorDefinition } from "#constants";
 import { createSeparatorStorage } from "#storage";
 
 import type { CreateSeparatorResult } from "./CreateSeparator-types";
@@ -17,12 +17,8 @@ export const createSeparator = (): CreateSeparatorResult => {
   const blockComponentLine = createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.separator,
-      content: { type: "custom" },
+      ...separatorDefinition.blockComponent,
       customStorage: createSeparatorStorage(),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       childNodes: [
         createHTMLLayout({
           localName: "hr",

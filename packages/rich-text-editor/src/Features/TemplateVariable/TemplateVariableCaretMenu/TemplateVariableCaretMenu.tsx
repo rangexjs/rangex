@@ -63,7 +63,8 @@ export const TemplateVariableCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={templateVariable.caretMenu}
+      caretMenu={templateVariable.caretMenu}
+      $caretMenu={$templateVariable.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-56 min-w-40"

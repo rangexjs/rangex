@@ -1,5 +1,6 @@
-import type { NestedEditableDefinition } from "../_Utilities";
+import type { BlockComponentDefinition, NestedEditableDefinition } from "../_Utilities";
 
 export interface BlockQuoteDefinition {
-  nestedEditableProps: NestedEditableDefinition;
+  blockComponent: BlockComponentDefinition;
+  nestedEditable: NestedEditableDefinition;
 }

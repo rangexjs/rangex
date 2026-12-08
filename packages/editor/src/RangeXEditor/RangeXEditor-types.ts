@@ -7,10 +7,10 @@ import type { AdapterFactoryValue } from "./AdapterFactories";
 import type { ResolvePlaceholderFn } from "./HandlePlaceholder";
 import type {
   ContentNamespace,
+  InitialEditorSettings,
   SelectionNamespace,
   SettingsNamespace,
   SnapshotNamespace,
-  UpdateSettingsParams,
 } from "./Namespaces";
 
 type OptionalPublicPorts = {
@@ -33,7 +33,7 @@ export interface CreateEditorParams {
   adapters: AdapterFactoryValue[];
   styles: string;
   placeholder?: ResolvePlaceholderFn;
-  settings?: UpdateSettingsParams;
+  settings?: InitialEditorSettings;
 }
 
 export interface CreateEditorResult {

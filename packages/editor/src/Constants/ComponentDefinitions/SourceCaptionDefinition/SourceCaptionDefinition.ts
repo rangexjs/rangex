@@ -7,7 +7,7 @@ import type { SourceCaptionDefinition } from "./SourceCaptionDefinition-types";
  * out until it's added.
  */
 export const sourceCaptionDefinition = {
-  nestedEditableProps: {
+  nestedEditable: {
     display: "block single-line",
     editState: "true",
     allowedComponents: [

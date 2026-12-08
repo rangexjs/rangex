@@ -1,6 +1,6 @@
 import { createBlockComponentPlacement } from "#engine-links";
 
-import { handleCaretMenuAppearance } from "../_Utilities";
+import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
 import { getCommandMenuQuery } from "./_Utilities";
 import type { ConfigureCommandMenuParams } from "./ConfigureCommandMenu-types";
 import { handleCommandMenuAvailableItems } from "./HandleCommandMenuAvailableItems";
@@ -39,9 +39,15 @@ export const configureCommandMenu = ({
     getQuery: getCommandMenuQuery,
   });
 
+  const caretMenuNavigationCleanup = handleCaretMenuNavigation({
+    port: configPort.caretMenu,
+    editorAPI,
+  });
+
   return () => {
     availableItemsCleanup();
     beforeSelectCleanup();
     caretMenuCleanup();
+    caretMenuNavigationCleanup();
   };
 };

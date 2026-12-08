@@ -7,5 +7,5 @@ export interface CreateStateEmittersParams {
 
 export interface AppStateEmitters {
   theme: StateEmitter<ThemeValue>;
-  isLocked: StateEmitter<boolean>;
+  locked: StateEmitter<boolean>;
 }

@@ -2,12 +2,12 @@ import type { EditorAPI } from "@rangex/core";
 
 import type { SnapshotSchema } from "#snapshot";
 
-import type { UpdateSettingsParams } from "../Namespaces";
+import type { InitialEditorSettings } from "../Namespaces";
 
 export interface CreateRangeXEditorParams {
   editorAPI: EditorAPI;
   snapshotSchema: SnapshotSchema;
-  settings: UpdateSettingsParams;
+  settings: InitialEditorSettings;
   cleanupList: Set<() => void>;
 }
 

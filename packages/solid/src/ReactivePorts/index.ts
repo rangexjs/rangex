@@ -1,3 +1,4 @@
+export type { ReactiveCaretMenuPort } from "./_Utilities";
 export * from "./AccordionItem";
 export * from "./Audio";
 export * from "./BlockQuote";

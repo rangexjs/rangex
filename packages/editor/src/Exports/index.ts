@@ -14,7 +14,9 @@ export type {
   InsertRootLinePosition,
   MediaType,
   OnAlignUpdateCallbackFn,
+  OnActiveIndexUpdateCallbackFn,
   OnCaptionEnabledUpdateCallbackFn,
+  OnCommitCallbackFn,
   OnCaptionPositionUpdateCallbackFn,
   OnCurrentComponentUpdateCallbackFn,
   OnDOMAttrsUpdateCallbackFn,
@@ -75,6 +77,6 @@ export type {
   SelectionNamespace,
   SettingsNamespace,
   SnapshotNamespace,
-  UpdateSettingsParams,
+  InitialEditorSettings,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";

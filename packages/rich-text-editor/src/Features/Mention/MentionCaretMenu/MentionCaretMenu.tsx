@@ -129,7 +129,8 @@ export const MentionCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={mention.caretMenu}
+      caretMenu={mention.caretMenu}
+      $caretMenu={$mention.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-64 min-w-48"

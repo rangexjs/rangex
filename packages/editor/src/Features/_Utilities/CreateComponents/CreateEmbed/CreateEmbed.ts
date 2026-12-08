@@ -5,7 +5,7 @@ import {
   createHTMLLayout,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { embedDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createEmbedStorage } from "#storage";
 
@@ -20,12 +20,8 @@ export const createEmbed = ({ attrs }: CreateEmbedParams): CreateEmbedResult => 
     domAttrs: toDOMAttrs(attrs.line),
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.embed,
-      content: { type: "custom" },
+      ...embedDefinition.blockComponent,
       customStorage: createEmbedStorage(),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       domAttrs: toDOMAttrs(attrs.block),
       childNodes: [
         createHTMLLayout({

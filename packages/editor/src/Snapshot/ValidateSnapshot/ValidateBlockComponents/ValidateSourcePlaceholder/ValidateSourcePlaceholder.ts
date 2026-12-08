@@ -1,6 +1,6 @@
 import { blockComponentRole, detachedContextRole } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { sourcePlaceholderDefinition } from "#constants";
 import { sourcePlaceholderStoragePattern } from "#storage";
 
 import { formatNodePath, resolveDraftDOMAttrs } from "../../_Utilities";
@@ -31,11 +31,7 @@ const validateSourcePlaceholder = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.sourcePlaceholder,
-      content: { type: "custom" },
-      editState: "false",
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: true,
+      ...sourcePlaceholderDefinition.blockComponent,
       customStorage: sourcePlaceholderStoragePattern,
     },
   });
@@ -100,7 +96,7 @@ const validateSourcePlaceholder = ({
  */
 export const createSourcePlaceholderValidator = (): CreateSourcePlaceholderValidatorResult => {
   return {
-    name: componentsName.sourcePlaceholder,
+    name: sourcePlaceholderDefinition.blockComponent.name,
     validate: ({ componentDraft }) => validateSourcePlaceholder({ componentDraft }),
   };
 };

@@ -6,7 +6,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { componentsName, linkDefinition } from "#constants";
+import { linkDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createLinkStorage } from "#storage";
 
@@ -18,19 +18,15 @@ import type { CreateLinkParams, CreateLinkResult } from "./CreateLink-types";
  */
 export const createLink = ({ text, attrs }: CreateLinkParams): CreateLinkResult => {
   return createInlineComponent({
-    name: componentsName.link,
-    content: { type: "bound-text", unwrap: "if-empty" },
+    ...linkDefinition.inlineComponent,
     customStorage: createLinkStorage(),
-    shouldSelectBeforeRemove: false,
-    shouldSelectOnNavigation: false,
-    editState: "inherit",
     childNodes: [
       createHTMLLayout({
         localName: "a",
         domAttrs: toDOMAttrs(attrs.anchor),
         childNodes: [
           createNestedEditable({
-            ...linkDefinition.nestedEditableProps,
+            ...linkDefinition.nestedEditable,
             childNodes: [
               createContentLine({
                 localName: "span",

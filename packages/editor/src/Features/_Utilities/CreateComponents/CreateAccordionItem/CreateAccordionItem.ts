@@ -8,7 +8,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { accordionItemDefinition, componentsName } from "#constants";
+import { accordionItemDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createAccordionItemStorage } from "#storage";
 
@@ -27,12 +27,12 @@ export const createAccordionItem = ({
   childNodes,
 }: CreateAccordionItemParams): CreateAccordionItemResult => {
   const summaryNestedEditable = createNestedEditable({
-    ...accordionItemDefinition.summaryNestedEditableProps,
+    ...accordionItemDefinition.summaryNestedEditable,
     childNodes: [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
   });
 
   const bodyNestedEditable = createNestedEditable({
-    ...accordionItemDefinition.bodyNestedEditableProps,
+    ...accordionItemDefinition.bodyNestedEditable,
     childNodes: childNodes ?? [
       createContentLine({ localName: "p", childNodes: [createBeamText({})] }),
     ],
@@ -41,12 +41,8 @@ export const createAccordionItem = ({
   const blockComponentLine = createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.accordionItem,
-      content: { type: "custom" },
+      ...accordionItemDefinition.blockComponent,
       customStorage: createAccordionItemStorage(),
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: false,
-      editState: "inherit",
       childNodes: [
         createHTMLLayout({
           localName: "details",

@@ -24,7 +24,7 @@ export const ReadOnlyToolbarButton = () => {
     <span>
       <ToolbarButton
         checked={$readOnly.isEnabled()}
-        disabled={appState.isLocked()}
+        disabled={appState.locked()}
         onClick={onClick}
         aria-pressed={`${$readOnly.isEnabled()}`}
       >

@@ -56,24 +56,25 @@ export const createSettingsNamespace = ({
       return unsubscribe;
     },
 
-    update({ spellcheck, lang }) {
-      if (spellcheck !== undefined) {
-        const value = spellcheck === null ? null : `${spellcheck}`;
+    setSpellcheck(spellcheck) {
+      const value = spellcheck === null ? null : `${spellcheck}`;
 
-        setHostAttr({ host, attrName: "spellcheck", value });
+      setHostAttr({ host, attrName: "spellcheck", value });
 
-        spellcheckState.set(spellcheck);
-      }
+      spellcheckState.set(spellcheck);
+    },
 
-      if (lang !== undefined) {
-        setHostAttr({ host, attrName: "lang", value: lang });
+    setLang(lang) {
+      setHostAttr({ host, attrName: "lang", value: lang });
 
-        langState.set(lang);
-      }
+      langState.set(lang);
     },
   };
 
-  settingsNamespace.update(initialSettings);
+  const { spellcheck = null, lang = null } = initialSettings;
+
+  settingsNamespace.setSpellcheck(spellcheck);
+  settingsNamespace.setLang(lang);
 
   return settingsNamespace;
 };

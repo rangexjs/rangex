@@ -5,7 +5,7 @@ import {
   createHTMLLayout,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { videoDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createVideoStorage } from "#storage";
 
@@ -20,12 +20,8 @@ export const createVideo = ({ attrs, fileId }: CreateVideoParams): CreateVideoRe
     domAttrs: toDOMAttrs(attrs.line),
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.video,
-      content: { type: "custom" },
+      ...videoDefinition.blockComponent,
       customStorage: createVideoStorage({ fileId }),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       domAttrs: toDOMAttrs(attrs.block),
       childNodes: [
         createHTMLLayout({

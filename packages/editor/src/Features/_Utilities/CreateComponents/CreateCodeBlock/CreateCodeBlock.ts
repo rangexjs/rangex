@@ -11,7 +11,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { codeBlockDefinition, componentsName } from "#constants";
+import { codeBlockDefinition } from "#constants";
 import { createCodeBlockStorage } from "#storage";
 
 import type { CreateCodeBlockParams, CreateCodeBlockResult } from "./CreateCodeBlock-types";
@@ -27,9 +27,7 @@ export const createCodeBlock = ({
   childNodes = [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
 }: CreateCodeBlockParams): CreateCodeBlockResult => {
   const list = createList({
-    localName: "ol",
-    lineType: "single-line",
-    editState: "inherit",
+    ...codeBlockDefinition.list,
     childNodes: childNodes.map((line) =>
       createListItem({
         childNodes: [
@@ -41,7 +39,7 @@ export const createCodeBlock = ({
                 shadowTree: [document.createTextNode("0")],
               }),
               createNestedEditable({
-                ...codeBlockDefinition.lineNestedEditableProps,
+                ...codeBlockDefinition.lineNestedEditable,
                 childNodes: [line],
               }),
             ],
@@ -54,12 +52,8 @@ export const createCodeBlock = ({
   return createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.codeBlock,
-      content: { type: "list" },
+      ...codeBlockDefinition.blockComponent,
       customStorage: createCodeBlockStorage({ language, theme }),
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
-      editState: "inherit",
       childNodes: [
         createHTMLLayout({
           localName: "pre",

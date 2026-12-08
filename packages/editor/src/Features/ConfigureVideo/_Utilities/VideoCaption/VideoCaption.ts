@@ -76,7 +76,7 @@ export const setVideoCaptionEnabled = ({
   const textAlign = createTextAlignStructuredStyle({ textAlign: "center" });
 
   const nestedEditable = createNestedEditable({
-    ...sourceCaptionDefinition.nestedEditableProps,
+    ...sourceCaptionDefinition.nestedEditable,
     childNodes: [
       createContentLine({
         localName: "p",

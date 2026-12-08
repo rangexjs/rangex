@@ -5,7 +5,7 @@ import {
   createHTMLLayout,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { audioDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createAudioStorage } from "#storage";
 
@@ -20,12 +20,8 @@ export const createAudio = ({ attrs, fileId }: CreateAudioParams): CreateAudioRe
     domAttrs: toDOMAttrs(attrs.line),
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.audio,
-      content: { type: "custom" },
+      ...audioDefinition.blockComponent,
       customStorage: createAudioStorage({ fileId }),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       domAttrs: toDOMAttrs(attrs.block),
       childNodes: [
         createHTMLLayout({

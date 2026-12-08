@@ -6,7 +6,7 @@ import {
   nestedEditableRole,
 } from "@rangex/core";
 
-import { codeBlockDefinition, componentsName } from "#constants";
+import { codeBlockDefinition } from "#constants";
 import { codeBlockAttrsShape, createCodeBlockAttrValidators } from "#dom-attrs";
 import { codeBlockStoragePattern } from "#storage";
 import { matchJSON } from "#utilities";
@@ -167,7 +167,7 @@ const validateListItem = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...codeBlockDefinition.lineNestedEditableProps,
+      ...codeBlockDefinition.lineNestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -191,9 +191,7 @@ const validateList = ({ componentDraft, listDraft }: ValidateListParams): Valida
   const listMismatch = matchJSON({
     value: listState,
     pattern: {
-      localName: "ol",
-      lineType: "single-line",
-      editState: "inherit",
+      ...codeBlockDefinition.list,
       customStorage: null,
     },
   });
@@ -369,11 +367,7 @@ const validateCodeBlock = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.codeBlock,
-      content: { type: "list" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...codeBlockDefinition.blockComponent,
       customStorage: codeBlockStoragePattern,
     },
   });
@@ -448,7 +442,7 @@ export const createCodeBlockValidator = ({
   const codeBlockAttrValidators = createCodeBlockAttrValidators(attrValidators);
 
   return {
-    name: componentsName.codeBlock,
+    name: codeBlockDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateCodeBlock({
         componentDraft,

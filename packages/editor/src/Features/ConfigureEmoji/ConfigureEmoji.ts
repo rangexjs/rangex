@@ -1,4 +1,4 @@
-import { handleCaretMenuAppearance } from "../_Utilities";
+import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
 import { getEmojiQuery } from "./_Utilities";
 import type { ConfigureEmojiParams } from "./ConfigureEmoji-types";
 import { handleEmojiAutoComplete } from "./HandleEmojiAutoComplete";
@@ -31,9 +31,15 @@ export const configureEmoji = ({ configPort, editorAPI }: ConfigureEmojiParams) 
       }),
   });
 
+  const caretMenuNavigationCleanup = handleCaretMenuNavigation({
+    port: configPort.caretMenu,
+    editorAPI,
+  });
+
   return () => {
     selectCleanup();
     autoCompleteCleanup();
     caretMenuCleanup();
+    caretMenuNavigationCleanup();
   };
 };

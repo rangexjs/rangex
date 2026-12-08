@@ -75,7 +75,8 @@ export const CommandMenuCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={commandMenu.caretMenu}
+      caretMenu={commandMenu.caretMenu}
+      $caretMenu={$commandMenu.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-64 min-w-48"

@@ -55,7 +55,8 @@ export const EmojiCaretMenu = () => {
 
   return (
     <CaretMenu
-      caretMenuPort={emoji.caretMenu}
+      caretMenu={emoji.caretMenu}
+      $caretMenu={$emoji.caretMenu}
       items={items}
       onSelect={onSelect}
       class="max-w-56 min-w-40"

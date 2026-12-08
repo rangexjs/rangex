@@ -1,6 +1,6 @@
 import { blockComponentRole, listRole, nestedEditableRole } from "@rangex/core";
 
-import { componentsName, listDefinition } from "#constants";
+import { listDefinition } from "#constants";
 import { listStoragePattern } from "#storage";
 import { matchJSON } from "#utilities";
 
@@ -57,7 +57,7 @@ const validateListItem = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...listDefinition.itemNestedEditableProps,
+      ...listDefinition.itemNestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -84,8 +84,7 @@ const validateListNode = ({
   const listMismatch = matchJSON({
     value: listState,
     pattern: {
-      lineType: listDefinition.lineType,
-      editState: listDefinition.editState,
+      ...listDefinition.list,
       customStorage: null,
     },
   });
@@ -144,11 +143,7 @@ const validateList = ({ componentDraft }: ValidateListParams): ValidateListResul
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.list,
-      content: { type: "list" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...listDefinition.blockComponent,
       customStorage: listStoragePattern,
     },
   });
@@ -204,7 +199,7 @@ const validateList = ({ componentDraft }: ValidateListParams): ValidateListResul
  */
 export const createListValidator = (): CreateListValidatorResult => {
   return {
-    name: componentsName.list,
+    name: listDefinition.blockComponent.name,
     validate: ({ componentDraft }) => validateList({ componentDraft }),
   };
 };

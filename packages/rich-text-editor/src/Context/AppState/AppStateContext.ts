@@ -5,7 +5,7 @@ export type ThemeValue = "light" | "dark" | "system";
 export interface AppState {
   theme: Accessor<ThemeValue>;
   setTheme(theme: ThemeValue): void;
-  isLocked: Accessor<boolean>;
+  locked: Accessor<boolean>;
 }
 
 export const AppStateContext = createContext<AppState>();

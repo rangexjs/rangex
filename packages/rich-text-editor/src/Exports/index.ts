@@ -3,6 +3,8 @@ export type {
   FocusParams,
   FocusPosition,
   OnContentChangeCallbackFn,
+  OnLangUpdateCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,
@@ -11,7 +13,7 @@ export type {
   ScopedEditablePlaceholder,
   ScopedEditablePlaceholderCondition,
   ScopedEditablePlaceholderOptions,
-  UpdateSettingsParams,
+  InitialEditorSettings,
 } from "@rangex/editor";
 export type {
   ToolbarButtonGroup,
@@ -23,7 +25,7 @@ export type { Extension } from "#extensions";
 export type {
   CreateRichTextEditorParams,
   CreateRichTextEditorResult,
-  OnIsLockedUpdateCallbackFn,
+  OnLockedUpdateCallbackFn,
   OnThemeUpdateCallbackFn,
   RichTextEditor,
 } from "../CreateRichTextEditor";

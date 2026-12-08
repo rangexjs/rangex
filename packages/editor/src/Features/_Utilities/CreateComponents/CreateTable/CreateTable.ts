@@ -5,7 +5,7 @@ import {
   createTable as createEngineTable,
 } from "@rangex/core";
 
-import { componentsName, tableDefinition } from "#constants";
+import { tableDefinition } from "#constants";
 import { createTableStorage } from "#storage";
 
 import type { CreateTableParams, CreateTableResult } from "./CreateTable-types";
@@ -15,36 +15,21 @@ import type { CreateTableParams, CreateTableResult } from "./CreateTable-types";
  * WidthMode, filling its container.
  */
 export const createTable = ({ rows, cols }: CreateTableParams): CreateTableResult => {
-  const {
-    minColWidth,
-    minRowHeight,
-    defaultRowHeight,
-    defaultColWidth,
-    tableCellsEditable,
-    cellNestedEditableProps,
-  } = tableDefinition;
-
   const table = createEngineTable({
+    ...tableDefinition.table,
     rows,
     cols,
-    minColWidth,
-    minRowHeight,
-    defaultRowHeight,
-    defaultColWidth,
-    tableCellsEditable,
-    widthMode: "full",
-    cellNestedEditableProps: { ...cellNestedEditableProps },
+    // TODO: the table's quick actions and widthMode are temporarily disabled; fix comes later.
+    // widthMode: "full",
+    widthMode: "exact",
+    cellNestedEditableProps: { ...tableDefinition.table.cellNestedEditableProps },
   });
 
   return createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.table,
-      content: { type: "custom" },
+      ...tableDefinition.blockComponent,
       customStorage: createTableStorage(),
-      shouldSelectOnNavigation: false,
-      shouldSelectBeforeRemove: true,
-      editState: "inherit",
       childNodes: [table],
     }),
     rightBlockComponentTextHolder: createBlockComponentTextHolder({}),

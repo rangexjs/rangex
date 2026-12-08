@@ -37,6 +37,7 @@ import type {
   UpdateStateParams,
 } from "./TableAdapter-types";
 
+// TODO: the table's quick actions and widthMode are temporarily disabled; fix comes later.
 export const createTableAdapter = (
   ...params: CreateTableAdapterParams
 ): CreateTableAdapterResult => {
@@ -420,8 +421,10 @@ export const createTableAdapter = (
         clearContentsEmitter.emit();
       },
 
+      // oxlint-disable-next-line no-unused-vars
       changeWidthMode(widthMode) {
-        changeWidthModeEmitter.emit(widthMode);
+        console.warn("Temporarily disabled.");
+        // changeWidthModeEmitter.emit(widthMode);
       },
 
       gripDragStart(params) {

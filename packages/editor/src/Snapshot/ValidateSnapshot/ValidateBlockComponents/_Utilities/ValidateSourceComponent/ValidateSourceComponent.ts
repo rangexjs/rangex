@@ -130,7 +130,7 @@ const validateFigcaption = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...sourceCaptionDefinition.nestedEditableProps,
+      ...sourceCaptionDefinition.nestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -237,7 +237,7 @@ const validateFigure = ({
  */
 export const validateSourceComponent = ({
   componentDraft,
-  name,
+  blockComponentDefinition,
   customStorage,
   sourceElementLocalName,
   lineAttrsShape,
@@ -259,11 +259,7 @@ export const validateSourceComponent = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name,
-      content: { type: "custom" },
-      editState: "false",
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: true,
+      ...blockComponentDefinition,
       customStorage,
     },
   });

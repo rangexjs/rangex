@@ -1,11 +1,19 @@
+import { componentsName } from "../../ComponentsName";
 import type { MentionDefinition } from "./MentionDefinition-types";
 
 /*
- * The state of every mention's NestedEditable: createMention builds it with this, and a snapshot's mention must match
- * it. No component is allowed in it.
+ * The state of every mention's InlineComponent and NestedEditable: createMention builds them with this, and a
+ * snapshot's mention must match it. No component is allowed in the NestedEditable.
  */
 export const mentionDefinition = {
-  nestedEditableProps: {
+  inlineComponent: {
+    name: componentsName.mention,
+    content: { type: "custom" },
+    editState: "false",
+    shouldSelectBeforeRemove: false,
+    shouldSelectOnNavigation: false,
+  },
+  nestedEditable: {
     display: "inline",
     editState: "inherit",
     allowedComponents: [],

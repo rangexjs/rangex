@@ -114,7 +114,7 @@ The shared steps are helpers, so a component's validator only describes its own 
 InlineComponent with one `NestedEditable`, and a BlockComponent with a fixed layout (an Image's `figure` holds exactly
 one `img` and at most one `figcaption`, above or below it). The source components (Image, Video, Audio, Embed) are all
 built that way, so they share `validateSourceComponent` (in `ValidateBlockComponents/_Utilities/`) and only pass their
-name, storage pattern, source element (`img`, `video`, `audio`, `iframe`) and shapes. `ValidateMention` has no attributes; its `customStorage` is matched by `mentionStoragePattern` (see
+definition's `blockComponent`, storage pattern, source element (`img`, `video`, `audio`, `iframe`) and shapes. `ValidateMention` has no attributes; its `customStorage` is matched by `mentionStoragePattern` (see
 [SnapshotMigrations](SnapshotMigrations.md)), so an invalid `userId` makes it invalid.
 
 ### The consumer's storage check
@@ -221,8 +221,8 @@ If either step fails, the snapshot isn't loaded: the editor starts from `createR
 and warns. The given snapshot isn't changed, but saving the editor's content would replace it.
 
 Every component has a validator. The Table's checks rest on the engine's, which validates its whole grid (sections,
-rows, spans and sizes): `ValidateTable` matches its settings to `tableDefinition` (the same one `createTable` builds
-with), and each cell's NestedEditable to the cells' settings. `components.table` takes `{ maxRows, maxCols }` (100 and
+rows, spans and sizes): `ValidateTable` matches its settings to `tableDefinition.table` (the same one `createTable`
+builds with), and each cell's NestedEditable to the cells' settings. `components.table` takes `{ maxRows, maxCols }` (100 and
 40 by default): a larger table makes the snapshot invalid, and the editor never inserts or grows a table past them. A
 table taller than `maxTableHeight` (100,000px across its rows) is repaired instead, by resetting every row to the
 default height, as dragging a row can make it as tall as any height. The cells' NestedEditables keep their

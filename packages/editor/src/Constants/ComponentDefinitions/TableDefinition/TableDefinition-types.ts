@@ -1,5 +1,7 @@
 import type { CreateTableCellNestedEditableProps, CreateTableParams } from "@rangex/core";
 
+import type { BlockComponentDefinition } from "../_Utilities";
+
 export interface TableCellNestedEditableDefinition extends Pick<
   CreateTableCellNestedEditableProps,
   | "allowedComponents"
@@ -9,11 +11,16 @@ export interface TableCellNestedEditableDefinition extends Pick<
   | "allowedGlyphFormatterInlineTags"
 > {}
 
-export interface TableDefinition extends Pick<
+export interface TableNodeDefinition extends Pick<
   CreateTableParams,
   "minColWidth" | "minRowHeight" | "defaultRowHeight" | "defaultColWidth" | "tableCellsEditable"
 > {
   cellNestedEditableProps: TableCellNestedEditableDefinition;
+}
+
+export interface TableDefinition {
+  blockComponent: BlockComponentDefinition;
+  table: TableNodeDefinition;
 }
 
 /*

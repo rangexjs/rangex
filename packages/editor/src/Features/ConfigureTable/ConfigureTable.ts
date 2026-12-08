@@ -4,7 +4,7 @@ import { addERClass } from "#utilities";
 
 import {
   handleComponentUnwrap,
-  handleQuickActionsAppearance,
+  // handleQuickActionsAppearance,
   handleSelectionComponent,
 } from "../_Utilities";
 import type { ConfigureTableParams } from "./ConfigureTable-types";
@@ -76,16 +76,17 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     blockComponentPlacement,
   });
 
-  const quickActionsCleanup = handleQuickActionsAppearance({
-    port: configPort,
-    quickActionsPort: configPort.quickActions,
-    editorAPI,
-    componentName: componentsName.table,
-    anchorStyle: {
-      bottom: "calc(anchor(top) + 4px)",
-      "justify-self": "anchor-center",
-    },
-  });
+  // TODO: the table's quick actions and widthMode are temporarily disabled; fix comes later.
+  // const quickActionsCleanup = handleQuickActionsAppearance({
+  //   port: configPort,
+  //   quickActionsPort: configPort.quickActions,
+  //   editorAPI,
+  //   componentName: componentsName.table,
+  //   anchorStyle: {
+  //     bottom: "calc(anchor(top) + 4px)",
+  //     "justify-self": "anchor-center",
+  //   },
+  // });
 
   const widthModeCleanup = handleTableWidthMode({
     configPort,
@@ -110,7 +111,7 @@ export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureT
     contextMenuStateCleanup();
     contextMenuInteractionCleanup();
     tableInsertionCleanup();
-    quickActionsCleanup();
+    // quickActionsCleanup();
     widthModeCleanup();
     edgeHandlesCleanup();
     gripsCleanup();

@@ -8,7 +8,7 @@ import type {
  * Builds the RichTextEditor object returned to the consumer. destroy() runs every cleanup in the given list, in order.
  * Calling it again does nothing. After destroy(), only isDestroyed can be read: the other members must not be used.
  *
- * Locking needs the ReadOnly extension: setting isLocked throws without it. Locking saves the user's read-only choice
+ * Locking needs the ReadOnly extension: setLocked() throws without it. Locking saves the user's read-only choice
  * and forces read-only on; unlocking restores the saved choice.
  */
 export const createRichTextEditorInstance = ({
@@ -44,28 +44,28 @@ export const createRichTextEditorInstance = ({
       return theme;
     },
 
-    set theme(value) {
-      stateEmitters.theme.set(value);
+    setTheme(theme) {
+      stateEmitters.theme.set(theme);
     },
 
-    get isLocked() {
-      const isLocked = stateEmitters.isLocked.get();
+    get locked() {
+      const locked = stateEmitters.locked.get();
 
-      return isLocked;
+      return locked;
     },
 
-    set isLocked(value) {
+    setLocked(locked) {
       const { readOnly } = editor;
 
       if (!readOnly) {
         throw new Error("Locking the editor requires the ReadOnly extension.");
       }
 
-      if (value === stateEmitters.isLocked.get()) {
+      if (locked === stateEmitters.locked.get()) {
         return;
       }
 
-      if (value) {
+      if (locked) {
         internals.isEnabledBeforeLock = readOnly.isEnabled;
 
         readOnly.toggle({ force: true });
@@ -73,7 +73,27 @@ export const createRichTextEditorInstance = ({
         readOnly.toggle({ force: internals.isEnabledBeforeLock });
       }
 
-      stateEmitters.isLocked.set(value);
+      stateEmitters.locked.set(locked);
+    },
+
+    get spellcheck() {
+      const { spellcheck } = editor.settings;
+
+      return spellcheck;
+    },
+
+    setSpellcheck(spellcheck) {
+      editor.settings.setSpellcheck(spellcheck);
+    },
+
+    get lang() {
+      const { lang } = editor.settings;
+
+      return lang;
+    },
+
+    setLang(lang) {
+      editor.settings.setLang(lang);
     },
 
     createStoredSnapshot() {
@@ -94,8 +114,20 @@ export const createRichTextEditorInstance = ({
       return unsubscribe;
     },
 
-    onIsLockedUpdate(callback) {
-      const unsubscribe = stateEmitters.isLocked.subscribe(callback);
+    onLockedUpdate(callback) {
+      const unsubscribe = stateEmitters.locked.subscribe(callback);
+
+      return unsubscribe;
+    },
+
+    onSpellcheckUpdate(callback) {
+      const unsubscribe = editor.settings.onSpellcheckUpdate(callback);
+
+      return unsubscribe;
+    },
+
+    onLangUpdate(callback) {
+      const unsubscribe = editor.settings.onLangUpdate(callback);
 
       return unsubscribe;
     },

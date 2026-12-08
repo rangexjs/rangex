@@ -12,7 +12,7 @@ export const createStateEmitters = ({
 }: CreateStateEmittersParams): AppStateEmitters => {
   const stateEmitters: AppStateEmitters = {
     theme: createStateEmitter<ThemeValue>(theme),
-    isLocked: createStateEmitter<boolean>(false),
+    locked: createStateEmitter<boolean>(false),
   };
 
   return stateEmitters;

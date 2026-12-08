@@ -13,10 +13,10 @@ import type { MountAppInternals, MountAppParams, MountAppResult } from "./MountA
  */
 const createAppState = (stateEmitters: AppStateEmitters) => {
   const [theme, setTheme] = createSignal(stateEmitters.theme.get());
-  const [isLocked, setIsLocked] = createSignal(stateEmitters.isLocked.get());
+  const [locked, setLocked] = createSignal(stateEmitters.locked.get());
 
   onCleanup(stateEmitters.theme.subscribe(setTheme));
-  onCleanup(stateEmitters.isLocked.subscribe(setIsLocked));
+  onCleanup(stateEmitters.locked.subscribe(setLocked));
 
   const appState: AppState = {
     theme,
@@ -25,7 +25,7 @@ const createAppState = (stateEmitters: AppStateEmitters) => {
       stateEmitters.theme.set(value);
     },
 
-    isLocked,
+    locked,
   };
 
   return appState;

@@ -1,5 +1,6 @@
 import {
   handleCaretMenuAppearance,
+  handleCaretMenuNavigation,
   handleComponentUnwrap,
   validateMentionDisplayText,
 } from "../_Utilities";
@@ -34,9 +35,15 @@ export const configureMention = ({ configPort, editorAPI }: ConfigureMentionPara
     getQuery: getMentionQuery,
   });
 
+  const caretMenuNavigationCleanup = handleCaretMenuNavigation({
+    port: configPort.caretMenu,
+    editorAPI,
+  });
+
   return () => {
     selectCleanup();
     unwrapCleanup();
     caretMenuCleanup();
+    caretMenuNavigationCleanup();
   };
 };
