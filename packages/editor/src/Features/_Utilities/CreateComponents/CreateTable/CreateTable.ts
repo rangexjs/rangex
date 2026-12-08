@@ -19,7 +19,9 @@ export const createTable = ({ rows, cols }: CreateTableParams): CreateTableResul
     ...tableDefinition.table,
     rows,
     cols,
-    widthMode: "full",
+    // TODO: the table's quick actions and widthMode are temporarily disabled; fix comes later.
+    // widthMode: "full",
+    widthMode: "exact",
     cellNestedEditableProps: { ...tableDefinition.table.cellNestedEditableProps },
   });
 
