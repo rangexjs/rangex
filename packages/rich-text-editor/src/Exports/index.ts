@@ -3,6 +3,8 @@ export type {
   FocusParams,
   FocusPosition,
   OnContentChangeCallbackFn,
+  OnLangUpdateCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,

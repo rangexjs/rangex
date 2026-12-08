@@ -2,6 +2,8 @@ import type {
   FocusParams,
   InitialEditorSettings,
   OnContentChangeCallbackFn,
+  OnLangUpdateCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   ResolvePlaceholderFn,
 } from "@rangex/editor";
 import type {
@@ -25,12 +27,18 @@ export interface RichTextEditor {
   readonly isEmpty: boolean;
   readonly theme: ThemeValue;
   readonly locked: boolean;
+  readonly spellcheck: boolean | null;
+  readonly lang: string | null;
   setTheme(theme: ThemeValue): void;
   setLocked(locked: boolean): void;
+  setSpellcheck(spellcheck: boolean | null): void;
+  setLang(lang: string | null): void;
   createStoredSnapshot(): StoredSnapshot;
   loadStoredSnapshot(storedSnapshot: StoredSnapshot): LoadSnapshotResult;
   onThemeUpdate(callback: OnThemeUpdateCallbackFn): () => void;
   onLockedUpdate(callback: OnLockedUpdateCallbackFn): () => void;
+  onSpellcheckUpdate(callback: OnSpellcheckUpdateCallbackFn): () => void;
+  onLangUpdate(callback: OnLangUpdateCallbackFn): () => void;
   onContentChange(callback: OnContentChangeCallbackFn): () => void;
   focus(params: FocusParams): void;
   readonly isDestroyed: boolean;

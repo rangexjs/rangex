@@ -76,6 +76,26 @@ export const createRichTextEditorInstance = ({
       stateEmitters.locked.set(locked);
     },
 
+    get spellcheck() {
+      const { spellcheck } = editor.settings;
+
+      return spellcheck;
+    },
+
+    setSpellcheck(spellcheck) {
+      editor.settings.setSpellcheck(spellcheck);
+    },
+
+    get lang() {
+      const { lang } = editor.settings;
+
+      return lang;
+    },
+
+    setLang(lang) {
+      editor.settings.setLang(lang);
+    },
+
     createStoredSnapshot() {
       const storedSnapshot = editor.snapshot.create();
 
@@ -96,6 +116,18 @@ export const createRichTextEditorInstance = ({
 
     onLockedUpdate(callback) {
       const unsubscribe = stateEmitters.locked.subscribe(callback);
+
+      return unsubscribe;
+    },
+
+    onSpellcheckUpdate(callback) {
+      const unsubscribe = editor.settings.onSpellcheckUpdate(callback);
+
+      return unsubscribe;
+    },
+
+    onLangUpdate(callback) {
+      const unsubscribe = editor.settings.onLangUpdate(callback);
 
       return unsubscribe;
     },
