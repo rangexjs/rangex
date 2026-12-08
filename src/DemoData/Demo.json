@@ -1,11 +1,11 @@
 {
-  "version": 0,
+  "version": 0.1,
   "snapshot": {
     "editorRole": "root-editable",
     "uniqueId": "1775062780041-490502701",
     "customStorage": {
       "id": "root",
-      "version": 1,
+      "version": 0.1,
       "type": "rich-text",
       "templateVariable": {
         "fullName": "{{Full name}}",

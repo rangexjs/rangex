@@ -1,6 +1,6 @@
-import { type FailedStoredSnapshotValidation, migrateStoredSnapshot } from "@rangex/core";
+import type { FailedStoredSnapshotValidation } from "@rangex/core";
 
-import { validateSnapshot } from "#snapshot";
+import { migrateSnapshot, validateSnapshot } from "#snapshot";
 
 import type {
   ResolveStoredSnapshotFailed,
@@ -28,7 +28,7 @@ export const resolveStoredSnapshot = ({
   storedSnapshot,
   snapshotSchema,
 }: ResolveStoredSnapshotParams): ResolveStoredSnapshotResult => {
-  const migrationResult = migrateStoredSnapshot({
+  const migrationResult = migrateSnapshot({
     storedSnapshot,
     limits: snapshotSchema.limits,
   });

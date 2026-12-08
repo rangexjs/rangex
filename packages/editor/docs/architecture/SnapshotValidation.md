@@ -214,7 +214,7 @@ guards every write to the Root's storage, and `validateTemplateVariablePlacement
 ## In the editor
 
 `createEditor` takes the same `SnapshotSchema` (`snapshotSchema`), so a snapshot can't be loaded without passing it:
-`createCore` runs `migrateStoredSnapshot`, then `validateSnapshot`, and loads the resolved copy. Validating on the
+`createCore` runs `migrateSnapshot` (see [SnapshotMigrations](SnapshotMigrations.md#upgrading-old-snapshots)), then `validateSnapshot`, and loads the resolved copy. Validating on the
 server doesn't replace this: it's what guarantees every RootEditable a valid `RootStorage` (`getRootStorage`).
 
 If either step fails, the snapshot isn't loaded: the editor starts from `createRoot` with the first of the schema's `root.types`,
@@ -234,14 +234,14 @@ The validation runs wherever snapshots are saved, e.g. on a server. Everything i
 time: `#dom-attrs` (see [DOMAttrs](DOMAttrs.md#rules)), `#constants` (see [Constants](Constants.md#rules)),
 `#storage`, `#sanitizer`, `#utilities` and `@rangex/core`. Never `#engine-links`, whose modules need a DOM.
 
-`@rangex/editor/snapshot` is the entry to import it from on a server, with `migrateStoredSnapshot`,
+`@rangex/editor/snapshot` is the entry to import it from on a server, with `migrateSnapshot`,
 `configureSanitizer`, the views and `getFileSources`. The other public entries export modules that need a DOM.
 
 ## Consumer contract
 
-- On the server, run `migrateStoredSnapshot` first (it upgrades old versions and runs the engine's validation), then
-  `validateSnapshot` on its result. `migrateStoredSnapshot` alone only checks the engine's rules: a snapshot can pass it
-  and still break every rule of the editor.
+- On the server, run `migrateSnapshot` first (it upgrades the engine's and the editor's old versions, and runs the
+  engine's validation), then `validateSnapshot` on its result. `migrateSnapshot` alone only checks the engine's rules: a
+  snapshot can pass it and still break every rule of the editor.
 - Save `result.storedSnapshot`, not the snapshot you passed in: it's the one with the resolved attributes.
 - Give `components` a key for every component the editor is built with; any other component makes the snapshot invalid,
   and an Adapter of a component with attributes throws without one.

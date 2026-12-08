@@ -5,12 +5,17 @@ export type {
   GetFileSourcesParams,
   GetFileSourcesResult,
   LoadSnapshotResult,
+  MigrateSnapshotFailed,
+  MigrateSnapshotParams,
+  MigrateSnapshotResult,
+  MigrateSnapshotSucceeded,
   SnapshotComponents,
   SnapshotLimits,
   SnapshotRoot,
   SnapshotSchema,
   SnapshotView,
   StoredSnapshot,
+  UnmigratedStoredSnapshot,
   ValidateSnapshotFailed,
   ValidateSnapshotParams,
   ValidateSnapshotResult,
@@ -19,7 +24,7 @@ export type {
 export {
   createSnapshotView,
   getFileSources,
-  migrateStoredSnapshot,
+  migrateSnapshot,
   validateSnapshot,
 } from "@rangex/editor/snapshot";
 export type {

@@ -18,7 +18,7 @@ There are two valid approaches:
 
 **Option 1 — Migrate all records.** Query the database for snapshots that contain the old structure and transform them to the new one. Once the migration runs, all records are up to date and no extra runtime code is needed. This is the simpler option, but can be difficult to manage at scale — with a large number of records, migrations are slow, risky to run, and hard to roll back if something goes wrong.
 
-**Option 2 — Convert on read.** Track a version on the snapshot and bump it with each breaking change. Before passing a snapshot to the editor, the consumer checks the version and runs an upgrade function if needed. Old records are left untouched in the database and upgraded lazily on first load. This avoids a migration run entirely but adds runtime complexity — the consumer is responsible for running the upgrade before every load. The version is stored in the RootEditable's `customStorage`, e.g. `{ id: "root", version: 1, type: "rich-text", templateVariable: {} }` — this is the most reliable approach since `customStorage` is always serialized as part of the snapshot.
+**Option 2 — Convert on read.** Track a version on the snapshot and bump it with each breaking change. Before passing a snapshot to the editor, the consumer checks the version and runs an upgrade function if needed. Old records are left untouched in the database and upgraded lazily on first load. This avoids a migration run entirely but adds runtime complexity — the consumer is responsible for running the upgrade before every load. The version is stored in the RootEditable's `customStorage`, e.g. `{ id: "root", version: 0.1, type: "rich-text", templateVariable: {} }` — this is the most reliable approach since `customStorage` is always serialized as part of the snapshot.
 
 ## The *Storage module
 
@@ -30,9 +30,9 @@ Every `customStorage` object has one required base field:
 
 ### The snapshot's version
 
-Only the `RootStorage` has a `version`: a positive integer that versions the whole snapshot, not one component. It's the `snapshotVersion` constant in `src/Storage/Root/`, referenced by the `RootStorage` type (`version: typeof snapshotVersion`), `createRootStorage` and `rootStoragePattern`. Bumping it is a one-line change.
+Only the `RootStorage` has a `version`: a number that versions the whole snapshot, not one component. During the beta it's a fraction (`0.1`, `0.2`…), as is the engine's. It's the `snapshotVersion` constant in `src/Storage/Root/`, referenced by the `RootStorage` type (`version: typeof snapshotVersion`), `createRootStorage` and `rootStoragePattern`.
 
-Bump it on any change the editor makes to what a snapshot contains: a component's structure or `customStorage`, a `ScopedEditable`'s settings (e.g. extending its `allowedComponents`), and so on. The engine's own changes don't count: they're tracked by the `StoredSnapshot`'s top-level `version`, and upgraded by `migrateStoredSnapshot`.
+Bump it on any change the editor makes to what a snapshot contains: a component's structure or `customStorage`, a `ScopedEditable`'s settings (e.g. extending its `allowedComponents`), and so on, and add a migration step from the previous version (see [Upgrading old snapshots](#upgrading-old-snapshots)). The engine's own changes don't count: they're tracked by the `StoredSnapshot`'s top-level `version`, and upgraded by the engine's `migrateStoredSnapshot`.
 
 The storage shapes (and every type nested in them, e.g. `CodeBlockTheme`) are `type` aliases, not `interface`s: the engine types `customStorage` as `JSONValue`, and only a type alias is assignable to its `{ [key: string]: JSONValue }` object. For the same reason a field can't be optional (`?:` adds `undefined`, which isn't JSON) — use `null` for "no value".
 
@@ -51,12 +51,23 @@ The `RootStorage` module is the implementation of Option 2 — `snapshotVersion`
 
 ## Upgrading old snapshots
 
-A `StoredSnapshot` is a plain JSON object — upgrading it means walking the snapshot tree, finding the nodes that belong to the component, and returning a new transformed copy before passing the snapshot to the editor.
-
-To identify a node as belonging to a specific component, check `customStorage.id` against the component's id constant. To identify the snapshot's version, check the RootEditable's `customStorage.version`.
-
 A snapshot at an old version doesn't match `rootStoragePattern`, so it has to be upgraded before it's loaded: otherwise `createEditor` doesn't load it and starts from a new root (see [SnapshotValidation](SnapshotValidation.md#in-the-editor)).
 
-Upgrades should be applied version by version (v1 → v2, then v2 → v3, and so on), so that a snapshot at any old version can be brought up to the current one by chaining the steps in order. Each step should only be responsible for the single version gap it covers.
+`migrateSnapshot({ storedSnapshot, limits })` (in `src/Snapshot/MigrateSnapshot/`, public in `@rangex/editor/snapshot`) upgrades both parts of a snapshot:
 
-_Per-component upgrade guidance will be added here as breaking changes occur._
+1. **Engine** — the engine's `migrateStoredSnapshot`, by the `StoredSnapshot`'s `version`. It also runs the engine's validation; a failure is returned as it is.
+2. **Editor** — `runMigrationSteps`, by the RootEditable's `customStorage.version`. A version that is neither the `snapshotVersion` nor one a step migrates from is invalid (an old snapshot without a `RootStorage`, or one newer than the package).
+
+The result has the shape of `migrateStoredSnapshot`'s: `{ isValid: true, didMigrate, storedSnapshot }`, where `didMigrate` is `true` if either part ran a step, or `{ isValid: false, sourceSnapshot, failedSnapshot, reason }`. It doesn't check the editor's rules: `validateSnapshot` runs on its result (see [SnapshotValidation](SnapshotValidation.md#consumer-contract)). When `didMigrate` is `true`, the consumer writes the snapshot back, so the migration doesn't run again.
+
+### Migration steps
+
+The editor's steps mirror the engine's:
+
+- Each step is a `MigrationStep` `{ version, nextVersion, migrate }` in its own folder, `Steps/V<version>/`: `V<version>.ts`, `V<version>-types.ts` and `V<version>.md`, which says what changed and how it migrates. The steps are listed in `migrationSteps` (`RunMigrationSteps/`).
+- `runMigrationSteps` reads the RootStorage's `version`, and throws if it's invalid or newer than the `snapshotVersion`. While it's lower, it runs the version's step and sets the `version` to the step's `nextVersion`. The `1.0.0-beta.7` snapshots store `1`, which is read as `0` until they're all migrated.
+- A step gets the snapshot in the engine's current shape, as the engine migrates first. It edits it as a Draft (`snapshotManager`), so it runs without a DOM.
+- A step's values are fixed in it, never read from a definition or a `create*Storage`: those change with later versions, and a step's output must not.
+- A step trusts the shape of the version it migrates from: it doesn't guard against states that version can't hold.
+
+The beta steps (`V0`, and every one until the release) are removed with the `1.0.0` release.
