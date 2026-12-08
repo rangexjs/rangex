@@ -11,7 +11,7 @@ import type {
 /*
  * Builds a Shiki highlighter core from the given languages/themes and wires this worker's
  * `onmessage` to answer `getHighlightInfo` requests against it. `langs`/`themes` are expected to
- * be fine-grained-bundle inputs (e.g. `() => import("@shikijs/langs/typescript")`) so the bundler
+ * be fine-grained-bundle inputs (e.g. `() => import("shiki/langs/typescript.mjs")`) so the bundler
  * only emits chunks for what the consumer actually configured, not Shiki's full catalog.
  *
  * If the requested language/theme wasn't among the loaded `langs`/`themes` (e.g. the adapter was

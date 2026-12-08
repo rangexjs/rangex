@@ -15,7 +15,7 @@ Shiki is a single peer dependency: `shiki`. Import everything through its subpat
 - `shiki/types` — `LanguageInput`, `ThemeInput`, `LanguageRegistration`, …
 - `shiki` — `BundledLanguage`, `BundledTheme` (types only)
 
-Never import from `@shikijs/*` in `src/`. `@shikijs/*` is not declared in this package's `package.json`: it resolves here only because npm hoists it, and would break for consumers. Shiki's docs use `@shikijs/*` — translate those imports to the `shiki/*` subpath. (Comments may still mention `@shikijs/langs/*`: that is what consumers import, not this package.)
+Never import from `@shikijs/*` in `src/`. `@shikijs/*` is not declared in this package's `package.json`: it resolves here only because npm hoists it, and would break for consumers. Shiki's docs use `@shikijs/*` — translate those imports to the `shiki/*` subpath. Consumers do the same: they load languages/themes from `shiki/langs/<id>.mjs` and `shiki/themes/<id>.mjs`, so they never install `@shikijs/*` themselves.
 
 ## Two highlighting paths
 
@@ -24,8 +24,8 @@ Never import from `@shikijs/*` in `src/`. `@shikijs/*` is not declared in this p
 - `createEditorHighlighter` runs on the main thread. It wraps that `Worker` into a `GetHighlightInfoFn`, matching requests and responses by an incrementing id.
 - The message shapes (`WorkerRequest`, `WorkerResponse`) are shared by both sides — change them together.
 
-**HTML view (sync, no worker):**
-- `createHTMLViewHighlighter` returns a `HighlightCodeFn` for `createHTMLView`. It runs on the calling thread, so it also works on the server, and needs already-imported language/theme registrations rather than lazy loaders.
+**HTML view (no worker):**
+- `createHTMLViewHighlighter` loads its languages/themes once (async, same inputs as the worker), then resolves to a synchronous `HighlightCodeFn` for `createHTMLView`. It runs on the calling thread, so it also works on the server.
 
 Both paths tokenize through `_Utilities/TokenizeCode`, and both answer `null` (instead of throwing) when a language or theme was not loaded.
 
