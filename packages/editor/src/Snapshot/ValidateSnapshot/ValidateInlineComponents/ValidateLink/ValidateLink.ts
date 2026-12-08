@@ -1,6 +1,6 @@
 import { htmlLayoutRole, inlineComponentRole, nestedEditableRole } from "@rangex/core";
 
-import { componentsName, linkDefinition } from "#constants";
+import { linkDefinition } from "#constants";
 import { createLinkAttrValidators, linkAttrsShape } from "#dom-attrs";
 import { linkStoragePattern } from "#storage";
 
@@ -71,7 +71,7 @@ const validateAnchor = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...linkDefinition.nestedEditableProps,
+      ...linkDefinition.nestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -104,11 +104,7 @@ const validateLink = ({
     inlineComponentDraft: componentDraft,
     expectedState: {
       editorRole: inlineComponentRole,
-      name: componentsName.link,
-      content: { type: "bound-text", unwrap: "if-empty" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...linkDefinition.inlineComponent,
       domAttrs: {},
       customStorage: linkStoragePattern,
     },
@@ -153,7 +149,7 @@ export const createLinkValidator = ({
   const linkAttrValidators = createLinkAttrValidators(attrValidators);
 
   return {
-    name: componentsName.link,
+    name: linkDefinition.inlineComponent.name,
     validate: ({ componentDraft }) =>
       validateLink({ componentDraft, attrValidators: linkAttrValidators }),
   };

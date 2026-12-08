@@ -5,7 +5,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { componentsName, mentionDefinition } from "#constants";
+import { mentionDefinition } from "#constants";
 import { createMentionStorage } from "#storage";
 
 import type { CreateMentionParams, CreateMentionResult } from "./CreateMention-types";
@@ -19,15 +19,11 @@ export const createMention = ({
   displayText,
 }: CreateMentionParams): CreateMentionResult => {
   return createInlineComponent({
-    name: componentsName.mention,
-    content: { type: "custom" },
+    ...mentionDefinition.inlineComponent,
     customStorage: createMentionStorage({ userId }),
-    editState: "false",
-    shouldSelectBeforeRemove: false,
-    shouldSelectOnNavigation: false,
     childNodes: [
       createNestedEditable({
-        ...mentionDefinition.nestedEditableProps,
+        ...mentionDefinition.nestedEditable,
         childNodes: [
           createContentLine({
             localName: "span",

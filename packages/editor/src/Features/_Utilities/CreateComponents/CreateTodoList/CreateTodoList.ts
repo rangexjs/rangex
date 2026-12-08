@@ -10,7 +10,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { componentsName, dataPartName, todoCheckboxPart, todoListDefinition } from "#constants";
+import { dataPartName, todoCheckboxPart, todoListDefinition } from "#constants";
 import { createTodoListStorage } from "#storage";
 
 import type { CreateTodoListParams, CreateTodoListResult } from "./CreateTodoList-types";
@@ -23,9 +23,7 @@ export const createTodoList = ({
   childNodes = [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
 }: CreateTodoListParams): CreateTodoListResult => {
   const list = createList({
-    localName: todoListDefinition.localName,
-    lineType: todoListDefinition.lineType,
-    editState: todoListDefinition.editState,
+    ...todoListDefinition.list,
     childNodes: childNodes.map((line) =>
       createListItem({
         childNodes: [
@@ -38,7 +36,7 @@ export const createTodoList = ({
             childNodes: [],
           }),
           createNestedEditable({
-            ...todoListDefinition.itemNestedEditableProps,
+            ...todoListDefinition.itemNestedEditable,
             childNodes: [line],
           }),
         ],
@@ -49,12 +47,8 @@ export const createTodoList = ({
   return createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.todoList,
-      content: { type: "list" },
+      ...todoListDefinition.blockComponent,
       customStorage: createTodoListStorage(),
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
-      editState: "inherit",
       childNodes: [list],
     }),
     rightBlockComponentTextHolder: createBlockComponentTextHolder({}),

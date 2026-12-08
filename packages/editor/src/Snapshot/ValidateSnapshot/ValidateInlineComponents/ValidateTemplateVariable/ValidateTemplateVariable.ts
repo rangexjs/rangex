@@ -5,7 +5,7 @@ import {
   nestedEditableRole,
 } from "@rangex/core";
 
-import { componentsName, templateVariableDefinition } from "#constants";
+import { templateVariableDefinition } from "#constants";
 import { templateVariableStoragePattern } from "#storage";
 
 import { formatNodePath, resolveDraftStorage, validateNestedEditableState } from "../../_Utilities";
@@ -40,11 +40,7 @@ const validateTemplateVariable = ({
     inlineComponentDraft: componentDraft,
     expectedState: {
       editorRole: inlineComponentRole,
-      name: componentsName.templateVariable,
-      content: { type: "custom" },
-      editState: "false",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: true,
+      ...templateVariableDefinition.inlineComponent,
       domAttrs: {},
       customStorage: templateVariableStoragePattern,
     },
@@ -81,7 +77,7 @@ const validateTemplateVariable = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...templateVariableDefinition.nestedEditableProps,
+      ...templateVariableDefinition.nestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -118,7 +114,7 @@ export const createTemplateVariableValidator = ({
   validateStorage,
 }: CreateTemplateVariableValidatorParams): CreateTemplateVariableValidatorResult => {
   return {
-    name: componentsName.templateVariable,
+    name: templateVariableDefinition.inlineComponent.name,
     validate: ({ componentDraft }) => validateTemplateVariable({ componentDraft, validateStorage }),
   };
 };

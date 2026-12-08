@@ -8,7 +8,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { blockQuoteDefinition, componentsName } from "#constants";
+import { blockQuoteDefinition } from "#constants";
 import { createBlockQuoteStorage } from "#storage";
 
 import type { CreateBlockQuoteParams, CreateBlockQuoteResult } from "./CreateBlockQuote-types";
@@ -21,19 +21,15 @@ export const createBlockQuote = ({
   childNodes = [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
 }: CreateBlockQuoteParams): CreateBlockQuoteResult => {
   const nestedEditable = createNestedEditable({
-    ...blockQuoteDefinition.nestedEditableProps,
+    ...blockQuoteDefinition.nestedEditable,
     childNodes,
   });
 
   return createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.blockQuote,
-      content: { type: "styled-block" },
+      ...blockQuoteDefinition.blockComponent,
       customStorage: createBlockQuoteStorage(),
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
-      editState: "inherit",
       childNodes: [
         createHTMLLayout({
           localName: "blockquote",

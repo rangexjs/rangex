@@ -1,4 +1,4 @@
-import { componentsName } from "#constants";
+import { audioDefinition } from "#constants";
 import { audioAttrsShape, createAudioAttrValidators } from "#dom-attrs";
 import { audioStoragePattern } from "#storage";
 
@@ -19,7 +19,7 @@ const validateAudio = ({
 }: ValidateAudioParams): ValidateAudioResult => {
   const audioFailed = validateSourceComponent({
     componentDraft,
-    name: componentsName.audio,
+    blockComponentDefinition: audioDefinition.blockComponent,
     customStorage: audioStoragePattern,
     sourceElementLocalName: "audio",
     lineAttrsShape: audioAttrsShape.line,
@@ -47,7 +47,7 @@ export const createAudioValidator = ({
   const audioAttrValidators = createAudioAttrValidators(attrValidators);
 
   return {
-    name: componentsName.audio,
+    name: audioDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateAudio({ componentDraft, attrValidators: audioAttrValidators }),
   };

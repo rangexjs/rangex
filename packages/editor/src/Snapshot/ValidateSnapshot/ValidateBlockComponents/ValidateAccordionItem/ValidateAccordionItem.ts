@@ -1,6 +1,6 @@
 import { blockComponentRole, htmlLayoutRole, nestedEditableRole } from "@rangex/core";
 
-import { accordionItemDefinition, componentsName } from "#constants";
+import { accordionItemDefinition } from "#constants";
 import { accordionItemAttrsShape, createAccordionItemAttrValidators } from "#dom-attrs";
 import { accordionItemStoragePattern } from "#storage";
 
@@ -72,7 +72,7 @@ const validateSummary = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...accordionItemDefinition.summaryNestedEditableProps,
+      ...accordionItemDefinition.summaryNestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -150,7 +150,7 @@ const validateDetails = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...accordionItemDefinition.bodyNestedEditableProps,
+      ...accordionItemDefinition.bodyNestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -186,11 +186,7 @@ const validateAccordionItem = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.accordionItem,
-      content: { type: "custom" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: false,
+      ...accordionItemDefinition.blockComponent,
       customStorage: accordionItemStoragePattern,
     },
   });
@@ -255,7 +251,7 @@ export const createAccordionItemValidator = ({
   const accordionItemAttrValidators = createAccordionItemAttrValidators(attrValidators);
 
   return {
-    name: componentsName.accordionItem,
+    name: accordionItemDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateAccordionItem({
         componentDraft,

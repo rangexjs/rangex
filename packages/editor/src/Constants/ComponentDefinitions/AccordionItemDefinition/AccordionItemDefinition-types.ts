@@ -1,6 +1,7 @@
-import type { NestedEditableDefinition } from "../_Utilities";
+import type { BlockComponentDefinition, NestedEditableDefinition } from "../_Utilities";
 
 export interface AccordionItemDefinition {
-  summaryNestedEditableProps: NestedEditableDefinition;
-  bodyNestedEditableProps: NestedEditableDefinition;
+  blockComponent: BlockComponentDefinition;
+  summaryNestedEditable: NestedEditableDefinition;
+  bodyNestedEditable: NestedEditableDefinition;
 }

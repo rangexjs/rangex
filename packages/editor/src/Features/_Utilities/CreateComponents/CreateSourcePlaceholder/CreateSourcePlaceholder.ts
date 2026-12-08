@@ -5,7 +5,7 @@ import {
   createDetachedContext,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { sourcePlaceholderDefinition } from "#constants";
 import { createSourcePlaceholderStorage } from "#storage";
 
 import type { CreateSourcePlaceholderResult } from "./CreateSourcePlaceholder-types";
@@ -18,12 +18,8 @@ export const createSourcePlaceholder = (): CreateSourcePlaceholderResult => {
   const blockComponentLine = createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.sourcePlaceholder,
-      content: { type: "custom" },
+      ...sourcePlaceholderDefinition.blockComponent,
       customStorage: createSourcePlaceholderStorage(),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       childNodes: [createDetachedContext({ localName: "slot" })],
     }),
     rightBlockComponentTextHolder: createBlockComponentTextHolder({}),

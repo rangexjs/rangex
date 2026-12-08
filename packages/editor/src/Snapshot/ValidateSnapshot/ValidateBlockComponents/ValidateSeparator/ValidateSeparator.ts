@@ -1,6 +1,6 @@
 import { blockComponentRole, htmlLayoutRole } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { separatorDefinition } from "#constants";
 import { separatorStoragePattern } from "#storage";
 
 import { formatNodePath, resolveDraftDOMAttrs, validateHTMLLayoutState } from "../../_Utilities";
@@ -30,11 +30,7 @@ const validateSeparator = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.separator,
-      content: { type: "custom" },
-      editState: "false",
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: true,
+      ...separatorDefinition.blockComponent,
       customStorage: separatorStoragePattern,
     },
   });
@@ -117,7 +113,7 @@ const validateSeparator = ({
  */
 export const createSeparatorValidator = (): CreateSeparatorValidatorResult => {
   return {
-    name: componentsName.separator,
+    name: separatorDefinition.blockComponent.name,
     validate: ({ componentDraft }) => validateSeparator({ componentDraft }),
   };
 };

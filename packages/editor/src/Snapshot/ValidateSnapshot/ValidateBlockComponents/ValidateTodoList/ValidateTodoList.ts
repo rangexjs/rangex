@@ -1,6 +1,6 @@
 import { blockComponentRole, htmlLayoutRole, listRole, nestedEditableRole } from "@rangex/core";
 
-import { componentsName, todoListDefinition } from "#constants";
+import { todoListDefinition } from "#constants";
 import { createTodoListAttrValidators, todoListAttrsShape } from "#dom-attrs";
 import { todoListStoragePattern } from "#storage";
 import { matchJSON } from "#utilities";
@@ -121,7 +121,7 @@ const validateTodoItem = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...todoListDefinition.itemNestedEditableProps,
+      ...todoListDefinition.itemNestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -149,9 +149,7 @@ const validateTodoListNode = ({
   const listMismatch = matchJSON({
     value: listState,
     pattern: {
-      localName: todoListDefinition.localName,
-      lineType: todoListDefinition.lineType,
-      editState: todoListDefinition.editState,
+      ...todoListDefinition.list,
       customStorage: null,
     },
   });
@@ -217,11 +215,7 @@ const validateTodoList = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.todoList,
-      content: { type: "list" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...todoListDefinition.blockComponent,
       customStorage: todoListStoragePattern,
     },
   });
@@ -284,7 +278,7 @@ export const createTodoListValidator = (): CreateTodoListValidatorResult => {
   const todoListAttrValidators = createTodoListAttrValidators({});
 
   return {
-    name: componentsName.todoList,
+    name: todoListDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateTodoList({
         componentDraft,

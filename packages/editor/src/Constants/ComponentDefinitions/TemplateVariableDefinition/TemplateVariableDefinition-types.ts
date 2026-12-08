@@ -1,5 +1,6 @@
-import type { NestedEditableDefinition } from "../_Utilities";
+import type { InlineComponentDefinition, NestedEditableDefinition } from "../_Utilities";
 
 export interface TemplateVariableDefinition {
-  nestedEditableProps: NestedEditableDefinition;
+  inlineComponent: InlineComponentDefinition;
+  nestedEditable: NestedEditableDefinition;
 }

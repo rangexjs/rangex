@@ -6,7 +6,7 @@ import {
   tableSectionRole,
 } from "@rangex/core";
 
-import { componentsName, maxTableHeight, resolveTableLimits, tableDefinition } from "#constants";
+import { maxTableHeight, resolveTableLimits, tableDefinition } from "#constants";
 import { createTableAttrValidators, tableAttrsShape } from "#dom-attrs";
 import { tableStoragePattern } from "#storage";
 import { matchJSON } from "#utilities";
@@ -83,8 +83,8 @@ const validateTableCell = ({
     expectedState: {
       editorRole: nestedEditableRole,
       display: "block multi-line",
-      editState: tableDefinition.tableCellsEditable,
-      ...tableDefinition.cellNestedEditableProps,
+      editState: tableDefinition.table.tableCellsEditable,
+      ...tableDefinition.table.cellNestedEditableProps,
       domAttrs: isResolvedDOMAttrs,
       customStorage: null,
     },
@@ -257,9 +257,9 @@ const validateTableNode = ({
   const tableMismatch = matchJSON({
     value: tableState,
     pattern: {
-      ...tableDefinition,
+      ...tableDefinition.table,
       cellNestedEditableProps: {
-        ...tableDefinition.cellNestedEditableProps,
+        ...tableDefinition.table.cellNestedEditableProps,
         domAttrs: {},
       },
       customStorage: null,
@@ -359,11 +359,7 @@ const validateTable = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.table,
-      content: { type: "custom" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: true,
-      shouldSelectOnNavigation: false,
+      ...tableDefinition.blockComponent,
       customStorage: tableStoragePattern,
     },
   });
@@ -431,7 +427,7 @@ export const createTableValidator = (
   const tableAttrValidators = createTableAttrValidators({});
 
   return {
-    name: componentsName.table,
+    name: tableDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateTable({
         componentDraft,

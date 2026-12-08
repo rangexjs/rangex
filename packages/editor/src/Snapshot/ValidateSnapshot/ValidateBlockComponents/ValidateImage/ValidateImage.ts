@@ -1,4 +1,4 @@
-import { componentsName } from "#constants";
+import { imageDefinition } from "#constants";
 import { createImageAttrValidators, imageAttrsShape } from "#dom-attrs";
 import { imageStoragePattern } from "#storage";
 
@@ -19,7 +19,7 @@ const validateImage = ({
 }: ValidateImageParams): ValidateImageResult => {
   const imageFailed = validateSourceComponent({
     componentDraft,
-    name: componentsName.image,
+    blockComponentDefinition: imageDefinition.blockComponent,
     customStorage: imageStoragePattern,
     sourceElementLocalName: "img",
     lineAttrsShape: imageAttrsShape.line,
@@ -47,7 +47,7 @@ export const createImageValidator = ({
   const imageAttrValidators = createImageAttrValidators(attrValidators);
 
   return {
-    name: componentsName.image,
+    name: imageDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateImage({ componentDraft, attrValidators: imageAttrValidators }),
   };

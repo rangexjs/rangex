@@ -1,4 +1,4 @@
-import { componentsName } from "#constants";
+import { videoDefinition } from "#constants";
 import { createVideoAttrValidators, videoAttrsShape } from "#dom-attrs";
 import { videoStoragePattern } from "#storage";
 
@@ -19,7 +19,7 @@ const validateVideo = ({
 }: ValidateVideoParams): ValidateVideoResult => {
   const videoFailed = validateSourceComponent({
     componentDraft,
-    name: componentsName.video,
+    blockComponentDefinition: videoDefinition.blockComponent,
     customStorage: videoStoragePattern,
     sourceElementLocalName: "video",
     lineAttrsShape: videoAttrsShape.line,
@@ -47,7 +47,7 @@ export const createVideoValidator = ({
   const videoAttrValidators = createVideoAttrValidators(attrValidators);
 
   return {
-    name: componentsName.video,
+    name: videoDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateVideo({ componentDraft, attrValidators: videoAttrValidators }),
   };

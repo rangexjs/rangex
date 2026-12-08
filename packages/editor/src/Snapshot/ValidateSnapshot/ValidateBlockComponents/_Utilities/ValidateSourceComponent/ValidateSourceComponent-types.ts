@@ -1,5 +1,6 @@
 import type { BlockComponentDraft, ComponentDraft, HTMLLayoutDraft } from "@rangex/core";
 
+import type { BlockComponentDefinition } from "#constants";
 import type { AnyElementAttrValidators, ElementAttrsShape } from "#dom-attrs";
 import type { JSONPattern } from "#utilities";
 
@@ -42,7 +43,7 @@ export type ValidateFigureResult = ValidateComponentResult;
 
 export interface ValidateSourceComponentParams {
   componentDraft: ComponentDraft;
-  name: string;
+  blockComponentDefinition: BlockComponentDefinition;
   customStorage: JSONPattern<BlockComponentState["customStorage"]>;
   sourceElementLocalName: HTMLLayoutDraft["localName"];
   lineAttrsShape: ElementAttrsShape;

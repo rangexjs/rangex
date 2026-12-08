@@ -1,4 +1,4 @@
-import { componentsName } from "#constants";
+import { embedDefinition } from "#constants";
 import { createEmbedAttrValidators, embedAttrsShape } from "#dom-attrs";
 import { embedStoragePattern } from "#storage";
 
@@ -19,7 +19,7 @@ const validateEmbed = ({
 }: ValidateEmbedParams): ValidateEmbedResult => {
   const embedFailed = validateSourceComponent({
     componentDraft,
-    name: componentsName.embed,
+    blockComponentDefinition: embedDefinition.blockComponent,
     customStorage: embedStoragePattern,
     sourceElementLocalName: "iframe",
     lineAttrsShape: embedAttrsShape.line,
@@ -47,7 +47,7 @@ export const createEmbedValidator = ({
   const embedAttrValidators = createEmbedAttrValidators(attrValidators);
 
   return {
-    name: componentsName.embed,
+    name: embedDefinition.blockComponent.name,
     validate: ({ componentDraft }) =>
       validateEmbed({ componentDraft, attrValidators: embedAttrValidators }),
   };

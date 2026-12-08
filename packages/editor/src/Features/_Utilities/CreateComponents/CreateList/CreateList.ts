@@ -9,28 +9,27 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { componentsName, listDefinition } from "#constants";
+import { listDefinition } from "#constants";
 import { createListStorage } from "#storage";
 
 import type { CreateListParams, CreateListResult } from "./CreateList-types";
 
 /*
- * Builds a list block component (ordered/unordered, by the listDefinition) with one item per given child line,
- * or a single empty item when none are provided.
+ * Builds a list block component by the listDefinition, ordered or unordered by the given localName, with one item per
+ * given child line, or a single empty item when none are provided.
  */
 export const createList = ({
   localName,
   childNodes = [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
 }: CreateListParams): CreateListResult => {
   const list = createEngineList({
+    ...listDefinition.list,
     localName,
-    lineType: listDefinition.lineType,
-    editState: listDefinition.editState,
     childNodes: childNodes.map((line) =>
       createListItem({
         childNodes: [
           createNestedEditable({
-            ...listDefinition.itemNestedEditableProps,
+            ...listDefinition.itemNestedEditable,
             childNodes: [line],
           }),
         ],
@@ -41,12 +40,8 @@ export const createList = ({
   return createBlockComponentLine({
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.list,
-      content: { type: "list" },
+      ...listDefinition.blockComponent,
       customStorage: createListStorage(),
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
-      editState: "inherit",
       childNodes: [list],
     }),
     rightBlockComponentTextHolder: createBlockComponentTextHolder({}),

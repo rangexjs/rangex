@@ -1,7 +1,9 @@
 import type { CreateListParams } from "@rangex/core";
 
-import type { NestedEditableDefinition } from "../_Utilities";
+import type { BlockComponentDefinition, NestedEditableDefinition } from "../_Utilities";
 
-export interface ListDefinition extends Pick<CreateListParams, "lineType" | "editState"> {
-  itemNestedEditableProps: NestedEditableDefinition;
+export interface ListDefinition {
+  blockComponent: BlockComponentDefinition;
+  list: Pick<CreateListParams, "lineType" | "editState">;
+  itemNestedEditable: NestedEditableDefinition;
 }

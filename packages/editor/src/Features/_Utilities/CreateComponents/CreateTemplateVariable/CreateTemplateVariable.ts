@@ -5,7 +5,7 @@ import {
   createNestedEditable,
 } from "@rangex/core";
 
-import { componentsName, templateVariableDefinition } from "#constants";
+import { templateVariableDefinition } from "#constants";
 import { createTemplateVariableStorage } from "#storage";
 
 import type {
@@ -22,15 +22,11 @@ export const createTemplateVariable = ({
   displayText,
 }: CreateTemplateVariableParams): CreateTemplateVariableResult => {
   return createInlineComponent({
-    name: componentsName.templateVariable,
-    content: { type: "custom" },
-    editState: "false",
-    shouldSelectOnNavigation: true,
+    ...templateVariableDefinition.inlineComponent,
     customStorage: createTemplateVariableStorage({ fieldName }),
-    shouldSelectBeforeRemove: false,
     childNodes: [
       createNestedEditable({
-        ...templateVariableDefinition.nestedEditableProps,
+        ...templateVariableDefinition.nestedEditable,
         childNodes: [
           createContentLine({
             localName: "span",

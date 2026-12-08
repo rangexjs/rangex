@@ -1,6 +1,6 @@
 import { blockComponentRole, htmlLayoutRole, nestedEditableRole } from "@rangex/core";
 
-import { blockQuoteDefinition, componentsName } from "#constants";
+import { blockQuoteDefinition } from "#constants";
 import { blockQuoteStoragePattern } from "#storage";
 
 import {
@@ -37,11 +37,7 @@ const validateBlockQuote = ({
     blockComponentDraft: componentDraft,
     expectedState: {
       editorRole: blockComponentRole,
-      name: componentsName.blockQuote,
-      content: { type: "styled-block" },
-      editState: "inherit",
-      shouldSelectBeforeRemove: false,
-      shouldSelectOnNavigation: false,
+      ...blockQuoteDefinition.blockComponent,
       customStorage: blockQuoteStoragePattern,
     },
   });
@@ -125,7 +121,7 @@ const validateBlockQuote = ({
     nestedEditableDraft,
     expectedState: {
       editorRole: nestedEditableRole,
-      ...blockQuoteDefinition.nestedEditableProps,
+      ...blockQuoteDefinition.nestedEditable,
       domAttrs: {},
       customStorage: null,
     },
@@ -143,7 +139,7 @@ const validateBlockQuote = ({
  */
 export const createBlockQuoteValidator = (): CreateBlockQuoteValidatorResult => {
   return {
-    name: componentsName.blockQuote,
+    name: blockQuoteDefinition.blockComponent.name,
     validate: ({ componentDraft }) => validateBlockQuote({ componentDraft }),
   };
 };

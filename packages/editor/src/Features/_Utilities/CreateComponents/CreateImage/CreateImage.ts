@@ -5,7 +5,7 @@ import {
   createHTMLLayout,
 } from "@rangex/core";
 
-import { componentsName } from "#constants";
+import { imageDefinition } from "#constants";
 import { toDOMAttrs } from "#dom-attrs";
 import { createImageStorage } from "#storage";
 
@@ -20,12 +20,8 @@ export const createImage = ({ attrs, fileId }: CreateImageParams): CreateImageRe
     domAttrs: toDOMAttrs(attrs.line),
     leftBlockComponentTextHolder: createBlockComponentTextHolder({}),
     blockComponent: createBlockComponent({
-      name: componentsName.image,
-      content: { type: "custom" },
+      ...imageDefinition.blockComponent,
       customStorage: createImageStorage({ fileId }),
-      editState: "false",
-      shouldSelectOnNavigation: true,
-      shouldSelectBeforeRemove: true,
       domAttrs: toDOMAttrs(attrs.block),
       childNodes: [
         createHTMLLayout({
