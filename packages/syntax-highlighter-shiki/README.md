@@ -10,14 +10,12 @@ It covers both places code blocks are rendered:
 ## Install
 
 ```bash
-npm install @rangex/syntax-highlighter-shiki @shikijs/langs @shikijs/themes
+npm install @rangex/syntax-highlighter-shiki shiki
 ```
-
-Keep `@shikijs/langs` and `@shikijs/themes` on the same version as `shiki`.
 
 ## Define your languages and themes
 
-List the languages and themes you support once, and derive everything else from that list. Each `load` must be a literal dynamic import, so your bundler only emits the languages and themes you list, not Shiki's whole catalog.
+List the languages and themes you support once, and derive everything else from that list. Each `load` must be a literal dynamic import, so your bundler only emits the languages and themes you list, not Shiki's whole catalog. Languages and themes come from `shiki` itself (`shiki/langs/<id>.mjs`, `shiki/themes/<id>.mjs`), so there is nothing else to install.
 
 ```ts
 // code-block-highlighting.ts
@@ -27,13 +25,13 @@ import type {
 } from "@rangex/syntax-highlighter-shiki";
 
 export const languageDefinitions: CodeBlockLanguageDefinition[] = [
-	{ value: "typescript", label: "TypeScript", load: () => import("@shikijs/langs/typescript") },
-	{ value: "css", label: "CSS", load: () => import("@shikijs/langs/css") },
+	{ value: "typescript", label: "TypeScript", load: () => import("shiki/langs/typescript.mjs") },
+	{ value: "css", label: "CSS", load: () => import("shiki/langs/css.mjs") },
 ];
 
 export const themeDefinitions: CodeBlockThemeDefinition[] = [
-	{ value: "github-light", label: "GitHub Light", load: () => import("@shikijs/themes/github-light") },
-	{ value: "github-dark", label: "GitHub Dark", load: () => import("@shikijs/themes/github-dark") },
+	{ value: "github-light", label: "GitHub Light", load: () => import("shiki/themes/github-light.mjs") },
+	{ value: "github-dark", label: "GitHub Dark", load: () => import("shiki/themes/github-dark.mjs") },
 ];
 ```
 
@@ -95,23 +93,22 @@ Languages and themes load lazily inside the worker. Your bundler must output the
 
 ## Highlighting in the HTML view
 
-The HTML view renders synchronously, so its highlighter needs languages and themes that are **already imported**, not lazy loaders. Each `@shikijs/langs/*` module exports an array (the language plus the languages it embeds), so pass one entry per module.
+The HTML view highlighter takes the same definitions. It loads them once, then highlights synchronously while the view is built, without a worker, so it also runs on the server.
 
 ```ts
-import typescript from "@shikijs/langs/typescript";
-import css from "@shikijs/langs/css";
-import githubLight from "@shikijs/themes/github-light";
-import githubDark from "@shikijs/themes/github-dark";
 import { createRichTextHTMLView } from "@rangex/rich-text-editor/snapshot";
 import { createHTMLViewHighlighter } from "@rangex/syntax-highlighter-shiki";
+import { languageDefinitions, themeDefinitions } from "./code-block-highlighting";
 
-const highlightCode = createHTMLViewHighlighter({
-	langs: [typescript, css],
-	themes: [githubLight, githubDark],
+const highlightCode = await createHTMLViewHighlighter({
+	langs: languageDefinitions.map(({ load }) => load),
+	themes: themeDefinitions.map(({ load }) => load),
 });
 
 const htmlView = createRichTextHTMLView({ storedSnapshot, limits, highlightCode });
 ```
+
+Create `highlightCode` once and reuse it for every view: each call loads the languages and themes again.
 
 `createHTMLView` from `@rangex/editor` takes the same `highlightCode` option.
 

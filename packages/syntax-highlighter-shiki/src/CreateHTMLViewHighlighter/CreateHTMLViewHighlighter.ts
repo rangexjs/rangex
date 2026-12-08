@@ -1,30 +1,30 @@
 import type { HighlightCodeFn } from "@rangex/editor/code-block";
-import { createHighlighterCoreSync } from "shiki/core";
+import { createHighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 import { tokenizeCode } from "../_Utilities";
 import type { CreateHTMLViewHighlighterParams } from "./CreateHTMLViewHighlighter-types";
 
 /*
- * Builds a synchronous `highlightCode` function for `createHTMLView`, running Shiki on the calling thread without a
- * worker, so it can be used on the server. `langs`/`themes` must be already imported registrations, not lazy
- * loaders. Each `@shikijs/langs/*` module exports an array (the language plus the languages it embeds), so `langs`
- * takes one entry per module (e.g. `langs: [typescript, css, html]`).
+ * Loads the given languages/themes once, then resolves to a synchronous `highlightCode` function for
+ * `createHTMLView`. Highlighting runs on the calling thread without a worker, so it can be used on the server.
+ * `langs`/`themes` take the same inputs as `initEditorHighlighterWorker` (e.g. lazy
+ * `() => import("shiki/langs/typescript.mjs")` loaders), so both can be fed from one list of definitions.
  *
  * If the requested language/theme wasn't among the loaded `langs`/`themes`, Shiki throws — that's caught here and
  * answered with `null`, which leaves the code block unhighlighted.
  */
-export const createHTMLViewHighlighter = ({
+export const createHTMLViewHighlighter = async ({
   langs,
   themes,
-}: CreateHTMLViewHighlighterParams): HighlightCodeFn => {
-  const highlighter = createHighlighterCoreSync({
+}: CreateHTMLViewHighlighterParams): Promise<HighlightCodeFn> => {
+  const highlighter = await createHighlighterCore({
     langs,
     themes,
     engine: createJavaScriptRegexEngine(),
   });
 
-  return ({ lines, language, theme }) => {
+  const highlightCode: HighlightCodeFn = ({ lines, language, theme }) => {
     try {
       return tokenizeCode({ highlighter, lines, language, theme });
     } catch (error) {
@@ -35,4 +35,6 @@ export const createHTMLViewHighlighter = ({
       return null;
     }
   };
+
+  return highlightCode;
 };

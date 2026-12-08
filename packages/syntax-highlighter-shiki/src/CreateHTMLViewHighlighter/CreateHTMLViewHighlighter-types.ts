@@ -1,6 +1,6 @@
-import type { LanguageRegistration, ThemeRegistrationAny } from "shiki/types";
+import type { LanguageInput, ThemeInput } from "shiki/types";
 
 export interface CreateHTMLViewHighlighterParams {
-  langs: LanguageRegistration[][];
-  themes: ThemeRegistrationAny[];
+  langs: LanguageInput[];
+  themes: ThemeInput[];
 }
