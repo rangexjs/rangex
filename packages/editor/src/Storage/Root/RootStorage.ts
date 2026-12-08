@@ -17,11 +17,12 @@ import type {
 
 /*
  * The version of the snapshot's editor structure, kept on the RootStorage. Bumped on any change to a snapshot the editor
- * makes (e.g. a component's structure or storage, a ScopedEditable's allowedComponents).
+ * makes (e.g. a component's structure or storage, a ScopedEditable's allowedComponents), with a migration step from the
+ * previous one (see migrateSnapshot).
  *
  * Note: The engine's own changes are tracked by the StoredSnapshot's version.
  */
-export const snapshotVersion = 1 as const;
+export const snapshotVersion = 0.1 as const;
 
 /*
  * The template variable fields are valid if they're an object of at most maxTemplateVariableFieldCount fields, each with
