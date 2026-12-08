@@ -389,9 +389,9 @@
                         "customStorage": null,
                         "localName": "input",
                         "domAttrs": {
-                          "checked": "",
                           "type": "checkbox",
-                          "data-part-name": "todo-checkbox"
+                          "data-part-name": "todo-checkbox",
+                          "checked": ""
                         },
                         "childNodes": []
                       },
@@ -416,26 +416,17 @@
                             "structuredStyle": {
                               "lineHeight": {
                                 "type": "line-height",
-                                "values": {
-                                  "lineHeight": {
-                                    "type": "number",
-                                    "value": 1.5
-                                  }
-                                },
+                                "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                                 "declarationValue": "1.5"
                               },
                               "paddingBlock": {
                                 "type": "padding-block",
-                                "values": {
-                                  "paddingBlock": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingBlock": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "paddingInline": {
                                 "type": "padding-inline",
-                                "values": {
-                                  "paddingInline": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingInline": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "textAlign": {
@@ -445,9 +436,7 @@
                               },
                               "textIndent": {
                                 "type": "text-indent",
-                                "values": {
-                                  "textIndent": { "type": "px", "value": 0 }
-                                },
+                                "values": { "textIndent": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               }
                             },
@@ -476,10 +465,7 @@
                         "uniqueId": "1787515037971-1496920444",
                         "customStorage": null,
                         "localName": "input",
-                        "domAttrs": {
-                          "type": "checkbox",
-                          "data-part-name": "todo-checkbox"
-                        },
+                        "domAttrs": { "type": "checkbox", "data-part-name": "todo-checkbox" },
                         "childNodes": []
                       },
                       {
@@ -503,26 +489,17 @@
                             "structuredStyle": {
                               "lineHeight": {
                                 "type": "line-height",
-                                "values": {
-                                  "lineHeight": {
-                                    "type": "number",
-                                    "value": 1.5
-                                  }
-                                },
+                                "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                                 "declarationValue": "1.5"
                               },
                               "paddingBlock": {
                                 "type": "padding-block",
-                                "values": {
-                                  "paddingBlock": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingBlock": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "paddingInline": {
                                 "type": "padding-inline",
-                                "values": {
-                                  "paddingInline": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingInline": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "textAlign": {
@@ -532,9 +509,7 @@
                               },
                               "textIndent": {
                                 "type": "text-indent",
-                                "values": {
-                                  "textIndent": { "type": "px", "value": 0 }
-                                },
+                                "values": { "textIndent": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               }
                             },
@@ -585,10 +560,7 @@
                         "uniqueId": "1787520105731-1432976926",
                         "customStorage": null,
                         "localName": "input",
-                        "domAttrs": {
-                          "type": "checkbox",
-                          "data-part-name": "todo-checkbox"
-                        },
+                        "domAttrs": { "type": "checkbox", "data-part-name": "todo-checkbox" },
                         "childNodes": []
                       },
                       {
@@ -612,26 +584,17 @@
                             "structuredStyle": {
                               "lineHeight": {
                                 "type": "line-height",
-                                "values": {
-                                  "lineHeight": {
-                                    "type": "number",
-                                    "value": 1.5
-                                  }
-                                },
+                                "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                                 "declarationValue": "1.5"
                               },
                               "paddingBlock": {
                                 "type": "padding-block",
-                                "values": {
-                                  "paddingBlock": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingBlock": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "paddingInline": {
                                 "type": "padding-inline",
-                                "values": {
-                                  "paddingInline": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingInline": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "textAlign": {
@@ -641,9 +604,7 @@
                               },
                               "textIndent": {
                                 "type": "text-indent",
-                                "values": {
-                                  "textIndent": { "type": "px", "value": 0 }
-                                },
+                                "values": { "textIndent": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               }
                             },
@@ -756,7 +717,7 @@
                 "uniqueId": "1787519516633-3902472065",
                 "customStorage": null,
                 "localName": "details",
-                "domAttrs": {},
+                "domAttrs": { "open": "" },
                 "childNodes": [
                   {
                     "editorRole": "html-layout",
@@ -786,26 +747,17 @@
                             "structuredStyle": {
                               "lineHeight": {
                                 "type": "line-height",
-                                "values": {
-                                  "lineHeight": {
-                                    "type": "number",
-                                    "value": 1.5
-                                  }
-                                },
+                                "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                                 "declarationValue": "1.5"
                               },
                               "paddingBlock": {
                                 "type": "padding-block",
-                                "values": {
-                                  "paddingBlock": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingBlock": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "paddingInline": {
                                 "type": "padding-inline",
-                                "values": {
-                                  "paddingInline": { "type": "px", "value": 0 }
-                                },
+                                "values": { "paddingInline": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               },
                               "textAlign": {
@@ -815,9 +767,7 @@
                               },
                               "textIndent": {
                                 "type": "text-indent",
-                                "values": {
-                                  "textIndent": { "type": "px", "value": 0 }
-                                },
+                                "values": { "textIndent": { "type": "px", "value": 0 } },
                                 "declarationValue": "0px"
                               }
                             },
@@ -830,9 +780,7 @@
                                 "structuredStyle": {
                                   "fontSize": {
                                     "type": "font-size",
-                                    "values": {
-                                      "fontSize": { "type": "px", "value": 20 }
-                                    },
+                                    "values": { "fontSize": { "type": "px", "value": 20 } },
                                     "declarationValue": "20px"
                                   }
                                 },
@@ -890,23 +838,17 @@
                         "structuredStyle": {
                           "lineHeight": {
                             "type": "line-height",
-                            "values": {
-                              "lineHeight": { "type": "number", "value": 1.5 }
-                            },
+                            "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                             "declarationValue": "1.5"
                           },
                           "paddingBlock": {
                             "type": "padding-block",
-                            "values": {
-                              "paddingBlock": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingBlock": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "paddingInline": {
                             "type": "padding-inline",
-                            "values": {
-                              "paddingInline": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingInline": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "textAlign": {
@@ -916,9 +858,7 @@
                           },
                           "textIndent": {
                             "type": "text-indent",
-                            "values": {
-                              "textIndent": { "type": "px", "value": 0 }
-                            },
+                            "values": { "textIndent": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           }
                         },
@@ -988,17 +928,15 @@
                                 "editorRole": "table",
                                 "uniqueId": "1787561150973-1497774928",
                                 "customStorage": null,
-                                "colGroups": [112, 288],
+                                "colGroups": [295, 652],
                                 "rowGroups": [40, 40, 40, 40, 40, 40, 40, 40],
                                 "minColWidth": 40,
                                 "minRowHeight": 40,
                                 "defaultRowHeight": 40,
                                 "defaultColWidth": 100,
                                 "tableCellsEditable": "true",
-                                "widthMode": "full",
-                                "tableCellProps": {
-                                  "domAttrs": {}
-                                },
+                                "widthMode": "exact",
+                                "tableCellProps": { "domAttrs": {} },
                                 "cellNestedEditableProps": {
                                   "domAttrs": {},
                                   "allowedComponents": [
@@ -1114,18 +1052,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "center"
-                                                        },
+                                                        "values": { "textAlign": "center" },
                                                         "declarationValue": "center"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1209,18 +1142,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "center"
-                                                        },
+                                                        "values": { "textAlign": "center" },
                                                         "declarationValue": "center"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1321,18 +1249,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1416,18 +1339,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1519,18 +1437,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1614,18 +1527,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1717,18 +1625,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1812,18 +1715,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -1915,18 +1813,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2010,18 +1903,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2113,18 +2001,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2208,18 +2091,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2311,18 +2189,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2406,18 +2279,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2509,18 +2377,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2604,18 +2467,13 @@
                                                       },
                                                       "textAlign": {
                                                         "type": "text-align",
-                                                        "values": {
-                                                          "textAlign": "start"
-                                                        },
+                                                        "values": { "textAlign": "start" },
                                                         "declarationValue": "start"
                                                       },
                                                       "textIndent": {
                                                         "type": "text-indent",
                                                         "values": {
-                                                          "textIndent": {
-                                                            "type": "px",
-                                                            "value": 0
-                                                          }
+                                                          "textIndent": { "type": "px", "value": 0 }
                                                         },
                                                         "declarationValue": "0px"
                                                       }
@@ -2665,23 +2523,17 @@
                         "structuredStyle": {
                           "lineHeight": {
                             "type": "line-height",
-                            "values": {
-                              "lineHeight": { "type": "number", "value": 1.5 }
-                            },
+                            "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                             "declarationValue": "1.5"
                           },
                           "paddingBlock": {
                             "type": "padding-block",
-                            "values": {
-                              "paddingBlock": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingBlock": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "paddingInline": {
                             "type": "padding-inline",
-                            "values": {
-                              "paddingInline": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingInline": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "textAlign": {
@@ -2691,9 +2543,7 @@
                           },
                           "textIndent": {
                             "type": "text-indent",
-                            "values": {
-                              "textIndent": { "type": "px", "value": 0 }
-                            },
+                            "values": { "textIndent": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           }
                         },
@@ -2714,23 +2564,17 @@
                         "structuredStyle": {
                           "lineHeight": {
                             "type": "line-height",
-                            "values": {
-                              "lineHeight": { "type": "number", "value": 1.5 }
-                            },
+                            "values": { "lineHeight": { "type": "number", "value": 1.5 } },
                             "declarationValue": "1.5"
                           },
                           "paddingBlock": {
                             "type": "padding-block",
-                            "values": {
-                              "paddingBlock": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingBlock": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "paddingInline": {
                             "type": "padding-inline",
-                            "values": {
-                              "paddingInline": { "type": "px", "value": 0 }
-                            },
+                            "values": { "paddingInline": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           },
                           "textAlign": {
@@ -2740,9 +2584,7 @@
                           },
                           "textIndent": {
                             "type": "text-indent",
-                            "values": {
-                              "textIndent": { "type": "px", "value": 0 }
-                            },
+                            "values": { "textIndent": { "type": "px", "value": 0 } },
                             "declarationValue": "0px"
                           }
                         },
@@ -2758,10 +2600,7 @@
                             "editorRole": "inline-component",
                             "uniqueId": "1787562945233-4145780975",
                             "name": "link",
-                            "content": {
-                              "type": "bound-text",
-                              "unwrap": "if-empty"
-                            },
+                            "content": { "type": "bound-text", "unwrap": "if-empty" },
                             "shouldSelectBeforeRemove": false,
                             "shouldSelectOnNavigation": false,
                             "editState": "inherit",
@@ -2989,10 +2828,7 @@
                 "uniqueId": "1787515383319-2392044268",
                 "customStorage": null,
                 "localName": "a",
-                "domAttrs": {
-                  "href": "https://example.com/",
-                  "target": "_blank"
-                },
+                "domAttrs": { "href": "https://example.com/", "target": "_blank" },
                 "childNodes": [
                   {
                     "editorRole": "nested-editable",
@@ -3099,10 +2935,7 @@
             "shouldSelectBeforeRemove": false,
             "shouldSelectOnNavigation": true,
             "editState": "false",
-            "customStorage": {
-              "id": "template-variable",
-              "fieldName": "fullName"
-            },
+            "customStorage": { "id": "template-variable", "fieldName": "fullName" },
             "domAttrs": {},
             "childNodes": [
               {
@@ -3120,7 +2953,7 @@
                 "childNodes": [
                   {
                     "editorRole": "content-line",
-                    "uniqueId": "1787521753662-3638762613",
+                    "uniqueId": "1796746904207-2428872521",
                     "customStorage": null,
                     "localName": "span",
                     "structuredStyle": {},
@@ -3128,7 +2961,7 @@
                     "childNodes": [
                       {
                         "editorRole": "basic-text",
-                        "uniqueId": "1787521753662-3344713928",
+                        "uniqueId": "1796746904207-3768233557",
                         "customStorage": null,
                         "data": "{{Full name}}"
                       }
@@ -3760,10 +3593,7 @@
                 "uniqueId": "1787515853959-1822594554",
                 "customStorage": null,
                 "localName": "a",
-                "domAttrs": {
-                  "href": "https://rangex.dev/",
-                  "target": "_blank"
-                },
+                "domAttrs": { "href": "https://rangex.dev/", "target": "_blank" },
                 "childNodes": [
                   {
                     "editorRole": "nested-editable",
