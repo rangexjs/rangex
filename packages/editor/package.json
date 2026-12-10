@@ -1,6 +1,6 @@
 {
   "name": "@rangex/editor",
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0-beta.9",
   "description": "Framework-agnostic RangeX editor: adapters, createEditor and snapshot/HTML views on top of the RangeX engine.",
   "keywords": [
     "contenteditable",
@@ -99,13 +99,13 @@
     "pre:check": "vp check && tsc && vp test"
   },
   "dependencies": {
-    "@rangex/core": "1.0.0-beta.7"
+    "@rangex/core": "1.0.0-beta.8"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "^7.0.2",
-    "vite-plus": "1.6.0"
+    "vite-plus": "1.10.0"
   },
   "browserslist": [
     "chrome >= 159",

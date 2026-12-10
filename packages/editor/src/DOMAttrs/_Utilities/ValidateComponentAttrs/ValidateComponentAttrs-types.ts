@@ -11,6 +11,5 @@ export interface ValidateComponentAttrsParams<TComponentAttrsShape extends Compo
   componentAttrValidators: ComponentAttrValidators<TComponentAttrsShape>;
 }
 
-export type ValidateComponentAttrsResult<
-  TComponentAttrsShape extends ComponentAttrsShape,
-> = ComponentAttrsMismatch<TComponentAttrsShape> | null;
+export type ValidateComponentAttrsResult<TComponentAttrsShape extends ComponentAttrsShape> =
+  ComponentAttrsMismatch<TComponentAttrsShape> | null;

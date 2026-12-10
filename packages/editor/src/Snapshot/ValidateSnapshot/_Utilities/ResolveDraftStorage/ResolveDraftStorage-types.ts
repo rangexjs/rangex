@@ -33,9 +33,8 @@ export type StorageValidationFailed<TStorage extends DraftStorage> =
   | StorageValidationFailedFallback<TStorage>
   | StorageValidationFailedReject;
 
-export type ValidateStorageResult<
-  TStorage extends DraftStorage,
-> = StorageValidationFailed<TStorage> | null;
+export type ValidateStorageResult<TStorage extends DraftStorage> =
+  StorageValidationFailed<TStorage> | null;
 
 /*
  * The consumer's own check of a storage. It gets a copy that already matches the storage pattern.

@@ -1,6 +1,6 @@
 {
   "name": "@rangex/syntax-highlighter-shiki",
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0-beta.9",
   "description": "Shiki-based syntax highlighting for RangeX code blocks, in the editor (Web Worker) and the HTML view.",
   "keywords": [
     "code-block",
@@ -44,10 +44,10 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vite-plus": "1.6.0"
+    "vite-plus": "1.10.0"
   },
   "peerDependencies": {
-    "@rangex/editor": "1.0.0-beta.8",
+    "@rangex/editor": "1.0.0-beta.9",
     "shiki": "^4.3.1"
   },
   "browserslist": [
