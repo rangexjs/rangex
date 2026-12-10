@@ -5,13 +5,11 @@ import type {
   ComponentAttrsShape,
 } from "#dom-attrs";
 
-export type ValidateDOMAttrsResult<
-  TShape extends ComponentAttrsShape,
-> = ComponentAttrsMismatch<TShape> | null;
+export type ValidateDOMAttrsResult<TShape extends ComponentAttrsShape> =
+  ComponentAttrsMismatch<TShape> | null;
 
-export type ChangeDOMAttrsResult<
-  TShape extends ComponentAttrsShape,
-> = ComponentAttrsMismatch<TShape> | null;
+export type ChangeDOMAttrsResult<TShape extends ComponentAttrsShape> =
+  ComponentAttrsMismatch<TShape> | null;
 
 export type OnDOMAttrsUpdateCallbackFn<TShape extends ComponentAttrsShape> = (
   domAttrs: ComponentAttrs<TShape> | null,

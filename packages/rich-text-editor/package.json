@@ -88,10 +88,10 @@
     "@happy-dom/global-registrator": "^21.0.4",
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "^4.3.3",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite-plus": "1.6.0"
+    "vite-plus": "1.10.0"
   },
   "peerDependencies": {
     "@rangex/editor": "1.0.0-beta.8",
