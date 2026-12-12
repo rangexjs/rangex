@@ -19,5 +19,5 @@ export type {
   LinkAttrsPatch,
   LinkAttrsShape,
   LinkAttrValidators,
-} from "#dom-attrs";
+} from "#components/Link";
 export { Link } from "#rangex-editor";

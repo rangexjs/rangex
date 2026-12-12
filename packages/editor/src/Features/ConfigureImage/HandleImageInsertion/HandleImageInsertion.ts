@@ -1,4 +1,5 @@
-import { createImage } from "../../_Utilities";
+import { createImage } from "#components/Image";
+
 import type { HandleImageInsertionParams } from "./HandleImageInsertion-types";
 
 /*

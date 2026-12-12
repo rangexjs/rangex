@@ -1,7 +1,6 @@
 import { blockComponentRole, htmlLayoutRole, nestedEditableRole } from "@rangex/core";
 
-import { blockQuoteDefinition } from "#constants";
-import { blockQuoteStoragePattern } from "#storage";
+import { blockQuoteDefinition, blockQuoteStoragePattern } from "#components/BlockQuote";
 
 import {
   formatNodePath,

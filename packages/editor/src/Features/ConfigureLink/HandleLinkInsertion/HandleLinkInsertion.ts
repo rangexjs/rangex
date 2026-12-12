@@ -5,10 +5,9 @@ import {
   type InlineComponent,
 } from "@rangex/core";
 
-import { normalizeLinkAttrs } from "#dom-attrs";
+import { createLink, normalizeLinkAttrs, validateLinkPlacement } from "#components/Link";
 import { assertNever } from "#utilities";
 
-import { createLink, validateLinkPlacement } from "../../_Utilities";
 import { getLinkPlacementMode } from "../_Utilities";
 import type {
   AnchorToLinkParams,

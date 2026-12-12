@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { ImageAttrsShape } from "#dom-attrs";
+import type { ImageAttrsShape } from "#components/Image";
 import { extendObjectProperties } from "#utilities";
 
 import {

@@ -1,4 +1,5 @@
-import { createSourcePlaceholder } from "../../_Utilities";
+import { createSourcePlaceholder } from "#components/SourcePlaceholder";
+
 import type { HandleSourcePlaceholderInsertionParams } from "./HandleSourcePlaceholderInsertion-types";
 
 /*

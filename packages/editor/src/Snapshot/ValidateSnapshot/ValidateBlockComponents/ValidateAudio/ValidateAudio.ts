@@ -1,6 +1,9 @@
-import { audioDefinition } from "#constants";
-import { audioAttrsShape, createAudioAttrValidators } from "#dom-attrs";
-import { audioStoragePattern } from "#storage";
+import {
+  audioAttrsShape,
+  audioDefinition,
+  audioStoragePattern,
+  createAudioAttrValidators,
+} from "#components/Audio";
 
 import { validateSourceComponent } from "../_Utilities";
 import type {

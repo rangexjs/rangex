@@ -1,4 +1,3 @@
-import { isNodeStorage } from "#storage";
 import { assertNever } from "#utilities";
 
 import { createSnapshotView } from "../CreateSnapshotView";
@@ -11,9 +10,24 @@ import type {
   CreateIdFn,
   CreateTextParams,
   HTMLViewStorage,
+  NodeStorage,
 } from "./CreateHTMLView-types";
 
 export const storageId = "data-storage-id";
+
+/*
+ * Checks whether a value is any node's storage object. Only the shared id is checked, so the node-specific fields are
+ * trusted to match it.
+ */
+const isNodeStorage = (storage: unknown): storage is NodeStorage => {
+  const isValidStorage =
+    typeof storage === "object" &&
+    storage !== null &&
+    "id" in storage &&
+    typeof storage.id === "string";
+
+  return isValidStorage;
+};
 
 const selfClosing = new Set([
   "area",

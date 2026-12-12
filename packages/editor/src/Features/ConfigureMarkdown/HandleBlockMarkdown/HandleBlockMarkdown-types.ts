@@ -6,8 +6,8 @@ import type {
 } from "@rangex/core";
 
 import type { MarkdownConfigPort } from "#adapters/Markdown";
+import type { CodeBlockTheme } from "#components/CodeBlock";
 import type { BlockComponentPlacement } from "#engine-links";
-import type { CodeBlockTheme } from "#storage";
 
 export type HeadingLocalName = Exclude<BlockContentLineLocalName, "p">;
 

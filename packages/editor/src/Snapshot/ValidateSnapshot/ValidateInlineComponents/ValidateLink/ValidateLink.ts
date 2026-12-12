@@ -1,8 +1,11 @@
 import { htmlLayoutRole, inlineComponentRole, nestedEditableRole } from "@rangex/core";
 
-import { linkDefinition } from "#constants";
-import { createLinkAttrValidators, linkAttrsShape } from "#dom-attrs";
-import { linkStoragePattern } from "#storage";
+import {
+  createLinkAttrValidators,
+  linkAttrsShape,
+  linkDefinition,
+  linkStoragePattern,
+} from "#components/Link";
 
 import {
   formatNodePath,

@@ -1,4 +1,4 @@
-import type { TableLimits } from "#constants";
+import type { TableLimits } from "#components/Table";
 import { createEmitter } from "#utilities";
 
 import type { AdapterName } from "../Utilities-types";

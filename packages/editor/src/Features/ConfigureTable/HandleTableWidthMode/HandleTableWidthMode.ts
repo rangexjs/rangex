@@ -1,6 +1,7 @@
 import { snapshotIndexChangeEventType } from "@rangex/core";
 
-import { getTableParts } from "../../_Utilities";
+import { getTableParts } from "#components/Table";
+
 import type { HandleTableWidthModeParams } from "./HandleTableWidthMode-types";
 
 /*

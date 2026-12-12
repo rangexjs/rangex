@@ -1,4 +1,4 @@
-import type { CreateImageAttrValidatorsParams, ImageAttrValidators } from "#dom-attrs";
+import type { CreateImageAttrValidatorsParams, ImageAttrValidators } from "#components/Image";
 
 import type {
   ComponentValidator,

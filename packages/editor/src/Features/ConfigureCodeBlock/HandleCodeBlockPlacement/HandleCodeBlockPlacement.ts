@@ -7,7 +7,8 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
-import { createCodeBlock, validateCodeBlockPlacement } from "../../_Utilities";
+import { createCodeBlock, validateCodeBlockPlacement } from "#components/CodeBlock";
+
 import type { HandleCodeBlockPlacementParams } from "./HandleCodeBlockPlacement-types";
 
 /*

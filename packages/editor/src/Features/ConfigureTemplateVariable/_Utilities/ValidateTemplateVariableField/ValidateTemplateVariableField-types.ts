@@ -1,4 +1,4 @@
-import type { TemplateVariableFields } from "#adapters/TemplateVariable";
+import type { TemplateVariableFields } from "#storage";
 
 export interface ValidateTemplateVariableFieldParams {
   fieldName: string;

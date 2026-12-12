@@ -6,9 +6,13 @@ import {
   snapshotIndexChangeEventType,
 } from "@rangex/core";
 
-import { codeBlockStorageFallbacks, ensureNodeCodeBlockStorage } from "#storage";
+import {
+  codeBlockStorageFallbacks,
+  ensureNodeCodeBlockStorage,
+  validateCodeBlockLanguage,
+  validateCodeBlockTheme,
+} from "#components/CodeBlock";
 
-import { validateCodeBlockLanguage, validateCodeBlockTheme } from "../../_Utilities";
 import type { HandleCodeBlockStateParams, IsHighlightedParams } from "./HandleCodeBlockState-types";
 
 const isHighlighted = ({ language, theme }: IsHighlightedParams) =>

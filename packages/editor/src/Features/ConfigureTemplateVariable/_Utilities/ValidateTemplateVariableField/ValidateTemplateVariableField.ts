@@ -1,9 +1,9 @@
-import { maxTemplateVariableFieldCount } from "#storage";
-
 import {
   validateTemplateVariableFieldName,
   validateTemplateVariableFieldValue,
-} from "../../../_Utilities";
+} from "#components/TemplateVariable";
+import { maxTemplateVariableFieldCount } from "#storage";
+
 import type {
   ValidateTemplateVariableFieldParams,
   ValidateTemplateVariableFieldResult,

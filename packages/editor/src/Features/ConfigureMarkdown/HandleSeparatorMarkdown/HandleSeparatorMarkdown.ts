@@ -1,8 +1,8 @@
 import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
+import { createSeparator } from "#components/Separator";
 import { componentsName } from "#constants";
 
-import { createSeparator } from "../../_Utilities";
 import { getLineMarkdownPrefix, isPrefixAtContentLineStart } from "../_Utilities";
 import type { HandleSeparatorMarkdownParams } from "./HandleSeparatorMarkdown-types";
 

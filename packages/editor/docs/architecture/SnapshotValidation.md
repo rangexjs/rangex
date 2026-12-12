@@ -232,7 +232,7 @@ default height, as dragging a row can make it as tall as any height. The cells' 
 
 The validation runs wherever snapshots are saved, e.g. on a server. Everything it imports must be DOM-free at import
 time: `#dom-attrs` (see [DOMAttrs](DOMAttrs.md#rules)), `#constants` (see [Constants](Constants.md#rules)),
-`#storage`, `#sanitizer`, `#utilities` and `@rangex/core`. Never `#engine-links`, whose modules need a DOM.
+`#components/*` (see [Components](Components.md#rules)), `#root` (see [Root](Root.md#rules)), `#storage`, `#sanitizer`, `#utilities` and `@rangex/core`. Never `#engine-links`, whose modules need a DOM.
 
 `@rangex/editor/snapshot` is the entry to import it from on a server, with `migrateSnapshot`,
 `configureSanitizer`, the views and `getFileSources`. The other public entries export modules that need a DOM.

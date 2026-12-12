@@ -30,5 +30,5 @@ export type {
   TableVerticalAlignmentAction,
   TableVerticalAlignmentState,
 } from "#adapters/Table";
-export type { TableLimits } from "#constants";
+export type { TableLimits } from "#components/Table";
 export { Table } from "#rangex-editor";

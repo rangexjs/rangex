@@ -1,4 +1,4 @@
-import { resolveTableLimits } from "#constants";
+import { resolveTableLimits } from "#components/Table";
 
 import type { RegisterTableLimitsParams } from "./RegisterTableLimits-types";
 

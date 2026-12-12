@@ -1,7 +1,6 @@
 import { blockComponentRole, listRole, nestedEditableRole } from "@rangex/core";
 
-import { listDefinition } from "#constants";
-import { listStoragePattern } from "#storage";
+import { listDefinition, listStoragePattern } from "#components/List";
 import { matchJSON } from "#utilities";
 
 import {

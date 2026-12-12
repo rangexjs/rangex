@@ -1,6 +1,9 @@
-import { videoDefinition } from "#constants";
-import { createVideoAttrValidators, videoAttrsShape } from "#dom-attrs";
-import { videoStoragePattern } from "#storage";
+import {
+  createVideoAttrValidators,
+  videoAttrsShape,
+  videoDefinition,
+  videoStoragePattern,
+} from "#components/Video";
 
 import { validateSourceComponent } from "../_Utilities";
 import type {

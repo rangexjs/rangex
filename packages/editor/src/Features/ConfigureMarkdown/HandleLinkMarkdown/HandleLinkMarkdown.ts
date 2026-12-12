@@ -1,10 +1,9 @@
 import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
+import { createLink, normalizeLinkAttrs, validateLinkPlacement } from "#components/Link";
 import { componentsName } from "#constants";
-import { normalizeLinkAttrs } from "#dom-attrs";
 import { getClosestScopedEditable } from "#engine-links";
 
-import { createLink, validateLinkPlacement } from "../../_Utilities";
 import { scanMarkdownChars } from "../_Utilities";
 import type {
   CanApplyLinkParams,

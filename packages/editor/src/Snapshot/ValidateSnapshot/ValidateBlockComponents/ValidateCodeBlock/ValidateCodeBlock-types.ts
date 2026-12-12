@@ -6,8 +6,11 @@ import type {
   ListItemDraft,
 } from "@rangex/core";
 
-import type { CodeBlockAttrValidators, CreateCodeBlockAttrValidatorsParams } from "#dom-attrs";
-import type { CodeBlockStorage } from "#storage";
+import type {
+  CodeBlockAttrValidators,
+  CodeBlockStorage,
+  CreateCodeBlockAttrValidatorsParams,
+} from "#components/CodeBlock";
 
 import type { ValidateStorageFn } from "../../_Utilities";
 import type {

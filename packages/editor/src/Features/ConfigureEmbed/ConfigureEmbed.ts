@@ -1,9 +1,8 @@
+import { embedAttrsShape, getEmbedParts } from "#components/Embed";
 import { componentsName } from "#constants";
-import { embedAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,12 +12,6 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getEmbedCaption,
-  getEmbedFigure,
-  setEmbedCaptionEnabled,
-  setEmbedCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureEmbedParams } from "./ConfigureEmbed-types";
 import { handleEmbedInsertion } from "./HandleEmbedInsertion";
 
@@ -71,10 +64,7 @@ export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureE
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getEmbedFigure,
-    getCaption: getEmbedCaption,
-    setCaptionEnabled: setEmbedCaptionEnabled,
-    setCaptionPosition: setEmbedCaptionPosition,
+    localName: "iframe",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -83,13 +73,10 @@ export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureE
     editorAPI,
     componentAttrsShape: embedAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (embed) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: embed,
-        sourceElementLocalName: "iframe",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, iframe } = getEmbedParts({ blockComponent });
 
-      return { line, block, iframe: sourceElement };
+      return { line, block, iframe };
     },
   });
 

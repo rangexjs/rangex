@@ -1,3 +1,4 @@
+import { validateCodeBlockLanguage, validateCodeBlockTheme } from "#components/CodeBlock";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
@@ -5,8 +6,6 @@ import {
   handleComponentUnwrap,
   handleQuickActionsAppearance,
   handleSelectionComponent,
-  validateCodeBlockLanguage,
-  validateCodeBlockTheme,
 } from "../_Utilities";
 import { CodeHighlighter } from "./CodeHighlighter";
 import type { ConfigureCodeBlockParams } from "./ConfigureCodeBlock-types";

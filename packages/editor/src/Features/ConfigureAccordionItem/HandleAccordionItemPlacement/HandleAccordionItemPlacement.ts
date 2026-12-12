@@ -4,7 +4,8 @@ import {
   createAccordionItem,
   getAccordionItemParts,
   validateAccordionItemPlacement,
-} from "../../_Utilities";
+} from "#components/AccordionItem";
+
 import type {
   CreateValidAccordionItemParams,
   CreateValidAccordionItemResult,

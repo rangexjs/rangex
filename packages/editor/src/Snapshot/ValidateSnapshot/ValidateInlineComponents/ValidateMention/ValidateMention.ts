@@ -1,7 +1,6 @@
 import { inlineComponentRole, nestedEditableRole } from "@rangex/core";
 
-import { mentionDefinition } from "#constants";
-import { mentionStoragePattern } from "#storage";
+import { mentionDefinition, mentionStoragePattern } from "#components/Mention";
 
 import { formatNodePath, resolveDraftStorage, validateNestedEditableState } from "../../_Utilities";
 import { validateInlineComponentState } from "../_Utilities";

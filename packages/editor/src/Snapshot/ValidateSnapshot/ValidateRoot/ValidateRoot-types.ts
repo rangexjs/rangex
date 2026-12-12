@@ -1,8 +1,6 @@
 import type { RootEditableDraft, RootEditableSnapshot } from "@rangex/core";
 
-import type { RootType } from "#constants";
-import type { CreateRootAttrValidatorsParams } from "#dom-attrs";
-import type { RootStorage } from "#storage";
+import type { CreateRootAttrValidatorsParams, RootStorage, RootType } from "#root";
 
 import type { ValidateStorageFn } from "../_Utilities";
 import type { ValidateComponentResult } from "../ValidateSnapshot-types";

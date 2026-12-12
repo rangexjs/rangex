@@ -2,12 +2,10 @@ import type { BlockComponent, EditorAPI } from "@rangex/core";
 
 import type { AdapterBus, SourceResolveDetail } from "#adapters";
 import type { SourcePlaceholderConfigPort } from "#adapters/SourcePlaceholder";
-import type {
-  AudioAttrsMismatch,
-  EmbedAttrsMismatch,
-  ImageAttrsMismatch,
-  VideoAttrsMismatch,
-} from "#dom-attrs";
+import type { AudioAttrsMismatch } from "#components/Audio";
+import type { EmbedAttrsMismatch } from "#components/Embed";
+import type { ImageAttrsMismatch } from "#components/Image";
+import type { VideoAttrsMismatch } from "#components/Video";
 
 export interface WatchSourcePlaceholderParams {
   adapterBus: AdapterBus;

@@ -1,6 +1,9 @@
-import { embedDefinition } from "#constants";
-import { createEmbedAttrValidators, embedAttrsShape } from "#dom-attrs";
-import { embedStoragePattern } from "#storage";
+import {
+  createEmbedAttrValidators,
+  embedAttrsShape,
+  embedDefinition,
+  embedStoragePattern,
+} from "#components/Embed";
 
 import { validateSourceComponent } from "../_Utilities";
 import type {

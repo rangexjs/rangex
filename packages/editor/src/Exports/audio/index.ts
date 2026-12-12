@@ -6,5 +6,5 @@ export type {
   AudioAttrsShape,
   AudioAttrValidators,
   CreateAudioAttrValidatorsParams,
-} from "#dom-attrs";
+} from "#components/Audio";
 export { Audio } from "#rangex-editor";

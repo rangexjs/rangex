@@ -3,8 +3,9 @@
 The attributes a component's elements may have: their shape, their validators, and how they're read, written and
 resolved. The rules here are the editor's own; XSS is the [Sanitizer](Sanitizer.md)'s job.
 
-Paths are relative to `src/DOMAttrs/` (alias `#dom-attrs`) unless noted otherwise. Link is the reference
-implementation: `Link/LinkDOMAttrs.ts`. Image (`Image/ImageDOMAttrs.ts`) adds an element that is the component itself
+The shared utilities are in `src/DOMAttrs/` (alias `#dom-attrs`), and paths are relative to it unless noted otherwise.
+Each component's own attributes are in its module (see [Components](Components.md)). Link is the reference
+implementation: `src/Components/Link/LinkDOMAttrs/LinkDOMAttrs.ts`. Image (`src/Components/Image/ImageDOMAttrs/`) adds an element that is the component itself
 (`block`, the `BlockComponent`) and one outside it (`line`, its `BlockComponentLine`). A BlockComponent's line is part of
 its own shape, as each component decides what its line has: Image's has a block align, a component that can't be
 aligned (e.g. a code block) has no `line` element. Video, Audio and Embed follow Image (`Video/`, `Audio/`, `Embed/`);
@@ -203,20 +204,20 @@ The Adapter side and the Features side are split as everywhere else (see [Adapte
     Returns the mismatch, or `null`.
 
 `resolveElements` tells `handleDOMAttrs` which `EditorElement` each element name is; a component provides it through
-its `getXParts` (`src/Features/_Utilities/GetComponentParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
+its `getXParts` (`src/Components/X/GetXParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
 
 The Adapter registers its validators on the `AdapterBus` (`registerAttrValidators("link", …)`), so another Adapter's
 feature can validate the component's attributes too (Markdown reads them with `getAttrValidators("link")`).
 
 ## Adding a component
 
-1. **Shape** — `XAttrsShape` in `DOMAttrs/X/XDOMAttrs.ts`, plus the exported types under the component's names.
+1. **Shape** — `XAttrsShape` in `src/Components/X/XDOMAttrs/XDOMAttrs.ts`, plus the exported types under the component's names.
 2. **Validators** — one default validator per attribute (reuse the shared ones in
    `_Utilities/SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
    normalizer only if the UI accepts values the validators shouldn't have to (e.g. a URL without a scheme).
 3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, take `attrValidators` in `XSettings`, create the
    validators and register them on the `AdapterBus` (`AttrValidatorsByAdapter`).
-4. **Parts** — `getXParts` in `src/Features/_Utilities/GetComponentParts/`, throwing on an unexpected structure.
+4. **Parts** — `getXParts` in `src/Components/X/GetXParts/`, throwing on an unexpected structure.
 5. **Features** — `handleDOMAttrs` in `configureX`, and the component's `create*` factory built from `toDOMAttrs`.
 6. **Snapshot validator** — `createXValidator({ attrValidators })`, resolving each element with `resolveElementAttrs`,
    and its key in `SnapshotComponents` and `createComponentValidators` (see [SnapshotValidation](SnapshotValidation.md)).

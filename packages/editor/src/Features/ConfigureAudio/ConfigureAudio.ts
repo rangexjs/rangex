@@ -1,9 +1,8 @@
+import { audioAttrsShape, getAudioParts } from "#components/Audio";
 import { componentsName } from "#constants";
-import { audioAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,12 +12,6 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getAudioCaption,
-  getAudioFigure,
-  setAudioCaptionEnabled,
-  setAudioCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureAudioParams } from "./ConfigureAudio-types";
 import { handleAudioInsertion } from "./HandleAudioInsertion";
 
@@ -75,10 +68,7 @@ export const configureAudio = ({ adapterBus, configPort, editorAPI }: ConfigureA
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getAudioFigure,
-    getCaption: getAudioCaption,
-    setCaptionEnabled: setAudioCaptionEnabled,
-    setCaptionPosition: setAudioCaptionPosition,
+    localName: "audio",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -87,13 +77,10 @@ export const configureAudio = ({ adapterBus, configPort, editorAPI }: ConfigureA
     editorAPI,
     componentAttrsShape: audioAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (audio) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: audio,
-        sourceElementLocalName: "audio",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, audio } = getAudioParts({ blockComponent });
 
-      return { line, block, audio: sourceElement };
+      return { line, block, audio };
     },
   });
 

@@ -1,12 +1,10 @@
-import {
-  createAccordionItemAttrValidators,
-  createAudioAttrValidators,
-  createCodeBlockAttrValidators,
-  createEmbedAttrValidators,
-  createImageAttrValidators,
-  createLinkAttrValidators,
-  createVideoAttrValidators,
-} from "#dom-attrs";
+import { createAccordionItemAttrValidators } from "#components/AccordionItem";
+import { createAudioAttrValidators } from "#components/Audio";
+import { createCodeBlockAttrValidators } from "#components/CodeBlock";
+import { createEmbedAttrValidators } from "#components/Embed";
+import { createImageAttrValidators } from "#components/Image";
+import { createLinkAttrValidators } from "#components/Link";
+import { createVideoAttrValidators } from "#components/Video";
 
 import type { RegisterAttrValidatorsParams } from "./RegisterAttrValidators-types";
 

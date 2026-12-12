@@ -7,10 +7,12 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
+import {
+  validateTemplateVariablePlacement,
+  validateTemplateVariableStorage,
+} from "#components/TemplateVariable";
 import { componentsName, createComponentSelector } from "#constants";
-import { validateTemplateVariableStorage } from "#storage";
 
-import { validateTemplateVariablePlacement } from "../../../_Utilities";
 import type { UpdateAllTemplateVariableNodesParams } from "./UpdateAllTemplateVariableNodes-types";
 
 const templateVariableSelector = createComponentSelector(componentsName.templateVariable);

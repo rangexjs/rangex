@@ -1,9 +1,8 @@
+import { getImageParts, imageAttrsShape } from "#components/Image";
 import { componentsName } from "#constants";
-import { imageAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,12 +12,6 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getImageCaption,
-  getImageFigure,
-  setImageCaptionEnabled,
-  setImageCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureImageParams } from "./ConfigureImage-types";
 import { handleImageInsertion } from "./HandleImageInsertion";
 
@@ -71,10 +64,7 @@ export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureI
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getImageFigure,
-    getCaption: getImageCaption,
-    setCaptionEnabled: setImageCaptionEnabled,
-    setCaptionPosition: setImageCaptionPosition,
+    localName: "img",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -83,13 +73,10 @@ export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureI
     editorAPI,
     componentAttrsShape: imageAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (image) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: image,
-        sourceElementLocalName: "img",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, img } = getImageParts({ blockComponent });
 
-      return { line, block, img: sourceElement };
+      return { line, block, img };
     },
   });
 

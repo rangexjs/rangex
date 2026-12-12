@@ -1,4 +1,4 @@
-import type { AudioAttrValidators, CreateAudioAttrValidatorsParams } from "#dom-attrs";
+import type { AudioAttrValidators, CreateAudioAttrValidatorsParams } from "#components/Audio";
 
 import type {
   ComponentValidator,

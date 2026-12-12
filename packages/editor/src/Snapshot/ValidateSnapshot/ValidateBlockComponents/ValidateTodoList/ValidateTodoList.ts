@@ -1,8 +1,11 @@
 import { blockComponentRole, htmlLayoutRole, listRole, nestedEditableRole } from "@rangex/core";
 
-import { todoListDefinition } from "#constants";
-import { createTodoListAttrValidators, todoListAttrsShape } from "#dom-attrs";
-import { todoListStoragePattern } from "#storage";
+import {
+  createTodoListAttrValidators,
+  todoListAttrsShape,
+  todoListDefinition,
+  todoListStoragePattern,
+} from "#components/TodoList";
 import { matchJSON } from "#utilities";
 
 import {

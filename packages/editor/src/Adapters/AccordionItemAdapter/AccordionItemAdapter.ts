@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AccordionItemAttrsShape } from "#dom-attrs";
+import type { AccordionItemAttrsShape } from "#components/AccordionItem";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {

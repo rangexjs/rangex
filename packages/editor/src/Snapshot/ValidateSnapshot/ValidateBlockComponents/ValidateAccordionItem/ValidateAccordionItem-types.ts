@@ -3,7 +3,7 @@ import type { ComponentDraft, HTMLLayoutDraft } from "@rangex/core";
 import type {
   AccordionItemAttrValidators,
   CreateAccordionItemAttrValidatorsParams,
-} from "#dom-attrs";
+} from "#components/AccordionItem";
 
 import type {
   ComponentValidator,

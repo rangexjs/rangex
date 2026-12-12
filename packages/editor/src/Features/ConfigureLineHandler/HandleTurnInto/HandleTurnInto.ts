@@ -12,19 +12,18 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
+import {
+  createAccordionItem,
+  getAccordionItemParts,
+  validateAccordionItemPlacement,
+} from "#components/AccordionItem";
+import { createBlockQuote } from "#components/BlockQuote";
+import { createCodeBlock, validateCodeBlockPlacement } from "#components/CodeBlock";
+import { createList } from "#components/List";
+import { createTodoList } from "#components/TodoList";
 import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
-import {
-  createAccordionItem,
-  createBlockQuote,
-  createCodeBlock,
-  createList,
-  createTodoList,
-  getAccordionItemParts,
-  validateAccordionItemPlacement,
-  validateCodeBlockPlacement,
-} from "../../_Utilities";
 import type {
   CreateBlockComponentParams,
   CreateBlockComponentResult,

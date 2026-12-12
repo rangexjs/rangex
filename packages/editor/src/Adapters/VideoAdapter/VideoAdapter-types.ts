@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { VideoAttrsShape, VideoAttrValidators } from "#dom-attrs";
+import type { VideoAttrsShape, VideoAttrValidators } from "#components/Video";
 
 import type {
   BlockAlignConfigPort,

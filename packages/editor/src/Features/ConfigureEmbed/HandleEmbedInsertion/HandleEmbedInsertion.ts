@@ -1,4 +1,5 @@
-import { createEmbed } from "../../_Utilities";
+import { createEmbed } from "#components/Embed";
+
 import type { HandleEmbedInsertionParams } from "./HandleEmbedInsertion-types";
 
 /*

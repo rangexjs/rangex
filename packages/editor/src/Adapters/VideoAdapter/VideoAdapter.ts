@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { VideoAttrsShape } from "#dom-attrs";
+import type { VideoAttrsShape } from "#components/Video";
 import { extendObjectProperties } from "#utilities";
 
 import {

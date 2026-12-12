@@ -1,4 +1,4 @@
-import type { TemplateVariableStorage } from "#storage";
+import type { TemplateVariableStorage } from "#components/TemplateVariable";
 
 import type { ValidateStorageFn } from "../../_Utilities";
 import type {

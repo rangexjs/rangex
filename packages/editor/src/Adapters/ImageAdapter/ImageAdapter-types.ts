@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { ImageAttrsShape, ImageAttrValidators } from "#dom-attrs";
+import type { ImageAttrsShape, ImageAttrValidators } from "#components/Image";
 
 import type {
   BlockAlignConfigPort,

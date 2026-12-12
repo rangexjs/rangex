@@ -5,8 +5,10 @@ import {
   nestedEditableRole,
 } from "@rangex/core";
 
-import { templateVariableDefinition } from "#constants";
-import { templateVariableStoragePattern } from "#storage";
+import {
+  templateVariableDefinition,
+  templateVariableStoragePattern,
+} from "#components/TemplateVariable";
 
 import { formatNodePath, resolveDraftStorage, validateNestedEditableState } from "../../_Utilities";
 import { validateInlineComponentState } from "../_Utilities";

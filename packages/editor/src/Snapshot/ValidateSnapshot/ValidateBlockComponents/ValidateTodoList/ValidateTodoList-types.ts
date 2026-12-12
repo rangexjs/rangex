@@ -1,6 +1,6 @@
 import type { ComponentDraft, HTMLLayoutDraft, ListDraft, ListItemDraft } from "@rangex/core";
 
-import type { TodoListAttrValidators } from "#dom-attrs";
+import type { TodoListAttrValidators } from "#components/TodoList";
 
 import type {
   ComponentValidator,

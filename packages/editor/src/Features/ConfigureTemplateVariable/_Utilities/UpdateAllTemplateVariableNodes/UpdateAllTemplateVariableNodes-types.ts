@@ -1,9 +1,7 @@
 import type { RootEditable } from "@rangex/core";
 
-import type {
-  TemplateVariableFields,
-  TemplateVariableFieldsConfig,
-} from "#adapters/TemplateVariable";
+import type { TemplateVariableFieldsConfig } from "#adapters/TemplateVariable";
+import type { TemplateVariableFields } from "#storage";
 
 export interface UpdateAllTemplateVariableNodesParams {
   rootEditable: RootEditable;

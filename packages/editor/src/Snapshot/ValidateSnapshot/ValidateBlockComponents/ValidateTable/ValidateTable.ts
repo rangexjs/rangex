@@ -6,9 +6,14 @@ import {
   tableSectionRole,
 } from "@rangex/core";
 
-import { maxTableHeight, resolveTableLimits, tableDefinition } from "#constants";
-import { createTableAttrValidators, tableAttrsShape } from "#dom-attrs";
-import { tableStoragePattern } from "#storage";
+import {
+  createTableAttrValidators,
+  maxTableHeight,
+  resolveTableLimits,
+  tableAttrsShape,
+  tableDefinition,
+  tableStoragePattern,
+} from "#components/Table";
 import { matchJSON } from "#utilities";
 
 import {

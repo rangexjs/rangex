@@ -41,6 +41,14 @@
       "@rangex/source": "./src/Adapters/*Adapter/index.ts",
       "types": "./dist/Adapters/*Adapter/index.d.ts"
     },
+    "#components/*": {
+      "@rangex/source": "./src/Components/*/index.ts",
+      "types": "./dist/Components/*/index.d.ts"
+    },
+    "#root": {
+      "@rangex/source": "./src/Root/index.ts",
+      "types": "./dist/Root/index.d.ts"
+    },
     "#rangex-editor": {
       "@rangex/source": "./src/RangeXEditor/index.ts",
       "types": "./dist/RangeXEditor/index.d.ts"

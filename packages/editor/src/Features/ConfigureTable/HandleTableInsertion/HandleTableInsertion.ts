@@ -1,4 +1,5 @@
-import { createTable, validateTablePlacement } from "../../_Utilities";
+import { createTable, validateTablePlacement } from "#components/Table";
+
 import type { HandleTableInsertionParams } from "./HandleTableInsertion-types";
 
 /*

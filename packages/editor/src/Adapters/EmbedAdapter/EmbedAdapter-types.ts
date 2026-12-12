@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape, EmbedAttrValidators } from "#dom-attrs";
+import type { EmbedAttrsShape, EmbedAttrValidators } from "#components/Embed";
 
 import type {
   BlockAlignConfigPort,

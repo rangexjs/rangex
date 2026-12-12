@@ -1,6 +1,6 @@
 import type { BlockComponent, TableWidthMode } from "@rangex/core";
 
-import type { TableLimits } from "#constants";
+import type { TableLimits } from "#components/Table";
 
 import type {
   CreateAdapterParams,

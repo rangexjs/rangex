@@ -1,4 +1,5 @@
-import { createSeparator } from "../../_Utilities";
+import { createSeparator } from "#components/Separator";
+
 import type { HandleSeparatorPlacementParams } from "./HandleSeparatorPlacement-types";
 
 /*

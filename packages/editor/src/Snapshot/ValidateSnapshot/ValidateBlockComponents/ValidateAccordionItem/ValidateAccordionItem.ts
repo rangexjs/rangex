@@ -1,8 +1,11 @@
 import { blockComponentRole, htmlLayoutRole, nestedEditableRole } from "@rangex/core";
 
-import { accordionItemDefinition } from "#constants";
-import { accordionItemAttrsShape, createAccordionItemAttrValidators } from "#dom-attrs";
-import { accordionItemStoragePattern } from "#storage";
+import {
+  accordionItemAttrsShape,
+  accordionItemDefinition,
+  accordionItemStoragePattern,
+  createAccordionItemAttrValidators,
+} from "#components/AccordionItem";
 
 import {
   formatNodePath,

@@ -7,7 +7,8 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
-import { createTodoList } from "../../_Utilities";
+import { createTodoList } from "#components/TodoList";
+
 import type { HandleTodoListPlacementParams } from "./HandleTodoListPlacement-types";
 
 /*

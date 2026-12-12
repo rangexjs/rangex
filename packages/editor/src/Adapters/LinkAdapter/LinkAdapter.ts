@@ -1,6 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { LinkAttrsShape } from "#dom-attrs";
+import type { LinkAttrsShape } from "#components/Link";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {

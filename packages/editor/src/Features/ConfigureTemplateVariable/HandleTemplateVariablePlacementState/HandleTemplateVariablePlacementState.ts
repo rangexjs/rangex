@@ -1,6 +1,6 @@
 import { editorSelectionChangeEventType } from "@rangex/core";
 
-import { getRootStorage } from "#storage";
+import { getRootStorage } from "#root";
 
 import { canInsertTemplateVariable } from "../_Utilities";
 import type { HandleTemplateVariablePlacementStateParams } from "./HandleTemplateVariablePlacementState-types";

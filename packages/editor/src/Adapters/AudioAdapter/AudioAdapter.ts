@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape } from "#dom-attrs";
+import type { AudioAttrsShape } from "#components/Audio";
 import { extendObjectProperties } from "#utilities";
 
 import {

@@ -1,9 +1,8 @@
+import { getVideoParts, videoAttrsShape } from "#components/Video";
 import { componentsName } from "#constants";
-import { videoAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,12 +12,6 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getVideoCaption,
-  getVideoFigure,
-  setVideoCaptionEnabled,
-  setVideoCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureVideoParams } from "./ConfigureVideo-types";
 import { handleVideoInsertion } from "./HandleVideoInsertion";
 
@@ -71,10 +64,7 @@ export const configureVideo = ({ adapterBus, configPort, editorAPI }: ConfigureV
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getVideoFigure,
-    getCaption: getVideoCaption,
-    setCaptionEnabled: setVideoCaptionEnabled,
-    setCaptionPosition: setVideoCaptionPosition,
+    localName: "video",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -83,13 +73,10 @@ export const configureVideo = ({ adapterBus, configPort, editorAPI }: ConfigureV
     editorAPI,
     componentAttrsShape: videoAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (video) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: video,
-        sourceElementLocalName: "video",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, video } = getVideoParts({ blockComponent });
 
-      return { line, block, video: sourceElement };
+      return { line, block, video };
     },
   });
 

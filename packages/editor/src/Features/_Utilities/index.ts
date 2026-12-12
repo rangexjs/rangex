@@ -1,6 +1,4 @@
 export * from "./BlockAlign";
-export * from "./CreateComponents";
-export * from "./GetComponentParts";
 export * from "./HandleBlockAlignState";
 export * from "./HandleBlockLineDuplication";
 export * from "./HandleBlockResizeAppearance";
@@ -18,4 +16,3 @@ export * from "./HandleSelectionContextChange";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";
 export * from "./Utilities-types";
-export * from "./ValidateComponentsPlacement";

@@ -1,4 +1,4 @@
-import type { MentionStorage } from "#storage";
+import type { MentionStorage } from "#components/Mention";
 
 import type { ValidateStorageFn } from "../../_Utilities";
 import type {

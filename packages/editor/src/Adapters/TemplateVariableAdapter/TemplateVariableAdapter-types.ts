@@ -1,3 +1,5 @@
+import type { TemplateVariableFields } from "#storage";
+
 import type {
   CaretMenuConfigPort,
   CaretMenuPublicPort,
@@ -5,8 +7,6 @@ import type {
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
-
-export type TemplateVariableFields<FieldName extends string = string> = Record<FieldName, string>;
 
 export interface TemplateVariableFieldConfig {
   placeholder: string;

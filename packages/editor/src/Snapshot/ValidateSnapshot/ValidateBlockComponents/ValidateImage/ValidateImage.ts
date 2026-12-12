@@ -1,6 +1,9 @@
-import { imageDefinition } from "#constants";
-import { createImageAttrValidators, imageAttrsShape } from "#dom-attrs";
-import { imageStoragePattern } from "#storage";
+import {
+  createImageAttrValidators,
+  imageAttrsShape,
+  imageDefinition,
+  imageStoragePattern,
+} from "#components/Image";
 
 import { validateSourceComponent } from "../_Utilities";
 import type {

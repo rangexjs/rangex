@@ -1,7 +1,6 @@
 import { blockComponentRole, htmlLayoutRole } from "@rangex/core";
 
-import { separatorDefinition } from "#constants";
-import { separatorStoragePattern } from "#storage";
+import { separatorDefinition, separatorStoragePattern } from "#components/Separator";
 
 import { formatNodePath, resolveDraftDOMAttrs, validateHTMLLayoutState } from "../../_Utilities";
 import { validateBlockComponentLine, validateBlockComponentState } from "../_Utilities";

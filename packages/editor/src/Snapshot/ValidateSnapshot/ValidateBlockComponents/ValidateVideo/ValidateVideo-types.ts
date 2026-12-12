@@ -1,4 +1,4 @@
-import type { CreateVideoAttrValidatorsParams, VideoAttrValidators } from "#dom-attrs";
+import type { CreateVideoAttrValidatorsParams, VideoAttrValidators } from "#components/Video";
 
 import type {
   ComponentValidator,

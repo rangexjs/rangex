@@ -5,7 +5,7 @@ import {
   nestedEditableRole,
 } from "@rangex/core";
 
-import { sourceCaptionDefinition } from "#constants";
+import { sourceCaptionDefinition } from "#components/_Utilities";
 
 import {
   formatNodePath,

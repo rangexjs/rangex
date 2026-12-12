@@ -1,7 +1,9 @@
 import { blockComponentRole, detachedContextRole } from "@rangex/core";
 
-import { sourcePlaceholderDefinition } from "#constants";
-import { sourcePlaceholderStoragePattern } from "#storage";
+import {
+  sourcePlaceholderDefinition,
+  sourcePlaceholderStoragePattern,
+} from "#components/SourcePlaceholder";
 
 import { formatNodePath, resolveDraftDOMAttrs } from "../../_Utilities";
 import { validateBlockComponentLine, validateBlockComponentState } from "../_Utilities";

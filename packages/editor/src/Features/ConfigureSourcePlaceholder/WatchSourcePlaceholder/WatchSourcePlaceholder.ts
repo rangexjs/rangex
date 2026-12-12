@@ -5,16 +5,14 @@ import {
   isEditorNode,
 } from "@rangex/core";
 
+import { validateAudioPlacement } from "#components/Audio";
+import { validateEmbedPlacement } from "#components/Embed";
+import { validateImagePlacement } from "#components/Image";
+import { validateVideoPlacement } from "#components/Video";
 import { componentsName, createComponentSelector } from "#constants";
 import { getClosestBlockComponent } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import {
-  validateAudioPlacement,
-  validateEmbedPlacement,
-  validateImagePlacement,
-  validateVideoPlacement,
-} from "../../_Utilities";
 import type {
   FinalizeResolveParams,
   ValidateSourcePlacementParams,

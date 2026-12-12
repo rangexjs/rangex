@@ -1,4 +1,5 @@
-import { createVideo } from "../../_Utilities";
+import { createVideo } from "#components/Video";
+
 import type { HandleVideoInsertionParams } from "./HandleVideoInsertion-types";
 
 /*

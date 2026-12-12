@@ -1,9 +1,4 @@
-export type CaptionPosition = "above" | "below";
-
-export interface CaptionState {
-  captionEnabled: boolean;
-  captionPosition: CaptionPosition;
-}
+import type { CaptionPosition } from "#components/_Utilities";
 
 export type OnCaptionEnabledUpdateCallbackFn = (captionEnabled: boolean) => void;
 export type OnCaptionPositionUpdateCallbackFn = (captionPosition: CaptionPosition) => void;

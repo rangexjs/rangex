@@ -5,7 +5,8 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
-import { createBlockQuote } from "../../_Utilities";
+import { createBlockQuote } from "#components/BlockQuote";
+
 import type { HandleBlockQuotePlacementParams } from "./HandleBlockQuotePlacement-types";
 
 /*

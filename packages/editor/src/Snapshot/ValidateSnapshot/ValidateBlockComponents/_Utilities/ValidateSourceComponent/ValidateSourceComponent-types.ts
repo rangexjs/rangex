@@ -1,6 +1,6 @@
 import type { BlockComponentDraft, ComponentDraft, HTMLLayoutDraft } from "@rangex/core";
 
-import type { BlockComponentDefinition } from "#constants";
+import type { BlockComponentDefinition } from "#components/_Utilities";
 import type { AnyElementAttrValidators, ElementAttrsShape } from "#dom-attrs";
 import type { JSONPattern } from "#utilities";
 

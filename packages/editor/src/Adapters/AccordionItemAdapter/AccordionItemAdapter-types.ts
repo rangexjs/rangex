@@ -4,7 +4,7 @@ import type {
   AccordionItemAttrs,
   AccordionItemAttrsShape,
   AccordionItemAttrValidators,
-} from "#dom-attrs";
+} from "#components/AccordionItem";
 
 import type {
   CreateAdapterParams,

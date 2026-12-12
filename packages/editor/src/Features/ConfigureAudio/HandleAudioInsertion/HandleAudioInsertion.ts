@@ -1,4 +1,5 @@
-import { createAudio } from "../../_Utilities";
+import { createAudio } from "#components/Audio";
+
 import type { HandleAudioInsertionParams } from "./HandleAudioInsertion-types";
 
 /*

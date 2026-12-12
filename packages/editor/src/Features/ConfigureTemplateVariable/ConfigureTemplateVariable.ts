@@ -1,9 +1,12 @@
 import {
+  validateTemplateVariableFieldName,
+  validateTemplateVariableFieldValue,
+} from "#components/TemplateVariable";
+
+import {
   handleCaretMenuAppearance,
   handleCaretMenuNavigation,
   handleComponentUnwrap,
-  validateTemplateVariableFieldName,
-  validateTemplateVariableFieldValue,
 } from "../_Utilities";
 import { getTemplateVariableQuery } from "./_Utilities";
 import type { ConfigureTemplateVariableParams } from "./ConfigureTemplateVariable-types";

@@ -1,16 +1,10 @@
-import type {
-  AccordionItemAttrValidators,
-  AudioAttrs,
-  AudioAttrValidators,
-  CodeBlockAttrValidators,
-  EmbedAttrs,
-  EmbedAttrValidators,
-  ImageAttrs,
-  ImageAttrValidators,
-  LinkAttrValidators,
-  VideoAttrs,
-  VideoAttrValidators,
-} from "#dom-attrs";
+import type { AccordionItemAttrValidators } from "#components/AccordionItem";
+import type { AudioAttrs, AudioAttrValidators } from "#components/Audio";
+import type { CodeBlockAttrValidators } from "#components/CodeBlock";
+import type { EmbedAttrs, EmbedAttrValidators } from "#components/Embed";
+import type { ImageAttrs, ImageAttrValidators } from "#components/Image";
+import type { LinkAttrValidators } from "#components/Link";
+import type { VideoAttrs, VideoAttrValidators } from "#components/Video";
 import type { FileId } from "#storage";
 
 import type { sourceTypes } from "./AdapterBus";

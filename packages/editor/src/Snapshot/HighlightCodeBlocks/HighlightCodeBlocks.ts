@@ -6,7 +6,7 @@ import {
   type TextView,
 } from "@rangex/core";
 
-import { isCodeBlockStorage } from "#storage";
+import { isCodeBlockStorage } from "#components/CodeBlock";
 
 import type {
   CreateTokenViewParams,

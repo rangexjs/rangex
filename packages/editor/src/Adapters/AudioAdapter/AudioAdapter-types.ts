@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape, AudioAttrValidators } from "#dom-attrs";
+import type { AudioAttrsShape, AudioAttrValidators } from "#components/Audio";
 
 import type {
   BlockAlignConfigPort,

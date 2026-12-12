@@ -6,5 +6,5 @@ export type {
   EmbedAttrsPatch,
   EmbedAttrsShape,
   EmbedAttrValidators,
-} from "#dom-attrs";
+} from "#components/Embed";
 export { Embed } from "#rangex-editor";

@@ -7,8 +7,7 @@ import type {
   TableSectionDraft,
 } from "@rangex/core";
 
-import type { TableLimits, TableLimitsParams } from "#constants";
-import type { TableAttrValidators } from "#dom-attrs";
+import type { TableAttrValidators, TableLimits, TableLimitsParams } from "#components/Table";
 
 import type {
   ComponentValidator,

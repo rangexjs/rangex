@@ -6,9 +6,12 @@ import {
   nestedEditableRole,
 } from "@rangex/core";
 
-import { codeBlockDefinition } from "#constants";
-import { codeBlockAttrsShape, createCodeBlockAttrValidators } from "#dom-attrs";
-import { codeBlockStoragePattern } from "#storage";
+import {
+  codeBlockAttrsShape,
+  codeBlockDefinition,
+  codeBlockStoragePattern,
+  createCodeBlockAttrValidators,
+} from "#components/CodeBlock";
 import { matchJSON } from "#utilities";
 
 import {

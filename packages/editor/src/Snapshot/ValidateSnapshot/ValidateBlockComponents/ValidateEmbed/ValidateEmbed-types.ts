@@ -1,4 +1,4 @@
-import type { CreateEmbedAttrValidatorsParams, EmbedAttrValidators } from "#dom-attrs";
+import type { CreateEmbedAttrValidatorsParams, EmbedAttrValidators } from "#components/Embed";
 
 import type {
   ComponentValidator,

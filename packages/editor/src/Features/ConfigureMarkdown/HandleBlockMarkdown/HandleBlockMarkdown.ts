@@ -8,17 +8,14 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
+import { createBlockQuote } from "#components/BlockQuote";
+import { createCodeBlock, validateCodeBlockPlacement } from "#components/CodeBlock";
+import { createList } from "#components/List";
+import { createTodoList } from "#components/TodoList";
 import { componentsName } from "#constants";
 import { getClosestScopedEditable } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import {
-  createBlockQuote,
-  createCodeBlock,
-  createList,
-  createTodoList,
-  validateCodeBlockPlacement,
-} from "../../_Utilities";
 import { getLineMarkdownPrefix, isPrefixAtContentLineStart } from "../_Utilities";
 import type {
   ApplyBlockMarkdownConversionParams,

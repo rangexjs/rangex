@@ -4,9 +4,8 @@ import type {
   AccordionItemConfigPort,
   AccordionItemPlacementOption,
 } from "#adapters/AccordionItem";
+import type { GetAccordionItemPartsResult } from "#components/AccordionItem";
 import type { BlockComponentPlacement } from "#engine-links";
-
-import type { GetAccordionItemPartsResult } from "../../_Utilities";
 
 export interface HandleAccordionItemPlacementParams {
   configPort: AccordionItemConfigPort;

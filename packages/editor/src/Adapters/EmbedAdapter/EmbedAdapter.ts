@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape } from "#dom-attrs";
+import type { EmbedAttrsShape } from "#components/Embed";
 import { extendObjectProperties } from "#utilities";
 
 import {

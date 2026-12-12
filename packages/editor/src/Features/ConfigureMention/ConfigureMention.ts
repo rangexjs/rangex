@@ -1,8 +1,9 @@
+import { validateMentionDisplayText } from "#components/Mention";
+
 import {
   handleCaretMenuAppearance,
   handleCaretMenuNavigation,
   handleComponentUnwrap,
-  validateMentionDisplayText,
 } from "../_Utilities";
 import { getMentionQuery } from "./_Utilities";
 import type { ConfigureMentionParams } from "./ConfigureMention-types";

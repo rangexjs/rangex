@@ -7,7 +7,8 @@ import {
   nestedEditableRoleSelector,
 } from "@rangex/core";
 
-import { createList } from "../../_Utilities";
+import { createList } from "#components/List";
+
 import type { HandleListPlacementParams } from "./HandleListPlacement-types";
 
 /*
