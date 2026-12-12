@@ -28,10 +28,8 @@ export const createEmbedAdapter = (
 ): CreateEmbedAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { adapterBus, componentsStore, floatingContainer },
+    { componentsStore, floatingContainer },
   ] = params;
-
-  adapterBus.registerAdapter("embed");
 
   const { attrValidators: embedAttrValidators } = componentsStore.get(componentsName.embed);
 

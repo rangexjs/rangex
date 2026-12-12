@@ -30,12 +30,7 @@ import type {
 } from "./LinkAdapter-types";
 
 export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLinkAdapterResult => {
-  const [
-    { linkMenu = defaultLinkMenuSettings },
-    { adapterBus, componentsStore, floatingContainer },
-  ] = params;
-
-  adapterBus.registerAdapter("link");
+  const [{ linkMenu = defaultLinkMenuSettings }, { componentsStore, floatingContainer }] = params;
 
   const { attrValidators: linkAttrValidators } = componentsStore.get(componentsName.link);
 

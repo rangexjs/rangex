@@ -42,9 +42,7 @@ import type {
 export const createTableAdapter = (
   ...params: CreateTableAdapterParams
 ): CreateTableAdapterResult => {
-  const [_settings, { adapterBus, componentsStore, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("table");
+  const [_settings, { componentsStore, floatingContainer }] = params;
 
   const { limits: tableLimits } = componentsStore.get(componentsName.table);
 

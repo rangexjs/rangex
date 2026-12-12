@@ -23,9 +23,7 @@ import type {
 export const createLineHandlerAdapter = (
   ...params: CreateLineHandlerAdapterParams
 ): CreateLineHandlerAdapterResult => {
-  const [_settings, { adapterBus, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("lineHandler");
+  const [_settings, { floatingContainer }] = params;
 
   const element = document.createElement("div");
   floatingContainer.append(element);

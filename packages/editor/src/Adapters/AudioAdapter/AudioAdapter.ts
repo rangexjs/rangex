@@ -28,10 +28,8 @@ export const createAudioAdapter = (
 ): CreateAudioAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { adapterBus, componentsStore, floatingContainer },
+    { componentsStore, floatingContainer },
   ] = params;
-
-  adapterBus.registerAdapter("audio");
 
   const { attrValidators: audioAttrValidators } = componentsStore.get(componentsName.audio);
 

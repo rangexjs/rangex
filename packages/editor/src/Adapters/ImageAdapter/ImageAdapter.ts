@@ -28,10 +28,8 @@ export const createImageAdapter = (
 ): CreateImageAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { adapterBus, componentsStore, floatingContainer },
+    { componentsStore, floatingContainer },
   ] = params;
-
-  adapterBus.registerAdapter("image");
 
   const { attrValidators: imageAttrValidators } = componentsStore.get(componentsName.image);
 

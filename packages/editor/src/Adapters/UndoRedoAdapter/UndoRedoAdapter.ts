@@ -15,9 +15,7 @@ import type {
 export const createUndoRedoAdapter = (
   ...params: CreateUndoRedoAdapterParams
 ): CreateUndoRedoAdapterResult => {
-  const [_settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("undoRedo");
+  const [_settings, _options] = params;
 
   // States
   const canStepBackState = createStateEmitter<boolean>(false);

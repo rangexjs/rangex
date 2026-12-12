@@ -26,10 +26,8 @@ import type { TemplateVariableAdapter } from "../TemplateVariableAdapter";
 import type { TodoListAdapter } from "../TodoListAdapter";
 import type { UndoRedoAdapter } from "../UndoRedoAdapter";
 import type { VideoAdapter } from "../VideoAdapter";
-import type { AdapterBus } from "./AdapterBus";
 
 export interface AdapterOptions {
-  adapterBus: AdapterBus;
   componentsStore: ComponentsStore;
   floatingContainer: HTMLDivElement;
 }

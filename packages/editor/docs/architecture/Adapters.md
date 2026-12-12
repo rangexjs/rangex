@@ -1,7 +1,7 @@
 # Adapters
 
 Adapter architecture: state emitters and internals, `configPort` (Features-only) vs `publicPort` (external), composition via
-`extendObjectProperties`, shared ports, the `AdapterBus`, and how to wire a new Adapter in.
+`extendObjectProperties`, shared ports, the shared options, and how to wire a new Adapter in.
 
 Paths are relative to `src/Adapters/` unless noted otherwise.
 
@@ -197,37 +197,32 @@ context: `selectionMenu.isOpen`, not `selectionMenu.selectionMenuOpen`; `open()`
 otherwise collide with the port's own composed key (`SelectionMenuPort`'s DOM-element
 field became `element`, since the composed key is already `selectionMenu`).
 
-## AdapterBus
+## Shared options and the two phases
 
-`_Utilities/AdapterBus/` is the one shared object every Adapter receives through
-`AdapterOptions`; Adapters use it to know about each other without holding direct references.
-It's a registry: `registerAdapter(name)` / `hasAdapter(name)`, keyed by `AdapterName`, which answers
-"was the editor built with Adapter X?" for a feature that isn't a component (the CommandMenu's line
-formats need the Formatting Adapter).
+Every Adapter receives `AdapterOptions`: the editor's `floatingContainer` and its ComponentsStore
+(`options.componentsStore`, see [Components](Components.md#componentsstore)). Adapters hold no
+references to each other and don't register anywhere.
 
-Which components the editor has, and their settings (attribute validators, the Table's limits), aren't
-on the bus: they're in the ComponentsStore (`options.componentsStore`, see
-[Components](Components.md#componentsstore)), which `createEditor` fills from the `SnapshotSchema`
-before any Adapter is created, so an Adapter can read its own during creation.
-`componentsStore.get(name)` throws for a component that isn't in the schema's `components`, which is
-how its Adapter fails, and `componentsStore.has(name)` answers whether a component can be offered:
-SourcePlaceholder's `supportedSourceTypes`, `SwapToSourcePlaceholderPort.canSwap`, Markdown's links and
-every `BlockComponentPlacement` `can*` check.
+Which components the editor has, and their settings (attribute validators, the Table's limits), are in
+the ComponentsStore, which `createEditor` fills from the `SnapshotSchema` before any Adapter is created,
+so an Adapter can read its own during creation. `componentsStore.get(name)` throws for a component that
+isn't in the schema's `components`, which is how its Adapter fails, and `componentsStore.has(name)`
+answers whether a component can be offered: SourcePlaceholder's `supportedSourceTypes`,
+`SwapToSourcePlaceholderPort.canSwap`, Markdown's links, and every `BlockComponentPlacement` `can*`
+check (which the CommandMenu's items use too).
 
 Adapters don't send each other events: a feature that places another component creates it with the
 component's `create<C>` and inserts it itself (SourcePlaceholder inserts the resolved source, a source
-component's swap inserts a SourcePlaceholder).
+component's swap inserts a SourcePlaceholder). What isn't a component isn't checked: the CommandMenu
+offers a line format wherever the line's tag is allowed, and the UI applies it through the Formatting
+port if the editor has one.
 
-`createEditor` builds the editor in two phases, so Adapter order never affects a lookup:
+`createEditor` builds the editor in two phases:
 
-1. **Create** — every `AdapterFactory` creates its Adapter, which registers itself on the
-   bus, and exposes its `publicPort` on `editor`. No `editorAPI` is available here. An Adapter
-   must not read other Adapters during creation (no `hasAdapter` in `createXxxAdapter` or
-   its setup code; getters read later are fine), since the registry isn't complete yet.
+1. **Create** — every `AdapterFactory` creates its Adapter and exposes its `publicPort` on
+   `editor`. No `editorAPI` is available here.
 2. **Configure** — once every Adapter exists, each factory's `configure({ editorAPI })`
-   runs its `configureXxx` and returns the cleanup. The registry is complete, so
-   `configureXxx` may read `hasAdapter` directly. Configure steps still run in array order among
-   themselves.
+   runs its `configureXxx` and returns the cleanup. Configure steps run in array order.
 
 ## Wiring a new Adapter in
 
@@ -236,9 +231,6 @@ component's swap inserts a SourcePlaceholder).
    (`xxx: XxxAdapter`). `AdapterName`, the `Adapter` union and `AdapterPublicPorts` are all
    derived from it, and the `RangeXEditor` type is generated off `AdapterPublicPorts` —
    skipping this means the feature is unreachable from `createEditor`, even fully built.
-   Then call `adapterBus.registerAdapter("xxx")` in `createXxxAdapter`, right after the
-   `params` destructure, so other Adapters can see it through `hasAdapter` (see AdapterBus
-   above).
 3. Nothing to touch in `package.json` — `#adapters/*` is a single wildcard
    (`"./src/Adapters/*Adapter/index.ts"`) that already resolves any new `XxxAdapter`
    folder automatically.
@@ -247,7 +239,7 @@ component's swap inserts a SourcePlaceholder).
    alone isn't reachable from `createEditor`'s `adapters` array without a matching
    `AdapterFactory`. The factory creates the Adapter and assigns `editor.xxx`, then returns
    `{ configure({ editorAPI }) { ... } }` that runs `configureXxx` and returns the cleanup
-   (see the two phases under AdapterBus above).
+   (see the two phases above).
 5. If `@rangex/solid` needs to wrap it reactively, add a matching
    `packages/solid/src/ReactivePorts/Xxx/` — only state goes in: every `readonly xxx` +
    `onXxxUpdate` pair becomes a `createSignal`. Nothing else is exposed — a `readonly xxx`

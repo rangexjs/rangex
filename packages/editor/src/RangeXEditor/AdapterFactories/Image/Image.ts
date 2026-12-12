@@ -12,7 +12,6 @@ export const Image: AdapterFactoryFn<ImageSettings> = (settings) => {
     return {
       configure({ editorAPI }) {
         const cleanup = configureImage({
-          adapterBus: options.adapterBus,
           componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,

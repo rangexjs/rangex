@@ -28,10 +28,8 @@ export const createVideoAdapter = (
 ): CreateVideoAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { adapterBus, componentsStore, floatingContainer },
+    { componentsStore, floatingContainer },
   ] = params;
-
-  adapterBus.registerAdapter("video");
 
   const { attrValidators: videoAttrValidators } = componentsStore.get(componentsName.video);
 

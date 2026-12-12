@@ -15,7 +15,6 @@ export const TemplateVariable: AdapterFactoryFn<TemplateVariableSettings> = (set
     return {
       configure({ editorAPI }) {
         const cleanup = configureTemplateVariable({
-          adapterBus: options.adapterBus,
           componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,

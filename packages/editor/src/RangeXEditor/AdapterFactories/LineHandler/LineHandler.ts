@@ -12,7 +12,6 @@ export const LineHandler: AdapterFactoryFn<LineHandlerSettings> = (settings) => 
     return {
       configure({ editorAPI }) {
         const cleanup = configureLineHandler({
-          adapterBus: options.adapterBus,
           componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,

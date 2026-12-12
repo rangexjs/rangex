@@ -28,9 +28,7 @@ import type {
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
 ): CreateCodeBlockAdapterResult => {
-  const [settings, { adapterBus, componentsStore, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("codeBlock");
+  const [settings, { componentsStore, floatingContainer }] = params;
 
   const { attrValidators: codeBlockAttrValidators } = componentsStore.get(componentsName.codeBlock);
 

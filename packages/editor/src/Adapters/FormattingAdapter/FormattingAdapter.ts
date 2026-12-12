@@ -36,9 +36,7 @@ import { isRemoveLineDisabled, isRemoveTextDisabled } from "./IsRemoveFormatDisa
 export const createFormattingAdapter = (
   ...params: CreateFormattingAdapterParams
 ): CreateFormattingAdapterResult => {
-  const [{ whenMixed = "apply" }, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("formatting");
+  const [{ whenMixed = "apply" }, _options] = params;
 
   const createToggleButton = ({
     disabled,

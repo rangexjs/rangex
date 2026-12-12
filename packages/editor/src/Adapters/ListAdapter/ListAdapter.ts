@@ -17,9 +17,7 @@ import type {
 } from "./ListAdapter-types";
 
 export const createListAdapter = (...params: CreateListAdapterParams): CreateListAdapterResult => {
-  const [_settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("list");
+  const [_settings, _options] = params;
 
   // States
   const canInsertState = createStateEmitter<boolean>(false);

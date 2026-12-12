@@ -27,9 +27,7 @@ import type {
 export const createAccordionItemAdapter = (
   ...params: CreateAccordionItemAdapterParams
 ): CreateAccordionItemAdapterResult => {
-  const [_settings, { adapterBus, componentsStore }] = params;
-
-  adapterBus.registerAdapter("accordionItem");
+  const [_settings, { componentsStore }] = params;
 
   const { attrValidators: accordionItemAttrValidators } = componentsStore.get(
     componentsName.accordionItem,

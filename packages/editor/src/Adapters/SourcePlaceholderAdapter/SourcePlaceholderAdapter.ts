@@ -17,9 +17,7 @@ import type {
 export const createSourcePlaceholderAdapter = (
   ...params: CreateSourcePlaceholderAdapterParams
 ): CreateSourcePlaceholderAdapterResult => {
-  const [_settings, { adapterBus, componentsStore }] = params;
-
-  adapterBus.registerAdapter("sourcePlaceholder");
+  const [_settings, { componentsStore }] = params;
 
   const internals: SourcePlaceholderInternals = {
     // Rest
