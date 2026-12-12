@@ -47,8 +47,8 @@ const matchLinkTrigger = (candidateText: string): MatchLinkTriggerResult => {
   };
 };
 
-const canApplyLink = ({ adapterBus, editorAPI }: CanApplyLinkParams) => {
-  if (!adapterBus.hasAdapter("link")) {
+const canApplyLink = ({ componentsStore, editorAPI }: CanApplyLinkParams) => {
+  if (!componentsStore.has(componentsName.link)) {
     return false;
   }
 
@@ -75,11 +75,7 @@ const canApplyLink = ({ adapterBus, editorAPI }: CanApplyLinkParams) => {
  * Detects a completed "[text](url)" or "![alt](url)" marker on the closing ")" keystroke,
  * letting the keystroke insert natively first so a single undo can restore the literal text.
  */
-export const handleLinkMarkdown = ({
-  adapterBus,
-  componentsStore,
-  editorAPI,
-}: HandleLinkMarkdownParams) => {
+export const handleLinkMarkdown = ({ componentsStore, editorAPI }: HandleLinkMarkdownParams) => {
   const selection = editorAPI.getEditorSelection();
 
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
@@ -132,7 +128,7 @@ export const handleLinkMarkdown = ({
         return false;
       }
 
-      if (!canApplyLink({ adapterBus, editorAPI })) {
+      if (!canApplyLink({ componentsStore, editorAPI })) {
         return false;
       }
 

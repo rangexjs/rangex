@@ -1,3 +1,4 @@
+import { componentsName } from "#constants";
 import { createEmitter } from "#utilities";
 
 import type {
@@ -9,28 +10,24 @@ import type {
 } from "./SwapToSourcePlaceholderPort-types";
 
 export const createSwapToSourcePlaceholderPort = ({
-  adapterBus,
+  componentsStore,
 }: CreateSwapToSourcePlaceholderPortParams): CreateSwapToSourcePlaceholderPortResult => {
   // CommandListeners
   const swapEmitter = createEmitter<OnSwapCallbackFn>();
 
   const configPort: SwapToSourcePlaceholderConfigPort = {
     get canSwap() {
-      return adapterBus.hasAdapter("sourcePlaceholder");
+      return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
     onSwap(callback) {
       return swapEmitter.subscribe(callback);
     },
-
-    notifySwapToSourcePlaceholder() {
-      adapterBus.emitSwapToSourcePlaceholder();
-    },
   };
 
   const publicPort: SwapToSourcePlaceholderPublicPort = {
     get canSwap() {
-      return adapterBus.hasAdapter("sourcePlaceholder");
+      return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
     swap() {

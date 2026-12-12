@@ -12,13 +12,13 @@ import { handleTodoListPlacementState } from "./HandleTodoListPlacementState";
  * and checkbox state syncing. Returns a cleanup function that tears down all of it.
  */
 export const configureTodoList = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureTodoListParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({

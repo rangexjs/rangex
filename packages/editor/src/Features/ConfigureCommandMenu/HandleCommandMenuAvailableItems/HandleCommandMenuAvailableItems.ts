@@ -41,9 +41,9 @@ const isLineLocalNameItem = (value: CommandMenuItemValue): value is BlockContent
 
 /*
  * Whether an item can apply at the selection, by the ScopedEditable directly holding it. A line format needs the
- * Formatting adapter and the line's tag allowed there; a component needs its adapter, and must be insertable into
- * that ScopedEditable itself (see canInsertBySelection's "current" scope): never into a single-line one, such as a
- * code block's line or a caption.
+ * Formatting adapter and the line's tag allowed there; a component needs to be in the ComponentsStore, and must be
+ * insertable into that ScopedEditable itself (see canInsertBySelection's "current" scope): never into a single-line
+ * one, such as a code block's line or a caption.
  */
 const isItemAvailable = ({
   value,

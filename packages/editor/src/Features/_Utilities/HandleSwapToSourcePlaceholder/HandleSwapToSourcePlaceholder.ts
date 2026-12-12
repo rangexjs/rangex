@@ -1,12 +1,16 @@
+import { createSourcePlaceholder } from "#components/SourcePlaceholder";
+
+import { insertBlockComponentLine } from "../InsertBlockComponentLine";
 import type { HandleSwapToSourcePlaceholderParams } from "./HandleSwapToSourcePlaceholder-types";
 
 /*
- * Wires a swap control to the engine: when swapping is allowed, clears the current block's
- * content, registers a snapshot boundary, and notifies the port that the swap happened.
+ * Wires a swap control to the engine: when swapping is allowed, clears the current block's line, registers a snapshot
+ * boundary, and inserts a SourcePlaceholder in its place.
  */
 export const handleSwapToSourcePlaceholder = ({
   port,
   editorAPI,
+  blockComponentPlacement,
 }: HandleSwapToSourcePlaceholderParams) => {
   const unsubscribeSwap = port.onSwap(() => {
     if (!port.canSwap) {
@@ -36,7 +40,13 @@ export const handleSwapToSourcePlaceholder = ({
 
     snapshotTimeline.registerSnapshotBoundary();
 
-    port.notifySwapToSourcePlaceholder();
+    const sourcePlaceholderLine = createSourcePlaceholder();
+
+    insertBlockComponentLine({
+      editorAPI,
+      blockComponentPlacement,
+      blockComponentLine: sourcePlaceholderLine,
+    });
   });
 
   return () => {

@@ -200,21 +200,23 @@ field became `element`, since the composed key is already `selectionMenu`).
 ## AdapterBus
 
 `_Utilities/AdapterBus/` is the one shared object every Adapter receives through
-`AdapterOptions`; Adapters use it to talk to each other without holding direct references.
-Three channel shapes:
+`AdapterOptions`; Adapters use it to know about each other without holding direct references.
+It's a registry: `registerAdapter(name)` / `hasAdapter(name)`, keyed by `AdapterName`, which answers
+"was the editor built with Adapter X?" for a feature that isn't a component (the CommandMenu's line
+formats need the Formatting Adapter).
 
-- **Event** — `onXxx`/`emitXxx`, fire-and-forget, never cached (`onSourceResolve`,
-  `onSwapToSourcePlaceholder`).
-- **Registry** — `registerAdapter(name)` / `hasAdapter(name)`, keyed by `AdapterName`.
-  Answers "was the editor built with Adapter X?" for anything that depends on another
-  Adapter (SourcePlaceholder's `supportedSourceTypes`, `SwapToSourcePlaceholderPort.canSwap`, and every
-  `BlockComponentPlacement` `can*` check, which returns `false` for a component whose Adapter
-  isn't registered).
-The components' settings (attribute validators, the Table's limits) aren't on the bus: they're in the
-ComponentsStore (`options.componentsStore`, see [Components](Components.md#componentsstore)), which
-`createEditor` fills from the `SnapshotSchema` before any Adapter is created, so an Adapter can read its
-own during creation. `componentsStore.get(name)` throws for a component that isn't in the schema's
-`components`, which is how its Adapter fails.
+Which components the editor has, and their settings (attribute validators, the Table's limits), aren't
+on the bus: they're in the ComponentsStore (`options.componentsStore`, see
+[Components](Components.md#componentsstore)), which `createEditor` fills from the `SnapshotSchema`
+before any Adapter is created, so an Adapter can read its own during creation.
+`componentsStore.get(name)` throws for a component that isn't in the schema's `components`, which is
+how its Adapter fails, and `componentsStore.has(name)` answers whether a component can be offered:
+SourcePlaceholder's `supportedSourceTypes`, `SwapToSourcePlaceholderPort.canSwap`, Markdown's links and
+every `BlockComponentPlacement` `can*` check.
+
+Adapters don't send each other events: a feature that places another component creates it with the
+component's `create<C>` and inserts it itself (SourcePlaceholder inserts the resolved source, a source
+component's swap inserts a SourcePlaceholder).
 
 `createEditor` builds the editor in two phases, so Adapter order never affects a lookup:
 
@@ -224,8 +226,8 @@ own during creation. `componentsStore.get(name)` throws for a component that isn
    its setup code; getters read later are fine), since the registry isn't complete yet.
 2. **Configure** — once every Adapter exists, each factory's `configure({ editorAPI })`
    runs its `configureXxx` and returns the cleanup. The registry is complete, so
-   `configureXxx` may read `hasAdapter` directly. It may subscribe to bus events but must not
-   emit them during setup — configure steps still run in array order among themselves.
+   `configureXxx` may read `hasAdapter` directly. Configure steps still run in array order among
+   themselves.
 
 ## Wiring a new Adapter in
 

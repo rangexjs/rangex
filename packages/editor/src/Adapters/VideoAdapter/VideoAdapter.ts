@@ -42,7 +42,7 @@ export const createVideoAdapter = (
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
   const domAttrsPort = createDOMAttrsPort<VideoAttrsShape>();
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    adapterBus,
+    componentsStore,
   });
   const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
@@ -67,11 +67,6 @@ export const createVideoAdapter = (
 
       get quickActions() {
         return quickActionsPort.configPort;
-      },
-
-      onSourceResolve(callback) {
-        const cleanup = adapterBus.onSourceResolve(callback);
-        return () => cleanup();
       },
     } satisfies VideoConfigPortProps,
   );

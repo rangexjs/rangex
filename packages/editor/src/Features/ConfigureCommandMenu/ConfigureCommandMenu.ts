@@ -13,12 +13,13 @@ import { handleCommandMenuBeforeSelect } from "./HandleCommandMenuBeforeSelect";
  */
 export const configureCommandMenu = ({
   adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureCommandMenuParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const availableItemsCleanup = handleCommandMenuAvailableItems({

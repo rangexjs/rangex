@@ -20,7 +20,7 @@ import { handleLineNumbers } from "./HandleLineNumbers";
  * a cleanup function.
  */
 export const configureCodeBlock = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureCodeBlockParams) => {
@@ -30,7 +30,7 @@ export const configureCodeBlock = ({
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
   const codeHighlighter = new CodeHighlighter({
     editorAPI,

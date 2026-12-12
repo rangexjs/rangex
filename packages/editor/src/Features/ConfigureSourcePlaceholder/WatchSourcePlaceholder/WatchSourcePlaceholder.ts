@@ -5,15 +5,18 @@ import {
   isEditorNode,
 } from "@rangex/core";
 
-import { validateAudioPlacement } from "#components/Audio";
-import { validateEmbedPlacement } from "#components/Embed";
-import { validateImagePlacement } from "#components/Image";
-import { validateVideoPlacement } from "#components/Video";
+import { createAudio, validateAudioPlacement } from "#components/Audio";
+import { createEmbed, validateEmbedPlacement } from "#components/Embed";
+import { createImage, validateImagePlacement } from "#components/Image";
+import { createVideo, validateVideoPlacement } from "#components/Video";
 import { componentsName, createComponentSelector } from "#constants";
 import { getClosestBlockComponent } from "#engine-links";
 import { assertNever } from "#utilities";
 
+import { insertBlockComponentLine } from "../../_Utilities";
 import type {
+  CreateSourceComponentParams,
+  CreateSourceComponentResult,
   FinalizeResolveParams,
   ValidateSourcePlacementParams,
   ValidateSourcePlacementResult,
@@ -99,15 +102,46 @@ const validateSourcePlacement = ({
   return assertNever(detail);
 };
 
+const createSourceComponent = ({
+  detail,
+}: CreateSourceComponentParams): CreateSourceComponentResult => {
+  if (detail.type === "image") {
+    const image = createImage({ attrs: detail.attrs, fileId: detail.fileId });
+
+    return image;
+  }
+
+  if (detail.type === "video") {
+    const video = createVideo({ attrs: detail.attrs, fileId: detail.fileId });
+
+    return video;
+  }
+
+  if (detail.type === "audio") {
+    const audio = createAudio({ attrs: detail.attrs, fileId: detail.fileId });
+
+    return audio;
+  }
+
+  if (detail.type === "embed") {
+    const embed = createEmbed({ attrs: detail.attrs });
+
+    return embed;
+  }
+
+  return assertNever(detail);
+};
+
 /*
  * Tracks source placeholder block components in the root editable, mounting a slotted element for each one, and resolves
- * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if its attributes are
- * valid. Reacts to whatever is actually in the tree, however it got there. Returns a cleanup function.
+ * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if the editor has its
+ * component and its attributes are valid. Reacts to whatever is actually in the tree, however it got there. Returns a cleanup function.
  */
 export const watchSourcePlaceholder = ({
   componentsStore,
   configPort,
   editorAPI,
+  blockComponentPlacement,
 }: WatchSourcePlaceholderParams): WatchSourcePlaceholderResult => {
   const { shadowRoot, rootEditable } = editorAPI;
   const host = shadowRoot.host;
@@ -119,9 +153,8 @@ export const watchSourcePlaceholder = ({
   const containersByBlock: Map<BlockComponent, HTMLDivElement> = new Map();
 
   /**
-   * Removes the placeholder block via `removeNodesInRange`, then forwards `{ type, attrs }` onto `adapterBus`, without
-   * `blockComponent`: it no longer exists in the tree by the time this fires. The source component's Adapter inserts
-   * its block at the now-collapsed selection (see its handleXInsertion).
+   * Removes the placeholder block via `removeNodesInRange`, then inserts the source's component at the now-collapsed
+   * selection.
    */
   const finalizeResolve = ({ blockComponent, detail }: FinalizeResolveParams) => {
     const blockComponentLine = blockComponent.$$parentElement;
@@ -139,7 +172,13 @@ export const watchSourcePlaceholder = ({
 
     editorAPI.getSnapshotTimeline().registerSnapshotBoundary();
 
-    configPort.emitSourceResolve(detail);
+    const sourceComponentLine = createSourceComponent({ detail });
+
+    insertBlockComponentLine({
+      editorAPI,
+      blockComponentPlacement,
+      blockComponentLine: sourceComponentLine,
+    });
   };
 
   const unsubscribeResolve = configPort.onResolve(({ element, detail }) => {
@@ -159,6 +198,11 @@ export const watchSourcePlaceholder = ({
     });
 
     if (!blockComponent) {
+      return;
+    }
+
+    if (!componentsStore.has(detail.type)) {
+      console.warn(`The editor has no ${detail.type} component.`);
       return;
     }
 

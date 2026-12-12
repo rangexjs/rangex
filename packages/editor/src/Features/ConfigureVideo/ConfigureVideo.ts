@@ -13,28 +13,25 @@ import {
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
 import type { ConfigureVideoParams } from "./ConfigureVideo-types";
-import { handleVideoInsertion } from "./HandleVideoInsertion";
 
 /*
- * Wires up the video feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the video feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureVideo = ({ adapterBus, configPort, editorAPI }: ConfigureVideoParams) => {
+export const configureVideo = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureVideoParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.video,
-  });
-
-  const insertionCleanup = handleVideoInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -83,11 +80,11 @@ export const configureVideo = ({ adapterBus, configPort, editorAPI }: ConfigureV
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

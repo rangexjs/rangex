@@ -13,7 +13,6 @@ import type {
   CurrentComponentPublicPort,
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
-  OnSourceResolveCallbackFn,
   QuickActionsConfigPort,
   QuickActionsPublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -25,8 +24,6 @@ export interface ImageConfigPortProps {
   readonly captionPlaceholder: string;
   readonly attrValidators: ImageAttrValidators;
   readonly quickActions: QuickActionsConfigPort;
-
-  onSourceResolve(callback: OnSourceResolveCallbackFn): () => void;
 }
 
 export interface ImageConfigPort

@@ -17,7 +17,7 @@ import type {
 export const createSourcePlaceholderAdapter = (
   ...params: CreateSourcePlaceholderAdapterParams
 ): CreateSourcePlaceholderAdapterResult => {
-  const [_settings, { adapterBus }] = params;
+  const [_settings, { adapterBus, componentsStore }] = params;
 
   adapterBus.registerAdapter("sourcePlaceholder");
 
@@ -76,17 +76,8 @@ export const createSourcePlaceholderAdapter = (
       return insertEmitter.subscribe(callback);
     },
 
-    onSwap(callback) {
-      const cleanup = adapterBus.onSwapToSourcePlaceholder(callback);
-      return () => cleanup();
-    },
-
     onResolve(callback) {
       return resolveEmitter.subscribe(callback);
-    },
-
-    emitSourceResolve(detail) {
-      adapterBus.emitSourceResolve(detail);
     },
   } satisfies SourcePlaceholderConfigPortProps);
 
@@ -96,7 +87,7 @@ export const createSourcePlaceholderAdapter = (
     },
 
     get supportedSourceTypes() {
-      return sourceTypes.filter((type) => adapterBus.hasAdapter(type));
+      return sourceTypes.filter((type) => componentsStore.has(type));
     },
 
     registerSlottedElement(callback) {

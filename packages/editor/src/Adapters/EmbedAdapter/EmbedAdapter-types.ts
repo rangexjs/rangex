@@ -13,7 +13,6 @@ import type {
   CurrentComponentPublicPort,
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
-  OnSourceResolveCallbackFn,
   QuickActionsConfigPort,
   QuickActionsPublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -25,8 +24,6 @@ export interface EmbedConfigPortProps {
   readonly captionPlaceholder: string;
   readonly attrValidators: EmbedAttrValidators;
   readonly quickActions: QuickActionsConfigPort;
-
-  onSourceResolve(callback: OnSourceResolveCallbackFn): () => void;
 }
 
 export interface EmbedConfigPort

@@ -76,7 +76,8 @@ to every Adapter (`options.componentsStore`) and Feature (`componentsStore`):
 
 - `get(name)` returns the component's schema, typed by `ComponentSchemaByName` (keyed by each schema's own `name`), e.g.
   `componentsStore.get(componentsName.table).limits`. It throws for a component that isn't in `components`.
-- `has(name)` says whether the editor has the component.
+- `has(name)` says whether the editor has the component, so whether anything may offer it (a component's
+  availability comes from the schema, not from its Adapter).
 
 A component in the list more than once throws, in the store and in `validateSnapshot` alike.
 

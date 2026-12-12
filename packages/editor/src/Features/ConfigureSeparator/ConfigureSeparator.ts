@@ -8,13 +8,13 @@ import { handleSeparatorPlacementState } from "./HandleSeparatorPlacementState";
  * Wires up separator toolbar button state and placement handling, returning a cleanup function.
  */
 export const configureSeparator = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureSeparatorParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const placementStateCleanup = handleSeparatorPlacementState({

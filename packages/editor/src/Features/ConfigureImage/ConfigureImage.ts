@@ -13,28 +13,25 @@ import {
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
 import type { ConfigureImageParams } from "./ConfigureImage-types";
-import { handleImageInsertion } from "./HandleImageInsertion";
 
 /*
- * Wires up the image feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the image feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureImageParams) => {
+export const configureImage = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureImageParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.image,
-  });
-
-  const insertionCleanup = handleImageInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -83,11 +80,11 @@ export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureI
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

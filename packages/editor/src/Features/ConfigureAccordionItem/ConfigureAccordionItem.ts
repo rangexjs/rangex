@@ -13,13 +13,13 @@ import { handleAccordionItemSummaryToggle } from "./HandleAccordionItemSummaryTo
  * and summary toggle handling. Returns a cleanup function that tears down all of it.
  */
 export const configureAccordionItem = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureAccordionItemParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({

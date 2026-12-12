@@ -13,28 +13,25 @@ import {
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
 import type { ConfigureEmbedParams } from "./ConfigureEmbed-types";
-import { handleEmbedInsertion } from "./HandleEmbedInsertion";
 
 /*
- * Wires up the embed feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the embed feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureEmbedParams) => {
+export const configureEmbed = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureEmbedParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.embed,
-  });
-
-  const insertionCleanup = handleEmbedInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -83,11 +80,11 @@ export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureE
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

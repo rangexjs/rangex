@@ -4,7 +4,7 @@ import type { ImageAttrs } from "#components/Image";
 import type { VideoAttrs } from "#components/Video";
 import type { FileId } from "#storage";
 
-import type { sourceTypes } from "./AdapterBus";
+import type { sourceTypes } from "./SourceTypes";
 
 export type SourceType = (typeof sourceTypes)[number];
 
@@ -19,7 +19,3 @@ export type SourceResolveDetail =
   | { type: "video"; attrs: VideoAttrs; fileId: FileId }
   | { type: "audio"; attrs: AudioAttrs; fileId: FileId }
   | { type: "embed"; attrs: EmbedAttrs };
-
-export type OnSourceResolveCallbackFn = (params: SourceResolveDetail) => void;
-
-export type OnSwapToSourcePlaceholderCallbackFn = () => void;
