@@ -8,3 +8,5 @@ export type {
   VideoAttrValidators,
 } from "#components/Video";
 export { Video } from "#rangex-editor";
+export type { CreateVideoSchemaParams, VideoSchema } from "#components/Video";
+export { createVideoSchema } from "#components/Video";

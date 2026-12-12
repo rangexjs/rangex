@@ -13,6 +13,7 @@ export const BlockQuote: AdapterFactoryFn<BlockQuoteSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureBlockQuote({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

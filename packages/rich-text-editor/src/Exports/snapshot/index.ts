@@ -9,7 +9,6 @@ export type {
   MigrateSnapshotParams,
   MigrateSnapshotResult,
   MigrateSnapshotSucceeded,
-  SnapshotComponents,
   SnapshotLimits,
   SnapshotRoot,
   SnapshotSchema,
@@ -34,3 +33,4 @@ export type {
   CreateRichTextSnapshotViewResult,
 } from "../../Snapshot";
 export { createRichTextHTMLView, createRichTextSnapshotView } from "../../Snapshot";
+export type { ComponentSchema } from "@rangex/editor/snapshot";

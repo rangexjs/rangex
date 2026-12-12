@@ -45,6 +45,14 @@
       "@rangex/source": "./src/Components/*/index.ts",
       "types": "./dist/Components/*/index.d.ts"
     },
+    "#draft-validation": {
+      "@rangex/source": "./src/DraftValidation/index.ts",
+      "types": "./dist/DraftValidation/index.d.ts"
+    },
+    "#components-store": {
+      "@rangex/source": "./src/ComponentsStore/index.ts",
+      "types": "./dist/ComponentsStore/index.d.ts"
+    },
     "#root": {
       "@rangex/source": "./src/Root/index.ts",
       "types": "./dist/Root/index.d.ts"
@@ -99,7 +107,8 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build && tsc -p ./tsconfig.build.json",
+    "build": "vp build && tsc -p ./tsconfig.build.json && npm run check:server-imports",
+    "check:server-imports": "node scripts/check-server-imports.js",
     "prepublishOnly": "npm run build",
     "test": "vp test",
     "test:coverage": "vp test --coverage",

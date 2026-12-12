@@ -13,6 +13,7 @@ export const Symbols: AdapterFactoryFn<SymbolsSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureSymbols({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

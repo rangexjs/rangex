@@ -13,6 +13,7 @@ export const Formatting: AdapterFactoryFn<FormattingSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureFormatting({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

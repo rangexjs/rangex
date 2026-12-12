@@ -15,6 +15,7 @@ import { handleTurnInto } from "./HandleTurnInto";
  */
 export const configureLineHandler = ({
   adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureLineHandlerParams) => {
@@ -47,7 +48,7 @@ export const configureLineHandler = ({
   });
 
   const turnIntoCleanup = handleTurnInto({
-    adapterBus,
+    componentsStore,
     configPort,
     editorAPI,
     blockComponentPlacement,

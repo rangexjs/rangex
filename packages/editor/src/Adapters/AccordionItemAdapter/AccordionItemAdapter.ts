@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AccordionItemAttrsShape } from "#components/AccordionItem";
+import { componentsName } from "#constants";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
@@ -26,11 +27,13 @@ import type {
 export const createAccordionItemAdapter = (
   ...params: CreateAccordionItemAdapterParams
 ): CreateAccordionItemAdapterResult => {
-  const [_settings, { adapterBus }] = params;
+  const [_settings, { adapterBus, componentsStore }] = params;
 
   adapterBus.registerAdapter("accordionItem");
 
-  const accordionItemAttrValidators = adapterBus.getAttrValidators("accordionItem");
+  const { attrValidators: accordionItemAttrValidators } = componentsStore.get(
+    componentsName.accordionItem,
+  );
 
   // States
   const canInsertState = createStateEmitter<boolean>(false);

@@ -41,12 +41,12 @@ const getPlaceholderDetachedContext = (blockComponent: BlockComponent) => {
  * valid.
  */
 const validateSourcePlacement = ({
-  adapterBus,
+  componentsStore,
   detail,
 }: ValidateSourcePlacementParams): ValidateSourcePlacementResult => {
   if (detail.type === "image") {
     const imageFailed = validateImagePlacement({
-      attrValidators: adapterBus.getAttrValidators("image"),
+      attrValidators: componentsStore.get(componentsName.image).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -59,7 +59,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "video") {
     const videoFailed = validateVideoPlacement({
-      attrValidators: adapterBus.getAttrValidators("video"),
+      attrValidators: componentsStore.get(componentsName.video).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -72,7 +72,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "audio") {
     const audioFailed = validateAudioPlacement({
-      attrValidators: adapterBus.getAttrValidators("audio"),
+      attrValidators: componentsStore.get(componentsName.audio).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -85,7 +85,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "embed") {
     const embedFailed = validateEmbedPlacement({
-      attrValidators: adapterBus.getAttrValidators("embed"),
+      attrValidators: componentsStore.get(componentsName.embed).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -105,7 +105,7 @@ const validateSourcePlacement = ({
  * valid. Reacts to whatever is actually in the tree, however it got there. Returns a cleanup function.
  */
 export const watchSourcePlaceholder = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: WatchSourcePlaceholderParams): WatchSourcePlaceholderResult => {
@@ -162,7 +162,7 @@ export const watchSourcePlaceholder = ({
       return;
     }
 
-    const placementMismatch = validateSourcePlacement({ adapterBus, detail });
+    const placementMismatch = validateSourcePlacement({ componentsStore, detail });
 
     if (placementMismatch) {
       console.warn(placementMismatch);

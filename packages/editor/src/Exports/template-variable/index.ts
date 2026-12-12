@@ -13,3 +13,8 @@ export type {
 } from "#adapters/TemplateVariable";
 export { TemplateVariable } from "#rangex-editor";
 export type { TemplateVariableFields } from "#storage";
+export type {
+  CreateTemplateVariableSchemaParams,
+  TemplateVariableSchema,
+} from "#components/TemplateVariable";
+export { createTemplateVariableSchema } from "#components/TemplateVariable";

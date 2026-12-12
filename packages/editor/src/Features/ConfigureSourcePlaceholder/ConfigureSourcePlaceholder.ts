@@ -11,6 +11,7 @@ import { watchSourcePlaceholder } from "./WatchSourcePlaceholder";
  */
 export const configureSourcePlaceholder = ({
   adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureSourcePlaceholderParams) => {
@@ -32,7 +33,7 @@ export const configureSourcePlaceholder = ({
   });
 
   const watchCleanup = watchSourcePlaceholder({
-    adapterBus,
+    componentsStore,
     configPort,
     editorAPI,
   });

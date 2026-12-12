@@ -4,7 +4,9 @@
 attributes. What the engine's own validation checks (and what it leaves to the editor) is in the engine's handbook
 (`09-Snapshots.md`, "SnapshotValidation" and "Your own checks").
 
-Paths are relative to `src/Snapshot/ValidateSnapshot/` unless noted otherwise.
+Paths are relative to `src/Snapshot/ValidateSnapshot/` unless noted otherwise. Each component's validator is in its
+module (`src/Components/X/ValidateXDraft/`), and the helpers they share in `src/DraftValidation/` (alias
+`#draft-validation`).
 
 ## What it does
 
@@ -12,7 +14,7 @@ Paths are relative to `src/Snapshot/ValidateSnapshot/` unless noted otherwise.
 const snapshotSchema: SnapshotSchema = {
 	limits,
 	root: { types: ["rich-text"] },
-	components: { link: { attrValidators }, mention: {} },
+	components: [createLinkSchema({ attrValidators }), createMentionSchema()],
 };
 
 const result = validateSnapshot({ storedSnapshot, ...snapshotSchema });
@@ -33,11 +35,11 @@ if (result.isValid) {
    RootEditable to `null`: the editor never stores anything on them, and nothing reads it, so it's dropped instead of
    making the snapshot invalid.
 5. **Root** — `validateRoot` checks the RootEditable itself (see [The root](#the-root)).
-6. **Components** — `createComponentValidators` creates a validator for each key of `components`, and
+6. **Components** — every `ComponentSchema` in `components` is a validator (`{ name, validate }`), and
    `validateComponents` runs the one of each component's `name`, nested components included. It fails on the first one
-   that doesn't pass. A component that isn't in `components` is invalid, so its keys are the allowlist. Each validator
-   matches its component's `customStorage` against the Storage module's strict pattern (see
-   [SnapshotMigrations](SnapshotMigrations.md#the-storage-module)).
+   that doesn't pass. A component that isn't in `components` is invalid, so the list is the allowlist, and one that's in
+   it more than once throws (`createValidatorsByName`). Each validator matches its component's `customStorage` against
+   the Storage module's strict pattern (see [SnapshotMigrations](SnapshotMigrations.md#the-storage-module)).
 7. **Styles** — `validateFormattingElements` checks the `structuredStyle` of every ContentLine and GlyphFormatter (see
    [Styles](#styles)).
 8. **TemplateVariables** — `resolveTemplateVariableTexts` matches every TemplateVariable's display text to its field's
@@ -75,10 +77,11 @@ the components among them.
 
 ## Component validators
 
-A `ComponentValidator` is `{ name, validate }`. `validate({ componentDraft })` returns a failure or `null`, and writes
-the attributes it resolved into the Draft. Each component has a factory, e.g. `createLinkValidator`, which takes the
-component's key in `SnapshotComponents`: the `attrValidators` the editor uses too (see
-[DOMAttrs](DOMAttrs.md#consumer-contract-share-the-snapshotschema)). The factories are internal.
+A `ComponentValidator` is `{ name, validate }` (`#draft-validation`). `validate({ componentDraft })` returns a failure or
+`null`, and writes the attributes it resolved into the Draft. Each component's `ComponentSchema` is one: its
+`createXSchema` (e.g. `createLinkSchema`) creates the component's settings once and validates by them (`validateXDraft`,
+e.g. `validateLinkDraft`), and the editor reads the same settings (see
+[DOMAttrs](DOMAttrs.md#consumer-contract-share-the-snapshotschema)).
 
 A validator walks down from the component, node by node, as the engine's validation does: each node's own state
 first, then its children.
@@ -101,26 +104,25 @@ rule has nothing to fall back to (e.g. an empty `img` `src`), is invalid.
 
 The shared steps are helpers, so a component's validator only describes its own structure:
 
-- `validateInlineComponentState` / `validateBlockComponentState` (in `ValidateInlineComponents/_Utilities/` and
-  `ValidateBlockComponents/_Utilities/`) — the component's own state.
-- `validateBlockComponentLine` (in `ValidateBlockComponents/_Utilities/`) — a BlockComponent's line and its two text
+- `validateInlineComponentState` / `validateBlockComponentState` (`#draft-validation`) — the component's own state.
+- `validateBlockComponentLine` (`#draft-validation`) — a BlockComponent's line and its two text
   holders. The line's `domAttrs` are resolved by the component's own `line` shape (an empty one if it has none); the
   text holders must have no `customStorage`, and their attributes are dropped. A failure names the
   node from the line, e.g. `block-component-line > block-component-text-holder[2]`.
-- `validateHTMLLayoutState`, `validateNestedEditableState` and `resolveDraftDOMAttrs` (in `_Utilities/`) — the nodes
+- `validateHTMLLayoutState`, `validateNestedEditableState` and `resolveDraftDOMAttrs` (`#draft-validation`) — the nodes
   below it.
 
-`ValidateLink` and `ValidateImage` are the two references: an
+`ValidateLinkDraft` and `ValidateImageDraft` are the two references: an
 InlineComponent with one `NestedEditable`, and a BlockComponent with a fixed layout (an Image's `figure` holds exactly
 one `img` and at most one `figcaption`, above or below it). The source components (Image, Video, Audio, Embed) are all
-built that way, so they share `validateSourceComponent` (in `ValidateBlockComponents/_Utilities/`) and only pass their
-definition's `blockComponent`, storage pattern, source element (`img`, `video`, `audio`, `iframe`) and shapes. `ValidateMention` has no attributes; its `customStorage` is matched by `mentionStoragePattern` (see
+built that way, so they share `validateSourceComponentDraft` (`#components/_Utilities`) and only pass their
+definition's `blockComponent`, storage pattern, source element (`img`, `video`, `audio`, `iframe`) and shapes. `ValidateMentionDraft` has no attributes; its `customStorage` is matched by `mentionStoragePattern` (see
 [SnapshotMigrations](SnapshotMigrations.md)), so an invalid `userId` makes it invalid.
 
 ### The consumer's storage check
 
 A `*StoragePattern` only checks the structure and broad length limits, and the consumer can't change it. What's valid
-beyond that is the consumer's: a component's key in `components` can take a `validateStorage`, which gets the whole
+beyond that is the consumer's: a component's `createXSchema` can take a `validateStorage`, which gets the whole
 storage, as its fields can be nested or related.
 
 ```ts
@@ -128,8 +130,8 @@ validateSnapshot({
 	storedSnapshot,
 	limits,
 	root: { types: ["rich-text"] },
-	components: {
-		mention: {
+	components: [
+		createMentionSchema({
 			validateStorage: ({ storage }) => {
 				if (knownUserIds.has(storage.userId)) {
 					return null;
@@ -141,12 +143,12 @@ validateSnapshot({
 					value: { ...storage, userId: "deleted-user" },
 				};
 			},
-		},
-	},
+		}),
+	],
 });
 ```
 
-`resolveDraftStorage` (in `_Utilities/`) runs it right after the component's state check, so it only gets a storage that
+`resolveDraftStorage` (`#draft-validation`) runs it right after the component's state check, so it only gets a storage that
 matches the pattern. It gets a copy: the storage only changes through a fallback.
 
 - `null` — the storage is valid.
@@ -162,7 +164,7 @@ one so far.
 
 A failure's `reason` names the node by its path from the component, e.g.
 `inline-component<link> > html-layout(a)[0]: invalid value localName: "span".`
-(`formatNodePath`, `describeJSONMismatch` and `describeElementAttrsMismatch` in `_Utilities/`).
+(`formatNodePath`, `describeJSONMismatch` and `describeElementAttrsMismatch` in `#draft-validation`).
 
 ## CodeBlock
 
@@ -176,7 +178,7 @@ without the DOM. Any other value is dropped, and the styles' defaults apply unti
 A language or theme is `null` or a non-empty name. A snapshot isn't loaded if its storage breaks that, so
 `validateCodeBlockPlacement` guards every creation (insert, wrap, turn into, Markdown), and `validateCodeBlockLanguage`
 and `validateCodeBlockTheme` guard `changeLanguage` and `changeTheme`. Which names exist is the consumer's call, through
-`components.codeBlock.validateStorage`.
+`createCodeBlockSchema({ validateStorage })`.
 
 ## Styles
 
@@ -198,8 +200,8 @@ check them, each relying on the one before:
 
 1. `validateRoot` checks the fields' structure and limits, and the consumer's `root.validateStorage` can check or
    replace their values.
-2. `ValidateTemplateVariable` checks the node's state, and that its ContentLine holds only FormattableTexts.
-   The consumer's `components.templateVariable.validateStorage` gets `{ id, fieldName }`, so it decides which fields are
+2. `ValidateTemplateVariableDraft` checks the node's state, and that its ContentLine holds only FormattableTexts.
+   The consumer's `createTemplateVariableSchema({ validateStorage })` gets `{ id, fieldName }`, so it decides which fields are
    allowed: it can reject one, or fall back to another name.
 3. `resolveTemplateVariableTexts` compares each node's text with its field's value. A different text is replaced, so a
    snapshot read without the editor (e.g. the HTML view) shows the right value. This never makes a snapshot invalid: a
@@ -222,7 +224,7 @@ and warns. The given snapshot isn't changed, but saving the editor's content wou
 
 Every component has a validator. The Table's checks rest on the engine's, which validates its whole grid (sections,
 rows, spans and sizes): `ValidateTable` matches its settings to `tableDefinition.table` (the same one `createTable`
-builds with), and each cell's NestedEditable to the cells' settings. `components.table` takes `{ maxRows, maxCols }` (100 and
+builds with), and each cell's NestedEditable to the cells' settings. `createTableSchema` takes `{ maxRows, maxCols }` (100 and
 40 by default): a larger table makes the snapshot invalid, and the editor never inserts or grows a table past them. A
 table taller than `maxTableHeight` (100,000px across its rows) is repaired instead, by resetting every row to the
 default height, as dragging a row can make it as tall as any height. The cells' NestedEditables keep their
@@ -230,12 +232,12 @@ default height, as dragging a row can make it as tall as any height. The cells' 
 
 ## Running without a DOM
 
-The validation runs wherever snapshots are saved, e.g. on a server. Everything it imports must be DOM-free at import
-time: `#dom-attrs` (see [DOMAttrs](DOMAttrs.md#rules)), `#constants` (see [Constants](Constants.md#rules)),
-`#components/*` (see [Components](Components.md#rules)), `#root` (see [Root](Root.md#rules)), `#storage`, `#sanitizer`, `#utilities` and `@rangex/core`. Never `#engine-links`, whose modules need a DOM.
-
-`@rangex/editor/snapshot` is the entry to import it from on a server, with `migrateSnapshot`,
-`configureSanitizer`, the views and `getFileSources`. The other public entries export modules that need a DOM.
+The validation runs wherever snapshots are saved, e.g. on a server. Nothing in `@rangex/editor` may touch the DOM when
+it's imported (only when it's called), so every public entry can be imported there: `@rangex/editor/snapshot` for
+`validateSnapshot`, `migrateSnapshot`, the views and `getFileSources`, and each component's entry for its `createXSchema`
+(e.g. `createLinkSchema` from `@rangex/editor/link`). `sideEffects: false` doesn't make this true on its own: without a
+bundler, Node runs every module an entry imports. The build checks it: `scripts/check-server-imports.js` imports every
+built entry in Node, without a DOM, and fails if one throws.
 
 ## Consumer contract
 
@@ -243,6 +245,6 @@ time: `#dom-attrs` (see [DOMAttrs](DOMAttrs.md#rules)), `#constants` (see [Const
   engine's validation), then `validateSnapshot` on its result. `migrateSnapshot` alone only checks the engine's rules: a
   snapshot can pass it and still break every rule of the editor.
 - Save `result.storedSnapshot`, not the snapshot you passed in: it's the one with the resolved attributes.
-- Give `components` a key for every component the editor is built with; any other component makes the snapshot invalid,
-  and an Adapter of a component with attributes throws without one.
+- Give `components` the `createXSchema` of every component the editor is built with; any other component makes the
+  snapshot invalid, and an Adapter of a component that isn't in it throws.
 - Share the `SnapshotSchema` between `createEditor` and `validateSnapshot`.

@@ -13,6 +13,7 @@ export const Separator: AdapterFactoryFn<SeparatorSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureSeparator({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

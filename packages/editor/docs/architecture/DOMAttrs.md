@@ -14,7 +14,7 @@ Audio's `controls` is required and can't be changed: its validator can't be repl
 as an audio without controls can't be played (the HTMLView has no JS). A stored audio without it gets it back (a missing
 required attribute is validated as `""`).
 Embed's `src` validator rejects every `src` by default: which sites an Embed frames is the consumer's decision, so an
-Embed frames nothing until the consumer gives `components: { embed: { attrValidators: { iframe: { src } } } }`. Framing any page, e.g. one of the
+Embed frames nothing until the consumer gives `createEmbedSchema({ attrValidators: { iframe: { src } } })`. Framing any page, e.g. one of the
 app's own, would let it reach the editor's page despite the sandbox, so the validator should only accept the `https:`
 embed URLs of trusted sites. Turning a pasted share link into its embed URL is the consumer's too, before they call
 SourcePlaceholder's `resolve` (the rich-text-editor's `transformEmbedURL` setting); the validator can still fall back from a
@@ -26,7 +26,7 @@ A source is inserted with every attribute of its component, as Link is: `sourceP
 ^the source loads are the consumer's, before they call `resolve`. An image, video or audio also takes `fileId`, the
 uploaded file's id in the consumer's storage (null for media from a link), which the component's storage keeps and
 `getFileSources` returns with its `src`. SourcePlaceholder validates the attributes by the component's
-validators (`adapterBus.getAttrValidators(type)`), and only then replaces the placeholder: invalid attributes are
+validators (`componentsStore.get(name).attrValidators`), and only then replaces the placeholder: invalid attributes are
 ignored, so the consumer should check them first (`validateDOMAttrs` of the component's port) to report why. The
 component's `create*` takes the complete attributes, with no defaults of its own.
 
@@ -119,16 +119,17 @@ export const createLinkAttrValidators = (validatorOverrides: CreateLinkAttrValid
 
 ### Consumer contract: share the `SnapshotSchema`
 
-The consumer gives the overrides once, in the `SnapshotSchema` (`components: { link: { attrValidators } }`).
-`createEditor` builds the components' validators from it and registers them on the `AdapterBus`, where the Adapters
-read them, so an Adapter has no `attrValidators` setting. Pass the same schema to `validateSnapshot` wherever else
+The consumer gives the overrides once, in the `SnapshotSchema` (`components: [createLinkSchema({ attrValidators })]`).
+`createLinkSchema` creates the validators, the snapshot validator checks by them, and `createEditor` puts the schema in
+the ComponentsStore (see [Components](Components.md#componentsstore)), where the Adapters read the same ones, so an
+Adapter has no `attrValidators` setting. Pass the same schema to `validateSnapshot` wherever else
 snapshots are validated, e.g. on a server; otherwise the editor saves what the validation repairs or rejects.
 
 ```ts
 const snapshotSchema: SnapshotSchema = {
 	limits,
 	root: { types: ["rich-text"] },
-	components: { link: { attrValidators: { anchor: { target: validateTarget } } } },
+	components: [createLinkSchema({ attrValidators: { anchor: { target: validateTarget } } })],
 };
 
 createEditor({ licenseKey, storedSnapshot, snapshotSchema, adapters: [Link({})], styles });
@@ -206,8 +207,8 @@ The Adapter side and the Features side are split as everywhere else (see [Adapte
 `resolveElements` tells `handleDOMAttrs` which `EditorElement` each element name is; a component provides it through
 its `getXParts` (`src/Components/X/GetXParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
 
-The Adapter registers its validators on the `AdapterBus` (`registerAttrValidators("link", …)`), so another Adapter's
-feature can validate the component's attributes too (Markdown reads them with `getAttrValidators("link")`).
+The Adapter reads its validators from the ComponentsStore (`componentsStore.get(componentsName.link)`), and so does
+another Adapter's feature that validates the component's attributes (Markdown creating a Link).
 
 ## Adding a component
 
@@ -215,10 +216,10 @@ feature can validate the component's attributes too (Markdown reads them with `g
 2. **Validators** — one default validator per attribute (reuse the shared ones in
    `_Utilities/SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
    normalizer only if the UI accepts values the validators shouldn't have to (e.g. a URL without a scheme).
-3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, take `attrValidators` in `XSettings`, create the
-   validators and register them on the `AdapterBus` (`AttrValidatorsByAdapter`).
+3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, and read the validators from the ComponentsStore
+   (`componentsStore.get(componentsName.x).attrValidators`).
 4. **Parts** — `getXParts` in `src/Components/X/GetXParts/`, throwing on an unexpected structure.
 5. **Features** — `handleDOMAttrs` in `configureX`, and the component's `create*` factory built from `toDOMAttrs`.
-6. **Snapshot validator** — `createXValidator({ attrValidators })`, resolving each element with `resolveElementAttrs`,
-   and its key in `SnapshotComponents` and `createComponentValidators` (see [SnapshotValidation](SnapshotValidation.md)).
-7. **Exports** — the shape types and `CreateXAttrValidatorsParams` from `@rangex/editor/x`.
+6. **Snapshot validator** — `validateXDraft`, resolving each element with `resolveElementAttrs`, and `createXSchema`,
+   which creates the validators and validates by them (see [SnapshotValidation](SnapshotValidation.md)).
+7. **Exports** — the shape types, `CreateXAttrValidatorsParams`, `createXSchema` and its types from `@rangex/editor/x`.

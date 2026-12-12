@@ -227,7 +227,7 @@ const replaceBlockComponentLine = ({
  * language and theme have to be checked.
  */
 const validateTurnIntoPlacement = ({
-  adapterBus,
+  componentsStore,
   turnIntoParams,
 }: ValidateTurnIntoPlacementParams): ValidateTurnIntoPlacementResult => {
   if (turnIntoParams.name === componentsName.codeBlock) {
@@ -245,7 +245,7 @@ const validateTurnIntoPlacement = ({
 
   if (turnIntoParams.name === componentsName.accordionItem) {
     const placementMismatch = validateAccordionItemPlacement({
-      attrValidators: adapterBus.getAttrValidators("accordionItem"),
+      attrValidators: componentsStore.get(componentsName.accordionItem).attrValidators,
       attrs: turnIntoParams.attrs,
     });
 
@@ -292,7 +292,7 @@ const turnLineInto = ({
  * wrapped into it, while a BlockComponentLine has its component replaced by it.
  */
 export const handleTurnInto = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
   blockComponentPlacement,
@@ -307,7 +307,7 @@ export const handleTurnInto = ({
       return;
     }
 
-    const isValid = validateTurnIntoPlacement({ adapterBus, turnIntoParams });
+    const isValid = validateTurnIntoPlacement({ componentsStore, turnIntoParams });
 
     if (!isValid) {
       return;

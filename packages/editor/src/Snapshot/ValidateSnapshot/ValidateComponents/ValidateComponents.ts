@@ -1,6 +1,7 @@
 import { isComponentDraft } from "@rangex/core";
 
-import { formatNodePath } from "../_Utilities";
+import { formatNodePath } from "#draft-validation";
+
 import type {
   ValidateComponentsParams,
   ValidateComponentsResult,
@@ -12,17 +13,15 @@ import type {
  */
 export const validateComponents = ({
   rootEditableDraft,
-  componentValidators,
+  validatorsByName,
 }: ValidateComponentsParams): ValidateComponentsResult => {
   const nodeDrafts = rootEditableDraft.queryAll(isComponentDraft);
 
   // queryAll's result isn't narrowed by its predicate
   const componentDrafts = nodeDrafts.filter(isComponentDraft);
 
-  const validators = new Map(componentValidators.map(({ name, validate }) => [name, validate]));
-
   for (const componentDraft of componentDrafts) {
-    const validate = validators.get(componentDraft.name);
+    const validate = validatorsByName.get(componentDraft.name);
 
     if (!validate) {
       return {

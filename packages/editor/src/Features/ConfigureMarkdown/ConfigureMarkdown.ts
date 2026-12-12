@@ -12,6 +12,7 @@ import { handleSeparatorMarkdown } from "./HandleSeparatorMarkdown";
  */
 export const configureMarkdown = ({
   adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureMarkdownParams) => {
@@ -35,6 +36,7 @@ export const configureMarkdown = ({
 
   const linkMarkdownCleanup = handleLinkMarkdown({
     adapterBus,
+    componentsStore,
     editorAPI,
   });
 

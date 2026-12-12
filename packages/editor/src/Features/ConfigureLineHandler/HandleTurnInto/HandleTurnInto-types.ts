@@ -7,8 +7,8 @@ import type {
   NestedEditable,
 } from "@rangex/core";
 
-import type { AdapterBus } from "#adapters";
 import type { LineHandlerConfigPort, TurnIntoPlacementOption } from "#adapters/LineHandler";
+import type { ComponentsStore } from "#components-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export type GetCurrentLineFn = () => Line | null;
@@ -61,14 +61,14 @@ export interface TurnLineIntoParams {
 }
 
 export interface ValidateTurnIntoPlacementParams {
-  adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
   turnIntoParams: TurnIntoPlacementOption;
 }
 
 export type ValidateTurnIntoPlacementResult = boolean;
 
 export interface HandleTurnIntoParams {
-  adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
   configPort: LineHandlerConfigPort;
   editorAPI: EditorAPI;
   blockComponentPlacement: BlockComponentPlacement;

@@ -1,5 +1,6 @@
 import { rootEditableRole } from "@rangex/core";
 
+import { describeJSONMismatch, resolveDraftDOMAttrs, resolveDraftStorage } from "#draft-validation";
 import {
   createRootAttrValidators,
   rootAttrsShape,
@@ -8,7 +9,6 @@ import {
 } from "#root";
 import { matchJSON } from "#utilities";
 
-import { describeJSONMismatch, resolveDraftDOMAttrs, resolveDraftStorage } from "../_Utilities";
 import type {
   ResolveRootTypeParams,
   ResolveRootTypeResult,

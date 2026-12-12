@@ -13,6 +13,7 @@ export const Audio: AdapterFactoryFn<AudioSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureAudio({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

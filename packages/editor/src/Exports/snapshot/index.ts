@@ -14,21 +14,22 @@ export type {
   MigrateSnapshotParams,
   MigrateSnapshotResult,
   MigrateSnapshotSucceeded,
-  SnapshotComponents,
   SnapshotRoot,
   SnapshotSchema,
   SnapshotView,
-  StorageValidationFailed,
-  StorageValidationFailedFallback,
-  StorageValidationFailedReject,
   ValidateSnapshotFailed,
   ValidateSnapshotParams,
   ValidateSnapshotResult,
   ValidateSnapshotSucceeded,
+} from "#snapshot";
+export type {
+  StorageValidationFailed,
+  StorageValidationFailedFallback,
+  StorageValidationFailedReject,
   ValidateStorageFn,
   ValidateStorageParams,
   ValidateStorageResult,
-} from "#snapshot";
+} from "#draft-validation";
 export {
   createHTMLView,
   createSnapshotView,
@@ -45,3 +46,4 @@ export type { MentionStorage } from "#components/Mention";
 export type { TemplateVariableStorage } from "#components/TemplateVariable";
 export type { VideoStorage } from "#components/Video";
 export type { LoadSnapshotResult } from "#rangex-editor";
+export type { ComponentSchema } from "#components/_Utilities";

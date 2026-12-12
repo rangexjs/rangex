@@ -13,6 +13,7 @@ export const FindReplace: AdapterFactoryFn<FindReplaceSettings> = (settings) => 
       configure({ editorAPI }) {
         const cleanup = configureFindReplace({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

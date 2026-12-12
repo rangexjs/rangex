@@ -75,7 +75,11 @@ const canApplyLink = ({ adapterBus, editorAPI }: CanApplyLinkParams) => {
  * Detects a completed "[text](url)" or "![alt](url)" marker on the closing ")" keystroke,
  * letting the keystroke insert natively first so a single undo can restore the literal text.
  */
-export const handleLinkMarkdown = ({ adapterBus, editorAPI }: HandleLinkMarkdownParams) => {
+export const handleLinkMarkdown = ({
+  adapterBus,
+  componentsStore,
+  editorAPI,
+}: HandleLinkMarkdownParams) => {
   const selection = editorAPI.getEditorSelection();
 
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
@@ -138,7 +142,7 @@ export const handleLinkMarkdown = ({ adapterBus, editorAPI }: HandleLinkMarkdown
 
       // An href the Link's attribute validators reject stays plain text
       const placementMismatch = validateLinkPlacement({
-        attrValidators: adapterBus.getAttrValidators("link"),
+        attrValidators: componentsStore.get(componentsName.link).attrValidators,
         attrs,
       });
 

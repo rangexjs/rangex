@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AudioAttrsShape } from "#components/Audio";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,14 @@ import type {
 export const createAudioAdapter = (
   ...params: CreateAudioAdapterParams
 ): CreateAudioAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { adapterBus, componentsStore, floatingContainer },
+  ] = params;
 
   adapterBus.registerAdapter("audio");
 
-  const audioAttrValidators = adapterBus.getAttrValidators("audio");
+  const { attrValidators: audioAttrValidators } = componentsStore.get(componentsName.audio);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 0 });
 

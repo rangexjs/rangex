@@ -1,6 +1,7 @@
 import type { EditorAPI } from "@rangex/core";
 
 import type { AdapterBus } from "#adapters";
+import type { ComponentsStore } from "#components-store";
 
 export interface LinkMarkdownMatch {
   type: "link";
@@ -27,5 +28,6 @@ export interface CanApplyLinkParams {
 
 export interface HandleLinkMarkdownParams {
   adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
   editorAPI: EditorAPI;
 }

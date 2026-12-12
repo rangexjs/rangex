@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { EmbedAttrsShape } from "#components/Embed";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,14 @@ import type {
 export const createEmbedAdapter = (
   ...params: CreateEmbedAdapterParams
 ): CreateEmbedAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { adapterBus, componentsStore, floatingContainer },
+  ] = params;
 
   adapterBus.registerAdapter("embed");
 
-  const embedAttrValidators = adapterBus.getAttrValidators("embed");
+  const { attrValidators: embedAttrValidators } = componentsStore.get(componentsName.embed);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 

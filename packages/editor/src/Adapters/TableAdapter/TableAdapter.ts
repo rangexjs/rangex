@@ -1,5 +1,6 @@
 import type { BlockComponent, TableWidthMode } from "@rangex/core";
 
+import { componentsName } from "#constants";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
@@ -41,11 +42,11 @@ import type {
 export const createTableAdapter = (
   ...params: CreateTableAdapterParams
 ): CreateTableAdapterResult => {
-  const [_settings, { adapterBus, floatingContainer }] = params;
+  const [_settings, { adapterBus, componentsStore, floatingContainer }] = params;
 
   adapterBus.registerAdapter("table");
 
-  const tableLimits = adapterBus.getTableLimits();
+  const { limits: tableLimits } = componentsStore.get(componentsName.table);
 
   const contextMenuEl = document.createElement("div");
   const rowEdgeHandleEl = document.createElement("div");

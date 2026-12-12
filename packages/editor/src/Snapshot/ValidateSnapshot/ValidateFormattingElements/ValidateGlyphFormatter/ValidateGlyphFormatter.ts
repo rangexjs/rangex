@@ -1,3 +1,4 @@
+import { describeJSONMismatch } from "#draft-validation";
 import {
   isBackgroundColorStructuredStyle,
   isColorStructuredStyle,
@@ -7,7 +8,6 @@ import {
 } from "#structured-style";
 import { matchJSON, optional } from "#utilities";
 
-import { describeJSONMismatch } from "../../_Utilities";
 import type {
   ValidateGlyphFormatterParams,
   ValidateGlyphFormatterResult,

@@ -8,3 +8,5 @@ export type {
   EmbedAttrValidators,
 } from "#components/Embed";
 export { Embed } from "#rangex-editor";
+export type { CreateEmbedSchemaParams, EmbedSchema } from "#components/Embed";
+export { createEmbedSchema } from "#components/Embed";

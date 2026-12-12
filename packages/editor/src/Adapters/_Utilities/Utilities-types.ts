@@ -1,3 +1,5 @@
+import type { ComponentsStore } from "#components-store";
+
 import type { AccordionItemAdapter } from "../AccordionItemAdapter";
 import type { AudioAdapter } from "../AudioAdapter";
 import type { BlockQuoteAdapter } from "../BlockQuoteAdapter";
@@ -28,6 +30,7 @@ import type { AdapterBus } from "./AdapterBus";
 
 export interface AdapterOptions {
   adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
   floatingContainer: HTMLDivElement;
 }
 

@@ -13,6 +13,7 @@ export const AccordionItem: AdapterFactoryFn<AccordionItemSettings> = (settings)
       configure({ editorAPI }) {
         const cleanup = configureAccordionItem({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

@@ -210,13 +210,11 @@ Three channel shapes:
   Adapter (SourcePlaceholder's `supportedSourceTypes`, `SwapToSourcePlaceholderPort.canSwap`, and every
   `BlockComponentPlacement` `can*` check, which returns `false` for a component whose Adapter
   isn't registered).
-- **Shared value** — `registerAttrValidators(name, attrValidators)` /
-  `getAttrValidators(name)`, keyed by `AttrValidatorsByAdapter`. `createEditor` registers the
-  attribute validators of every component in the `SnapshotSchema` before any Adapter is created,
-  so an Adapter can read its own during creation, and another Adapter's feature validates the
-  component's attributes by the same rules (Markdown creating a Link). `getAttrValidators`
-  throws if they weren't registered, which is how an Adapter missing from the schema's
-  `components` fails — see [DOMAttrs](DOMAttrs.md).
+The components' settings (attribute validators, the Table's limits) aren't on the bus: they're in the
+ComponentsStore (`options.componentsStore`, see [Components](Components.md#componentsstore)), which
+`createEditor` fills from the `SnapshotSchema` before any Adapter is created, so an Adapter can read its
+own during creation. `componentsStore.get(name)` throws for a component that isn't in the schema's
+`components`, which is how its Adapter fails.
 
 `createEditor` builds the editor in two phases, so Adapter order never affects a lookup:
 

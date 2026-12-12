@@ -21,3 +21,5 @@ export type {
   LinkAttrValidators,
 } from "#components/Link";
 export { Link } from "#rangex-editor";
+export type { CreateLinkSchemaParams, LinkSchema } from "#components/Link";
+export { createLinkSchema } from "#components/Link";

@@ -9,3 +9,8 @@ export type {
   TemplateVariableFieldConfig,
   TemplateVariableFieldsConfig,
 } from "@rangex/editor/template-variable";
+export type {
+  CreateTemplateVariableSchemaParams,
+  TemplateVariableSchema,
+} from "@rangex/editor/template-variable";
+export { createTemplateVariableSchema } from "@rangex/editor/template-variable";

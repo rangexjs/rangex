@@ -13,6 +13,7 @@ export const UndoRedo: AdapterFactoryFn<UndoRedoSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureUndoRedo({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

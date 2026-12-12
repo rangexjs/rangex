@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { ImageAttrsShape } from "#components/Image";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,14 @@ import type {
 export const createImageAdapter = (
   ...params: CreateImageAdapterParams
 ): CreateImageAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { adapterBus, componentsStore, floatingContainer },
+  ] = params;
 
   adapterBus.registerAdapter("image");
 
-  const imageAttrValidators = adapterBus.getAttrValidators("image");
+  const { attrValidators: imageAttrValidators } = componentsStore.get(componentsName.image);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 

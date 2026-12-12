@@ -1,10 +1,12 @@
 import type { RootEditableDraft } from "@rangex/core";
 
-import type { ComponentValidator, ValidateComponentResult } from "../ValidateSnapshot-types";
+import type { ValidateComponentResult } from "#draft-validation";
+
+import type { ValidatorsByName } from "../CreateValidatorsByName";
 
 export interface ValidateComponentsParams {
   rootEditableDraft: RootEditableDraft;
-  componentValidators: ComponentValidator[];
+  validatorsByName: ValidatorsByName;
 }
 
 export type ValidateComponentsResult = ValidateComponentResult;

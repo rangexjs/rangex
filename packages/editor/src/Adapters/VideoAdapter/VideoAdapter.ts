@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { VideoAttrsShape } from "#components/Video";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,14 @@ import type {
 export const createVideoAdapter = (
   ...params: CreateVideoAdapterParams
 ): CreateVideoAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { adapterBus, componentsStore, floatingContainer },
+  ] = params;
 
   adapterBus.registerAdapter("video");
 
-  const videoAttrValidators = adapterBus.getAttrValidators("video");
+  const { attrValidators: videoAttrValidators } = componentsStore.get(componentsName.video);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 

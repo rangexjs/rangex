@@ -13,6 +13,7 @@ export const CodeBlock: AdapterFactoryFn<CodeBlockSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureCodeBlock({
           adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

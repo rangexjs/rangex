@@ -16,3 +16,8 @@ export type {
   CreateAccordionItemAttrValidatorsParams,
 } from "#components/AccordionItem";
 export { AccordionItem } from "#rangex-editor";
+export type {
+  CreateAccordionItemSchemaParams,
+  AccordionItemSchema,
+} from "#components/AccordionItem";
+export { createAccordionItemSchema } from "#components/AccordionItem";
