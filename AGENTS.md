@@ -14,6 +14,8 @@ RangeX is a rich text editor engine that manages all editor logic: text manipula
 
 **Engine docs:** before any engine-related task, read `packages/editor/AGENTS.local.md` (local and gitignored, so it may be missing). It gives the path to the engine's handbook, the authoritative reference for engine behavior. When the handbook is available, read it instead of guessing behavior from the engine's code or usage patterns.
 
+**Local notes:** if the repo root has an `AGENTS.local.md` (local and gitignored, so it may be missing), read it before starting a task.
+
 This repo (`rangex`) serves three purposes:
 1. **Zero-config editor** — `@rangex/rich-text-editor` provides a ready-to-use editor built on the engine with no setup required
 2. **Demo** — showcases the engine's capabilities (formatting, components, etc.) so developers can evaluate RangeX before building on it
