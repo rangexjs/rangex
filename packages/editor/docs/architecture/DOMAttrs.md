@@ -61,7 +61,7 @@ export const linkAttrsShape = {
 The shape is closed: any attribute not in it is invalid (live path) or dropped (snapshot path). The element names
 (`anchor`) are the editor's own names for the component's parts, not tag names.
 
-Every attribute type is derived from the shape (`_Utilities/DOMAttrs-types.ts`):
+Every attribute type is derived from the shape (`_Utilities/Utilities-types.ts`):
 
 | Type | What it is |
 |---|---|
@@ -97,7 +97,7 @@ Our own rules fall back when there's something to fall back to (e.g. an `href` b
 A validator only receives set values, except for a missing required attribute in the snapshot path, which is validated
 as `""` (see [The two paths](#the-two-paths)).
 
-`createComponentAttrValidators` (`_Utilities/CreateComponentAttrValidators/`) builds a component's validators. For every
+`createComponentAttrValidators` (`CreateComponentAttrValidators/`) builds a component's validators. For every
 attribute of the shape it takes the consumer's override or else the default, and wraps it so `canSetAttribute` (the
 engine's Sanitizer, with the element's `ElementDescriptor`) runs first and rejects with "must be allowed by the
 SanitizerPolicy". A replaced validator can't let through what the Sanitizer refuses.
@@ -155,7 +155,7 @@ is refused instead of silently changing it.
 `invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs`, so
 the UI can validate a single field (e.g. the `href`) without passing every required attribute.
 
-**Snapshot path — resolving.** `resolveElementAttrs` (`_Utilities/ResolveElementAttrs/`) returns the attributes the
+**Snapshot path — resolving.** `resolveElementAttrs` (`ResolveElementAttrs/`) returns the attributes the
 element should have:
 
 - An attribute that isn't in the shape is dropped.
@@ -214,7 +214,7 @@ another Adapter's feature that validates the component's attributes (Markdown cr
 
 1. **Shape** — `XAttrsShape` in `src/Components/X/XDOMAttrs/XDOMAttrs.ts`, plus the exported types under the component's names.
 2. **Validators** — one default validator per attribute (reuse the shared ones in
-   `_Utilities/SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
+   `SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
    normalizer only if the UI accepts values the validators shouldn't have to (e.g. a URL without a scheme).
 3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, and read the validators from the ComponentsStore
    (`componentsStore.get(componentsName.x).attrValidators`).
