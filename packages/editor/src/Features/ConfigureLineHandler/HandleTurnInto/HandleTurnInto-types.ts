@@ -1,11 +1,4 @@
-import type {
-  BlockComponentLine,
-  ContentLine,
-  EditorAPI,
-  Line,
-  List,
-  NestedEditable,
-} from "@rangex/core";
+import type { BlockComponentLine, ContentLine, EditorAPI, Line } from "@rangex/core";
 
 import type { LineHandlerConfigPort, TurnIntoPlacementOption } from "#adapters/LineHandler";
 import type { ComponentsStore } from "#components-store";
@@ -13,26 +6,11 @@ import type { BlockComponentPlacement } from "#engine-links";
 
 export type GetCurrentLineFn = () => Line | null;
 
-export interface GetNestedEditableTargetParams {
-  blockComponentLine: BlockComponentLine;
-}
-
-export type GetNestedEditableTargetResult = NestedEditable;
-
-export interface GetListTargetParams {
-  blockComponentLine: BlockComponentLine;
-}
-
-export type GetListTargetResult = List;
-
 export type CreateBlockComponentParams = TurnIntoPlacementOption & {
   childNodes?: Line[];
 };
 
-export interface CreateBlockComponentResult {
-  blockComponentLine: BlockComponentLine;
-  wrapTarget: NestedEditable | List;
-}
+export type CreateBlockComponentResult = BlockComponentLine;
 
 export interface WrapContentLineParams {
   blockComponentPlacement: BlockComponentPlacement;

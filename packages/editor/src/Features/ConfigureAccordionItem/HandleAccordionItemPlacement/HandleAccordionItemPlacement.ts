@@ -1,24 +1,19 @@
-import { blockComponentRole, blockComponentRoleSelector } from "@rangex/core";
-
 import {
-  createAccordionItem,
-  getAccordionItemParts,
+  insertAccordionItem,
   validateAccordionItemPlacement,
+  wrapAccordionItem,
 } from "#components/AccordionItem";
 
 import type {
-  CreateValidAccordionItemParams,
-  CreateValidAccordionItemResult,
   HandleAccordionItemPlacementParams,
+  IsValidPlacementParams,
+  IsValidPlacementResult,
 } from "./HandleAccordionItemPlacement-types";
 
-/*
- * Builds the AccordionItem with the given attributes and returns its parts, or null if the attributes are invalid.
- */
-const createValidAccordionItem = ({
+const isValidPlacement = ({
   configPort,
   attrs,
-}: CreateValidAccordionItemParams): CreateValidAccordionItemResult => {
+}: IsValidPlacementParams): IsValidPlacementResult => {
   const placementMismatch = validateAccordionItemPlacement({
     attrValidators: configPort.attrValidators,
     attrs,
@@ -26,17 +21,10 @@ const createValidAccordionItem = ({
 
   if (placementMismatch) {
     console.warn(placementMismatch);
-    return null;
+    return false;
   }
 
-  const accordionItemLine = createAccordionItem({ attrs });
-  const accordionItem = accordionItemLine.$$querySelector(blockComponentRoleSelector);
-
-  if (accordionItem?.$$editorRole !== blockComponentRole) {
-    throw new Error("AccordionItem's type is invalid.");
-  }
-
-  return getAccordionItemParts({ blockComponent: accordionItem });
+  return true;
 };
 
 /*
@@ -52,18 +40,11 @@ export const handleAccordionItemPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(({ attrs }) => {
-    const accordionItemParts = createValidAccordionItem({ configPort, attrs });
-
-    if (!accordionItemParts) {
+    if (!isValidPlacement({ configPort, attrs })) {
       return;
     }
 
-    const { line: accordionItemLine, summaryNestedEditable } = accordionItemParts;
-
-    blockComponentPlacement.insertBySelection({
-      lines: [accordionItemLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
+    const { summaryNestedEditable } = insertAccordionItem({ blockComponentPlacement, attrs });
 
     snapshotTimeline.registerSnapshotBoundary();
 
@@ -78,17 +59,19 @@ export const handleAccordionItemPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(({ attrs }) => {
-    const accordionItemParts = createValidAccordionItem({ configPort, attrs });
-
-    if (!accordionItemParts) {
+    if (!isValidPlacement({ configPort, attrs })) {
       return;
     }
 
-    const { line: accordionItemLine, bodyNestedEditable } = accordionItemParts;
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
-    blockComponentPlacement.wrapBySelection({
-      blockComponentLine: accordionItemLine,
-      target: bodyNestedEditable,
+    const { bodyNestedEditable } = wrapAccordionItem({
+      blockComponentPlacement,
+      attrs,
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
     });
 
     snapshotTimeline.registerSnapshotBoundary();

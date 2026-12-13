@@ -1,8 +1,8 @@
 import type {
-  BlockComponentLine,
   BlockContentLineLocalName,
   EditorAPI,
   ListLocalName,
+  NestedEditable,
 } from "@rangex/core";
 
 import type { MarkdownConfigPort } from "#adapters/Markdown";
@@ -55,10 +55,9 @@ export interface MatchBlockTriggerParams {
 
 export type MatchBlockTriggerResult = BlockMarkdownConversion | null;
 
-export interface WrapListShapedParams {
+export interface PlaceCaretAtEndParams {
   editorAPI: EditorAPI;
-  blockComponentPlacement: BlockComponentPlacement;
-  blockComponentLine: BlockComponentLine;
+  nestedEditable: NestedEditable;
 }
 
 export interface ConvertToListParams {

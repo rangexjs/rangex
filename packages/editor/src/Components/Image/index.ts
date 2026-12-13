@@ -4,5 +4,6 @@ export * from "./ImageDOMAttrs";
 export * from "./ImageDefinition";
 export * from "./ImageSchema";
 export * from "./ImageStorage";
+export * from "./InsertImage";
 export * from "./ValidateImageDraft";
 export * from "./ValidateImagePlacement";

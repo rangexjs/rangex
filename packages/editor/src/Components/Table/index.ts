@@ -1,5 +1,6 @@
 export * from "./CreateTable";
 export * from "./GetTableParts";
+export * from "./InsertTable";
 export * from "./TableDOMAttrs";
 export * from "./TableDefinition";
 export * from "./TableSchema";

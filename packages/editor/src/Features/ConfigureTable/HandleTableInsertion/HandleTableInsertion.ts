@@ -1,4 +1,4 @@
-import { createTable, validateTablePlacement } from "#components/Table";
+import { insertTable, validateTablePlacement } from "#components/Table";
 
 import type { HandleTableInsertionParams } from "./HandleTableInsertion-types";
 
@@ -26,20 +26,15 @@ export const handleTableInsertion = ({
       return;
     }
 
-    const table = createTable({ rows: row, cols: column });
-
-    blockComponentPlacement.insertBySelection({
-      lines: [table],
-      shouldReplaceContentLineIfEmpty: true,
-    });
+    const { line: tableLine } = insertTable({ blockComponentPlacement, rows: row, cols: column });
 
     snapshotTimeline.registerSnapshotBoundary();
 
     selection.setBoundaryPoints({
-      fromNode: table,
-      fromOffset: table.$$childNodes.length,
-      toNode: table,
-      toOffset: table.$$childNodes.length,
+      fromNode: tableLine,
+      fromOffset: tableLine.$$childNodes.length,
+      toNode: tableLine,
+      toOffset: tableLine.$$childNodes.length,
     });
 
     editorAPI.focus();

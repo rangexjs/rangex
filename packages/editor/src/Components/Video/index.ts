@@ -1,5 +1,6 @@
 export * from "./CreateVideo";
 export * from "./GetVideoParts";
+export * from "./InsertVideo";
 export * from "./ValidateVideoDraft";
 export * from "./ValidateVideoPlacement";
 export * from "./VideoDOMAttrs";

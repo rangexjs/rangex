@@ -1,6 +1,5 @@
-import { createSourcePlaceholder } from "#components/SourcePlaceholder";
+import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
 
-import { insertBlockComponentLine } from "../InsertBlockComponentLine";
 import type { HandleSwapToSourcePlaceholderParams } from "./HandleSwapToSourcePlaceholder-types";
 
 /*
@@ -40,13 +39,20 @@ export const handleSwapToSourcePlaceholder = ({
 
     snapshotTimeline.registerSnapshotBoundary();
 
-    const sourcePlaceholderLine = createSourcePlaceholder();
+    const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
 
-    insertBlockComponentLine({
-      editorAPI,
-      blockComponentPlacement,
-      blockComponentLine: sourcePlaceholderLine,
+    snapshotTimeline.registerSnapshotBoundary();
+
+    const selection = editorAPI.getEditorSelection();
+
+    selection.setBoundaryPoints({
+      fromNode: sourcePlaceholderLine,
+      fromOffset: sourcePlaceholderLine.$$childNodes.length,
+      toNode: sourcePlaceholderLine,
+      toOffset: sourcePlaceholderLine.$$childNodes.length,
     });
+
+    editorAPI.focus();
   });
 
   return () => {

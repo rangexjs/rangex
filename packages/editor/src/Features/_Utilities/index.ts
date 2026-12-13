@@ -1,4 +1,5 @@
 export * from "./BlockAlign";
+export * from "./GetLastListItemNestedEditable";
 export * from "./HandleBlockAlignState";
 export * from "./HandleBlockLineDuplication";
 export * from "./HandleBlockResizeAppearance";
@@ -15,5 +16,4 @@ export * from "./HandleSelectionComponent";
 export * from "./HandleSelectionContextChange";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";
-export * from "./InsertBlockComponentLine";
 export * from "./Utilities-types";

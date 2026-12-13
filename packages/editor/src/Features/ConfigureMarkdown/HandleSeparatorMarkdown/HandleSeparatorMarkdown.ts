@@ -1,6 +1,6 @@
 import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
-import { createSeparator } from "#components/Separator";
+import { insertSeparator } from "#components/Separator";
 import { componentsName } from "#constants";
 
 import { getLineMarkdownPrefix, isPrefixAtContentLineStart } from "../_Utilities";
@@ -109,12 +109,7 @@ export const handleSeparatorMarkdown = ({
         toOffset: afterTriggerBoundary.fromOffset,
       });
 
-      const separatorLine = createSeparator();
-
-      blockComponentPlacement.insertBySelection({
-        lines: [separatorLine],
-        shouldReplaceContentLineIfEmpty: true,
-      });
+      const { line: separatorLine } = insertSeparator({ blockComponentPlacement });
 
       selection.setBoundaryPoints({
         fromNode: separatorLine,

@@ -1,14 +1,6 @@
-import {
-  createBeamText,
-  createContentLine,
-  listRole,
-  listRoleSelector,
-  nestedEditableRole,
-  nestedEditableRoleSelector,
-} from "@rangex/core";
+import { insertTodoList, wrapTodoList } from "#components/TodoList";
 
-import { createTodoList } from "#components/TodoList";
-
+import { getLastListItemNestedEditable } from "../../_Utilities";
 import type { HandleTodoListPlacementParams } from "./HandleTodoListPlacement-types";
 
 /*
@@ -24,32 +16,9 @@ export const handleTodoListPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(() => {
-    const todoListLine = createTodoList({
-      childNodes: [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
-    });
+    const { list } = insertTodoList({ blockComponentPlacement });
 
-    blockComponentPlacement.insertBySelection({
-      lines: [todoListLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
-
-    const list = todoListLine.$$querySelector(listRoleSelector);
-
-    if (list?.$$editorRole !== listRole) {
-      throw new Error("List's type is invalid.");
-    }
-
-    const lastListItem = list.$$children.at(-1);
-
-    if (!lastListItem) {
-      throw new Error("LastListItem can't be undefined.");
-    }
-
-    const nestedEditable = lastListItem.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
+    const nestedEditable = getLastListItemNestedEditable({ list });
 
     snapshotTimeline.registerSnapshotBoundary();
 
@@ -64,30 +33,17 @@ export const handleTodoListPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(() => {
-    const todoListLine = createTodoList({});
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
-    const list = todoListLine.$$querySelector(listRoleSelector);
-
-    if (list?.$$editorRole !== listRole) {
-      throw new Error("List's type is invalid.");
-    }
-
-    blockComponentPlacement.wrapBySelection({
-      blockComponentLine: todoListLine,
-      target: list,
+    const { list } = wrapTodoList({
+      blockComponentPlacement,
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
     });
 
-    const lastListItem = list.$$children.at(-1);
-
-    if (!lastListItem) {
-      throw new Error("LastListItem can't be undefined.");
-    }
-
-    const nestedEditable = lastListItem.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
+    const nestedEditable = getLastListItemNestedEditable({ list });
 
     snapshotTimeline.registerSnapshotBoundary();
 

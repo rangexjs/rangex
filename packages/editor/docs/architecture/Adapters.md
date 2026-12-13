@@ -211,9 +211,9 @@ answers whether a component can be offered: SourcePlaceholder's `supportedSource
 `SwapToSourcePlaceholderPort.canSwap`, Markdown's links, and every `BlockComponentPlacement` `can*`
 check (which the CommandMenu's items use too).
 
-Adapters don't send each other events: a feature that places another component creates it with the
-component's `create<C>` and inserts it itself (SourcePlaceholder inserts the resolved source, a source
-component's swap inserts a SourcePlaceholder). What isn't a component isn't checked: the CommandMenu
+Adapters don't send each other events: a feature that places another component does it itself, with the
+component's `insert<C>` (see [Components](Components.md#placing-a-component)): SourcePlaceholder inserts the
+resolved source, a source component's swap inserts a SourcePlaceholder. What isn't a component isn't checked: the CommandMenu
 offers a line format wherever the line's tag is allowed, and the UI applies it through the Formatting
 port if the editor has one.
 

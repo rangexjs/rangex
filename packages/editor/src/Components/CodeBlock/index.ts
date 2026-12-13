@@ -3,5 +3,8 @@ export * from "./CodeBlockDefinition";
 export * from "./CodeBlockSchema";
 export * from "./CodeBlockStorage";
 export * from "./CreateCodeBlock";
+export * from "./GetCodeBlockParts";
+export * from "./InsertCodeBlock";
 export * from "./ValidateCodeBlockDraft";
 export * from "./ValidateCodeBlockPlacement";
+export * from "./WrapCodeBlock";

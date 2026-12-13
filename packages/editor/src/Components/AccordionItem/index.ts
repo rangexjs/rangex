@@ -4,5 +4,7 @@ export * from "./AccordionItemSchema";
 export * from "./AccordionItemStorage";
 export * from "./CreateAccordionItem";
 export * from "./GetAccordionItemParts";
+export * from "./InsertAccordionItem";
 export * from "./ValidateAccordionItemDraft";
 export * from "./ValidateAccordionItemPlacement";
+export * from "./WrapAccordionItem";

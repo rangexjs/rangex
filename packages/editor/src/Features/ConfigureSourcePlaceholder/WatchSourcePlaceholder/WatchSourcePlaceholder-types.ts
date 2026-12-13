@@ -35,8 +35,9 @@ export interface FinalizeResolveParams {
   detail: SourceResolveDetail;
 }
 
-export interface CreateSourceComponentParams {
+export interface InsertSourceComponentParams {
+  blockComponentPlacement: BlockComponentPlacement;
   detail: SourceResolveDetail;
 }
 
-export type CreateSourceComponentResult = BlockComponentLine;
+export type InsertSourceComponentResult = BlockComponentLine;

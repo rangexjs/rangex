@@ -1,11 +1,4 @@
-import {
-  createBeamText,
-  createContentLine,
-  nestedEditableRole,
-  nestedEditableRoleSelector,
-} from "@rangex/core";
-
-import { createBlockQuote } from "#components/BlockQuote";
+import { insertBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
 
 import type { HandleBlockQuotePlacementParams } from "./HandleBlockQuotePlacement-types";
 
@@ -22,20 +15,7 @@ export const handleBlockQuotePlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(() => {
-    const blockQuoteLine = createBlockQuote({
-      childNodes: [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
-    });
-
-    blockComponentPlacement.insertBySelection({
-      lines: [blockQuoteLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
-
-    const nestedEditable = blockQuoteLine.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
+    const { nestedEditable } = insertBlockQuote({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();
 
@@ -50,17 +30,14 @@ export const handleBlockQuotePlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(() => {
-    const blockQuoteLine = createBlockQuote({});
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
-    const nestedEditable = blockQuoteLine.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
-
-    blockComponentPlacement.wrapBySelection({
-      blockComponentLine: blockQuoteLine,
-      target: nestedEditable,
+    const { nestedEditable } = wrapBlockQuote({
+      blockComponentPlacement,
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
     });
 
     snapshotTimeline.registerSnapshotBoundary();

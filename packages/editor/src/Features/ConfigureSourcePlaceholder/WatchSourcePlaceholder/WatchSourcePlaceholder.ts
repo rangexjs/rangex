@@ -5,19 +5,18 @@ import {
   isEditorNode,
 } from "@rangex/core";
 
-import { createAudio, validateAudioPlacement } from "#components/Audio";
-import { createEmbed, validateEmbedPlacement } from "#components/Embed";
-import { createImage, validateImagePlacement } from "#components/Image";
-import { createVideo, validateVideoPlacement } from "#components/Video";
+import { insertAudio, validateAudioPlacement } from "#components/Audio";
+import { insertEmbed, validateEmbedPlacement } from "#components/Embed";
+import { insertImage, validateImagePlacement } from "#components/Image";
+import { insertVideo, validateVideoPlacement } from "#components/Video";
 import { componentsName, createComponentSelector } from "#constants";
 import { getClosestBlockComponent } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import { insertBlockComponentLine } from "../../_Utilities";
 import type {
-  CreateSourceComponentParams,
-  CreateSourceComponentResult,
   FinalizeResolveParams,
+  InsertSourceComponentParams,
+  InsertSourceComponentResult,
   ValidateSourcePlacementParams,
   ValidateSourcePlacementResult,
   WatchSourcePlaceholderParams,
@@ -102,31 +101,44 @@ const validateSourcePlacement = ({
   return assertNever(detail);
 };
 
-const createSourceComponent = ({
+const insertSourceComponent = ({
+  blockComponentPlacement,
   detail,
-}: CreateSourceComponentParams): CreateSourceComponentResult => {
+}: InsertSourceComponentParams): InsertSourceComponentResult => {
   if (detail.type === "image") {
-    const image = createImage({ attrs: detail.attrs, fileId: detail.fileId });
+    const { line: imageLine } = insertImage({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
 
-    return image;
+    return imageLine;
   }
 
   if (detail.type === "video") {
-    const video = createVideo({ attrs: detail.attrs, fileId: detail.fileId });
+    const { line: videoLine } = insertVideo({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
 
-    return video;
+    return videoLine;
   }
 
   if (detail.type === "audio") {
-    const audio = createAudio({ attrs: detail.attrs, fileId: detail.fileId });
+    const { line: audioLine } = insertAudio({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
 
-    return audio;
+    return audioLine;
   }
 
   if (detail.type === "embed") {
-    const embed = createEmbed({ attrs: detail.attrs });
+    const { line: embedLine } = insertEmbed({ blockComponentPlacement, attrs: detail.attrs });
 
-    return embed;
+    return embedLine;
   }
 
   return assertNever(detail);
@@ -135,7 +147,8 @@ const createSourceComponent = ({
 /*
  * Tracks source placeholder block components in the root editable, mounting a slotted element for each one, and resolves
  * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if the editor has its
- * component and its attributes are valid. Reacts to whatever is actually in the tree, however it got there. Returns a cleanup function.
+ * component and its attributes are valid. Reacts to whatever is actually in the tree, however it got there. Returns a
+ * cleanup function.
  */
 export const watchSourcePlaceholder = ({
   componentsStore,
@@ -154,7 +167,7 @@ export const watchSourcePlaceholder = ({
 
   /**
    * Removes the placeholder block via `removeNodesInRange`, then inserts the source's component at the now-collapsed
-   * selection.
+   * selection, placing the caret after it.
    */
   const finalizeResolve = ({ blockComponent, detail }: FinalizeResolveParams) => {
     const blockComponentLine = blockComponent.$$parentElement;
@@ -170,15 +183,24 @@ export const watchSourcePlaceholder = ({
       toOffset: blockComponentLine.$$childNodes.length,
     });
 
-    editorAPI.getSnapshotTimeline().registerSnapshotBoundary();
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
-    const sourceComponentLine = createSourceComponent({ detail });
+    snapshotTimeline.registerSnapshotBoundary();
 
-    insertBlockComponentLine({
-      editorAPI,
-      blockComponentPlacement,
-      blockComponentLine: sourceComponentLine,
+    const sourceComponentLine = insertSourceComponent({ blockComponentPlacement, detail });
+
+    snapshotTimeline.registerSnapshotBoundary();
+
+    const selection = editorAPI.getEditorSelection();
+
+    selection.setBoundaryPoints({
+      fromNode: sourceComponentLine,
+      fromOffset: sourceComponentLine.$$childNodes.length,
+      toNode: sourceComponentLine,
+      toOffset: sourceComponentLine.$$childNodes.length,
     });
+
+    editorAPI.focus();
   };
 
   const unsubscribeResolve = configPort.onResolve(({ element, detail }) => {

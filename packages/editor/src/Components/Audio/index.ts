@@ -4,5 +4,6 @@ export * from "./AudioSchema";
 export * from "./AudioStorage";
 export * from "./CreateAudio";
 export * from "./GetAudioParts";
+export * from "./InsertAudio";
 export * from "./ValidateAudioDraft";
 export * from "./ValidateAudioPlacement";

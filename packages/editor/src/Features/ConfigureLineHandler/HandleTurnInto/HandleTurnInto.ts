@@ -6,31 +6,23 @@ import {
   contentLineRole,
   createBeamText,
   createContentLine,
-  listRole,
-  listRoleSelector,
-  nestedEditableRole,
-  nestedEditableRoleSelector,
 } from "@rangex/core";
 
 import {
   createAccordionItem,
-  getAccordionItemParts,
   validateAccordionItemPlacement,
+  wrapAccordionItem,
 } from "#components/AccordionItem";
-import { createBlockQuote } from "#components/BlockQuote";
-import { createCodeBlock, validateCodeBlockPlacement } from "#components/CodeBlock";
-import { createList } from "#components/List";
-import { createTodoList } from "#components/TodoList";
+import { createBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
+import { createCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { createList, wrapList } from "#components/List";
+import { createTodoList, wrapTodoList } from "#components/TodoList";
 import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
 import type {
   CreateBlockComponentParams,
   CreateBlockComponentResult,
-  GetListTargetParams,
-  GetListTargetResult,
-  GetNestedEditableTargetParams,
-  GetNestedEditableTargetResult,
   HandleTurnIntoParams,
   ReplaceBlockComponentLineParams,
   ShouldSkipFirstLineParams,
@@ -41,82 +33,44 @@ import type {
   WrapContentLineParams,
 } from "./HandleTurnInto-types";
 
-const getNestedEditableTarget = ({
-  blockComponentLine,
-}: GetNestedEditableTargetParams): GetNestedEditableTargetResult => {
-  const nestedEditable = blockComponentLine.$$querySelector(nestedEditableRoleSelector);
-
-  if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-    throw new Error("NestedEditable's type is invalid.");
-  }
-
-  return nestedEditable;
-};
-
-const getListTarget = ({ blockComponentLine }: GetListTargetParams): GetListTargetResult => {
-  const list = blockComponentLine.$$querySelector(listRoleSelector);
-
-  if (list?.$$editorRole !== listRole) {
-    throw new Error("List's type is invalid.");
-  }
-
-  return list;
-};
-
+/*
+ * Builds the chosen component holding the given Lines.
+ */
 const createBlockComponent = (params: CreateBlockComponentParams): CreateBlockComponentResult => {
   const { childNodes } = params;
 
   if (params.name === componentsName.accordionItem) {
-    const blockComponentLine = createAccordionItem({
-      attrs: params.attrs,
-      childNodes,
-    });
-    const accordionItem = blockComponentLine.$$querySelector(blockComponentRoleSelector);
+    const accordionItemLine = createAccordionItem({ attrs: params.attrs, childNodes });
 
-    if (accordionItem?.$$editorRole !== blockComponentRole) {
-      throw new Error("AccordionItem's type is invalid.");
-    }
-
-    const { bodyNestedEditable } = getAccordionItemParts({
-      blockComponent: accordionItem,
-    });
-
-    return { blockComponentLine, wrapTarget: bodyNestedEditable };
+    return accordionItemLine;
   }
 
   if (params.name === componentsName.blockQuote) {
-    const blockComponentLine = createBlockQuote({ childNodes });
-    const wrapTarget = getNestedEditableTarget({ blockComponentLine });
+    const blockQuoteLine = createBlockQuote({ childNodes });
 
-    return { blockComponentLine, wrapTarget };
+    return blockQuoteLine;
   }
 
   if (params.name === componentsName.codeBlock) {
-    const blockComponentLine = createCodeBlock({
+    const codeBlockLine = createCodeBlock({
       language: params.language,
       theme: params.theme,
       childNodes,
     });
-    const wrapTarget = getListTarget({ blockComponentLine });
 
-    return { blockComponentLine, wrapTarget };
+    return codeBlockLine;
   }
 
   if (params.name === componentsName.list) {
-    const blockComponentLine = createList({
-      localName: params.localName,
-      childNodes,
-    });
-    const wrapTarget = getListTarget({ blockComponentLine });
+    const listLine = createList({ localName: params.localName, childNodes });
 
-    return { blockComponentLine, wrapTarget };
+    return listLine;
   }
 
   if (params.name === componentsName.todoList) {
-    const blockComponentLine = createTodoList({ childNodes });
-    const wrapTarget = getListTarget({ blockComponentLine });
+    const todoListLine = createTodoList({ childNodes });
 
-    return { blockComponentLine, wrapTarget };
+    return todoListLine;
   }
 
   return assertNever(params);
@@ -130,16 +84,66 @@ const wrapContentLine = ({
   contentLine,
   turnIntoParams,
 }: WrapContentLineParams) => {
-  const { blockComponentLine, wrapTarget } = createBlockComponent(turnIntoParams);
+  if (turnIntoParams.name === componentsName.accordionItem) {
+    wrapAccordionItem({
+      blockComponentPlacement,
+      attrs: turnIntoParams.attrs,
+      fromNode: contentLine,
+      fromOffset: 0,
+      toNode: contentLine,
+      toOffset: 0,
+    });
+    return;
+  }
 
-  blockComponentPlacement.wrap({
-    blockComponentLine,
-    fromNode: contentLine,
-    fromOffset: 0,
-    toNode: contentLine,
-    toOffset: 0,
-    target: wrapTarget,
-  });
+  if (turnIntoParams.name === componentsName.blockQuote) {
+    wrapBlockQuote({
+      blockComponentPlacement,
+      fromNode: contentLine,
+      fromOffset: 0,
+      toNode: contentLine,
+      toOffset: 0,
+    });
+    return;
+  }
+
+  if (turnIntoParams.name === componentsName.codeBlock) {
+    wrapCodeBlock({
+      blockComponentPlacement,
+      language: turnIntoParams.language,
+      theme: turnIntoParams.theme,
+      fromNode: contentLine,
+      fromOffset: 0,
+      toNode: contentLine,
+      toOffset: 0,
+    });
+    return;
+  }
+
+  if (turnIntoParams.name === componentsName.list) {
+    wrapList({
+      blockComponentPlacement,
+      localName: turnIntoParams.localName,
+      fromNode: contentLine,
+      fromOffset: 0,
+      toNode: contentLine,
+      toOffset: 0,
+    });
+    return;
+  }
+
+  if (turnIntoParams.name === componentsName.todoList) {
+    wrapTodoList({
+      blockComponentPlacement,
+      fromNode: contentLine,
+      fromOffset: 0,
+      toNode: contentLine,
+      toOffset: 0,
+    });
+    return;
+  }
+
+  return assertNever(turnIntoParams);
 };
 
 /*
@@ -213,7 +217,7 @@ const replaceBlockComponentLine = ({
       );
     }
 
-    const { blockComponentLine: replacementLine } = createBlockComponent({
+    const replacementLine = createBlockComponent({
       ...turnIntoParams,
       childNodes,
     });

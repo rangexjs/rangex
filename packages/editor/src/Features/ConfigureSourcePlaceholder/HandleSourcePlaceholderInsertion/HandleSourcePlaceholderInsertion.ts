@@ -1,6 +1,5 @@
-import { createSourcePlaceholder } from "#components/SourcePlaceholder";
+import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
 
-import { insertBlockComponentLine } from "../../_Utilities";
 import type { HandleSourcePlaceholderInsertionParams } from "./HandleSourcePlaceholderInsertion-types";
 
 /*
@@ -12,14 +11,22 @@ export const handleSourcePlaceholderInsertion = ({
   editorAPI,
   blockComponentPlacement,
 }: HandleSourcePlaceholderInsertionParams) => {
-  const unsubscribeInsert = configPort.onInsert(() => {
-    const sourcePlaceholderLine = createSourcePlaceholder();
+  const snapshotTimeline = editorAPI.getSnapshotTimeline();
+  const selection = editorAPI.getEditorSelection();
 
-    insertBlockComponentLine({
-      editorAPI,
-      blockComponentPlacement,
-      blockComponentLine: sourcePlaceholderLine,
+  const unsubscribeInsert = configPort.onInsert(() => {
+    const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
+
+    snapshotTimeline.registerSnapshotBoundary();
+
+    selection.setBoundaryPoints({
+      fromNode: sourcePlaceholderLine,
+      fromOffset: sourcePlaceholderLine.$$childNodes.length,
+      toNode: sourcePlaceholderLine,
+      toOffset: sourcePlaceholderLine.$$childNodes.length,
     });
+
+    editorAPI.focus();
   });
 
   return () => {
