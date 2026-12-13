@@ -16,9 +16,7 @@ import type {
 export const createMentionAdapter = (
   ...params: CreateMentionAdapterParams
 ): CreateMentionAdapterResult => {
-  const [_settings, { adapterBus, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("mention");
+  const [_settings, { floatingContainer }] = params;
 
   const internals: MentionInternals = {
     // Providers

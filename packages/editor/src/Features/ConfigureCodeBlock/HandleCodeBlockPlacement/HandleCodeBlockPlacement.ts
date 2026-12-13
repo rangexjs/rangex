@@ -1,14 +1,22 @@
-import {
-  createBeamText,
-  createContentLine,
-  listRole,
-  listRoleSelector,
-  nestedEditableRole,
-  nestedEditableRoleSelector,
-} from "@rangex/core";
+import { insertCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
 
-import { createCodeBlock, validateCodeBlockPlacement } from "../../_Utilities";
-import type { HandleCodeBlockPlacementParams } from "./HandleCodeBlockPlacement-types";
+import { getLastListItemNestedEditable } from "../../_Utilities";
+import type {
+  HandleCodeBlockPlacementParams,
+  IsValidPlacementParams,
+  IsValidPlacementResult,
+} from "./HandleCodeBlockPlacement-types";
+
+const isValidPlacement = ({ language, theme }: IsValidPlacementParams): IsValidPlacementResult => {
+  const placementMismatch = validateCodeBlockPlacement({ language, theme });
+
+  if (placementMismatch) {
+    console.warn(placementMismatch);
+    return false;
+  }
+
+  return true;
+};
 
 /*
  * Handles inserting and wrapping code block components by selection, placing the caret
@@ -24,41 +32,13 @@ export const handleCodeBlockPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(({ language, theme }) => {
-    const placementMismatch = validateCodeBlockPlacement({ language, theme });
-
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (!isValidPlacement({ language, theme })) {
       return;
     }
 
-    const codeBlockLine = createCodeBlock({
-      language,
-      theme,
-      childNodes: [createContentLine({ localName: "p", childNodes: [createBeamText({})] })],
-    });
+    const { list } = insertCodeBlock({ blockComponentPlacement, language, theme });
 
-    blockComponentPlacement.insertBySelection({
-      lines: [codeBlockLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
-
-    const list = codeBlockLine.$$querySelector(listRoleSelector);
-
-    if (list?.$$editorRole !== listRole) {
-      throw new Error("List's type is invalid.");
-    }
-
-    const lastListItem = list.$$children.at(-1);
-
-    if (!lastListItem) {
-      throw new Error("LastListItem can't be undefined.");
-    }
-
-    const nestedEditable = lastListItem.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
+    const nestedEditable = getLastListItemNestedEditable({ list });
 
     snapshotTimeline.registerSnapshotBoundary();
 
@@ -73,37 +53,23 @@ export const handleCodeBlockPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(({ language, theme }) => {
-    const placementMismatch = validateCodeBlockPlacement({ language, theme });
-
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (!isValidPlacement({ language, theme })) {
       return;
     }
 
-    const codeBlockLine = createCodeBlock({ language, theme });
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
-    const list = codeBlockLine.$$querySelector(listRoleSelector);
-
-    if (list?.$$editorRole !== listRole) {
-      throw new Error("List's type is invalid.");
-    }
-
-    blockComponentPlacement.wrapBySelection({
-      blockComponentLine: codeBlockLine,
-      target: list,
+    const { list } = wrapCodeBlock({
+      blockComponentPlacement,
+      language,
+      theme,
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
     });
 
-    const lastListItem = list.$$children.at(-1);
-
-    if (!lastListItem) {
-      throw new Error("LastListItem can't be undefined.");
-    }
-
-    const nestedEditable = lastListItem.$$querySelector(nestedEditableRoleSelector);
-
-    if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-      throw new Error("NestedEditable's type is invalid.");
-    }
+    const nestedEditable = getLastListItemNestedEditable({ list });
 
     snapshotTimeline.registerSnapshotBoundary();
 

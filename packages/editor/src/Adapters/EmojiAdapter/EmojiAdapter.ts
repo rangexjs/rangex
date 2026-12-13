@@ -17,9 +17,7 @@ import type {
 export const createEmojiAdapter = (
   ...params: CreateEmojiAdapterParams
 ): CreateEmojiAdapterResult => {
-  const [{ items = defaultEmojiItems }, { adapterBus, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("emoji");
+  const [{ items = defaultEmojiItems }, { floatingContainer }] = params;
 
   const internals: EmojiInternals = {
     // Rest

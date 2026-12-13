@@ -1,9 +1,8 @@
+import { getImageParts, imageAttrsShape } from "#components/Image";
 import { componentsName } from "#constants";
-import { imageAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,35 +12,26 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getImageCaption,
-  getImageFigure,
-  setImageCaptionEnabled,
-  setImageCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureImageParams } from "./ConfigureImage-types";
-import { handleImageInsertion } from "./HandleImageInsertion";
 
 /*
- * Wires up the image feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the image feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureImageParams) => {
+export const configureImage = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureImageParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.image,
-  });
-
-  const insertionCleanup = handleImageInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -71,10 +61,7 @@ export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureI
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getImageFigure,
-    getCaption: getImageCaption,
-    setCaptionEnabled: setImageCaptionEnabled,
-    setCaptionPosition: setImageCaptionPosition,
+    localName: "img",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -83,24 +70,21 @@ export const configureImage = ({ adapterBus, configPort, editorAPI }: ConfigureI
     editorAPI,
     componentAttrsShape: imageAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (image) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: image,
-        sourceElementLocalName: "img",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, img } = getImageParts({ blockComponent });
 
-      return { line, block, img: sourceElement };
+      return { line, block, img };
     },
   });
 
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

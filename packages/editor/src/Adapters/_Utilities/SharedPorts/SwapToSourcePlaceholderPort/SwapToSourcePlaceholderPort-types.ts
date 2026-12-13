@@ -1,4 +1,4 @@
-import type { AdapterBus } from "../../AdapterBus";
+import type { ComponentsStore } from "#components-store";
 
 export type OnSwapCallbackFn = () => void;
 
@@ -6,7 +6,6 @@ export interface SwapToSourcePlaceholderConfigPort {
   readonly canSwap: boolean;
 
   onSwap(callback: OnSwapCallbackFn): () => void;
-  notifySwapToSourcePlaceholder(): void;
 }
 
 export interface SwapToSourcePlaceholderPublicPort {
@@ -21,7 +20,7 @@ export interface SwapToSourcePlaceholderPort {
 }
 
 export interface CreateSwapToSourcePlaceholderPortParams {
-  adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
 }
 
 export interface CreateSwapToSourcePlaceholderPortResult extends SwapToSourcePlaceholderPort {}

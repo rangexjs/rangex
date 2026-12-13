@@ -10,13 +10,13 @@ import { watchSourcePlaceholder } from "./WatchSourcePlaceholder";
  * watching placed blocks to resolve their final source. Returns a cleanup function.
  */
 export const configureSourcePlaceholder = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureSourcePlaceholderParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const placementStateCleanup = handleSourcePlaceholderPlacementState({
@@ -32,9 +32,10 @@ export const configureSourcePlaceholder = ({
   });
 
   const watchCleanup = watchSourcePlaceholder({
-    adapterBus,
+    componentsStore,
     configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {

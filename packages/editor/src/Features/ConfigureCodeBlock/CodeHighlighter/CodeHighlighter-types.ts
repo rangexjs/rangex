@@ -1,8 +1,7 @@
 import type { BlockComponent, EditorAPI, List, RootEditable } from "@rangex/core";
 
 import type { GetHighlightInfoFn, ThemedCodeLines } from "#adapters/CodeBlock";
-import type { CodeBlockAttrValidators } from "#dom-attrs";
-import type { CodeBlockTheme } from "#storage";
+import type { CodeBlockAttrValidators, CodeBlockTheme } from "#components/CodeBlock";
 
 import type { CSSHighlightManager } from "./CSSHighlightManager";
 

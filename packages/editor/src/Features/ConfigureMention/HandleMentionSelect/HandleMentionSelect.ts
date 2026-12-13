@@ -1,6 +1,7 @@
 import { createContentLine } from "@rangex/core";
 
-import { createMention, validateMentionPlacement } from "../../_Utilities";
+import { createMention, validateMentionPlacement } from "#components/Mention";
+
 import { getMentionQuery } from "../_Utilities";
 import type {
   HandleMentionSelectParams,

@@ -10,13 +10,13 @@ import { handleBlockQuotePlacementState } from "./HandleBlockQuotePlacementState
  * Wires up block quote toolbar button state and placement handling, returning a cleanup function.
  */
 export const configureBlockQuote = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureBlockQuoteParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({

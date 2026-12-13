@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape, AudioAttrValidators } from "#dom-attrs";
+import type { AudioAttrsShape, AudioAttrValidators } from "#components/Audio";
 
 import type {
   BlockAlignConfigPort,
@@ -13,7 +13,6 @@ import type {
   CurrentComponentPublicPort,
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
-  OnSourceResolveCallbackFn,
   QuickActionsConfigPort,
   QuickActionsPublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -25,8 +24,6 @@ export interface AudioConfigPortProps {
   readonly captionPlaceholder: string;
   readonly attrValidators: AudioAttrValidators;
   readonly quickActions: QuickActionsConfigPort;
-
-  onSourceResolve(callback: OnSourceResolveCallbackFn): () => void;
 }
 
 export interface AudioConfigPort

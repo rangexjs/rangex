@@ -18,9 +18,7 @@ import type {
 export const createBlockQuoteAdapter = (
   ...params: CreateBlockQuoteAdapterParams
 ): CreateBlockQuoteAdapterResult => {
-  const [_settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("blockQuote");
+  const [_settings, _options] = params;
 
   // States
   const canInsertState = createStateEmitter<boolean>(false);

@@ -1,6 +1,7 @@
 import { createEditorAPI, type CreateFallbackRootEditable } from "@rangex/core";
 
 import { glyphFormatterInlineTagsOrder } from "#constants";
+import { createRoot } from "#root";
 import { ensureSanitizerConfigured } from "#sanitizer";
 
 import { buildEditorStyleText } from "../../Styles";
@@ -12,7 +13,6 @@ import type {
   ResolveInitialStoredSnapshotParams,
   ResolveInitialStoredSnapshotResult,
 } from "./CreateCore-types";
-import { createRoot } from "./CreateRoot";
 
 /*
  * Resolves the snapshot the editor starts with: the given one once it's migrated and validated, or null if none was given

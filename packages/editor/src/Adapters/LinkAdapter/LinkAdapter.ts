@@ -1,6 +1,7 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { LinkAttrsShape } from "#dom-attrs";
+import type { LinkAttrsShape } from "#components/Link";
+import { componentsName } from "#constants";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
@@ -29,11 +30,9 @@ import type {
 } from "./LinkAdapter-types";
 
 export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLinkAdapterResult => {
-  const [{ linkMenu = defaultLinkMenuSettings }, { adapterBus, floatingContainer }] = params;
+  const [{ linkMenu = defaultLinkMenuSettings }, { componentsStore, floatingContainer }] = params;
 
-  adapterBus.registerAdapter("link");
-
-  const linkAttrValidators = adapterBus.getAttrValidators("link");
+  const { attrValidators: linkAttrValidators } = componentsStore.get(componentsName.link);
 
   const linkMenuEl = document.createElement("div");
   floatingContainer.append(linkMenuEl);

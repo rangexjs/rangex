@@ -13,9 +13,7 @@ import type {
 export const createMarkdownAdapter = (
   ...params: CreateMarkdownAdapterParams
 ): CreateMarkdownAdapterResult => {
-  const [settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("markdown");
+  const [settings, _options] = params;
 
   const internals: MarkdownInternals = {
     codeBlockTriggers: settings.codeBlockTriggers ?? [{ trigger: "", language: null, theme: null }],

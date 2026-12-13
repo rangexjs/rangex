@@ -6,7 +6,10 @@ touches it.
 | File | Covers |
 |---|---|
 | [RangeXEditor.md](RangeXEditor.md) | `createEditor`, the `RangeXEditor` instance, adapter registration |
-| [Adapters.md](Adapters.md) | Adapter architecture — internals, configPort, publicPort, shared ports, AdapterBus, wiring a new Adapter |
+| [Adapters.md](Adapters.md) | Adapter architecture — internals, configPort, publicPort, shared ports, shared options, wiring a new Adapter |
+| [Components.md](Components.md) | `#components/*` — each component's definition, attributes, storage, create, parts, insert/wrap, validators and `createXSchema`; the ComponentsStore, DOM-free |
+| [DraftValidation.md](DraftValidation.md) | `#draft-validation` — the helpers every snapshot validator shares, DOM-free |
+| [Root.md](Root.md) | `#root` — the RootEditable's definitions, attributes, storage and `createRoot`, DOM-free |
 | [Constants.md](Constants.md) | `#constants` — component, attribute and part names shared across the package, DOM-free |
 | [EngineLinks.md](EngineLinks.md) | The layer bridging adapters to the raw engine (`@rangex/core`) |
 | [Features.md](Features.md) | Feature wiring inside adapters — `configure*`/`handle*` conventions |

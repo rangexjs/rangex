@@ -3,8 +3,9 @@
 The attributes a component's elements may have: their shape, their validators, and how they're read, written and
 resolved. The rules here are the editor's own; XSS is the [Sanitizer](Sanitizer.md)'s job.
 
-Paths are relative to `src/DOMAttrs/` (alias `#dom-attrs`) unless noted otherwise. Link is the reference
-implementation: `Link/LinkDOMAttrs.ts`. Image (`Image/ImageDOMAttrs.ts`) adds an element that is the component itself
+The shared utilities are in `src/DOMAttrs/` (alias `#dom-attrs`), and paths are relative to it unless noted otherwise.
+Each component's own attributes are in its module (see [Components](Components.md)). Link is the reference
+implementation: `src/Components/Link/LinkDOMAttrs/LinkDOMAttrs.ts`. Image (`src/Components/Image/ImageDOMAttrs/`) adds an element that is the component itself
 (`block`, the `BlockComponent`) and one outside it (`line`, its `BlockComponentLine`). A BlockComponent's line is part of
 its own shape, as each component decides what its line has: Image's has a block align, a component that can't be
 aligned (e.g. a code block) has no `line` element. Video, Audio and Embed follow Image (`Video/`, `Audio/`, `Embed/`);
@@ -13,7 +14,7 @@ Audio's `controls` is required and can't be changed: its validator can't be repl
 as an audio without controls can't be played (the HTMLView has no JS). A stored audio without it gets it back (a missing
 required attribute is validated as `""`).
 Embed's `src` validator rejects every `src` by default: which sites an Embed frames is the consumer's decision, so an
-Embed frames nothing until the consumer gives `components: { embed: { attrValidators: { iframe: { src } } } }`. Framing any page, e.g. one of the
+Embed frames nothing until the consumer gives `createEmbedSchema({ attrValidators: { iframe: { src } } })`. Framing any page, e.g. one of the
 app's own, would let it reach the editor's page despite the sandbox, so the validator should only accept the `https:`
 embed URLs of trusted sites. Turning a pasted share link into its embed URL is the consumer's too, before they call
 SourcePlaceholder's `resolve` (the rich-text-editor's `transformEmbedURL` setting); the validator can still fall back from a
@@ -25,7 +26,7 @@ A source is inserted with every attribute of its component, as Link is: `sourceP
 ^the source loads are the consumer's, before they call `resolve`. An image, video or audio also takes `fileId`, the
 uploaded file's id in the consumer's storage (null for media from a link), which the component's storage keeps and
 `getFileSources` returns with its `src`. SourcePlaceholder validates the attributes by the component's
-validators (`adapterBus.getAttrValidators(type)`), and only then replaces the placeholder: invalid attributes are
+validators (`componentsStore.get(name).attrValidators`), and only then replaces the placeholder: invalid attributes are
 ignored, so the consumer should check them first (`validateDOMAttrs` of the component's port) to report why. The
 component's `create*` takes the complete attributes, with no defaults of its own.
 
@@ -60,7 +61,7 @@ export const linkAttrsShape = {
 The shape is closed: any attribute not in it is invalid (live path) or dropped (snapshot path). The element names
 (`anchor`) are the editor's own names for the component's parts, not tag names.
 
-Every attribute type is derived from the shape (`_Utilities/DOMAttrs-types.ts`):
+Every attribute type is derived from the shape (`_Utilities/Utilities-types.ts`):
 
 | Type | What it is |
 |---|---|
@@ -96,7 +97,7 @@ Our own rules fall back when there's something to fall back to (e.g. an `href` b
 A validator only receives set values, except for a missing required attribute in the snapshot path, which is validated
 as `""` (see [The two paths](#the-two-paths)).
 
-`createComponentAttrValidators` (`_Utilities/CreateComponentAttrValidators/`) builds a component's validators. For every
+`createComponentAttrValidators` (`CreateComponentAttrValidators/`) builds a component's validators. For every
 attribute of the shape it takes the consumer's override or else the default, and wraps it so `canSetAttribute` (the
 engine's Sanitizer, with the element's `ElementDescriptor`) runs first and rejects with "must be allowed by the
 SanitizerPolicy". A replaced validator can't let through what the Sanitizer refuses.
@@ -118,16 +119,17 @@ export const createLinkAttrValidators = (validatorOverrides: CreateLinkAttrValid
 
 ### Consumer contract: share the `SnapshotSchema`
 
-The consumer gives the overrides once, in the `SnapshotSchema` (`components: { link: { attrValidators } }`).
-`createEditor` builds the components' validators from it and registers them on the `AdapterBus`, where the Adapters
-read them, so an Adapter has no `attrValidators` setting. Pass the same schema to `validateSnapshot` wherever else
+The consumer gives the overrides once, in the `SnapshotSchema` (`components: [createLinkSchema({ attrValidators })]`).
+`createLinkSchema` creates the validators, the snapshot validator checks by them, and `createEditor` puts the schema in
+the ComponentsStore (see [Components](Components.md#componentsstore)), where the Adapters read the same ones, so an
+Adapter has no `attrValidators` setting. Pass the same schema to `validateSnapshot` wherever else
 snapshots are validated, e.g. on a server; otherwise the editor saves what the validation repairs or rejects.
 
 ```ts
 const snapshotSchema: SnapshotSchema = {
 	limits,
 	root: { types: ["rich-text"] },
-	components: { link: { attrValidators: { anchor: { target: validateTarget } } } },
+	components: [createLinkSchema({ attrValidators: { anchor: { target: validateTarget } } })],
 };
 
 createEditor({ licenseKey, storedSnapshot, snapshotSchema, adapters: [Link({})], styles });
@@ -153,7 +155,7 @@ is refused instead of silently changing it.
 `invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs`, so
 the UI can validate a single field (e.g. the `href`) without passing every required attribute.
 
-**Snapshot path — resolving.** `resolveElementAttrs` (`_Utilities/ResolveElementAttrs/`) returns the attributes the
+**Snapshot path — resolving.** `resolveElementAttrs` (`ResolveElementAttrs/`) returns the attributes the
 element should have:
 
 - An attribute that isn't in the shape is dropped.
@@ -203,21 +205,21 @@ The Adapter side and the Features side are split as everywhere else (see [Adapte
     Returns the mismatch, or `null`.
 
 `resolveElements` tells `handleDOMAttrs` which `EditorElement` each element name is; a component provides it through
-its `getXParts` (`src/Features/_Utilities/GetComponentParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
+its `getXParts` (`src/Components/X/GetXParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
 
-The Adapter registers its validators on the `AdapterBus` (`registerAttrValidators("link", …)`), so another Adapter's
-feature can validate the component's attributes too (Markdown reads them with `getAttrValidators("link")`).
+The Adapter reads its validators from the ComponentsStore (`componentsStore.get(componentsName.link)`), and so does
+another Adapter's feature that validates the component's attributes (Markdown creating a Link).
 
 ## Adding a component
 
-1. **Shape** — `XAttrsShape` in `DOMAttrs/X/XDOMAttrs.ts`, plus the exported types under the component's names.
+1. **Shape** — `XAttrsShape` in `src/Components/X/XDOMAttrs/XDOMAttrs.ts`, plus the exported types under the component's names.
 2. **Validators** — one default validator per attribute (reuse the shared ones in
-   `_Utilities/SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
+   `SharedAttrValidators/`, e.g. `validateBlockWidth`), `ElementDescriptor`s, and `createXAttrValidators`. Add a
    normalizer only if the UI accepts values the validators shouldn't have to (e.g. a URL without a scheme).
-3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, take `attrValidators` in `XSettings`, create the
-   validators and register them on the `AdapterBus` (`AttrValidatorsByAdapter`).
-4. **Parts** — `getXParts` in `src/Features/_Utilities/GetComponentParts/`, throwing on an unexpected structure.
+3. **Adapter** — compose `createDOMAttrsPort<XAttrsShape>()`, and read the validators from the ComponentsStore
+   (`componentsStore.get(componentsName.x).attrValidators`).
+4. **Parts** — `getXParts` in `src/Components/X/GetXParts/`, throwing on an unexpected structure.
 5. **Features** — `handleDOMAttrs` in `configureX`, and the component's `create*` factory built from `toDOMAttrs`.
-6. **Snapshot validator** — `createXValidator({ attrValidators })`, resolving each element with `resolveElementAttrs`,
-   and its key in `SnapshotComponents` and `createComponentValidators` (see [SnapshotValidation](SnapshotValidation.md)).
-7. **Exports** — the shape types and `CreateXAttrValidatorsParams` from `@rangex/editor/x`.
+6. **Snapshot validator** — `validateXDraft`, resolving each element with `resolveElementAttrs`, and `createXSchema`,
+   which creates the validators and validates by them (see [SnapshotValidation](SnapshotValidation.md)).
+7. **Exports** — the shape types, `CreateXAttrValidatorsParams`, `createXSchema` and its types from `@rangex/editor/x`.

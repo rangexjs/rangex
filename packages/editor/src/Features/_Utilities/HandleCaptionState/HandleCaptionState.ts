@@ -1,26 +1,29 @@
+import {
+  getSourceCaption,
+  getSourceComponentParts,
+  setSourceCaptionEnabled,
+  setSourceCaptionPosition,
+} from "#components/_Utilities";
+
 import type { HandleCaptionStateParams } from "./HandleCaptionState-types";
 
 /*
  * Keeps the port's caption state in sync with the current source component and applies caption toggle
  * and position changes to its figure, registering a snapshot boundary after each change.
- * The figure/caption accessors are injected since their DOM shape varies by source type.
+ * The source element is found by its localName (e.g. `img`).
  */
-export const handleCaptionState = ({
-  port,
-  editorAPI,
-  getFigure,
-  getCaption,
-  setCaptionEnabled,
-  setCaptionPosition,
-}: HandleCaptionStateParams) => {
+export const handleCaptionState = ({ port, editorAPI, localName }: HandleCaptionStateParams) => {
   const unsubscribeCurrentComponentUpdate = port.onCurrentComponentUpdate((currentComponent) => {
     if (!currentComponent) {
       return;
     }
 
-    const figure = getFigure({ blockComponent: currentComponent });
+    const { figure, sourceElement } = getSourceComponentParts({
+      blockComponent: currentComponent,
+      localName,
+    });
 
-    port.updateCaption(getCaption({ figure }));
+    port.updateCaption(getSourceCaption({ figure, sourceElement }));
   });
 
   const unsubscribeCaptionEnabledChange = port.onChangeCaptionEnabled((enabled) => {
@@ -30,10 +33,13 @@ export const handleCaptionState = ({
       return;
     }
 
-    const figure = getFigure({ blockComponent: currentComponent });
+    const { figure, sourceElement } = getSourceComponentParts({
+      blockComponent: currentComponent,
+      localName,
+    });
 
-    setCaptionEnabled({ figure, enabled, position: port.captionPosition });
-    port.updateCaption(getCaption({ figure }));
+    setSourceCaptionEnabled({ figure, enabled, position: port.captionPosition });
+    port.updateCaption(getSourceCaption({ figure, sourceElement }));
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
@@ -47,10 +53,13 @@ export const handleCaptionState = ({
       return;
     }
 
-    const figure = getFigure({ blockComponent: currentComponent });
+    const { figure, sourceElement } = getSourceComponentParts({
+      blockComponent: currentComponent,
+      localName,
+    });
 
-    setCaptionPosition({ figure, position });
-    port.updateCaption(getCaption({ figure }));
+    setSourceCaptionPosition({ figure, sourceElement, position });
+    port.updateCaption(getSourceCaption({ figure, sourceElement }));
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 

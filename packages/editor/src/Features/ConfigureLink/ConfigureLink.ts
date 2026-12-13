@@ -1,9 +1,8 @@
+import { getLinkParts, linkAttrsShape, normalizeLinkAttrs } from "#components/Link";
 import { componentsName } from "#constants";
-import { linkAttrsShape, normalizeLinkAttrs } from "#dom-attrs";
 import { createPopoverOverlayController } from "#engine-links";
 
 import {
-  getLinkParts,
   handleComponentUnwrap,
   handleDOMAttrs,
   handleSelectionComponent,

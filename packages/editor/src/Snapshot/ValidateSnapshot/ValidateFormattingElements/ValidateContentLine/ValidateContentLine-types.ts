@@ -1,6 +1,6 @@
 import type { ContentLineDraft } from "@rangex/core";
 
-import type { ValidateComponentResult } from "../../ValidateSnapshot-types";
+import type { ValidateComponentResult } from "#draft-validation";
 
 export interface ValidateContentLineParams {
   contentLineDraft: ContentLineDraft;

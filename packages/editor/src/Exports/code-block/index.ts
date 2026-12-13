@@ -22,5 +22,7 @@ export type {
   CodeBlockAttrsShape,
   CodeBlockAttrValidators,
   CreateCodeBlockAttrValidatorsParams,
-} from "#dom-attrs";
+} from "#components/CodeBlock";
 export { CodeBlock } from "#rangex-editor";
+export type { CreateCodeBlockSchemaParams, CodeBlockSchema } from "#components/CodeBlock";
+export { createCodeBlockSchema } from "#components/CodeBlock";

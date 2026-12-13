@@ -1,3 +1,4 @@
+import type { TemplateVariableFields } from "#storage";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import { createCaretMenuPort, createUnwrapPort } from "../_Utilities";
@@ -10,7 +11,6 @@ import type {
   OnSelectCallbackFn,
   TemplateVariableConfigPort,
   TemplateVariableConfigPortProps,
-  TemplateVariableFields,
   TemplateVariableInternals,
   TemplateVariableItem,
   TemplateVariablePublicPort,
@@ -21,9 +21,7 @@ import type {
 export const createTemplateVariableAdapter = (
   ...params: CreateTemplateVariableAdapterParams
 ): CreateTemplateVariableAdapterResult => {
-  const [settings, { adapterBus, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("templateVariable");
+  const [settings, { floatingContainer }] = params;
 
   const internals: TemplateVariableInternals = {
     // Settings

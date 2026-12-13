@@ -12,7 +12,7 @@ export const Markdown: AdapterFactoryFn<MarkdownSettings> = (settings) => {
     return {
       configure({ editorAPI }) {
         const cleanup = configureMarkdown({
-          adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

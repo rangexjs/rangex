@@ -1,6 +1,6 @@
 import type { Table, TableCell } from "@rangex/core";
 
-import type { TableLimits } from "#constants";
+import type { TableLimits } from "#components/Table";
 
 export interface GetTableCapacityParams {
   table: Table;

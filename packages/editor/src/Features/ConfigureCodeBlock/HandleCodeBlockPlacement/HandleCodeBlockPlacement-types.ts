@@ -1,6 +1,6 @@
 import type { EditorAPI } from "@rangex/core";
 
-import type { CodeBlockConfigPort } from "#adapters/CodeBlock";
+import type { CodeBlockConfigPort, CodeBlockPlacementOption } from "#adapters/CodeBlock";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface HandleCodeBlockPlacementParams {
@@ -8,3 +8,7 @@ export interface HandleCodeBlockPlacementParams {
   editorAPI: EditorAPI;
   blockComponentPlacement: BlockComponentPlacement;
 }
+
+export interface IsValidPlacementParams extends CodeBlockPlacementOption {}
+
+export type IsValidPlacementResult = boolean;

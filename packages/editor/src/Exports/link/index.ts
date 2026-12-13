@@ -19,5 +19,7 @@ export type {
   LinkAttrsPatch,
   LinkAttrsShape,
   LinkAttrValidators,
-} from "#dom-attrs";
+} from "#components/Link";
 export { Link } from "#rangex-editor";
+export type { CreateLinkSchemaParams, LinkSchema } from "#components/Link";
+export { createLinkSchema } from "#components/Link";

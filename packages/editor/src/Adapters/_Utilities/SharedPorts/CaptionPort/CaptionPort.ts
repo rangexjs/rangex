@@ -1,8 +1,8 @@
+import type { CaptionPosition } from "#components/_Utilities";
 import { createEmitter, createStateEmitter } from "#utilities";
 
 import type {
   CaptionConfigPort,
-  CaptionPosition,
   CaptionPublicPort,
   CreateCaptionPortResult,
   OnChangeCaptionEnabledCallbackFn,

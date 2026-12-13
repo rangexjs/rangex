@@ -1,24 +1,14 @@
-import {
-  createContentLine,
-  createFormattableTexts,
-  EditorRange,
-  listRole,
-  listRoleSelector,
-  nestedEditableRole,
-  nestedEditableRoleSelector,
-} from "@rangex/core";
+import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
+import { wrapBlockQuote } from "#components/BlockQuote";
+import { validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { wrapList } from "#components/List";
+import { wrapTodoList } from "#components/TodoList";
 import { componentsName } from "#constants";
 import { getClosestScopedEditable } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import {
-  createBlockQuote,
-  createCodeBlock,
-  createList,
-  createTodoList,
-  validateCodeBlockPlacement,
-} from "../../_Utilities";
+import { getLastListItemNestedEditable } from "../../_Utilities";
 import { getLineMarkdownPrefix, isPrefixAtContentLineStart } from "../_Utilities";
 import type {
   ApplyBlockMarkdownConversionParams,
@@ -31,7 +21,7 @@ import type {
   HeadingLocalName,
   MatchBlockTriggerParams,
   MatchBlockTriggerResult,
-  WrapListShapedParams,
+  PlaceCaretAtEndParams,
 } from "./HandleBlockMarkdown-types";
 
 const matchBlockTrigger = ({
@@ -151,32 +141,8 @@ const canApplyBlockMarkdownConversion = ({
   return assertNever(conversion);
 };
 
-const wrapListShaped = ({
-  editorAPI,
-  blockComponentPlacement,
-  blockComponentLine,
-}: WrapListShapedParams) => {
+const placeCaretAtEnd = ({ editorAPI, nestedEditable }: PlaceCaretAtEndParams) => {
   const selection = editorAPI.getEditorSelection();
-
-  const list = blockComponentLine.$$querySelector(listRoleSelector);
-
-  if (list?.$$editorRole !== listRole) {
-    throw new Error("List's type is invalid.");
-  }
-
-  blockComponentPlacement.wrapBySelection({ blockComponentLine, target: list });
-
-  const lastListItem = list.$$children.at(-1);
-
-  if (!lastListItem) {
-    throw new Error("LastListItem can't be undefined.");
-  }
-
-  const nestedEditable = lastListItem.$$querySelector(nestedEditableRoleSelector);
-
-  if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-    throw new Error("NestedEditable's type is invalid.");
-  }
 
   selection.setBoundaryPoints({
     fromNode: nestedEditable,
@@ -187,19 +153,40 @@ const wrapListShaped = ({
 };
 
 const convertToList = ({ editorAPI, blockComponentPlacement, localName }: ConvertToListParams) => {
-  wrapListShaped({
-    editorAPI,
+  const selection = editorAPI.getEditorSelection();
+
+  const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+  const { list } = wrapList({
     blockComponentPlacement,
-    blockComponentLine: createList({ localName }),
+    localName,
+    fromNode: fromText,
+    fromOffset,
+    toNode: toText,
+    toOffset,
   });
+
+  const nestedEditable = getLastListItemNestedEditable({ list });
+
+  placeCaretAtEnd({ editorAPI, nestedEditable });
 };
 
 const convertToTodoList = ({ editorAPI, blockComponentPlacement }: ConvertToTodoListParams) => {
-  wrapListShaped({
-    editorAPI,
+  const selection = editorAPI.getEditorSelection();
+
+  const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+  const { list } = wrapTodoList({
     blockComponentPlacement,
-    blockComponentLine: createTodoList({}),
+    fromNode: fromText,
+    fromOffset,
+    toNode: toText,
+    toOffset,
   });
+
+  const nestedEditable = getLastListItemNestedEditable({ list });
+
+  placeCaretAtEnd({ editorAPI, nestedEditable });
 };
 
 const convertToCodeBlock = ({
@@ -208,35 +195,39 @@ const convertToCodeBlock = ({
   language,
   theme,
 }: ConvertToCodeBlockParams) => {
-  wrapListShaped({
-    editorAPI,
+  const selection = editorAPI.getEditorSelection();
+
+  const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+  const { list } = wrapCodeBlock({
     blockComponentPlacement,
-    blockComponentLine: createCodeBlock({ language, theme }),
+    language,
+    theme,
+    fromNode: fromText,
+    fromOffset,
+    toNode: toText,
+    toOffset,
   });
+
+  const nestedEditable = getLastListItemNestedEditable({ list });
+
+  placeCaretAtEnd({ editorAPI, nestedEditable });
 };
 
 const convertToBlockQuote = ({ editorAPI, blockComponentPlacement }: ConvertToBlockQuoteParams) => {
   const selection = editorAPI.getEditorSelection();
 
-  const blockQuoteLine = createBlockQuote({});
+  const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
-  const nestedEditable = blockQuoteLine.$$querySelector(nestedEditableRoleSelector);
-
-  if (nestedEditable?.$$editorRole !== nestedEditableRole) {
-    throw new Error("NestedEditable's type is invalid.");
-  }
-
-  blockComponentPlacement.wrapBySelection({
-    blockComponentLine: blockQuoteLine,
-    target: nestedEditable,
+  const { nestedEditable } = wrapBlockQuote({
+    blockComponentPlacement,
+    fromNode: fromText,
+    fromOffset,
+    toNode: toText,
+    toOffset,
   });
 
-  selection.setBoundaryPoints({
-    fromNode: nestedEditable,
-    fromOffset: nestedEditable.$$childNodes.length,
-    toNode: nestedEditable,
-    toOffset: nestedEditable.$$childNodes.length,
-  });
+  placeCaretAtEnd({ editorAPI, nestedEditable });
 };
 
 const applyBlockMarkdownConversion = ({

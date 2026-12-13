@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { ImageAttrsShape, ImageAttrValidators } from "#dom-attrs";
+import type { ImageAttrsShape, ImageAttrValidators } from "#components/Image";
 
 import type {
   BlockAlignConfigPort,
@@ -13,7 +13,6 @@ import type {
   CurrentComponentPublicPort,
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
-  OnSourceResolveCallbackFn,
   QuickActionsConfigPort,
   QuickActionsPublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -25,8 +24,6 @@ export interface ImageConfigPortProps {
   readonly captionPlaceholder: string;
   readonly attrValidators: ImageAttrValidators;
   readonly quickActions: QuickActionsConfigPort;
-
-  onSourceResolve(callback: OnSourceResolveCallbackFn): () => void;
 }
 
 export interface ImageConfigPort

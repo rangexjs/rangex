@@ -14,13 +14,13 @@ import { handleTurnInto } from "./HandleTurnInto";
  * down all of it.
  */
 export const configureLineHandler = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureLineHandlerParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const onLineChange = handleDragMenuState({
@@ -47,7 +47,7 @@ export const configureLineHandler = ({
   });
 
   const turnIntoCleanup = handleTurnInto({
-    adapterBus,
+    componentsStore,
     configPort,
     editorAPI,
     blockComponentPlacement,

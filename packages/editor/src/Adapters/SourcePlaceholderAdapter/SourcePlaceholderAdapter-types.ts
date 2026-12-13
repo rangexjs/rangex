@@ -13,8 +13,6 @@ export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
 
 export type OnInsertCallbackFn = () => void;
 
-export type OnSwapCallbackFn = () => void;
-
 export type OnResolveCallbackFn = (params: ResolveOption) => void;
 
 export type CreateSlottedElementFn = () => HTMLDivElement;
@@ -30,10 +28,7 @@ export interface SourcePlaceholderConfigPortProps {
   removeSlottedElement: RemoveSlottedElementFn;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
-  onSwap(callback: OnSwapCallbackFn): () => void;
   onResolve(callback: OnResolveCallbackFn): () => void;
-
-  emitSourceResolve(detail: SourceResolveDetail): void;
 }
 
 export interface SourcePlaceholderConfigPort extends SourcePlaceholderConfigPortProps {}

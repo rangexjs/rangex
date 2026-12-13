@@ -20,10 +20,14 @@ import { handleTableWidthMode } from "./HandleTableWidthMode";
 /*
  * Wires up all table feature handlers and returns their combined cleanup.
  */
-export const configureTable = ({ adapterBus, configPort, editorAPI }: ConfigureTableParams) => {
+export const configureTable = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureTableParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   addERClass(configPort.contextMenuEl, "table-context-menu");

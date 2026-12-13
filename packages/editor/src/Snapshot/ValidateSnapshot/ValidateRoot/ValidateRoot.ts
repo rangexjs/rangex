@@ -1,11 +1,14 @@
 import { rootEditableRole } from "@rangex/core";
 
-import { rootDefinitions } from "#constants";
-import { createRootAttrValidators, rootAttrsShape } from "#dom-attrs";
-import { rootStoragePattern } from "#storage";
+import { describeJSONMismatch, resolveDraftDOMAttrs, resolveDraftStorage } from "#draft-validation";
+import {
+  createRootAttrValidators,
+  rootAttrsShape,
+  rootDefinitions,
+  rootStoragePattern,
+} from "#root";
 import { matchJSON } from "#utilities";
 
-import { describeJSONMismatch, resolveDraftDOMAttrs, resolveDraftStorage } from "../_Utilities";
 import type {
   ResolveRootTypeParams,
   ResolveRootTypeResult,

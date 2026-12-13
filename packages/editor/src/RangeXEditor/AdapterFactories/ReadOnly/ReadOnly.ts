@@ -12,7 +12,7 @@ export const ReadOnly: AdapterFactoryFn<ReadOnlySettings> = (settings) => {
     return {
       configure({ editorAPI }) {
         const cleanup = configureReadOnly({
-          adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

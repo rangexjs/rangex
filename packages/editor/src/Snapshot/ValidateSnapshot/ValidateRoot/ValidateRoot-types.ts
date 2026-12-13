@@ -1,11 +1,7 @@
 import type { RootEditableDraft, RootEditableSnapshot } from "@rangex/core";
 
-import type { RootType } from "#constants";
-import type { CreateRootAttrValidatorsParams } from "#dom-attrs";
-import type { RootStorage } from "#storage";
-
-import type { ValidateStorageFn } from "../_Utilities";
-import type { ValidateComponentResult } from "../ValidateSnapshot-types";
+import type { ValidateComponentResult, ValidateStorageFn } from "#draft-validation";
+import type { CreateRootAttrValidatorsParams, RootStorage, RootType } from "#root";
 
 // Without domAttrs: they're resolved by the Root's shape (see resolveDraftDOMAttrs)
 export type RootState = Omit<RootEditableSnapshot, "uniqueId" | "childNodes" | "domAttrs">;

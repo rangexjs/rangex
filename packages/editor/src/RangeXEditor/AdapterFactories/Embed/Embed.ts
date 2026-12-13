@@ -12,7 +12,7 @@ export const Embed: AdapterFactoryFn<EmbedSettings> = (settings) => {
     return {
       configure({ editorAPI }) {
         const cleanup = configureEmbed({
-          adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

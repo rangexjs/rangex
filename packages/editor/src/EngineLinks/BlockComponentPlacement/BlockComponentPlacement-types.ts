@@ -8,7 +8,7 @@ import type {
   NestedEditable,
 } from "@rangex/core";
 
-import type { AdapterBus } from "#adapters";
+import type { ComponentsStore } from "#components-store";
 import type { BlockComponentName } from "#constants";
 
 /*
@@ -110,7 +110,7 @@ export interface BlockComponentPlacement {
 
 export interface CreateBlockComponentPlacementParams {
   editorAPI: EditorAPI;
-  adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
 }
 
 export interface CreateBlockComponentPlacementResult extends BlockComponentPlacement {}

@@ -22,9 +22,7 @@ import type {
 export const createFindReplaceAdapter = (
   ...params: CreateFindReplaceAdapterParams
 ): CreateFindReplaceAdapterResult => {
-  const [_settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("findReplace");
+  const [_settings, _options] = params;
 
   // States
   const currentIndexState = createStateEmitter<number>(0);

@@ -10,10 +10,14 @@ import {
   snapshotIndexChangeEventType,
 } from "@rangex/core";
 
+import {
+  codeBlockAttrsShape,
+  codeBlockStorageFallbacks,
+  ensureNodeCodeBlockStorage,
+} from "#components/CodeBlock";
 import { componentsName, createComponentSelector } from "#constants";
-import { codeBlockAttrsShape, resolveElementAttrs, writeElementAttrs } from "#dom-attrs";
+import { resolveElementAttrs, writeElementAttrs } from "#dom-attrs";
 import { getClosestBlockComponent } from "#engine-links";
-import { codeBlockStorageFallbacks, ensureNodeCodeBlockStorage } from "#storage";
 
 import type {
   ApplyTokenColorsParams,

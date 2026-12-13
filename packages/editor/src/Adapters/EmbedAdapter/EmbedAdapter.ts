@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape } from "#dom-attrs";
+import type { EmbedAttrsShape } from "#components/Embed";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,12 @@ import type {
 export const createEmbedAdapter = (
   ...params: CreateEmbedAdapterParams
 ): CreateEmbedAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { componentsStore, floatingContainer },
+  ] = params;
 
-  adapterBus.registerAdapter("embed");
-
-  const embedAttrValidators = adapterBus.getAttrValidators("embed");
+  const { attrValidators: embedAttrValidators } = componentsStore.get(componentsName.embed);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 
@@ -39,7 +40,7 @@ export const createEmbedAdapter = (
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
   const domAttrsPort = createDOMAttrsPort<EmbedAttrsShape>();
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    adapterBus,
+    componentsStore,
   });
   const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
@@ -64,11 +65,6 @@ export const createEmbedAdapter = (
 
       get quickActions() {
         return quickActionsPort.configPort;
-      },
-
-      onSourceResolve(callback) {
-        const cleanup = adapterBus.onSourceResolve(callback);
-        return () => cleanup();
       },
     } satisfies EmbedConfigPortProps,
   );

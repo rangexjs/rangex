@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { VideoAttrsShape } from "#dom-attrs";
+import type { VideoAttrsShape } from "#components/Video";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,12 @@ import type {
 export const createVideoAdapter = (
   ...params: CreateVideoAdapterParams
 ): CreateVideoAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { componentsStore, floatingContainer },
+  ] = params;
 
-  adapterBus.registerAdapter("video");
-
-  const videoAttrValidators = adapterBus.getAttrValidators("video");
+  const { attrValidators: videoAttrValidators } = componentsStore.get(componentsName.video);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 
@@ -39,7 +40,7 @@ export const createVideoAdapter = (
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
   const domAttrsPort = createDOMAttrsPort<VideoAttrsShape>();
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    adapterBus,
+    componentsStore,
   });
   const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
@@ -64,11 +65,6 @@ export const createVideoAdapter = (
 
       get quickActions() {
         return quickActionsPort.configPort;
-      },
-
-      onSourceResolve(callback) {
-        const cleanup = adapterBus.onSourceResolve(callback);
-        return () => cleanup();
       },
     } satisfies VideoConfigPortProps,
   );

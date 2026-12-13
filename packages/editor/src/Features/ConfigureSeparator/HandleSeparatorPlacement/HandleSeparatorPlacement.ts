@@ -1,4 +1,5 @@
-import { createSeparator } from "../../_Utilities";
+import { insertSeparator } from "#components/Separator";
+
 import type { HandleSeparatorPlacementParams } from "./HandleSeparatorPlacement-types";
 
 /*
@@ -14,12 +15,7 @@ export const handleSeparatorPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribe = configPort.onInsert(() => {
-    const separatorLine = createSeparator();
-
-    blockComponentPlacement.insertBySelection({
-      lines: [separatorLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
+    const { line: separatorLine } = insertSeparator({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();
 

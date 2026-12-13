@@ -22,7 +22,7 @@ There are two valid approaches:
 
 ## The *Storage module
 
-Each component has a `*Storage` module in `src/Storage/` that centralizes all `customStorage` concerns in one place.
+Each component has a `*Storage` module in its folder (`src/Components/X/XStorage/`, see [Components](Components.md)), and the root has its own in `src/Root/RootStorage/` (see [Root](Root.md)). Each one centralizes all `customStorage` concerns in one place.
 
 Every `customStorage` object has one required base field:
 
@@ -30,7 +30,7 @@ Every `customStorage` object has one required base field:
 
 ### The snapshot's version
 
-Only the `RootStorage` has a `version`: a number that versions the whole snapshot, not one component. During the beta it's a fraction (`0.1`, `0.2`…), as is the engine's. It's the `snapshotVersion` constant in `src/Storage/Root/`, referenced by the `RootStorage` type (`version: typeof snapshotVersion`), `createRootStorage` and `rootStoragePattern`.
+Only the `RootStorage` has a `version`: a number that versions the whole snapshot, not one component. During the beta it's a fraction (`0.1`, `0.2`…), as is the engine's. It's the `snapshotVersion` constant in `src/Root/RootStorage/`, referenced by the `RootStorage` type (`version: typeof snapshotVersion`), `createRootStorage` and `rootStoragePattern`.
 
 Bump it on any change the editor makes to what a snapshot contains: a component's structure or `customStorage`, a `ScopedEditable`'s settings (e.g. extending its `allowedComponents`), and so on, and add a migration step from the previous version (see [Upgrading old snapshots](#upgrading-old-snapshots)). The engine's own changes don't count: they're tracked by the `StoredSnapshot`'s top-level `version`, and upgraded by the engine's `migrateStoredSnapshot`.
 

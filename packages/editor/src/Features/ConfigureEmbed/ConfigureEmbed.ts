@@ -1,9 +1,8 @@
+import { embedAttrsShape, getEmbedParts } from "#components/Embed";
 import { componentsName } from "#constants";
-import { embedAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,35 +12,26 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getEmbedCaption,
-  getEmbedFigure,
-  setEmbedCaptionEnabled,
-  setEmbedCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureEmbedParams } from "./ConfigureEmbed-types";
-import { handleEmbedInsertion } from "./HandleEmbedInsertion";
 
 /*
- * Wires up the embed feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the embed feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureEmbedParams) => {
+export const configureEmbed = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureEmbedParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.embed,
-  });
-
-  const insertionCleanup = handleEmbedInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -71,10 +61,7 @@ export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureE
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getEmbedFigure,
-    getCaption: getEmbedCaption,
-    setCaptionEnabled: setEmbedCaptionEnabled,
-    setCaptionPosition: setEmbedCaptionPosition,
+    localName: "iframe",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -83,24 +70,21 @@ export const configureEmbed = ({ adapterBus, configPort, editorAPI }: ConfigureE
     editorAPI,
     componentAttrsShape: embedAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (embed) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: embed,
-        sourceElementLocalName: "iframe",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, iframe } = getEmbedParts({ blockComponent });
 
-      return { line, block, iframe: sourceElement };
+      return { line, block, iframe };
     },
   });
 
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

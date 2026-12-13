@@ -3,7 +3,7 @@ import type {
   componentsName,
   inlineComponentsName,
   todoCheckboxName,
-} from "../ComponentsName";
+} from "./";
 
 export type InlineComponentsName = typeof inlineComponentsName;
 

@@ -6,7 +6,7 @@ import type {
 } from "./BlockComponentPlacement-types";
 import { canInsertBlockLines } from "./CanInsertBlockLines";
 import { canWrapBlockComponent } from "./CanWrapBlockComponent";
-import { hasComponentAdapters } from "./HasComponentAdapters";
+import { hasComponents } from "./HasComponents";
 import { insertBlockLines } from "./InsertBlockLines";
 import { wrapBlockComponent } from "./WrapBlockComponent";
 
@@ -21,16 +21,16 @@ import { wrapBlockComponent } from "./WrapBlockComponent";
  * - Direct — caller supplies the anchor node(s) explicitly.
  * - BySelection — anchor nodes are derived from the current editor selection.
  *
- * Every `can*` check also returns `false` when an allowed component's Adapter isn't registered on
- * the AdapterBus, so nothing offers a component the editor wasn't built with.
+ * Every `can*` check also returns `false` when an allowed component isn't in the ComponentsStore, so
+ * nothing offers a component the editor doesn't have.
  */
 export const createBlockComponentPlacement = ({
   editorAPI,
-  adapterBus,
+  componentsStore,
 }: CreateBlockComponentPlacementParams): CreateBlockComponentPlacementResult => {
   const blockComponentPlacement: BlockComponentPlacement = {
     canInsert({ fromNode, scope, allowedComponents }) {
-      if (!hasComponentAdapters({ adapterBus, allowedComponents })) {
+      if (!hasComponents({ componentsStore, allowedComponents })) {
         return false;
       }
 
@@ -46,7 +46,7 @@ export const createBlockComponentPlacement = ({
     },
 
     canInsertBySelection({ scope, allowedComponents }) {
-      if (!hasComponentAdapters({ adapterBus, allowedComponents })) {
+      if (!hasComponents({ componentsStore, allowedComponents })) {
         return false;
       }
 
@@ -66,7 +66,7 @@ export const createBlockComponentPlacement = ({
     },
 
     canWrap({ fromNode, fromOffset, toNode, toOffset, scope, allowedComponents }) {
-      if (!hasComponentAdapters({ adapterBus, allowedComponents })) {
+      if (!hasComponents({ componentsStore, allowedComponents })) {
         return false;
       }
 
@@ -94,7 +94,7 @@ export const createBlockComponentPlacement = ({
     },
 
     canWrapBySelection({ scope, allowedComponents }) {
-      if (!hasComponentAdapters({ adapterBus, allowedComponents })) {
+      if (!hasComponents({ componentsStore, allowedComponents })) {
         return false;
       }
 

@@ -6,8 +6,6 @@ export type {
 } from "@rangex/core";
 export type {
   BlockAlignValue,
-  CaptionPosition,
-  CaptionState,
   CaretMenuPublicPort,
   CaretMenuQuery,
   ChangeDOMAttrsResult,
@@ -29,6 +27,7 @@ export type {
   SourceType,
   ValidateDOMAttrsResult,
 } from "#adapters";
+export type { CaptionPosition, CaptionState, ComponentSchema } from "#components/_Utilities";
 export type {
   AttrRequirement,
   AttrValidationFailed,

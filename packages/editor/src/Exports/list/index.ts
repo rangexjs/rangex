@@ -9,3 +9,5 @@ export type {
   WrapParams,
 } from "#adapters/List";
 export { List } from "#rangex-editor";
+export type { ListSchema } from "#components/List";
+export { createListSchema } from "#components/List";

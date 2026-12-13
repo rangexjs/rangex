@@ -14,5 +14,10 @@ export type {
   AccordionItemAttrsShape,
   AccordionItemAttrValidators,
   CreateAccordionItemAttrValidatorsParams,
-} from "#dom-attrs";
+} from "#components/AccordionItem";
 export { AccordionItem } from "#rangex-editor";
+export type {
+  CreateAccordionItemSchemaParams,
+  AccordionItemSchema,
+} from "#components/AccordionItem";
+export { createAccordionItemSchema } from "#components/AccordionItem";

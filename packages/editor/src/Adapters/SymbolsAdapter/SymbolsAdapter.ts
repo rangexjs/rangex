@@ -14,9 +14,7 @@ import type {
 export const createSymbolsAdapter = (
   ...params: CreateSymbolsAdapterParams
 ): CreateSymbolsAdapterResult => {
-  const [{ items = defaultSymbolsItems }, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("symbols");
+  const [{ items = defaultSymbolsItems }, _options] = params;
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();

@@ -8,11 +8,11 @@ import {
   tableColRoleSelector,
 } from "@rangex/core";
 
+import { getTableParts } from "#components/Table";
 import { componentsName } from "#constants";
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import { getTableParts } from "../../_Utilities";
 import { isTableCellEmpty } from "../_Utilities";
 import type {
   AddLastParams,

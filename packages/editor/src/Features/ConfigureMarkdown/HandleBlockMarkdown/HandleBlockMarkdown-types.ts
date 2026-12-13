@@ -1,13 +1,13 @@
 import type {
-  BlockComponentLine,
   BlockContentLineLocalName,
   EditorAPI,
   ListLocalName,
+  NestedEditable,
 } from "@rangex/core";
 
 import type { MarkdownConfigPort } from "#adapters/Markdown";
+import type { CodeBlockTheme } from "#components/CodeBlock";
 import type { BlockComponentPlacement } from "#engine-links";
-import type { CodeBlockTheme } from "#storage";
 
 export type HeadingLocalName = Exclude<BlockContentLineLocalName, "p">;
 
@@ -55,10 +55,9 @@ export interface MatchBlockTriggerParams {
 
 export type MatchBlockTriggerResult = BlockMarkdownConversion | null;
 
-export interface WrapListShapedParams {
+export interface PlaceCaretAtEndParams {
   editorAPI: EditorAPI;
-  blockComponentPlacement: BlockComponentPlacement;
-  blockComponentLine: BlockComponentLine;
+  nestedEditable: NestedEditable;
 }
 
 export interface ConvertToListParams {

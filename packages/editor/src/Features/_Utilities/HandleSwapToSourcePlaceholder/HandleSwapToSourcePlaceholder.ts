@@ -1,12 +1,15 @@
+import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
+
 import type { HandleSwapToSourcePlaceholderParams } from "./HandleSwapToSourcePlaceholder-types";
 
 /*
- * Wires a swap control to the engine: when swapping is allowed, clears the current block's
- * content, registers a snapshot boundary, and notifies the port that the swap happened.
+ * Wires a swap control to the engine: when swapping is allowed, clears the current block's line, registers a snapshot
+ * boundary, and inserts a SourcePlaceholder in its place.
  */
 export const handleSwapToSourcePlaceholder = ({
   port,
   editorAPI,
+  blockComponentPlacement,
 }: HandleSwapToSourcePlaceholderParams) => {
   const unsubscribeSwap = port.onSwap(() => {
     if (!port.canSwap) {
@@ -36,7 +39,20 @@ export const handleSwapToSourcePlaceholder = ({
 
     snapshotTimeline.registerSnapshotBoundary();
 
-    port.notifySwapToSourcePlaceholder();
+    const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
+
+    snapshotTimeline.registerSnapshotBoundary();
+
+    const selection = editorAPI.getEditorSelection();
+
+    selection.setBoundaryPoints({
+      fromNode: sourcePlaceholderLine,
+      fromOffset: sourcePlaceholderLine.$$childNodes.length,
+      toNode: sourcePlaceholderLine,
+      toOffset: sourcePlaceholderLine.$$childNodes.length,
+    });
+
+    editorAPI.focus();
   });
 
   return () => {

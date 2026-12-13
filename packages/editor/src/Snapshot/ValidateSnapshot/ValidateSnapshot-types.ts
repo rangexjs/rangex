@@ -1,36 +1,18 @@
-import type {
-  ComponentDraft,
-  EditorNodeSnapshotValidation,
-  FailedStoredSnapshotValidation,
-  SnapshotLimits,
-  StoredSnapshot,
-} from "@rangex/core";
+import type { FailedStoredSnapshotValidation, SnapshotLimits, StoredSnapshot } from "@rangex/core";
 
-import type { SnapshotComponents } from "./CreateComponentValidators";
+import type { ComponentSchema } from "#components/_Utilities";
+
 import type { SnapshotRoot } from "./ValidateRoot";
-
-export interface ValidateComponentParams {
-  componentDraft: ComponentDraft;
-}
-
-export type ValidateComponentResult = EditorNodeSnapshotValidation;
-
-export type ValidateComponentFn = (params: ValidateComponentParams) => ValidateComponentResult;
-
-export interface ComponentValidator {
-  name: string;
-  validate: ValidateComponentFn;
-}
 
 /*
  * What a snapshot must be: createEditor validates the snapshot it loads by it, validateSnapshot wherever else one is
- * validated. createEditor also builds the components' attribute validators from it, so the editor and a snapshot follow
- * the same rules.
+ * validated. Its components are the ones the editor has, each created with its settings (e.g. createLinkSchema), which
+ * the editor reads too, so the editor and a snapshot follow the same rules.
  */
 export interface SnapshotSchema {
   limits: SnapshotLimits;
   root: SnapshotRoot;
-  components: SnapshotComponents;
+  components: ComponentSchema[];
 }
 
 export interface ValidateSnapshotParams extends SnapshotSchema {

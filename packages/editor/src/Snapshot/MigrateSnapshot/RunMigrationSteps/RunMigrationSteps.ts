@@ -1,4 +1,4 @@
-import { snapshotVersion } from "#storage";
+import { snapshotVersion } from "#root";
 
 import { stepV0 } from "../Steps";
 import type {

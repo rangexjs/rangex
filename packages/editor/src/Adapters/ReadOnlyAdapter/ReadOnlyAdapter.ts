@@ -14,9 +14,7 @@ import type {
 export const createReadOnlyAdapter = (
   ...params: CreateReadOnlyAdapterParams
 ): CreateReadOnlyAdapterResult => {
-  const [{ initialEnabled = false }, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("readOnly");
+  const [{ initialEnabled = false }, _options] = params;
 
   // States
   const isEnabledState = createStateEmitter<boolean>(false);

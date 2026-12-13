@@ -12,18 +12,17 @@ import { handleCommandMenuBeforeSelect } from "./HandleCommandMenuBeforeSelect";
  * cleanup function.
  */
 export const configureCommandMenu = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureCommandMenuParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const availableItemsCleanup = handleCommandMenuAvailableItems({
     configPort,
-    adapterBus,
     editorAPI,
     blockComponentPlacement,
   });

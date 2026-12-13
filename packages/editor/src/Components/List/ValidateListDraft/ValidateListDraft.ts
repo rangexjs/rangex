@@ -1,0 +1,197 @@
+import { blockComponentRole, listRole, nestedEditableRole } from "@rangex/core";
+
+import {
+  describeJSONMismatch,
+  formatNodePath,
+  resolveDraftDOMAttrs,
+  validateBlockComponentLine,
+  validateBlockComponentState,
+  validateNestedEditableState,
+} from "#draft-validation";
+import { matchJSON } from "#utilities";
+
+import { listDefinition } from "../ListDefinition";
+import { listStoragePattern } from "../ListStorage";
+import type {
+  ValidateListDraftParams,
+  ValidateListDraftResult,
+  ValidateListItemParams,
+  ValidateListItemResult,
+  ValidateListNodeParams,
+  ValidateListNodeResult,
+} from "./ValidateListDraft-types";
+
+/*
+ * Validates a list item: a ListItem holding only its multi-line NestedEditable. The NestedEditable's content is left to
+ * the engine's validation, a nested List included, as it's a List component of its own.
+ */
+const validateListItem = ({
+  componentDraft,
+  listItemDraft,
+}: ValidateListItemParams): ValidateListItemResult => {
+  const domAttrsFailed = resolveDraftDOMAttrs({
+    rootDraft: componentDraft,
+    elementDraft: listItemDraft,
+    elementAttrsShape: {},
+    elementAttrValidators: {},
+  });
+
+  if (domAttrsFailed) {
+    return domAttrsFailed;
+  }
+
+  const { childNodes } = listItemDraft;
+
+  const nestedEditableDraft = childNodes.at(0);
+
+  if (childNodes.length !== 1 || nestedEditableDraft?.editorRole !== nestedEditableRole) {
+    return {
+      sourceSnapshot: componentDraft,
+      failedSnapshot: listItemDraft,
+      reason: `${formatNodePath({ rootDraft: componentDraft, nodeDraft: listItemDraft })}: must contain exactly one ${nestedEditableRole}.`,
+    };
+  }
+
+  const nestedEditableFailed = validateNestedEditableState({
+    componentDraft,
+    nestedEditableDraft,
+    expectedState: {
+      editorRole: nestedEditableRole,
+      ...listDefinition.itemNestedEditable,
+      domAttrs: {},
+      customStorage: null,
+    },
+  });
+
+  if (nestedEditableFailed) {
+    return nestedEditableFailed;
+  }
+
+  return null;
+};
+
+/*
+ * Validates the engine's List and each of its ListItems. Its localName (ol or ul) is left to the engine's validation.
+ */
+const validateListNode = ({
+  componentDraft,
+  listDraft,
+}: ValidateListNodeParams): ValidateListNodeResult => {
+  const { lineType, editState, customStorage } = listDraft;
+
+  const listState = { lineType, editState, customStorage };
+
+  const listMismatch = matchJSON({
+    value: listState,
+    pattern: {
+      ...listDefinition.list,
+      customStorage: null,
+    },
+  });
+
+  if (listMismatch) {
+    return {
+      sourceSnapshot: componentDraft,
+      failedSnapshot: listDraft,
+      reason: describeJSONMismatch({
+        rootDraft: componentDraft,
+        nodeDraft: listDraft,
+        value: listState,
+        mismatch: listMismatch,
+      }),
+    };
+  }
+
+  const domAttrsFailed = resolveDraftDOMAttrs({
+    rootDraft: componentDraft,
+    elementDraft: listDraft,
+    elementAttrsShape: {},
+    elementAttrValidators: {},
+  });
+
+  if (domAttrsFailed) {
+    return domAttrsFailed;
+  }
+
+  for (const listItemDraft of listDraft.childNodes) {
+    const listItemFailed = validateListItem({ componentDraft, listItemDraft });
+
+    if (listItemFailed) {
+      return listItemFailed;
+    }
+  }
+
+  return null;
+};
+
+/*
+ * Validates a List component, its BlockComponentLine, and everything down to its NestedEditables, node by node: each
+ * node's own state, then its children. It's built as a BlockComponent holding the engine's List, with one ListItem per
+ * item. It has no attributes, so every attribute of these nodes is dropped. The NestedEditables' content is left to the
+ * engine's validation.
+ */
+export const validateListDraft = ({
+  componentDraft,
+}: ValidateListDraftParams): ValidateListDraftResult => {
+  if (componentDraft.editorRole !== blockComponentRole) {
+    return {
+      sourceSnapshot: componentDraft,
+      failedSnapshot: componentDraft,
+      reason: `${formatNodePath({ rootDraft: componentDraft, nodeDraft: componentDraft })}: must be a ${blockComponentRole}.`,
+    };
+  }
+
+  const stateFailed = validateBlockComponentState({
+    blockComponentDraft: componentDraft,
+    expectedState: {
+      editorRole: blockComponentRole,
+      ...listDefinition.blockComponent,
+      customStorage: listStoragePattern,
+    },
+  });
+
+  if (stateFailed) {
+    return stateFailed;
+  }
+
+  const lineFailed = validateBlockComponentLine({
+    blockComponentDraft: componentDraft,
+    lineAttrsShape: {},
+    lineAttrValidators: {},
+  });
+
+  if (lineFailed) {
+    return lineFailed;
+  }
+
+  const domAttrsFailed = resolveDraftDOMAttrs({
+    rootDraft: componentDraft,
+    elementDraft: componentDraft,
+    elementAttrsShape: {},
+    elementAttrValidators: {},
+  });
+
+  if (domAttrsFailed) {
+    return domAttrsFailed;
+  }
+
+  const { childNodes } = componentDraft;
+
+  const listDraft = childNodes.at(0);
+
+  if (childNodes.length !== 1 || listDraft?.editorRole !== listRole) {
+    return {
+      sourceSnapshot: componentDraft,
+      failedSnapshot: componentDraft,
+      reason: `${formatNodePath({ rootDraft: componentDraft, nodeDraft: componentDraft })}: must contain exactly one ${listRole}.`,
+    };
+  }
+
+  const listNodeFailed = validateListNode({ componentDraft, listDraft });
+
+  if (listNodeFailed) {
+    return listNodeFailed;
+  }
+
+  return null;
+};

@@ -19,10 +19,8 @@ export const createCharacterCountAdapter = (
 ): CreateCharacterCountAdapterResult => {
   const [
     { countCharacters = createDefaultCharacterCounter(), countWords = createDefaultWordCounter() },
-    { adapterBus },
+    _options,
   ] = params;
-
-  adapterBus.registerAdapter("characterCount");
 
   // States
   const charactersState = createStateEmitter<number>(0);

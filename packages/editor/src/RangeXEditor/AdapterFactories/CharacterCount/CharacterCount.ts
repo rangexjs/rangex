@@ -12,7 +12,7 @@ export const CharacterCount: AdapterFactoryFn<CharacterCountSettings> = (setting
     return {
       configure({ editorAPI }) {
         const cleanup = configureCharacterCount({
-          adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

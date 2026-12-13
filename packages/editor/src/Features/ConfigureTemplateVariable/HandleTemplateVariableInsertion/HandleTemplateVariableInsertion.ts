@@ -1,8 +1,11 @@
 import { createContentLine } from "@rangex/core";
 
-import { getRootStorage } from "#storage";
+import {
+  createTemplateVariable,
+  validateTemplateVariablePlacement,
+} from "#components/TemplateVariable";
+import { getRootStorage } from "#root";
 
-import { createTemplateVariable, validateTemplateVariablePlacement } from "../../_Utilities";
 import type { HandleTemplateVariableInsertionParams } from "./HandleTemplateVariableInsertion-types";
 
 /*

@@ -1,3 +1,5 @@
+import type { ComponentsStore } from "#components-store";
+
 import type { AccordionItemAdapter } from "../AccordionItemAdapter";
 import type { AudioAdapter } from "../AudioAdapter";
 import type { BlockQuoteAdapter } from "../BlockQuoteAdapter";
@@ -24,10 +26,9 @@ import type { TemplateVariableAdapter } from "../TemplateVariableAdapter";
 import type { TodoListAdapter } from "../TodoListAdapter";
 import type { UndoRedoAdapter } from "../UndoRedoAdapter";
 import type { VideoAdapter } from "../VideoAdapter";
-import type { AdapterBus } from "./AdapterBus";
 
 export interface AdapterOptions {
-  adapterBus: AdapterBus;
+  componentsStore: ComponentsStore;
   floatingContainer: HTMLDivElement;
 }
 

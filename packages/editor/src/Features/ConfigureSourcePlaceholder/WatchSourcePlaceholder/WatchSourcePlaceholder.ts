@@ -5,18 +5,18 @@ import {
   isEditorNode,
 } from "@rangex/core";
 
+import { insertAudio, validateAudioPlacement } from "#components/Audio";
+import { insertEmbed, validateEmbedPlacement } from "#components/Embed";
+import { insertImage, validateImagePlacement } from "#components/Image";
+import { insertVideo, validateVideoPlacement } from "#components/Video";
 import { componentsName, createComponentSelector } from "#constants";
 import { getClosestBlockComponent } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import {
-  validateAudioPlacement,
-  validateEmbedPlacement,
-  validateImagePlacement,
-  validateVideoPlacement,
-} from "../../_Utilities";
 import type {
   FinalizeResolveParams,
+  InsertSourceComponentParams,
+  InsertSourceComponentResult,
   ValidateSourcePlacementParams,
   ValidateSourcePlacementResult,
   WatchSourcePlaceholderParams,
@@ -43,12 +43,12 @@ const getPlaceholderDetachedContext = (blockComponent: BlockComponent) => {
  * valid.
  */
 const validateSourcePlacement = ({
-  adapterBus,
+  componentsStore,
   detail,
 }: ValidateSourcePlacementParams): ValidateSourcePlacementResult => {
   if (detail.type === "image") {
     const imageFailed = validateImagePlacement({
-      attrValidators: adapterBus.getAttrValidators("image"),
+      attrValidators: componentsStore.get(componentsName.image).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -61,7 +61,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "video") {
     const videoFailed = validateVideoPlacement({
-      attrValidators: adapterBus.getAttrValidators("video"),
+      attrValidators: componentsStore.get(componentsName.video).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -74,7 +74,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "audio") {
     const audioFailed = validateAudioPlacement({
-      attrValidators: adapterBus.getAttrValidators("audio"),
+      attrValidators: componentsStore.get(componentsName.audio).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -87,7 +87,7 @@ const validateSourcePlacement = ({
 
   if (detail.type === "embed") {
     const embedFailed = validateEmbedPlacement({
-      attrValidators: adapterBus.getAttrValidators("embed"),
+      attrValidators: componentsStore.get(componentsName.embed).attrValidators,
       attrs: detail.attrs,
     });
 
@@ -101,15 +101,60 @@ const validateSourcePlacement = ({
   return assertNever(detail);
 };
 
+const insertSourceComponent = ({
+  blockComponentPlacement,
+  detail,
+}: InsertSourceComponentParams): InsertSourceComponentResult => {
+  if (detail.type === "image") {
+    const { line: imageLine } = insertImage({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
+
+    return imageLine;
+  }
+
+  if (detail.type === "video") {
+    const { line: videoLine } = insertVideo({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
+
+    return videoLine;
+  }
+
+  if (detail.type === "audio") {
+    const { line: audioLine } = insertAudio({
+      blockComponentPlacement,
+      attrs: detail.attrs,
+      fileId: detail.fileId,
+    });
+
+    return audioLine;
+  }
+
+  if (detail.type === "embed") {
+    const { line: embedLine } = insertEmbed({ blockComponentPlacement, attrs: detail.attrs });
+
+    return embedLine;
+  }
+
+  return assertNever(detail);
+};
+
 /*
  * Tracks source placeholder block components in the root editable, mounting a slotted element for each one, and resolves
- * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if its attributes are
- * valid. Reacts to whatever is actually in the tree, however it got there. Returns a cleanup function.
+ * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if the editor has its
+ * component and its attributes are valid. Reacts to whatever is actually in the tree, however it got there. Returns a
+ * cleanup function.
  */
 export const watchSourcePlaceholder = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
+  blockComponentPlacement,
 }: WatchSourcePlaceholderParams): WatchSourcePlaceholderResult => {
   const { shadowRoot, rootEditable } = editorAPI;
   const host = shadowRoot.host;
@@ -121,9 +166,8 @@ export const watchSourcePlaceholder = ({
   const containersByBlock: Map<BlockComponent, HTMLDivElement> = new Map();
 
   /**
-   * Removes the placeholder block via `removeNodesInRange`, then forwards `{ type, attrs }` onto `adapterBus`, without
-   * `blockComponent`: it no longer exists in the tree by the time this fires. The source component's Adapter inserts
-   * its block at the now-collapsed selection (see its handleXInsertion).
+   * Removes the placeholder block via `removeNodesInRange`, then inserts the source's component at the now-collapsed
+   * selection, placing the caret after it.
    */
   const finalizeResolve = ({ blockComponent, detail }: FinalizeResolveParams) => {
     const blockComponentLine = blockComponent.$$parentElement;
@@ -139,9 +183,24 @@ export const watchSourcePlaceholder = ({
       toOffset: blockComponentLine.$$childNodes.length,
     });
 
-    editorAPI.getSnapshotTimeline().registerSnapshotBoundary();
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
-    configPort.emitSourceResolve(detail);
+    snapshotTimeline.registerSnapshotBoundary();
+
+    const sourceComponentLine = insertSourceComponent({ blockComponentPlacement, detail });
+
+    snapshotTimeline.registerSnapshotBoundary();
+
+    const selection = editorAPI.getEditorSelection();
+
+    selection.setBoundaryPoints({
+      fromNode: sourceComponentLine,
+      fromOffset: sourceComponentLine.$$childNodes.length,
+      toNode: sourceComponentLine,
+      toOffset: sourceComponentLine.$$childNodes.length,
+    });
+
+    editorAPI.focus();
   };
 
   const unsubscribeResolve = configPort.onResolve(({ element, detail }) => {
@@ -164,7 +223,12 @@ export const watchSourcePlaceholder = ({
       return;
     }
 
-    const placementMismatch = validateSourcePlacement({ adapterBus, detail });
+    if (!componentsStore.has(detail.type)) {
+      console.warn(`The editor has no ${detail.type} component.`);
+      return;
+    }
+
+    const placementMismatch = validateSourcePlacement({ componentsStore, detail });
 
     if (placementMismatch) {
       console.warn(placementMismatch);

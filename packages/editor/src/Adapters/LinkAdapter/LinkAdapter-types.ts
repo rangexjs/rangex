@@ -1,6 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { LinkAttrs, LinkAttrsShape, LinkAttrValidators } from "#dom-attrs";
+import type { LinkAttrs, LinkAttrsShape, LinkAttrValidators } from "#components/Link";
 
 import type {
   CreateAdapterParams,

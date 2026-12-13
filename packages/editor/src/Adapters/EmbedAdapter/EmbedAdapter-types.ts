@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape, EmbedAttrValidators } from "#dom-attrs";
+import type { EmbedAttrsShape, EmbedAttrValidators } from "#components/Embed";
 
 import type {
   BlockAlignConfigPort,
@@ -13,7 +13,6 @@ import type {
   CurrentComponentPublicPort,
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
-  OnSourceResolveCallbackFn,
   QuickActionsConfigPort,
   QuickActionsPublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -25,8 +24,6 @@ export interface EmbedConfigPortProps {
   readonly captionPlaceholder: string;
   readonly attrValidators: EmbedAttrValidators;
   readonly quickActions: QuickActionsConfigPort;
-
-  onSourceResolve(callback: OnSourceResolveCallbackFn): () => void;
 }
 
 export interface EmbedConfigPort

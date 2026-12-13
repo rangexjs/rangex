@@ -6,5 +6,7 @@ export type {
   ImageAttrsPatch,
   ImageAttrsShape,
   ImageAttrValidators,
-} from "#dom-attrs";
+} from "#components/Image";
 export { Image } from "#rangex-editor";
+export type { CreateImageSchemaParams, ImageSchema } from "#components/Image";
+export { createImageSchema } from "#components/Image";

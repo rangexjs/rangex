@@ -1,9 +1,8 @@
+import { audioAttrsShape, getAudioParts } from "#components/Audio";
 import { componentsName } from "#constants";
-import { audioAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  getSourceComponentParts,
   handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
@@ -13,35 +12,26 @@ import {
   handleSelectionComponent,
   handleSwapToSourcePlaceholder,
 } from "../_Utilities";
-import {
-  getAudioCaption,
-  getAudioFigure,
-  setAudioCaptionEnabled,
-  setAudioCaptionPosition,
-} from "./_Utilities";
 import type { ConfigureAudioParams } from "./ConfigureAudio-types";
-import { handleAudioInsertion } from "./HandleAudioInsertion";
 
 /*
- * Wires up the audio feature: insertion, quick-actions overlay, resize, alignment, caption, attributes and
+ * Wires up the audio feature: quick-actions overlay, resize, alignment, caption, attributes and
  * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
  */
-export const configureAudio = ({ adapterBus, configPort, editorAPI }: ConfigureAudioParams) => {
+export const configureAudio = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+}: ConfigureAudioParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({
     port: configPort,
     editorAPI,
     componentName: componentsName.audio,
-  });
-
-  const insertionCleanup = handleAudioInsertion({
-    configPort,
-    editorAPI,
-    blockComponentPlacement,
   });
 
   const quickActionsCleanup = handleQuickActionsAppearance({
@@ -75,10 +65,7 @@ export const configureAudio = ({ adapterBus, configPort, editorAPI }: ConfigureA
   const captionStateCleanup = handleCaptionState({
     port: configPort,
     editorAPI,
-    getFigure: getAudioFigure,
-    getCaption: getAudioCaption,
-    setCaptionEnabled: setAudioCaptionEnabled,
-    setCaptionPosition: setAudioCaptionPosition,
+    localName: "audio",
   });
 
   const domAttrsCleanup = handleDOMAttrs({
@@ -87,24 +74,21 @@ export const configureAudio = ({ adapterBus, configPort, editorAPI }: ConfigureA
     editorAPI,
     componentAttrsShape: audioAttrsShape,
     componentAttrValidators: configPort.attrValidators,
-    resolveElements: (audio) => {
-      const { line, block, sourceElement } = getSourceComponentParts({
-        blockComponent: audio,
-        sourceElementLocalName: "audio",
-      });
+    resolveElements: (blockComponent) => {
+      const { line, block, audio } = getAudioParts({ blockComponent });
 
-      return { line, block, audio: sourceElement };
+      return { line, block, audio };
     },
   });
 
   const swapCleanup = handleSwapToSourcePlaceholder({
     port: configPort,
     editorAPI,
+    blockComponentPlacement,
   });
 
   return () => {
     selectionComponentCleanup();
-    insertionCleanup();
     quickActionsCleanup();
     resizeAppearanceCleanup();
     alignStateCleanup();

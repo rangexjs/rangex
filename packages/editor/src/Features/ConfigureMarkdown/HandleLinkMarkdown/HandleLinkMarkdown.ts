@@ -1,10 +1,9 @@
 import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
+import { createLink, normalizeLinkAttrs, validateLinkPlacement } from "#components/Link";
 import { componentsName } from "#constants";
-import { normalizeLinkAttrs } from "#dom-attrs";
 import { getClosestScopedEditable } from "#engine-links";
 
-import { createLink, validateLinkPlacement } from "../../_Utilities";
 import { scanMarkdownChars } from "../_Utilities";
 import type {
   CanApplyLinkParams,
@@ -48,8 +47,8 @@ const matchLinkTrigger = (candidateText: string): MatchLinkTriggerResult => {
   };
 };
 
-const canApplyLink = ({ adapterBus, editorAPI }: CanApplyLinkParams) => {
-  if (!adapterBus.hasAdapter("link")) {
+const canApplyLink = ({ componentsStore, editorAPI }: CanApplyLinkParams) => {
+  if (!componentsStore.has(componentsName.link)) {
     return false;
   }
 
@@ -76,7 +75,7 @@ const canApplyLink = ({ adapterBus, editorAPI }: CanApplyLinkParams) => {
  * Detects a completed "[text](url)" or "![alt](url)" marker on the closing ")" keystroke,
  * letting the keystroke insert natively first so a single undo can restore the literal text.
  */
-export const handleLinkMarkdown = ({ adapterBus, editorAPI }: HandleLinkMarkdownParams) => {
+export const handleLinkMarkdown = ({ componentsStore, editorAPI }: HandleLinkMarkdownParams) => {
   const selection = editorAPI.getEditorSelection();
 
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
@@ -129,7 +128,7 @@ export const handleLinkMarkdown = ({ adapterBus, editorAPI }: HandleLinkMarkdown
         return false;
       }
 
-      if (!canApplyLink({ adapterBus, editorAPI })) {
+      if (!canApplyLink({ componentsStore, editorAPI })) {
         return false;
       }
 
@@ -139,7 +138,7 @@ export const handleLinkMarkdown = ({ adapterBus, editorAPI }: HandleLinkMarkdown
 
       // An href the Link's attribute validators reject stays plain text
       const placementMismatch = validateLinkPlacement({
-        attrValidators: adapterBus.getAttrValidators("link"),
+        attrValidators: componentsStore.get(componentsName.link).attrValidators,
         attrs,
       });
 

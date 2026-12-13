@@ -40,9 +40,7 @@ export const commandMenuItemValues: CommandMenuItemValue[] = [
 export const createCommandMenuAdapter = (
   ...params: CreateCommandMenuAdapterParams
 ): CreateCommandMenuAdapterResult => {
-  const [_settings, { adapterBus, floatingContainer }] = params;
-
-  adapterBus.registerAdapter("commandMenu");
+  const [_settings, { floatingContainer }] = params;
 
   // States
   const availableItemsState = createStateEmitter<CommandMenuAvailableItems>([]);

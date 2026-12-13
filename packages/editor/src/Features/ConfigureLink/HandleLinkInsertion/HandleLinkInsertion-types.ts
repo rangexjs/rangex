@@ -6,7 +6,7 @@ import type {
 } from "@rangex/core";
 
 import type { LinkConfigPort } from "#adapters/Link";
-import type { LinkAttrs } from "#dom-attrs";
+import type { LinkAttrs } from "#components/Link";
 import type { PopoverOverlayController } from "#engine-links";
 
 export interface HandleLinkInsertionParams {

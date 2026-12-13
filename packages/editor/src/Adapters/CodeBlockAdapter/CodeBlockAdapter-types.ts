@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { CodeBlockAttrValidators } from "#dom-attrs";
+import type { CodeBlockAttrValidators } from "#components/CodeBlock";
 
 import type {
   CreateAdapterParams,

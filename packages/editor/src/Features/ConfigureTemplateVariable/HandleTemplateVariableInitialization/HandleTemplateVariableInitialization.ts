@@ -1,4 +1,4 @@
-import { getRootStorage } from "#storage";
+import { getRootStorage } from "#root";
 
 import { updateAllTemplateVariableNodes, validateTemplateVariableField } from "../_Utilities";
 import type { HandleTemplateVariableInitializationParams } from "./HandleTemplateVariableInitialization-types";

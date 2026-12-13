@@ -3,7 +3,7 @@ import { snapshotManager, type StoredSnapshot, validateStoredSnapshot } from "@r
 import { glyphFormatterInlineTagsOrder } from "#constants";
 import { ensureSanitizerConfigured } from "#sanitizer";
 
-import { createComponentValidators } from "./CreateComponentValidators";
+import { createValidatorsByName } from "./CreateValidatorsByName";
 import { resolveNodeStorages } from "./ResolveNodeStorages";
 import { resolveTemplateVariableTexts } from "./ResolveTemplateVariableTexts";
 import { validateComponents } from "./ValidateComponents";
@@ -15,7 +15,7 @@ import type { ValidateSnapshotParams, ValidateSnapshotResult } from "./ValidateS
  * Validates a StoredSnapshot by the engine's rules (with the SanitizerPolicies set by configureSanitizer, the basePolicy
  * alone if it hasn't been called), then the RootEditable by the given root, then every component in it by its
  * validator. Only the given components are allowed:
- * any other one is invalid. Then the structuredStyle of every ContentLine and GlyphFormatter (see
+ * any other one is invalid, and one given more than once throws. Then the structuredStyle of every ContentLine and GlyphFormatter (see
  * validateFormattingElements). The storage of every other node is dropped (see resolveNodeStorages). Finally, the
  * TemplateVariables' display texts are matched to the Root's storage (see resolveTemplateVariableTexts). A valid snapshot
  * is returned as a copy with the resolved storages, texts and the components' resolved attributes (see
@@ -29,6 +29,8 @@ export const validateSnapshot = ({
   components,
 }: ValidateSnapshotParams): ValidateSnapshotResult => {
   ensureSanitizerConfigured();
+
+  const validatorsByName = createValidatorsByName({ componentValidators: components });
 
   const engineValidationFailed = validateStoredSnapshot({
     storedSnapshot,
@@ -52,12 +54,7 @@ export const validateSnapshot = ({
     return { isValid: false, ...rootFailed };
   }
 
-  const componentValidators = createComponentValidators({ components });
-
-  const componentsFailed = validateComponents({
-    rootEditableDraft,
-    componentValidators,
-  });
+  const componentsFailed = validateComponents({ rootEditableDraft, validatorsByName });
 
   if (componentsFailed) {
     return { isValid: false, ...componentsFailed };

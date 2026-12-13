@@ -11,13 +11,13 @@ import { handleSeparatorMarkdown } from "./HandleSeparatorMarkdown";
  * markdown) and returns their combined cleanup.
  */
 export const configureMarkdown = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureMarkdownParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const blockMarkdownCleanup = handleBlockMarkdown({
@@ -34,7 +34,7 @@ export const configureMarkdown = ({
   const inlineMarkdownCleanup = handleInlineMarkdown({ editorAPI });
 
   const linkMarkdownCleanup = handleLinkMarkdown({
-    adapterBus,
+    componentsStore,
     editorAPI,
   });
 

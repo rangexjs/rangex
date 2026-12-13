@@ -18,9 +18,7 @@ import type {
 export const createTodoListAdapter = (
   ...params: CreateTodoListAdapterParams
 ): CreateTodoListAdapterResult => {
-  const [_settings, { adapterBus }] = params;
-
-  adapterBus.registerAdapter("todoList");
+  const [_settings, _options] = params;
 
   // States
   const canInsertState = createStateEmitter<boolean>(false);

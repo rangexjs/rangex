@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape } from "#dom-attrs";
+import type { AudioAttrsShape } from "#components/Audio";
+import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
@@ -25,12 +26,12 @@ import type {
 export const createAudioAdapter = (
   ...params: CreateAudioAdapterParams
 ): CreateAudioAdapterResult => {
-  const [{ captionPlaceholder = defaultCaptionPlaceholder }, { adapterBus, floatingContainer }] =
-    params;
+  const [
+    { captionPlaceholder = defaultCaptionPlaceholder },
+    { componentsStore, floatingContainer },
+  ] = params;
 
-  adapterBus.registerAdapter("audio");
-
-  const audioAttrValidators = adapterBus.getAttrValidators("audio");
+  const { attrValidators: audioAttrValidators } = componentsStore.get(componentsName.audio);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 0 });
 
@@ -39,7 +40,7 @@ export const createAudioAdapter = (
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
   const domAttrsPort = createDOMAttrsPort<AudioAttrsShape>();
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    adapterBus,
+    componentsStore,
   });
   const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
@@ -64,11 +65,6 @@ export const createAudioAdapter = (
 
       get quickActions() {
         return quickActionsPort.configPort;
-      },
-
-      onSourceResolve(callback) {
-        const cleanup = adapterBus.onSourceResolve(callback);
-        return () => cleanup();
       },
     } satisfies AudioConfigPortProps,
   );

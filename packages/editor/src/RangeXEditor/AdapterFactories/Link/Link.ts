@@ -12,7 +12,7 @@ export const Link: AdapterFactoryFn<LinkSettings> = (settings) => {
     return {
       configure({ editorAPI }) {
         const cleanup = configureLink({
-          adapterBus: options.adapterBus,
+          componentsStore: options.componentsStore,
           configPort: adapter.configPort,
           editorAPI,
         });

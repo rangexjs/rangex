@@ -1,9 +1,10 @@
-import { createSourcePlaceholder } from "../../_Utilities";
+import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
+
 import type { HandleSourcePlaceholderInsertionParams } from "./HandleSourcePlaceholderInsertion-types";
 
 /*
- * Handles inserting and swapping in an source placeholder placeholder by selection, placing the caret
- * after it and registering a snapshot boundary. Returns a cleanup function.
+ * Inserts a source placeholder at the selection, placing the caret after it and registering a snapshot boundary.
+ * Returns a cleanup function.
  */
 export const handleSourcePlaceholderInsertion = ({
   configPort,
@@ -13,13 +14,8 @@ export const handleSourcePlaceholderInsertion = ({
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
   const selection = editorAPI.getEditorSelection();
 
-  const insertSourcePlaceholder = () => {
-    const sourcePlaceholderLine = createSourcePlaceholder();
-
-    blockComponentPlacement.insertBySelection({
-      lines: [sourcePlaceholderLine],
-      shouldReplaceContentLineIfEmpty: true,
-    });
+  const unsubscribeInsert = configPort.onInsert(() => {
+    const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();
 
@@ -31,13 +27,9 @@ export const handleSourcePlaceholderInsertion = ({
     });
 
     editorAPI.focus();
-  };
-
-  const unsubscribeInsert = configPort.onInsert(insertSourcePlaceholder);
-  const unsubscribeSwap = configPort.onSwap(insertSourcePlaceholder);
+  });
 
   return () => {
     unsubscribeInsert();
-    unsubscribeSwap();
   };
 };

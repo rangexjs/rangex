@@ -4,8 +4,8 @@ export type {
   StoredSnapshot,
   UnmigratedStoredSnapshot,
 } from "@rangex/core";
-export type { RootType } from "#constants";
-export type { CreateRootAttrValidatorsParams } from "#dom-attrs";
+export type { RootType } from "#root";
+export type { CreateRootAttrValidatorsParams } from "#root";
 export type {
   FileSource,
   GetFileSourcesParams,
@@ -14,21 +14,22 @@ export type {
   MigrateSnapshotParams,
   MigrateSnapshotResult,
   MigrateSnapshotSucceeded,
-  SnapshotComponents,
   SnapshotRoot,
   SnapshotSchema,
   SnapshotView,
-  StorageValidationFailed,
-  StorageValidationFailedFallback,
-  StorageValidationFailedReject,
   ValidateSnapshotFailed,
   ValidateSnapshotParams,
   ValidateSnapshotResult,
   ValidateSnapshotSucceeded,
+} from "#snapshot";
+export type {
+  StorageValidationFailed,
+  StorageValidationFailedFallback,
+  StorageValidationFailedReject,
   ValidateStorageFn,
   ValidateStorageParams,
   ValidateStorageResult,
-} from "#snapshot";
+} from "#draft-validation";
 export {
   createHTMLView,
   createSnapshotView,
@@ -36,14 +37,13 @@ export {
   migrateSnapshot,
   validateSnapshot,
 } from "#snapshot";
-export type {
-  AudioStorage,
-  CodeBlockStorage,
-  FileId,
-  ImageStorage,
-  MentionStorage,
-  RootStorage,
-  TemplateVariableStorage,
-  VideoStorage,
-} from "#storage";
+export type { AudioStorage } from "#components/Audio";
+export type { CodeBlockStorage } from "#components/CodeBlock";
+export type { FileId } from "#storage";
+export type { RootStorage } from "#root";
+export type { ImageStorage } from "#components/Image";
+export type { MentionStorage } from "#components/Mention";
+export type { TemplateVariableStorage } from "#components/TemplateVariable";
+export type { VideoStorage } from "#components/Video";
 export type { LoadSnapshotResult } from "#rangex-editor";
+export type { ComponentSchema } from "#components/_Utilities";

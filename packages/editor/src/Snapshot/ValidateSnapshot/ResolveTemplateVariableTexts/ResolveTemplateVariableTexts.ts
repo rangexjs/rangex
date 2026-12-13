@@ -5,8 +5,9 @@ import {
   snapshotManager,
 } from "@rangex/core";
 
+import type { TemplateVariableStorage } from "#components/TemplateVariable";
 import { componentsName } from "#constants";
-import type { RootStorage, TemplateVariableStorage } from "#storage";
+import type { RootStorage } from "#root";
 
 import type {
   GetDisplayContentLineParams,

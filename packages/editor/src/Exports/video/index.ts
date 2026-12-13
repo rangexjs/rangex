@@ -6,5 +6,7 @@ export type {
   VideoAttrsPatch,
   VideoAttrsShape,
   VideoAttrValidators,
-} from "#dom-attrs";
+} from "#components/Video";
 export { Video } from "#rangex-editor";
+export type { CreateVideoSchemaParams, VideoSchema } from "#components/Video";
+export { createVideoSchema } from "#components/Video";

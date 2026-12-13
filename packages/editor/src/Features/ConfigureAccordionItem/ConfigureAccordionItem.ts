@@ -1,13 +1,8 @@
+import { accordionItemAttrsShape, getAccordionItemParts } from "#components/AccordionItem";
 import { componentsName } from "#constants";
-import { accordionItemAttrsShape } from "#dom-attrs";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  getAccordionItemParts,
-  handleComponentUnwrap,
-  handleDOMAttrs,
-  handleSelectionComponent,
-} from "../_Utilities";
+import { handleComponentUnwrap, handleDOMAttrs, handleSelectionComponent } from "../_Utilities";
 import type { ConfigureAccordionItemParams } from "./ConfigureAccordionItem-types";
 import { handleAccordionItemPlacement } from "./HandleAccordionItemPlacement";
 import { handleAccordionItemPlacementState } from "./HandleAccordionItemPlacementState";
@@ -18,13 +13,13 @@ import { handleAccordionItemSummaryToggle } from "./HandleAccordionItemSummaryTo
  * and summary toggle handling. Returns a cleanup function that tears down all of it.
  */
 export const configureAccordionItem = ({
-  adapterBus,
+  componentsStore,
   configPort,
   editorAPI,
 }: ConfigureAccordionItemParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({

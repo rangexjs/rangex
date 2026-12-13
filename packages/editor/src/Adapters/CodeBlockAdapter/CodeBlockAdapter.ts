@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { componentsName } from "#constants";
 import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
 
 import {
@@ -27,11 +28,9 @@ import type {
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
 ): CreateCodeBlockAdapterResult => {
-  const [settings, { adapterBus, floatingContainer }] = params;
+  const [settings, { componentsStore, floatingContainer }] = params;
 
-  adapterBus.registerAdapter("codeBlock");
-
-  const codeBlockAttrValidators = adapterBus.getAttrValidators("codeBlock");
+  const { attrValidators: codeBlockAttrValidators } = componentsStore.get(componentsName.codeBlock);
 
   const internals: CodeBlockInternals = {
     // Providers

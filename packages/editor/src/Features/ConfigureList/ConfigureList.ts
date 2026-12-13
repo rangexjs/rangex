@@ -10,10 +10,10 @@ import { handleListState } from "./HandleListState";
 /*
  * Wires up list toolbar button state and placement handling, returning a cleanup function.
  */
-export const configureList = ({ adapterBus, configPort, editorAPI }: ConfigureListParams) => {
+export const configureList = ({ componentsStore, configPort, editorAPI }: ConfigureListParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
-    adapterBus,
+    componentsStore,
   });
 
   const selectionComponentCleanup = handleSelectionComponent({

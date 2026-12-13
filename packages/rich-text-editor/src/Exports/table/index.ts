@@ -10,3 +10,5 @@ export type {
   TableWidthMode,
 } from "@rangex/editor/table";
 export type { TableContextMenuUIOptions } from "#context";
+export type { CreateTableSchemaParams, TableSchema } from "@rangex/editor/table";
+export { createTableSchema } from "@rangex/editor/table";

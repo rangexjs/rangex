@@ -1,8 +1,10 @@
 import { blockComponentRole, htmlLayoutRole, snapshotManager } from "@rangex/core";
 
 import type { MediaType } from "#adapters";
+import { isAudioStorage } from "#components/Audio";
+import { isImageStorage } from "#components/Image";
+import { isVideoStorage } from "#components/Video";
 import { componentsName } from "#constants";
-import { isAudioStorage, isImageStorage, isVideoStorage } from "#storage";
 
 import type {
   FileSource,
