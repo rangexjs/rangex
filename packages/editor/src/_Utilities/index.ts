@@ -1,4 +1,6 @@
+export * from "./CreateDerivedState";
 export * from "./CreateEmitter";
+export * from "./CreateScheduler";
 export * from "./CreateStateEmitter";
 export * from "./ERClass";
 export * from "./ErrorHandling";

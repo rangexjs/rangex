@@ -8,10 +8,12 @@ import {
 
 import {
   codeBlockStorageFallbacks,
+  ensureCodeBlockStorage,
   ensureNodeCodeBlockStorage,
   validateCodeBlockLanguage,
   validateCodeBlockTheme,
 } from "#components/CodeBlock";
+import { createEmitter, type DerivedStateSource } from "#utilities";
 
 import type { HandleCodeBlockStateParams, IsHighlightedParams } from "./HandleCodeBlockState-types";
 
@@ -19,7 +21,7 @@ const isHighlighted = ({ language, theme }: IsHighlightedParams) =>
   language !== null && theme !== null;
 
 /*
- * Keeps the port's language/theme in sync with the current code block (including undo/redo) and wires language/theme
+ * Binds the port's language/theme to the current code block (including undo/redo) and wires language/theme
  * changes and plain-text export to it, re-highlighting and registering a snapshot boundary on
  * change. An invalid language or theme is ignored, as a snapshot saved with it couldn't be loaded.
  * Returns a cleanup function.
@@ -32,30 +34,72 @@ export const handleCodeBlockState = ({
   editorAPI,
   codeHighlighter,
 }: HandleCodeBlockStateParams) => {
-  const syncState = () => {
+  const storageChangeEmitter = createEmitter<() => void>();
+
+  const currentComponentSource: DerivedStateSource = {
+    subscribe(callback) {
+      const unsubscribe = configPort.onCurrentComponentUpdate(() => {
+        callback();
+      });
+
+      return unsubscribe;
+    },
+  };
+
+  const snapshotIndexSource: DerivedStateSource = {
+    subscribe(callback) {
+      const unsubscribe = editorAPI.subscribeEditorEvent({
+        type: snapshotIndexChangeEventType,
+        callback: () => {
+          callback();
+        },
+      });
+
+      return unsubscribe;
+    },
+  };
+
+  const sources = [currentComponentSource, snapshotIndexSource, storageChangeEmitter];
+
+  const getCurrentStorage = () => {
     const { currentComponent } = configPort;
 
     if (!currentComponent) {
-      return;
+      return null;
     }
 
-    const storage = ensureNodeCodeBlockStorage({
-      blockComponent: currentComponent,
+    const storage = ensureCodeBlockStorage({
+      storage: currentComponent.$$customStorage,
       fallbacks: codeBlockStorageFallbacks,
     });
 
-    configPort.updateState({
-      language: storage.language,
-      theme: storage.theme,
-    });
+    return storage;
   };
 
-  const unsubscribeCurrentComponentUpdate = configPort.onCurrentComponentUpdate(syncState);
+  const languageCleanup = configPort.bindLanguage({
+    compute: () => {
+      const storage = getCurrentStorage();
 
-  // Undo/redo can restore a different language/theme on the current code block.
-  const unsubscribeSnapshotIndexChange = editorAPI.subscribeEditorEvent({
-    type: snapshotIndexChangeEventType,
-    callback: syncState,
+      if (!storage) {
+        return null;
+      }
+
+      return storage.language;
+    },
+    sources,
+  });
+
+  const themeCleanup = configPort.bindTheme({
+    compute: () => {
+      const storage = getCurrentStorage();
+
+      if (!storage) {
+        return null;
+      }
+
+      return storage.theme;
+    },
+    sources,
   });
 
   const unsubscribeLanguageChange = configPort.onChangeLanguage((language) => {
@@ -83,7 +127,7 @@ export const handleCodeBlockState = ({
       language,
       theme: storage.theme,
     });
-    configPort.updateState({ language, theme: storage.theme });
+    storageChangeEmitter.emit();
 
     const hasHighlight = isHighlighted({ language, theme: storage.theme });
 
@@ -119,7 +163,7 @@ export const handleCodeBlockState = ({
       language: storage.language,
       theme,
     });
-    configPort.updateState({ theme });
+    storageChangeEmitter.emit();
 
     const hasHighlight = isHighlighted({ language: storage.language, theme });
 
@@ -166,8 +210,8 @@ export const handleCodeBlockState = ({
   });
 
   return () => {
-    unsubscribeCurrentComponentUpdate();
-    unsubscribeSnapshotIndexChange();
+    languageCleanup();
+    themeCleanup();
     unsubscribeLanguageChange();
     unsubscribeThemeChange();
   };

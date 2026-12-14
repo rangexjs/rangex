@@ -1,4 +1,5 @@
 import type { ComponentsStore } from "#components-store";
+import type { Scheduler } from "#utilities";
 
 import type { AccordionItemAdapter } from "../AccordionItemAdapter";
 import type { AudioAdapter } from "../AudioAdapter";
@@ -30,6 +31,7 @@ import type { VideoAdapter } from "../VideoAdapter";
 export interface AdapterOptions {
   componentsStore: ComponentsStore;
   floatingContainer: HTMLDivElement;
+  scheduler: Scheduler;
 }
 
 export type CreateAdapterParams<Settings extends object> = [Settings, AdapterOptions];

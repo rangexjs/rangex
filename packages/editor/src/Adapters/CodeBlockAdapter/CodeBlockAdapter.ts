@@ -1,7 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import { componentsName } from "#constants";
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
 
 import {
   createCurrentComponentPort,
@@ -22,13 +22,12 @@ import type {
   OnChangeThemeCallbackFn,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
-  UpdateStateParams,
 } from "./CodeBlockAdapter-types";
 
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
 ): CreateCodeBlockAdapterResult => {
-  const [settings, { componentsStore, floatingContainer }] = params;
+  const [settings, { componentsStore, floatingContainer, scheduler }] = params;
 
   const { attrValidators: codeBlockAttrValidators } = componentsStore.get(componentsName.codeBlock);
 
@@ -42,10 +41,10 @@ export const createCodeBlockAdapter = (
   };
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
-  const canWrapState = createStateEmitter<boolean>(false);
-  const languageState = createStateEmitter<string | null>(null);
-  const themeState = createStateEmitter<CodeBlockTheme | null>(null);
+  const languageState = createDerivedState<string | null>({ initialState: null, scheduler });
+  const themeState = createDerivedState<CodeBlockTheme | null>({ initialState: null, scheduler });
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const canWrapState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
@@ -57,24 +56,6 @@ export const createCodeBlockAdapter = (
   const unwrapPort = createUnwrapPort();
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
   const quickActionsPort = createQuickActionsPort({ floatingContainer });
-
-  const updateState = ({ canInsert, canWrap, language, theme }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
-
-    if (canWrap !== undefined) {
-      canWrapState.set(canWrap);
-    }
-
-    if (language !== undefined) {
-      languageState.set(language);
-    }
-
-    if (theme !== undefined) {
-      themeState.set(theme);
-    }
-  };
 
   const configPort: CodeBlockConfigPort = extendObjectProperties(
     removePort.configPort,
@@ -93,8 +74,28 @@ export const createCodeBlockAdapter = (
         return codeBlockAttrValidators;
       },
 
-      updateState(params) {
-        updateState(params);
+      bindLanguage(params) {
+        const unbind = languageState.bind(params);
+
+        return unbind;
+      },
+
+      bindTheme(params) {
+        const unbind = themeState.bind(params);
+
+        return unbind;
+      },
+
+      bindCanInsert(params) {
+        const unbind = canInsertState.bind(params);
+
+        return unbind;
+      },
+
+      bindCanWrap(params) {
+        const unbind = canWrapState.bind(params);
+
+        return unbind;
       },
 
       onInsert(callback) {
@@ -141,35 +142,51 @@ export const createCodeBlockAdapter = (
       },
 
       get canInsert() {
-        return canInsertState.get();
+        const canInsert = canInsertState.get();
+
+        return canInsert;
       },
 
       get canWrap() {
-        return canWrapState.get();
+        const canWrap = canWrapState.get();
+
+        return canWrap;
       },
 
       get language() {
-        return languageState.get();
+        const language = languageState.get();
+
+        return language;
       },
 
       get theme() {
-        return themeState.get();
+        const theme = themeState.get();
+
+        return theme;
       },
 
       onCanInsertUpdate(callback) {
-        return canInsertState.subscribe(callback);
+        const unsubscribe = canInsertState.subscribe(callback);
+
+        return unsubscribe;
       },
 
       onCanWrapUpdate(callback) {
-        return canWrapState.subscribe(callback);
+        const unsubscribe = canWrapState.subscribe(callback);
+
+        return unsubscribe;
       },
 
       onLanguageUpdate(callback) {
-        return languageState.subscribe(callback);
+        const unsubscribe = languageState.subscribe(callback);
+
+        return unsubscribe;
       },
 
       onThemeUpdate(callback) {
-        return themeState.subscribe(callback);
+        const unsubscribe = themeState.subscribe(callback);
+
+        return unsubscribe;
       },
 
       insert(params) {

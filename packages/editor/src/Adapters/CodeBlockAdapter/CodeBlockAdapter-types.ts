@@ -1,6 +1,7 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { CodeBlockAttrValidators } from "#components/CodeBlock";
+import type { BindDerivedStateParams } from "#utilities";
 
 import type {
   CreateAdapterParams,
@@ -44,13 +45,6 @@ export type GetHighlightInfoFn = (params: GetHighlightInfoParams) => Promise<Hig
 
 export type HighlightCodeFn = (params: GetHighlightInfoParams) => HighlightInfo | null;
 
-export interface CodeBlockState {
-  canInsert?: boolean;
-  canWrap?: boolean;
-  language?: string | null;
-  theme?: CodeBlockTheme | null;
-}
-
 export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
 export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
 export type OnLanguageUpdateCallbackFn = (value: string | null) => void;
@@ -84,14 +78,15 @@ export type ValidateThemeResult = CodeBlockFieldMismatch | null;
 export type ValidateLanguageProviderFn = (language: string | null) => ValidateLanguageResult;
 export type ValidateThemeProviderFn = (theme: CodeBlockTheme | null) => ValidateThemeResult;
 
-export interface UpdateStateParams extends CodeBlockState {}
-
 export interface CodeBlockConfigPortProps {
   readonly quickActions: QuickActionsConfigPort;
   readonly getHighlightInfo: GetHighlightInfoFn | null;
   readonly attrValidators: CodeBlockAttrValidators;
 
-  updateState(params: UpdateStateParams): void;
+  bindLanguage(params: BindDerivedStateParams<string | null>): () => void;
+  bindTheme(params: BindDerivedStateParams<CodeBlockTheme | null>): () => void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
