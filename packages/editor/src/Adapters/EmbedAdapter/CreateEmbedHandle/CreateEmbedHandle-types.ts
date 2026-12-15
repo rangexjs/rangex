@@ -10,7 +10,7 @@ import type {
   CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -45,7 +45,7 @@ export interface EmbedPublicHandle
 export interface CreateEmbedHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<EmbedPublicHandle>;
+  quickActionsRegistry: ElementRegistry<EmbedPublicHandle>;
 }
 
 export interface CreateEmbedHandleResult extends EmbedConfigHandle {}

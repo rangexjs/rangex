@@ -3,7 +3,7 @@ import type { BlockComponent } from "@rangex/core";
 import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
 
 import type {
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -43,7 +43,7 @@ export interface CodeBlockPublicHandle
 export interface CreateCodeBlockHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<CodeBlockPublicHandle>;
+  quickActionsRegistry: ElementRegistry<CodeBlockPublicHandle>;
 }
 
 export interface CreateCodeBlockHandleResult extends CodeBlockConfigHandle {}

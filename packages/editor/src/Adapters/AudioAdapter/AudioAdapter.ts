@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 
 import {
   createBlockResize,
-  createFloatingElementRegistry,
+  createElementRegistry,
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
@@ -30,8 +30,8 @@ export const createAudioAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AudioAttrsShape>();
 
-  const quickActionsRegistry = createFloatingElementRegistry<AudioPublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<AudioPublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: AudioConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {

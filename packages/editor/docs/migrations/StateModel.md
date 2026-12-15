@@ -95,7 +95,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
      `canSwap` doesn't depend on a component, so it stays a plain getter on the Adapter.
 
    A component without state of its own needs nothing else on its public side.
-2. **Adapter**: one `createFloatingElementRegistry<XPublicHandle>({ floatingContainer })` per kind of floating
+2. **Adapter**: one `createElementRegistry<XPublicHandle>({ container: floatingContainer })` per kind of floating
    element, `configPort.createHandle(component)` and `publicPort.registerXElement(callback)`.
 3. **Feature** (`Features/Configure<X>/Watch<X>Handles/`): `watchComponents` calls attach and detach for every
    component. On attach, in this order:

@@ -10,7 +10,7 @@ import type {
   CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -45,7 +45,7 @@ export interface AudioPublicHandle
 export interface CreateAudioHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<AudioPublicHandle>;
+  quickActionsRegistry: ElementRegistry<AudioPublicHandle>;
 }
 
 export interface CreateAudioHandleResult extends AudioConfigHandle {}

@@ -10,7 +10,7 @@ import type {
   CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -45,7 +45,7 @@ export interface ImagePublicHandle
 export interface CreateImageHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<ImagePublicHandle>;
+  quickActionsRegistry: ElementRegistry<ImagePublicHandle>;
 }
 
 export interface CreateImageHandleResult extends ImageConfigHandle {}

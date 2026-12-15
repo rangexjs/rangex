@@ -6,7 +6,7 @@ import type { Scheduler } from "#utilities";
 import type {
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -33,7 +33,7 @@ export interface AccordionItemPublicHandle
 export interface CreateAccordionItemHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<AccordionItemPublicHandle>;
+  quickActionsRegistry: ElementRegistry<AccordionItemPublicHandle>;
 }
 
 export interface CreateAccordionItemHandleResult extends AccordionItemConfigHandle {}

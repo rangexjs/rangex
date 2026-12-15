@@ -1,21 +1,21 @@
 import type {
-  CreateFloatingElementRegistryParams,
-  CreateFloatingElementRegistryResult,
-  RegisterFloatingElementCallbackFn,
-} from "./CreateFloatingElementRegistry-types";
+  CreateElementRegistryParams,
+  CreateElementRegistryResult,
+  RegisterElementCallbackFn,
+} from "./CreateElementRegistry-types";
 
 /*
- * Creates a registry of one kind of floating element: create appends a new element to the floatingContainer with its
- * context, remove disposes and removes it. The registered callback mounts every element, the existing ones included,
+ * Creates a registry of one kind of element: create appends a new element to the container with its context, remove
+ * disposes and removes it. The registered callback mounts every element, the existing ones included,
  * and returns its dispose; registering again disposes the previous mounts.
  */
-export const createFloatingElementRegistry = <Context>({
-  floatingContainer,
-}: CreateFloatingElementRegistryParams): CreateFloatingElementRegistryResult<Context> => {
+export const createElementRegistry = <Context>({
+  container,
+}: CreateElementRegistryParams): CreateElementRegistryResult<Context> => {
   const contexts = new Map<HTMLDivElement, Context>();
   const disposes = new Map<HTMLDivElement, () => void>();
 
-  let registeredCallback: RegisterFloatingElementCallbackFn<Context> | null = null;
+  let registeredCallback: RegisterElementCallbackFn<Context> | null = null;
 
   const mount = (element: HTMLDivElement, context: Context) => {
     if (!registeredCallback) {
@@ -34,11 +34,11 @@ export const createFloatingElementRegistry = <Context>({
     disposes.delete(element);
   };
 
-  const floatingElementRegistry: CreateFloatingElementRegistryResult<Context> = {
+  const elementRegistry: CreateElementRegistryResult<Context> = {
     create(context) {
       const element = document.createElement("div");
 
-      floatingContainer.append(element);
+      container.append(element);
       contexts.set(element, context);
       mount(element, context);
 
@@ -47,7 +47,7 @@ export const createFloatingElementRegistry = <Context>({
 
     remove(element) {
       if (!contexts.has(element)) {
-        throw new Error("FloatingElement wasn't created by this registry.");
+        throw new Error("Element wasn't created by this registry.");
       }
 
       unmount(element);
@@ -65,5 +65,5 @@ export const createFloatingElementRegistry = <Context>({
     },
   };
 
-  return floatingElementRegistry;
+  return elementRegistry;
 };

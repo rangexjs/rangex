@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 
 import {
   createBlockResize,
-  createFloatingElementRegistry,
+  createElementRegistry,
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
@@ -30,8 +30,8 @@ export const createImageAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
 
-  const quickActionsRegistry = createFloatingElementRegistry<ImagePublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<ImagePublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: ImageConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {

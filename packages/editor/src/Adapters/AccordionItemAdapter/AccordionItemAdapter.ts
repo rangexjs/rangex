@@ -6,11 +6,7 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import {
-  createFloatingElementRegistry,
-  createUnwrapPort,
-  createValidateDOMAttrsPort,
-} from "../_Utilities";
+import { createElementRegistry, createUnwrapPort, createValidateDOMAttrsPort } from "../_Utilities";
 import type {
   AccordionItemConfigPort,
   AccordionItemConfigPortProps,
@@ -49,8 +45,8 @@ export const createAccordionItemAdapter = (
   const unwrapPort = createUnwrapPort();
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AccordionItemAttrsShape>();
 
-  const quickActionsRegistry = createFloatingElementRegistry<AccordionItemPublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<AccordionItemPublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: AccordionItemConfigPort = extendObjectProperties(

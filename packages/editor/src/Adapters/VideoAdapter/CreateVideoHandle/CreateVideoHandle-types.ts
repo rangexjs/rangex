@@ -10,7 +10,7 @@ import type {
   CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  FloatingElementRegistry,
+  ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
   RemoveConfigPort,
@@ -45,7 +45,7 @@ export interface VideoPublicHandle
 export interface CreateVideoHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<VideoPublicHandle>;
+  quickActionsRegistry: ElementRegistry<VideoPublicHandle>;
 }
 
 export interface CreateVideoHandleResult extends VideoConfigHandle {}

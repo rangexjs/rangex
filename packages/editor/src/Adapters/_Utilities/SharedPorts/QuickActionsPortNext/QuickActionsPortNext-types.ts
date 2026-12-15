@@ -1,6 +1,6 @@
 import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
-import type { FloatingElementRegistry } from "../../CreateFloatingElementRegistry";
+import type { ElementRegistry } from "../../CreateElementRegistry";
 
 export interface QuickActionsConfigPortNext {
   bindQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
@@ -26,7 +26,7 @@ export type GetQuickActionsContextFn<Context> = () => Context;
 
 export interface CreateQuickActionsPortNextParams<Context> {
   scheduler: Scheduler;
-  quickActionsRegistry: FloatingElementRegistry<Context>;
+  quickActionsRegistry: ElementRegistry<Context>;
   getContext: GetQuickActionsContextFn<Context>;
 }
 

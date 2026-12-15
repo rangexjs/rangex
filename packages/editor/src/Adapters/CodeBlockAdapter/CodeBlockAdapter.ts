@@ -6,7 +6,7 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import { createFloatingElementRegistry, createUnwrapPort } from "../_Utilities";
+import { createElementRegistry, createUnwrapPort } from "../_Utilities";
 import type {
   CodeBlockConfigPort,
   CodeBlockConfigPortProps,
@@ -50,8 +50,8 @@ export const createCodeBlockAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createFloatingElementRegistry<CodeBlockPublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<CodeBlockPublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: CodeBlockConfigPort = extendObjectProperties(unwrapPort.configPort, {

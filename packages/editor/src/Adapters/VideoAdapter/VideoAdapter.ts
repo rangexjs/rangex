@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 
 import {
   createBlockResize,
-  createFloatingElementRegistry,
+  createElementRegistry,
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
@@ -30,8 +30,8 @@ export const createVideoAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
 
-  const quickActionsRegistry = createFloatingElementRegistry<VideoPublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<VideoPublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: VideoConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {

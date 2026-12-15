@@ -5,7 +5,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
-  RegisterFloatingElementCallbackFn,
+  RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
   ValidateDOMAttrsConfigPort,
@@ -28,7 +28,7 @@ export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type OnWrapCallbackFn = (params: WrapParams) => void;
 
 export type RegisterQuickActionsElementCallbackFn =
-  RegisterFloatingElementCallbackFn<AccordionItemPublicHandle>;
+  RegisterElementCallbackFn<AccordionItemPublicHandle>;
 
 export interface AccordionItemConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;

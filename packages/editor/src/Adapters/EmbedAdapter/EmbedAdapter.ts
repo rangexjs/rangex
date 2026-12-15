@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 
 import {
   createBlockResize,
-  createFloatingElementRegistry,
+  createElementRegistry,
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
@@ -30,8 +30,8 @@ export const createEmbedAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
 
-  const quickActionsRegistry = createFloatingElementRegistry<EmbedPublicHandle>({
-    floatingContainer,
+  const quickActionsRegistry = createElementRegistry<EmbedPublicHandle>({
+    container: floatingContainer,
   });
 
   const configPort: EmbedConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
