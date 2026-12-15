@@ -2,11 +2,10 @@ import type { BlockAlignValue, CaptionPosition } from "@rangex/editor";
 import type { AudioAttrs } from "@rangex/editor/audio";
 import type { Accessor } from "solid-js";
 
-export interface ReactiveAudioPort {
+export interface ReactiveAudioHandle {
+  domAttrs: Accessor<AudioAttrs | null>;
+  align: Accessor<BlockAlignValue>;
   captionEnabled: Accessor<boolean>;
   captionPosition: Accessor<CaptionPosition>;
-  align: Accessor<BlockAlignValue>;
-  domAttrs: Accessor<AudioAttrs | null>;
-  currentComponent: Accessor<HTMLElement | null>;
-  isSelectionActive: Accessor<boolean>;
+  quickActionsOpen: Accessor<boolean>;
 }

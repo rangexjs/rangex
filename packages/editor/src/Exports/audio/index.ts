@@ -1,4 +1,9 @@
-export type { AudioPublicPort, AudioSettings } from "#adapters/Audio";
+export type {
+  AudioPublicHandle,
+  AudioPublicPort,
+  AudioSettings,
+  RegisterQuickActionsElementCallbackFn,
+} from "#adapters/Audio";
 export type {
   AudioAttrs,
   AudioAttrsMismatch,

@@ -1,17 +1,11 @@
-import type { BlockComponent } from "@rangex/core";
-
 import type { AudioAttrsShape } from "#components/Audio";
 import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPort,
   createBlockResize,
-  createCaptionPort,
-  createCurrentComponentPort,
-  createDOMAttrsPort,
-  createQuickActionsPort,
-  createSwapToSourcePlaceholderPort,
+  createFloatingElementRegistry,
+  createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
 import type {
@@ -22,65 +16,53 @@ import type {
   CreateAudioAdapterParams,
   CreateAudioAdapterResult,
 } from "./AudioAdapter-types";
+import { type AudioPublicHandle, createAudioHandle } from "./CreateAudioHandle";
 
 export const createAudioAdapter = (
   ...params: CreateAudioAdapterParams
 ): CreateAudioAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { componentsStore, floatingContainer },
+    { componentsStore, floatingContainer, scheduler },
   ] = params;
-
-  const { attrValidators: audioAttrValidators } = componentsStore.get(componentsName.audio);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 0 });
 
-  const captionPort = createCaptionPort();
-  const blockAlignPort = createBlockAlignPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const domAttrsPort = createDOMAttrsPort<AudioAttrsShape>();
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    componentsStore,
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<AudioAttrsShape>();
+
+  const quickActionsRegistry = createFloatingElementRegistry<AudioPublicHandle>({
+    floatingContainer,
   });
-  const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
-  const configPort: AudioConfigPort = extendObjectProperties(
-    captionPort.configPort,
-    blockAlignPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
-    swapToSourcePlaceholderPort.configPort,
-    {
-      get blockResize() {
-        return blockResize;
-      },
+  const configPort: AudioConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+    get blockResize() {
+      return blockResize;
+    },
 
-      get captionPlaceholder() {
-        return captionPlaceholder;
-      },
+    get captionPlaceholder() {
+      return captionPlaceholder;
+    },
 
-      get attrValidators() {
-        return audioAttrValidators;
-      },
+    createHandle(component) {
+      const configHandle = createAudioHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
 
-      get quickActions() {
-        return quickActionsPort.configPort;
-      },
-    } satisfies AudioConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies AudioConfigPortProps);
 
-  const publicPort: AudioPublicPort = extendObjectProperties(
-    captionPort.publicPort,
-    blockAlignPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
-    swapToSourcePlaceholderPort.publicPort,
-    {
-      get quickActions() {
-        return quickActionsPort.publicPort;
-      },
-    } satisfies AudioPublicPortProps,
-  );
+  const publicPort: AudioPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get canSwap() {
+      return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies AudioPublicPortProps);
 
   return { configPort, publicPort };
 };

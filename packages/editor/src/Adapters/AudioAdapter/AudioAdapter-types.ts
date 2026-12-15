@@ -1,52 +1,37 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape, AudioAttrValidators } from "#components/Audio";
+import type { AudioAttrsShape } from "#components/Audio";
 
 import type {
-  BlockAlignConfigPort,
-  BlockAlignPublicPort,
   BlockResize,
-  CaptionConfigPort,
-  CaptionPublicPort,
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
-  QuickActionsConfigPort,
-  QuickActionsPublicPort,
-  SwapToSourcePlaceholderConfigPort,
-  SwapToSourcePlaceholderPublicPort,
+  RegisterFloatingElementCallbackFn,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
+import type { AudioConfigHandle, AudioPublicHandle } from "./CreateAudioHandle";
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterFloatingElementCallbackFn<AudioPublicHandle>;
 
 export interface AudioConfigPortProps {
   readonly blockResize: BlockResize;
   readonly captionPlaceholder: string;
-  readonly attrValidators: AudioAttrValidators;
-  readonly quickActions: QuickActionsConfigPort;
+
+  createHandle(component: BlockComponent): AudioConfigHandle;
 }
 
 export interface AudioConfigPort
-  extends
-    AudioConfigPortProps,
-    CaptionConfigPort,
-    BlockAlignConfigPort,
-    CurrentComponentConfigPort<BlockComponent>,
-    DOMAttrsConfigPort<AudioAttrsShape>,
-    SwapToSourcePlaceholderConfigPort {}
+  extends AudioConfigPortProps, ValidateDOMAttrsConfigPort<AudioAttrsShape> {}
 
 export interface AudioPublicPortProps {
-  readonly quickActions: QuickActionsPublicPort;
+  readonly canSwap: boolean;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface AudioPublicPort
-  extends
-    AudioPublicPortProps,
-    CaptionPublicPort,
-    BlockAlignPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<AudioAttrsShape>,
-    SwapToSourcePlaceholderPublicPort {}
+  extends AudioPublicPortProps, ValidateDOMAttrsPublicPort<AudioAttrsShape> {}
 
 export interface AudioAdapter {
   configPort: AudioConfigPort;
