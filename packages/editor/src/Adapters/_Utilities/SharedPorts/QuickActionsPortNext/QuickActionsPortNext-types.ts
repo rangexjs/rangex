@@ -3,14 +3,14 @@ import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilitie
 import type { FloatingElementRegistry } from "../../CreateFloatingElementRegistry";
 
 export interface QuickActionsConfigPortNext {
-  bindIsQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
+  bindQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   createQuickActionsElement(): HTMLDivElement;
   removeQuickActionsElement(): void;
 }
 
 export interface QuickActionsPublicPortNext {
-  readonly isQuickActionsOpen: ReadableState<boolean>;
+  readonly quickActionsOpen: ReadableState<boolean>;
 }
 
 export interface QuickActionsPortNext {

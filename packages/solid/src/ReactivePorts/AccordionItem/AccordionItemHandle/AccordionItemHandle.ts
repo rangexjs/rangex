@@ -8,7 +8,7 @@ export const AccordionItemHandle = (
 ): ReactiveAccordionItemHandle => {
   const handle: ReactiveAccordionItemHandle = {
     domAttrs: createStateAccessor(publicHandle.domAttrs),
-    isQuickActionsOpen: createStateAccessor(publicHandle.isQuickActionsOpen),
+    quickActionsOpen: createStateAccessor(publicHandle.quickActionsOpen),
   };
 
   return handle;

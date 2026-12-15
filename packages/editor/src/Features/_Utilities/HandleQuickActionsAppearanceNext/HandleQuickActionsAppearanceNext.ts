@@ -12,7 +12,7 @@ const defaultAnchorStyle = {
 
 /*
  * Creates a handle's quick actions element and shows it, anchored to its component (by anchorStyle), while the component
- * or the element is hovered. Binds the handle's isQuickActionsOpen to it. Returns a cleanup function that hides and
+ * or the element is hovered. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and
  * removes the element.
  */
 export const handleQuickActionsAppearanceNext = ({
@@ -36,7 +36,7 @@ export const handleQuickActionsAppearanceNext = ({
     },
   });
 
-  const isQuickActionsOpenCleanup = configPort.bindIsQuickActionsOpen({
+  const quickActionsOpenCleanup = configPort.bindQuickActionsOpen({
     compute: () => quickActionsController.isOpen,
     sources: [quickActionsToggleEmitter],
   });
@@ -61,7 +61,7 @@ export const handleQuickActionsAppearanceNext = ({
     hoverOverlayTrigger.cleanup();
     quickActionsController.hide({});
     quickActionsController.cleanup();
-    isQuickActionsOpenCleanup();
+    quickActionsOpenCleanup();
     configPort.removeQuickActionsElement();
   };
 };

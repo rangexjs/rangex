@@ -3,5 +3,5 @@ import type { Accessor } from "solid-js";
 
 export interface ReactiveAccordionItemHandle {
   domAttrs: Accessor<AccordionItemAttrs | null>;
-  isQuickActionsOpen: Accessor<boolean>;
+  quickActionsOpen: Accessor<boolean>;
 }

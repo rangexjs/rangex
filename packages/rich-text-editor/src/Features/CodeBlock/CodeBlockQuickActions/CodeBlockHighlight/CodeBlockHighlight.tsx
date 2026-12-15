@@ -102,14 +102,16 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
     hidePopoverIfOpen(optionsPopover, { instant: true });
   };
 
-  const unsubscribeIsOpen = props.handle.isQuickActionsOpen.subscribe((isQuickActionsOpen) => {
-    if (!isQuickActionsOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (

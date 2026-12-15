@@ -78,8 +78,8 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    returns only the config handle. The config side holds the component, the `bindX` methods, the `onSetX` listeners
    and the provider registrations. The public side never exposes the component; it only reaches the consumer through
    the floating element registry. Build it from the shared handle ports with `extendObjectProperties`:
-   - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindIsQuickActionsOpen`,
-     `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `isQuickActionsOpen`. `getContext`
+   - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindQuickActionsOpen`,
+     `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `quickActionsOpen`. `getContext`
      returns the handle's public side, which the registry passes to the consumer.
    - `createDOMAttrsPortNext({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`, the
      validate/change provider registrations, and the public `domAttrs`, `validateDOMAttrs` and `changeDOMAttrs`.
@@ -96,7 +96,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
       source);
    3. wire its commands, including `remove` with `handleLineRemove` on the component's own line;
    4. `handleQuickActionsAppearanceNext({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
-      the element, its `AnchoredOverlayController`, the `isQuickActionsOpen` binding and the component's own hover
+      the element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover
       trigger.
 
    On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.

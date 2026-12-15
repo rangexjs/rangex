@@ -7,7 +7,7 @@ export const CodeBlockHandle = (publicHandle: CodeBlockPublicHandle): ReactiveCo
   const handle: ReactiveCodeBlockHandle = {
     language: createStateAccessor(publicHandle.language),
     theme: createStateAccessor(publicHandle.theme),
-    isQuickActionsOpen: createStateAccessor(publicHandle.isQuickActionsOpen),
+    quickActionsOpen: createStateAccessor(publicHandle.quickActionsOpen),
   };
 
   return handle;

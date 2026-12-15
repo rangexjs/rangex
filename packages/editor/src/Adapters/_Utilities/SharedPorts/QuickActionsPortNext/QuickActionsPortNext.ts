@@ -23,13 +23,13 @@ export const createQuickActionsPortNext = <Context>({
   };
 
   // States
-  const isQuickActionsOpenState = createDerivedState({ initialState: false, scheduler });
+  const quickActionsOpenState = createDerivedState({ initialState: false, scheduler });
 
-  const isQuickActionsOpen = createReadableState({ state: isQuickActionsOpenState });
+  const quickActionsOpen = createReadableState({ state: quickActionsOpenState });
 
   const configPort: QuickActionsConfigPortNext = {
-    bindIsQuickActionsOpen(params) {
-      const unbind = isQuickActionsOpenState.bind(params);
+    bindQuickActionsOpen(params) {
+      const unbind = quickActionsOpenState.bind(params);
 
       return unbind;
     },
@@ -60,8 +60,8 @@ export const createQuickActionsPortNext = <Context>({
   };
 
   const publicPort: QuickActionsPublicPortNext = {
-    get isQuickActionsOpen() {
-      return isQuickActionsOpen;
+    get quickActionsOpen() {
+      return quickActionsOpen;
     },
   };
 
