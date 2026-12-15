@@ -4,7 +4,8 @@ How to move an Adapter from the old state model (state emitters set by `updateSt
 and `currentComponent` per Adapter) to the new one (derived states, the EditorStore, public state objects and one handle
 per component). Migrate one Adapter at a time.
 
-The CodeBlock is the reference implementation: when a step below is unclear, read how the CodeBlock does it. Until every
+Two Adapters are migrated and serve as references: the CodeBlock (a handle with states and commands of its own) and the
+AccordionItem (a handle built only from shared ports). When a step below is unclear, read how they do it. Until every
 Adapter is migrated, [Adapters.md](../architecture/Adapters.md) still describes the old model.
 
 Paths are relative to `packages/editor/src/` unless noted otherwise.
@@ -30,6 +31,8 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
   states stay methods (`insert`, `wrap`, `remove`, `getPlainText`).
 - **One handle per component.** UI attached to a component (quick actions, menus, grips) belongs to that component's
   handle, not to the Adapter. A handle reads its state from its own component, so no `currentComponent` is needed.
+  Every component gets a handle and a quick actions element, even when `@rangex/rich-text-editor` registers no UI for
+  it: someone using `@rangex/editor` on its own can register their own.
 
 ## Steps
 
@@ -69,25 +72,38 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
 `createProvider<Fn>(name)`: `register` in the configPort method, `call` in the public method. Remove the slot from the
 `XxxInternals` type.
 
-### 5. UI attached to a component moves to a handle
-
-For each component that has its own UI:
+### 5. Every component gets a handle
 
 1. **Handle** (`Adapters/<X>Adapter/Create<X>Handle/`): `createXHandle({ component, scheduler, ...registries })`
-   returns only the config handle. The config side holds the component, the `bindX` methods, the `onSetX` listeners,
-   the provider registrations and `createXElement()`/`removeXElement()`. The public side never exposes the component;
-   it only reaches the consumer through the floating element registry. Compose shared ports such as the `RemovePort`
-   with `extendObjectProperties`.
+   returns only the config handle. The config side holds the component, the `bindX` methods, the `onSetX` listeners
+   and the provider registrations. The public side never exposes the component; it only reaches the consumer through
+   the floating element registry. Build it from the shared handle ports with `extendObjectProperties`:
+   - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindIsQuickActionsOpen`,
+     `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `isQuickActionsOpen`. `getContext`
+     returns the handle's public side, which the registry passes to the consumer.
+   - `createDOMAttrsPortNext({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`, the
+     validate/change provider registrations, and the public `domAttrs`, `validateDOMAttrs` and `changeDOMAttrs`.
+     `domAttrs` is `null` while unbound and while the component is out of the editor.
+   - `createRemovePort()`: `onRemove` and the public `remove()`.
+
+   A component without state of its own needs nothing else on its public side.
 2. **Adapter**: one `createFloatingElementRegistry<XPublicHandle>({ floatingContainer })` per kind of floating
    element, `configPort.createHandle(component)` and `publicPort.registerXElement(callback)`.
 3. **Feature** (`Features/Configure<X>/Watch<X>Handles/`): `watchComponents` calls attach and detach for every
-   component. On attach, in this order: create the handle, bind its states, wire its commands, create its element, then
-   its `AnchoredOverlayController`, the `bindIsXOpen` binding (computed from the controller's `isOpen`, with an
-   emitter fed by its `onToggle` as source) and its own `createHoverOverlayTrigger` (`when: element === component`).
-   On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
-4. **Removal**: give the handle a `RemovePort` and wire it with `handleLineRemove` on the component's own line.
+   component. On attach, in this order:
+   1. create the handle;
+   2. bind its states (`handleDOMAttrsNext` for the DOM attributes, with the component's own MutationObserver as
+      source);
+   3. wire its commands, including `remove` with `handleLineRemove` on the component's own line;
+   4. `handleQuickActionsAppearanceNext({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
+      the element, its `AnchoredOverlayController`, the `isQuickActionsOpen` binding and the component's own hover
+      trigger.
 
-Reference: `Adapters/CodeBlockAdapter/CreateCodeBlockHandle/`, `Features/ConfigureCodeBlock/WatchCodeBlockHandles/`.
+   On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
+
+Reference: `Adapters/AccordionItemAdapter/CreateAccordionItemHandle/`,
+`Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own states and commands,
+`Adapters/CodeBlockAdapter/CreateCodeBlockHandle/` and `Features/ConfigureCodeBlock/WatchCodeBlockHandles/`.
 
 ### 6. Remove `currentComponent`
 
@@ -99,28 +115,47 @@ Once nothing reads `currentComponent`:
 
 ### 7. Remove what the handle replaced
 
-Remove the Adapter-level ports, states and Features the handle took over (for example the `QuickActionsPort`, the
-Adapter's `RemovePort`, `handleQuickActionsAppearance`). Read values the `ComponentsStore` already holds, such as
-`attrValidators`, from `componentsStore` in the Feature, not from the configPort.
+Remove the Adapter-level ports, states and Features the handle took over: the `QuickActionsPort`, the `DOMAttrsPort`,
+the Adapter's `RemovePort`, `handleQuickActionsAppearance` and `handleDOMAttrs`. Their public members move to the
+handle, so they disappear from the Adapter's public port. Read values the `ComponentsStore` already holds, such as
+`attrValidators`, from `componentsStore` in `configure*` and pass them to the Features that need them (for example the
+placement handler), not through the configPort.
 
 ### 8. Solid and rich-text-editor
 
+- **editor exports**: export the public handle type and `RegisterQuickActionsElementCallbackFn` from
+  `Exports/<feature>/`.
 - **solid**: the feature's reactive port (`ReactivePorts/<X>/`) keeps its `PreserveUndefined` signature and builds each
-  field with `createStateAccessor(port.x)`. A handle gets its own wrapper, `XHandle(handle)`.
-- **rich-text-editor**: a `registerXElements({ editor, options })` Feature calls `registerXElement` and renders the
-  component into each element. The Extension calls it from `register` and drops the component from
-  `floatingComponents`. These components render outside the Solid context, so they get `editor` and options as props.
+  field with `createStateAccessor(port.x)`. Every handle gets its own wrapper, `XHandle(handle)`, also when
+  rich-text-editor has no UI for it.
+- **rich-text-editor**: when it has a UI for the component, a `registerXElements({ editor, options })` Feature calls
+  `registerXElement` and renders the component into each element. The Extension calls it from `register` and drops
+  the component from `floatingComponents`. These components render outside the Solid context, so they get `editor`
+  and options as props. Without a UI, nothing is registered and the elements stay empty.
 
 ## Process
 
-1. Build the new implementation next to the old one, with a `Next` suffix where names collide.
+1. Build the new implementation next to the old one, with a `Next` suffix where names collide. Shared code with a
+   `Next` suffix replaces its old counterpart once every Adapter is migrated:
+
+   | New | Replaces |
+   |---|---|
+   | `QuickActionsPortNext` | `QuickActionsPort` |
+   | `handleQuickActionsAppearanceNext` | `handleQuickActionsAppearance` |
+   | `DOMAttrsPortNext` | `DOMAttrsPort` |
+   | `handleDOMAttrsNext` | `handleDOMAttrs` |
+
 2. Run `npm run lint` from the repo root after every change.
 3. Check the behavior in the browser: the states' values, notifications, attach and detach, undo and redo.
 4. Remove the old implementation and drop the `Next` suffixes.
-5. When every Adapter is migrated, update [Adapters.md](../architecture/Adapters.md) and remove the shared code nothing
-   uses anymore (`handleSelectionContextChange`, `createStateEmitter`, the `CurrentComponentPort`).
+5. When every Adapter is migrated, update [Adapters.md](../architecture/Adapters.md), remove the shared code nothing
+   uses anymore (`handleSelectionContextChange`, `handleSelectionComponent`, `createStateEmitter`, the
+   `CurrentComponentPort` and the old counterparts in the table above), then drop the `Next` suffixes.
 
 ## Known differences
 
 - With one hover trigger per component, a component whose UI holds focus (for example an open options popover) stays
   open while another component is hovered, so two can be open at once. This is accepted.
+- Every component has a quick actions element, so hovering one without a registered UI shows an empty element.
+- The default anchor (`handleQuickActionsAppearanceNext`'s top-right) can cover part of the component, for example the
+  AccordionItem's collapse chevron. Pass `anchorStyle` when adding a UI for such a component.
