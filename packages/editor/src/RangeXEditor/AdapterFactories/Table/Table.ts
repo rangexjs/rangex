@@ -13,6 +13,7 @@ export const Table: AdapterFactoryFn<TableSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureTable({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

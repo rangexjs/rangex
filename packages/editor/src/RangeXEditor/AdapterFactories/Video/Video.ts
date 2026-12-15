@@ -13,6 +13,7 @@ export const Video: AdapterFactoryFn<VideoSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureVideo({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

@@ -13,6 +13,7 @@ export const Mention: AdapterFactoryFn<MentionSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureMention({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

@@ -16,6 +16,7 @@ export const SourcePlaceholder: AdapterFactoryFn<SourcePlaceholderSettings> = (s
       configure({ editorAPI }) {
         const cleanup = configureSourcePlaceholder({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

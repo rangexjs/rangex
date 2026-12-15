@@ -1,7 +1,5 @@
 import { componentsName } from "#constants";
-import type { DerivedStateSource } from "#utilities";
 
-import { handleSelectionContextChange } from "../../_Utilities";
 import type { HandleCodeBlockPlacementStateParams } from "./HandleCodeBlockPlacementState-types";
 
 /*
@@ -10,17 +8,9 @@ import type { HandleCodeBlockPlacementStateParams } from "./HandleCodeBlockPlace
  */
 export const handleCodeBlockPlacementState = ({
   configPort,
-  editorAPI,
+  editorStore,
   blockComponentPlacement,
 }: HandleCodeBlockPlacementStateParams) => {
-  const selectionContextSource: DerivedStateSource = {
-    subscribe(callback) {
-      const cleanup = handleSelectionContextChange({ editorAPI, onChange: callback });
-
-      return cleanup;
-    },
-  };
-
   const canInsertCleanup = configPort.bindCanInsert({
     compute: () => {
       const canInsert = blockComponentPlacement.canInsertBySelection({
@@ -30,7 +20,7 @@ export const handleCodeBlockPlacementState = ({
 
       return canInsert;
     },
-    sources: [selectionContextSource],
+    sources: [editorStore.selection, editorStore.structureChange],
   });
 
   const canWrapCleanup = configPort.bindCanWrap({
@@ -42,7 +32,7 @@ export const handleCodeBlockPlacementState = ({
 
       return canWrap;
     },
-    sources: [selectionContextSource],
+    sources: [editorStore.selection, editorStore.structureChange],
   });
 
   return () => {

@@ -13,6 +13,7 @@ export const TodoList: AdapterFactoryFn<TodoListSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureTodoList({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

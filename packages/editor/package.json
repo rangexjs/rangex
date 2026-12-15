@@ -53,6 +53,10 @@
       "@rangex/source": "./src/ComponentsStore/index.ts",
       "types": "./dist/ComponentsStore/index.d.ts"
     },
+    "#editor-store": {
+      "@rangex/source": "./src/EditorStore/index.ts",
+      "types": "./dist/EditorStore/index.d.ts"
+    },
     "#root": {
       "@rangex/source": "./src/Root/index.ts",
       "types": "./dist/Root/index.d.ts"

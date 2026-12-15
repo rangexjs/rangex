@@ -18,6 +18,7 @@ import { watchCodeBlockHandles } from "./WatchCodeBlockHandles";
  */
 export const configureCodeBlock = ({
   componentsStore,
+  editorStore,
   configPort,
   editorAPI,
 }: ConfigureCodeBlockParams) => {
@@ -39,13 +40,13 @@ export const configureCodeBlock = ({
 
   const selectionStateCleanup = handleCodeBlockSelectionState({
     configPort,
-    editorAPI,
+    editorStore,
     componentLookup,
   });
 
   const placementStateCleanup = handleCodeBlockPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 

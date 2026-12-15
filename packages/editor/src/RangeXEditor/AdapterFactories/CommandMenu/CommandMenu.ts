@@ -13,6 +13,7 @@ export const CommandMenu: AdapterFactoryFn<CommandMenuSettings> = (settings) => 
       configure({ editorAPI }) {
         const cleanup = configureCommandMenu({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

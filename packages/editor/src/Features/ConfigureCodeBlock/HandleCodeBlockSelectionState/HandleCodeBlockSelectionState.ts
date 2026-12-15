@@ -1,7 +1,5 @@
 import { componentsName } from "#constants";
-import type { DerivedStateSource } from "#utilities";
 
-import { handleSelectionContextChange } from "../../_Utilities";
 import type { HandleCodeBlockSelectionStateParams } from "./HandleCodeBlockSelectionState-types";
 
 /*
@@ -10,17 +8,9 @@ import type { HandleCodeBlockSelectionStateParams } from "./HandleCodeBlockSelec
  */
 export const handleCodeBlockSelectionState = ({
   configPort,
-  editorAPI,
+  editorStore,
   componentLookup,
 }: HandleCodeBlockSelectionStateParams) => {
-  const selectionContextSource: DerivedStateSource = {
-    subscribe(callback) {
-      const cleanup = handleSelectionContextChange({ editorAPI, onChange: callback });
-
-      return cleanup;
-    },
-  };
-
   const isSelectionActiveCleanup = configPort.bindIsSelectionActive({
     compute: () => {
       const codeBlock = componentLookup.closestBySelection({
@@ -29,7 +19,7 @@ export const handleCodeBlockSelectionState = ({
 
       return codeBlock !== null;
     },
-    sources: [selectionContextSource],
+    sources: [editorStore.selection, editorStore.structureChange],
   });
 
   return () => {
