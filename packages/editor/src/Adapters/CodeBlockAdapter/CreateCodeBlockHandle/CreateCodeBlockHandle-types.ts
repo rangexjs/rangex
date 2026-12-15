@@ -5,8 +5,8 @@ import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } 
 import type { FloatingElementRegistry, RemoveConfigPort, RemovePublicPort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
-  OnChangeLanguageCallbackFn,
-  OnChangeThemeCallbackFn,
+  OnSetLanguageCallbackFn,
+  OnSetThemeCallbackFn,
   PlainTextProviderFn,
 } from "../CodeBlockAdapter-types";
 
@@ -17,8 +17,8 @@ export interface CodeBlockConfigHandleProps {
   bindTheme(params: BindDerivedStateParams<CodeBlockTheme | null>): () => void;
   bindIsQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
-  onChangeLanguage(callback: OnChangeLanguageCallbackFn): () => void;
-  onChangeTheme(callback: OnChangeThemeCallbackFn): () => void;
+  onSetLanguage(callback: OnSetLanguageCallbackFn): () => void;
+  onSetTheme(callback: OnSetThemeCallbackFn): () => void;
   registerPlainTextProvider(provider: PlainTextProviderFn): void;
 
   createQuickActionsElement(): HTMLDivElement;

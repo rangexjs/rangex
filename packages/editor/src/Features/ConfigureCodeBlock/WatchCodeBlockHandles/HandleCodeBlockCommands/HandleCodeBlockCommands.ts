@@ -40,7 +40,7 @@ export const handleCodeBlockCommands = ({
 }: HandleCodeBlockCommandsParams): HandleCodeBlockCommandsResult => {
   const { component } = configHandle;
 
-  const unsubscribeLanguageChange = configHandle.onChangeLanguage((language) => {
+  const unsubscribeLanguageChange = configHandle.onSetLanguage((language) => {
     const languageMismatch = validateCodeBlockLanguage({ language });
 
     if (languageMismatch) {
@@ -67,7 +67,7 @@ export const handleCodeBlockCommands = ({
     }
   });
 
-  const unsubscribeThemeChange = configHandle.onChangeTheme((theme) => {
+  const unsubscribeThemeChange = configHandle.onSetTheme((theme) => {
     const themeMismatch = validateCodeBlockTheme({ theme });
 
     if (themeMismatch) {

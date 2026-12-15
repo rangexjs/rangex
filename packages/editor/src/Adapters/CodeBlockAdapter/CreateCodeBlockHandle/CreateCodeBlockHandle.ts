@@ -10,8 +10,8 @@ import {
 import { createRemovePort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
-  OnChangeLanguageCallbackFn,
-  OnChangeThemeCallbackFn,
+  OnSetLanguageCallbackFn,
+  OnSetThemeCallbackFn,
   PlainTextProviderFn,
 } from "../CodeBlockAdapter-types";
 import type {
@@ -47,8 +47,8 @@ export const createCodeBlockHandle = ({
   const isQuickActionsOpenState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
-  const changeLanguageEmitter = createEmitter<OnChangeLanguageCallbackFn>();
-  const changeThemeEmitter = createEmitter<OnChangeThemeCallbackFn>();
+  const setLanguageEmitter = createEmitter<OnSetLanguageCallbackFn>();
+  const setThemeEmitter = createEmitter<OnSetThemeCallbackFn>();
 
   const removePort = createRemovePort();
 
@@ -75,14 +75,14 @@ export const createCodeBlockHandle = ({
       return unbind;
     },
 
-    onChangeLanguage(callback) {
-      const unsubscribe = changeLanguageEmitter.subscribe(callback);
+    onSetLanguage(callback) {
+      const unsubscribe = setLanguageEmitter.subscribe(callback);
 
       return unsubscribe;
     },
 
-    onChangeTheme(callback) {
-      const unsubscribe = changeThemeEmitter.subscribe(callback);
+    onSetTheme(callback) {
+      const unsubscribe = setThemeEmitter.subscribe(callback);
 
       return unsubscribe;
     },
@@ -117,14 +117,14 @@ export const createCodeBlockHandle = ({
   const language = createWritableState({
     state: languageState,
     set: (value) => {
-      changeLanguageEmitter.emit(value);
+      setLanguageEmitter.emit(value);
     },
   });
 
   const theme = createWritableState({
     state: themeState,
     set: (value) => {
-      changeThemeEmitter.emit(value);
+      setThemeEmitter.emit(value);
     },
   });
 

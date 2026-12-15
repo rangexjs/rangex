@@ -57,8 +57,8 @@ export interface OnWrapCallbackParams extends CodeBlockPlacementOption {}
 
 export type OnWrapCallbackFn = (params: OnWrapCallbackParams) => void;
 
-export type OnChangeLanguageCallbackFn = (language: string | null) => void;
-export type OnChangeThemeCallbackFn = (theme: CodeBlockTheme | null) => void;
+export type OnSetLanguageCallbackFn = (language: string | null) => void;
+export type OnSetThemeCallbackFn = (theme: CodeBlockTheme | null) => void;
 
 export type PlainTextProviderFn = () => string[];
 
