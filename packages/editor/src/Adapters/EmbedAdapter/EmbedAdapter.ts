@@ -1,19 +1,14 @@
-import type { BlockComponent } from "@rangex/core";
-
 import type { EmbedAttrsShape } from "#components/Embed";
 import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPort,
   createBlockResize,
-  createCaptionPort,
-  createCurrentComponentPort,
-  createDOMAttrsPort,
-  createQuickActionsPort,
-  createSwapToSourcePlaceholderPort,
+  createFloatingElementRegistry,
+  createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
+import { createEmbedHandle, type EmbedPublicHandle } from "./CreateEmbedHandle";
 import type {
   CreateEmbedAdapterParams,
   CreateEmbedAdapterResult,
@@ -28,59 +23,46 @@ export const createEmbedAdapter = (
 ): CreateEmbedAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { componentsStore, floatingContainer },
+    { componentsStore, floatingContainer, scheduler },
   ] = params;
-
-  const { attrValidators: embedAttrValidators } = componentsStore.get(componentsName.embed);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 
-  const captionPort = createCaptionPort();
-  const blockAlignPort = createBlockAlignPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const domAttrsPort = createDOMAttrsPort<EmbedAttrsShape>();
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    componentsStore,
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
+
+  const quickActionsRegistry = createFloatingElementRegistry<EmbedPublicHandle>({
+    floatingContainer,
   });
-  const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
-  const configPort: EmbedConfigPort = extendObjectProperties(
-    captionPort.configPort,
-    blockAlignPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
-    swapToSourcePlaceholderPort.configPort,
-    {
-      get blockResize() {
-        return blockResize;
-      },
+  const configPort: EmbedConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+    get blockResize() {
+      return blockResize;
+    },
 
-      get captionPlaceholder() {
-        return captionPlaceholder;
-      },
+    get captionPlaceholder() {
+      return captionPlaceholder;
+    },
 
-      get attrValidators() {
-        return embedAttrValidators;
-      },
+    createHandle(component) {
+      const configHandle = createEmbedHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
 
-      get quickActions() {
-        return quickActionsPort.configPort;
-      },
-    } satisfies EmbedConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies EmbedConfigPortProps);
 
-  const publicPort: EmbedPublicPort = extendObjectProperties(
-    captionPort.publicPort,
-    blockAlignPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
-    swapToSourcePlaceholderPort.publicPort,
-    {
-      get quickActions() {
-        return quickActionsPort.publicPort;
-      },
-    } satisfies EmbedPublicPortProps,
-  );
+  const publicPort: EmbedPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get canSwap() {
+      return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies EmbedPublicPortProps);
 
   return { configPort, publicPort };
 };

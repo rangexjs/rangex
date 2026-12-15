@@ -1,6 +1,6 @@
 import { Embed as EmbedFactory } from "@rangex/editor/embed";
 
-import { EmbedQuickActions } from "#features";
+import { registerEmbedQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { EmbedExtensionSettings } from "./Embed-types";
@@ -10,8 +10,11 @@ export const Embed = (settings: EmbedExtensionSettings): Extension => {
     createAdapter: () => EmbedFactory(settings),
     components: {
       toolbarButtons: {},
-      floatingComponents: [EmbedQuickActions],
+      floatingComponents: [],
       statusBarComponents: [],
+    },
+    register: (editor) => {
+      registerEmbedQuickActions({ editor });
     },
   };
 };

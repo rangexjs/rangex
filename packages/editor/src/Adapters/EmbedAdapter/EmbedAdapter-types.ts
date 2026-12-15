@@ -1,52 +1,37 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape, EmbedAttrValidators } from "#components/Embed";
+import type { EmbedAttrsShape } from "#components/Embed";
 
 import type {
-  BlockAlignConfigPort,
-  BlockAlignPublicPort,
   BlockResize,
-  CaptionConfigPort,
-  CaptionPublicPort,
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
-  QuickActionsConfigPort,
-  QuickActionsPublicPort,
-  SwapToSourcePlaceholderConfigPort,
-  SwapToSourcePlaceholderPublicPort,
+  RegisterFloatingElementCallbackFn,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
+import type { EmbedConfigHandle, EmbedPublicHandle } from "./CreateEmbedHandle";
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterFloatingElementCallbackFn<EmbedPublicHandle>;
 
 export interface EmbedConfigPortProps {
   readonly blockResize: BlockResize;
   readonly captionPlaceholder: string;
-  readonly attrValidators: EmbedAttrValidators;
-  readonly quickActions: QuickActionsConfigPort;
+
+  createHandle(component: BlockComponent): EmbedConfigHandle;
 }
 
 export interface EmbedConfigPort
-  extends
-    EmbedConfigPortProps,
-    CaptionConfigPort,
-    BlockAlignConfigPort,
-    CurrentComponentConfigPort<BlockComponent>,
-    DOMAttrsConfigPort<EmbedAttrsShape>,
-    SwapToSourcePlaceholderConfigPort {}
+  extends EmbedConfigPortProps, ValidateDOMAttrsConfigPort<EmbedAttrsShape> {}
 
 export interface EmbedPublicPortProps {
-  readonly quickActions: QuickActionsPublicPort;
+  readonly canSwap: boolean;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface EmbedPublicPort
-  extends
-    EmbedPublicPortProps,
-    CaptionPublicPort,
-    BlockAlignPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<EmbedAttrsShape>,
-    SwapToSourcePlaceholderPublicPort {}
+  extends EmbedPublicPortProps, ValidateDOMAttrsPublicPort<EmbedAttrsShape> {}
 
 export interface EmbedAdapter {
   configPort: EmbedConfigPort;
