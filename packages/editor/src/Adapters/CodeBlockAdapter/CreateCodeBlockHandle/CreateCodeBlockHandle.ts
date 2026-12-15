@@ -1,5 +1,6 @@
-import { createDerivedState, createEmitter } from "#utilities";
+import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
 
+import { createRemovePort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnChangeLanguageCallbackFn,
@@ -7,8 +8,10 @@ import type {
 } from "../CodeBlockAdapter-types";
 import type {
   CodeBlockConfigHandle,
+  CodeBlockConfigHandleProps,
   CodeBlockHandleInternals,
   CodeBlockPublicHandle,
+  CodeBlockPublicHandleProps,
   CreateCodeBlockHandleParams,
   CreateCodeBlockHandleResult,
 } from "./CreateCodeBlockHandle-types";
@@ -37,7 +40,9 @@ export const createCodeBlockHandle = ({
   const changeLanguageEmitter = createEmitter<OnChangeLanguageCallbackFn>();
   const changeThemeEmitter = createEmitter<OnChangeThemeCallbackFn>();
 
-  const configHandle: CodeBlockConfigHandle = {
+  const removePort = createRemovePort();
+
+  const configHandle: CodeBlockConfigHandle = extendObjectProperties(removePort.configPort, {
     get component() {
       return component;
     },
@@ -97,9 +102,9 @@ export const createCodeBlockHandle = ({
 
       internals.quickActionsElement = null;
     },
-  };
+  } satisfies CodeBlockConfigHandleProps);
 
-  const publicHandle: CodeBlockPublicHandle = {
+  const publicHandle: CodeBlockPublicHandle = extendObjectProperties(removePort.publicPort, {
     get language() {
       const language = languageState.get();
 
@@ -153,7 +158,7 @@ export const createCodeBlockHandle = ({
 
       return plainText;
     },
-  };
+  } satisfies CodeBlockPublicHandleProps);
 
   return configHandle;
 };

@@ -6,8 +6,6 @@ import type { BindDerivedStateParams } from "#utilities";
 import type {
   CreateAdapterParams,
   RegisterFloatingElementCallbackFn,
-  RemoveConfigPort,
-  RemovePublicPort,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -96,8 +94,7 @@ export interface CodeBlockConfigPortProps {
   createHandle(component: BlockComponent): CodeBlockConfigHandle;
 }
 
-export interface CodeBlockConfigPort
-  extends CodeBlockConfigPortProps, RemoveConfigPort, UnwrapConfigPort {}
+export interface CodeBlockConfigPort extends CodeBlockConfigPortProps, UnwrapConfigPort {}
 
 export interface InsertParams extends CodeBlockPlacementOption {}
 
@@ -121,8 +118,7 @@ export interface CodeBlockPublicPortProps {
   registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface CodeBlockPublicPort
-  extends CodeBlockPublicPortProps, RemovePublicPort, UnwrapPublicPort {}
+export interface CodeBlockPublicPort extends CodeBlockPublicPortProps, UnwrapPublicPort {}
 
 export interface CodeBlockInternals {
   getHighlightInfo: GetHighlightInfoFn | null;

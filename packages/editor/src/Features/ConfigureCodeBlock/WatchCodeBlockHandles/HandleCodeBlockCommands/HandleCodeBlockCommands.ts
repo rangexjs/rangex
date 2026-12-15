@@ -1,4 +1,10 @@
-import { contentLineRole, contentLineRoleSelector, listRole, listRoleSelector } from "@rangex/core";
+import {
+  blockComponentLineRole,
+  contentLineRole,
+  contentLineRoleSelector,
+  listRole,
+  listRoleSelector,
+} from "@rangex/core";
 
 import {
   codeBlockStorageFallbacks,
@@ -7,6 +13,7 @@ import {
   validateCodeBlockTheme,
 } from "#components/CodeBlock";
 
+import { handleLineRemove } from "../../../_Utilities";
 import type {
   HandleCodeBlockCommandsParams,
   HandleCodeBlockCommandsResult,
@@ -17,9 +24,10 @@ const isHighlighted = ({ language, theme }: IsHighlightedParams) =>
   language !== null && theme !== null;
 
 /*
- * Wires one code block's language/theme changes and plain-text export to its handle: a valid change is stored,
+ * Wires one code block's language/theme changes, plain-text export and removal to its handle: a valid change is stored,
  * re-highlighted and reported by onStorageChange, and registers a snapshot boundary. An invalid language or theme is
- * ignored, as a snapshot saved with it couldn't be loaded. Returns a cleanup function.
+ * ignored, as a snapshot saved with it couldn't be loaded. Removal removes the block's line. Returns a cleanup
+ * function.
  *
  * Note: a code block is highlighted only when both a language and a theme are set. The snapshot boundary is skipped
  * when it is unhighlighted both before and after the change, since nothing visibly changes.
@@ -115,8 +123,23 @@ export const handleCodeBlockCommands = ({
     return lines;
   });
 
+  const removeCleanup = handleLineRemove({
+    port: configHandle,
+    editorAPI,
+    getCurrentLine: () => {
+      const line = component.$$parentElement;
+
+      if (line?.$$editorRole !== blockComponentLineRole) {
+        return null;
+      }
+
+      return line;
+    },
+  });
+
   return () => {
     unsubscribeLanguageChange();
     unsubscribeThemeChange();
+    removeCleanup();
   };
 };

@@ -1,7 +1,7 @@
 import { componentsName } from "#constants";
 import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
 
-import { createFloatingElementRegistry, createRemovePort, createUnwrapPort } from "../_Utilities";
+import { createFloatingElementRegistry, createUnwrapPort } from "../_Utilities";
 import type {
   CodeBlockConfigPort,
   CodeBlockConfigPortProps,
@@ -39,144 +39,135 @@ export const createCodeBlockAdapter = (
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
 
-  const removePort = createRemovePort();
   const unwrapPort = createUnwrapPort();
 
   const quickActionsRegistry = createFloatingElementRegistry<CodeBlockPublicHandle>({
     floatingContainer,
   });
 
-  const configPort: CodeBlockConfigPort = extendObjectProperties(
-    removePort.configPort,
-    unwrapPort.configPort,
-    {
-      get getHighlightInfo() {
-        return internals.getHighlightInfo;
-      },
+  const configPort: CodeBlockConfigPort = extendObjectProperties(unwrapPort.configPort, {
+    get getHighlightInfo() {
+      return internals.getHighlightInfo;
+    },
 
-      get attrValidators() {
-        return codeBlockAttrValidators;
-      },
+    get attrValidators() {
+      return codeBlockAttrValidators;
+    },
 
-      bindCanInsert(params) {
-        const unbind = canInsertState.bind(params);
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
 
-        return unbind;
-      },
+      return unbind;
+    },
 
-      bindCanWrap(params) {
-        const unbind = canWrapState.bind(params);
+    bindCanWrap(params) {
+      const unbind = canWrapState.bind(params);
 
-        return unbind;
-      },
+      return unbind;
+    },
 
-      bindIsSelectionActive(params) {
-        const unbind = isSelectionActiveState.bind(params);
+    bindIsSelectionActive(params) {
+      const unbind = isSelectionActiveState.bind(params);
 
-        return unbind;
-      },
+      return unbind;
+    },
 
-      onInsert(callback) {
-        return insertEmitter.subscribe(callback);
-      },
+    onInsert(callback) {
+      return insertEmitter.subscribe(callback);
+    },
 
-      onWrap(callback) {
-        return wrapEmitter.subscribe(callback);
-      },
+    onWrap(callback) {
+      return wrapEmitter.subscribe(callback);
+    },
 
-      registerValidateLanguage(provider) {
-        internals.validateLanguageProvider = provider;
-      },
+    registerValidateLanguage(provider) {
+      internals.validateLanguageProvider = provider;
+    },
 
-      registerValidateTheme(provider) {
-        internals.validateThemeProvider = provider;
-      },
+    registerValidateTheme(provider) {
+      internals.validateThemeProvider = provider;
+    },
 
-      createHandle(component) {
-        const configHandle = createCodeBlockHandle({
-          component,
-          scheduler,
-          quickActionsRegistry,
-        });
+    createHandle(component) {
+      const configHandle = createCodeBlockHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
 
-        return configHandle;
-      },
-    } satisfies CodeBlockConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies CodeBlockConfigPortProps);
 
-  const publicPort: CodeBlockPublicPort = extendObjectProperties(
-    removePort.publicPort,
-    unwrapPort.publicPort,
-    {
-      get canHighlight() {
-        return internals.getHighlightInfo !== null;
-      },
+  const publicPort: CodeBlockPublicPort = extendObjectProperties(unwrapPort.publicPort, {
+    get canHighlight() {
+      return internals.getHighlightInfo !== null;
+    },
 
-      get canInsert() {
-        const canInsert = canInsertState.get();
+    get canInsert() {
+      const canInsert = canInsertState.get();
 
-        return canInsert;
-      },
+      return canInsert;
+    },
 
-      get canWrap() {
-        const canWrap = canWrapState.get();
+    get canWrap() {
+      const canWrap = canWrapState.get();
 
-        return canWrap;
-      },
+      return canWrap;
+    },
 
-      get isSelectionActive() {
-        const isSelectionActive = isSelectionActiveState.get();
+    get isSelectionActive() {
+      const isSelectionActive = isSelectionActiveState.get();
 
-        return isSelectionActive;
-      },
+      return isSelectionActive;
+    },
 
-      onCanInsertUpdate(callback) {
-        const unsubscribe = canInsertState.subscribe(callback);
+    onCanInsertUpdate(callback) {
+      const unsubscribe = canInsertState.subscribe(callback);
 
-        return unsubscribe;
-      },
+      return unsubscribe;
+    },
 
-      onCanWrapUpdate(callback) {
-        const unsubscribe = canWrapState.subscribe(callback);
+    onCanWrapUpdate(callback) {
+      const unsubscribe = canWrapState.subscribe(callback);
 
-        return unsubscribe;
-      },
+      return unsubscribe;
+    },
 
-      onIsSelectionActiveUpdate(callback) {
-        const unsubscribe = isSelectionActiveState.subscribe(callback);
+    onIsSelectionActiveUpdate(callback) {
+      const unsubscribe = isSelectionActiveState.subscribe(callback);
 
-        return unsubscribe;
-      },
+      return unsubscribe;
+    },
 
-      insert(params) {
-        insertEmitter.emit(params);
-      },
+    insert(params) {
+      insertEmitter.emit(params);
+    },
 
-      wrap(params) {
-        wrapEmitter.emit(params);
-      },
+    wrap(params) {
+      wrapEmitter.emit(params);
+    },
 
-      validateLanguage(language) {
-        if (!internals.validateLanguageProvider) {
-          throw new Error("ValidateLanguage provider wasn't registered.");
-        }
+    validateLanguage(language) {
+      if (!internals.validateLanguageProvider) {
+        throw new Error("ValidateLanguage provider wasn't registered.");
+      }
 
-        return internals.validateLanguageProvider(language);
-      },
+      return internals.validateLanguageProvider(language);
+    },
 
-      validateTheme(theme) {
-        if (!internals.validateThemeProvider) {
-          throw new Error("ValidateTheme provider wasn't registered.");
-        }
+    validateTheme(theme) {
+      if (!internals.validateThemeProvider) {
+        throw new Error("ValidateTheme provider wasn't registered.");
+      }
 
-        return internals.validateThemeProvider(theme);
-      },
+      return internals.validateThemeProvider(theme);
+    },
 
-      registerQuickActionsElement(callback) {
-        quickActionsRegistry.register(callback);
-      },
-    } satisfies CodeBlockPublicPortProps,
-  );
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies CodeBlockPublicPortProps);
 
   return { configPort, publicPort };
 };

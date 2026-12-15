@@ -2,7 +2,7 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { BindDerivedStateParams, Scheduler } from "#utilities";
 
-import type { FloatingElementRegistry } from "../../_Utilities";
+import type { FloatingElementRegistry, RemoveConfigPort, RemovePublicPort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnChangeLanguageCallbackFn,
@@ -14,7 +14,7 @@ import type {
 
 export type OnIsQuickActionsOpenUpdateCallbackFn = (isQuickActionsOpen: boolean) => void;
 
-export interface CodeBlockConfigHandle {
+export interface CodeBlockConfigHandleProps {
   readonly component: BlockComponent;
 
   bindLanguage(params: BindDerivedStateParams<string | null>): () => void;
@@ -29,7 +29,9 @@ export interface CodeBlockConfigHandle {
   removeQuickActionsElement(): void;
 }
 
-export interface CodeBlockPublicHandle {
+export interface CodeBlockConfigHandle extends CodeBlockConfigHandleProps, RemoveConfigPort {}
+
+export interface CodeBlockPublicHandleProps {
   readonly language: string | null;
   readonly theme: CodeBlockTheme | null;
   readonly isQuickActionsOpen: boolean;
@@ -43,6 +45,8 @@ export interface CodeBlockPublicHandle {
 
   getPlainText(): string[];
 }
+
+export interface CodeBlockPublicHandle extends CodeBlockPublicHandleProps, RemovePublicPort {}
 
 export interface CodeBlockHandleInternals {
   plainTextProvider: PlainTextProviderFn | null;
