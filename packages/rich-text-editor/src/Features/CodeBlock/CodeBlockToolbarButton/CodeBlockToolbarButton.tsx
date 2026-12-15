@@ -1,4 +1,4 @@
-import { createStateAccessor, ReadOnly } from "@rangex/solid";
+import { CodeBlock, ReadOnly } from "@rangex/solid";
 import { createMemo } from "solid-js";
 
 import { useEditorContext, useUIOptionsContext } from "#context";
@@ -23,16 +23,15 @@ export const CodeBlockToolbarButton = () => {
 
   const { defaultLanguage, defaultTheme } = codeBlockOptions;
 
-  const canWrap = createStateAccessor(codeBlock.canWrap);
-  const isSelectionActive = createStateAccessor(codeBlock.isSelectionActive);
+  const $codeBlock = CodeBlock(codeBlock);
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !(isSelectionActive() || canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($codeBlock.isSelectionActive() || $codeBlock.canWrap()) || !!$readOnly?.isEnabled(),
   );
 
   const onClick = () => {
-    if (isSelectionActive()) {
+    if ($codeBlock.isSelectionActive()) {
       codeBlock.unwrap();
       return;
     }
@@ -45,10 +44,10 @@ export const CodeBlockToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
-        checked={isSelectionActive()}
+        checked={$codeBlock.isSelectionActive()}
         disabled={disabled()}
         onClick={onClick}
-        aria-pressed={`${isSelectionActive()}`}
+        aria-pressed={`${$codeBlock.isSelectionActive()}`}
       >
         <Icon name="CodeBlock" title="Code block" class="size-4" />
       </ToolbarButton>

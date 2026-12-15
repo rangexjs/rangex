@@ -3,6 +3,7 @@ export * from "./AccordionItem";
 export * from "./Audio";
 export * from "./BlockQuote";
 export * from "./CharacterCount";
+export * from "./CodeBlock";
 export * from "./CommandMenu";
 export * from "./Embed";
 export * from "./Emoji";

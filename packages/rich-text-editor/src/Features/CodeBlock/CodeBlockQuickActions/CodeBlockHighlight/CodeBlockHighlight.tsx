@@ -1,5 +1,5 @@
 import type { CodeBlockPublicHandle } from "@rangex/editor/code-block";
-import { createStateAccessor, type ReactiveReadOnlyPort } from "@rangex/solid";
+import type { ReactiveCodeBlockHandle, ReactiveReadOnlyPort } from "@rangex/solid";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createUniqueId, onCleanup } from "solid-js";
 
@@ -11,14 +11,13 @@ import { OptionDropdown } from "../../../_Utilities";
 
 interface LanguageDropdownProps {
   handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   options: CodeBlockUIOptions;
   class?: JSX.ClassValue;
 }
 
 const LanguageDropdown = (props: LanguageDropdownProps) => {
   const languages = createMemo(() => props.options.languages ?? []);
-
-  const language = createStateAccessor(props.handle.language);
 
   const onSelect = (selected: string | null) => {
     props.handle.language.set(selected);
@@ -27,7 +26,7 @@ const LanguageDropdown = (props: LanguageDropdownProps) => {
   return (
     <OptionDropdown<string | null>
       label="Language"
-      value={language()}
+      value={props.$handle.language()}
       notFoundLabel="Unknown"
       options={languages()}
       onSelect={onSelect}
@@ -38,6 +37,7 @@ const LanguageDropdown = (props: LanguageDropdownProps) => {
 
 interface ThemeDropdownProps {
   handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   options: CodeBlockUIOptions;
   theme: "light" | "dark";
   class?: JSX.ClassValue;
@@ -46,9 +46,7 @@ interface ThemeDropdownProps {
 const ThemeDropdown = (props: ThemeDropdownProps) => {
   const themes = createMemo(() => props.options.themes ?? []);
 
-  const codeBlockTheme = createStateAccessor(props.handle.theme);
-
-  const themeValue = createMemo(() => codeBlockTheme()?.[props.theme] ?? null);
+  const themeValue = createMemo(() => props.$handle.theme()?.[props.theme] ?? null);
 
   const label = { light: "☀ Light", dark: "☾ Dark" }[props.theme];
 
@@ -82,6 +80,7 @@ const ThemeDropdown = (props: ThemeDropdownProps) => {
 
 export interface CodeBlockHighlightProps {
   handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   readOnly: ReactiveReadOnlyPort | undefined;
   options: CodeBlockUIOptions;
 }
@@ -136,17 +135,20 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
       >
         <LanguageDropdown
           handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           class={[{ hidden: !hasLanguages() }]}
         />
         <ThemeDropdown
           handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           theme="light"
           class={[{ hidden: !hasThemes() }]}
         />
         <ThemeDropdown
           handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           theme="dark"
           class={[{ hidden: !hasThemes() }]}
