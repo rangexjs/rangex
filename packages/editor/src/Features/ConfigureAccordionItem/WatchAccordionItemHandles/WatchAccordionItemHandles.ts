@@ -1,4 +1,4 @@
-import { type BlockComponent, blockComponentLineRole } from "@rangex/core";
+import type { BlockComponent } from "@rangex/core";
 
 import { accordionItemAttrsShape, getAccordionItemParts } from "#components/AccordionItem";
 import { componentsName } from "#constants";
@@ -43,10 +43,6 @@ export const watchAccordionItemHandles = ({
       editorAPI,
       getCurrentLine: () => {
         const line = component.$$parentElement;
-
-        if (line?.$$editorRole !== blockComponentLineRole) {
-          return null;
-        }
 
         return line;
       },

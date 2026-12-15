@@ -1,10 +1,4 @@
-import {
-  blockComponentLineRole,
-  contentLineRole,
-  contentLineRoleSelector,
-  listRole,
-  listRoleSelector,
-} from "@rangex/core";
+import { contentLineRole, contentLineRoleSelector, listRole, listRoleSelector } from "@rangex/core";
 
 import {
   codeBlockStorageFallbacks,
@@ -128,10 +122,6 @@ export const handleCodeBlockCommands = ({
     editorAPI,
     getCurrentLine: () => {
       const line = component.$$parentElement;
-
-      if (line?.$$editorRole !== blockComponentLineRole) {
-        return null;
-      }
 
       return line;
     },
