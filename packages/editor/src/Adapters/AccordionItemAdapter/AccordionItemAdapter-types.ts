@@ -31,7 +31,7 @@ export type RegisterQuickActionsElementCallbackFn =
 export interface AccordionItemConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
-  bindIsSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
+  bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
@@ -44,7 +44,7 @@ export interface AccordionItemConfigPort extends AccordionItemConfigPortProps, U
 export interface AccordionItemPublicPortProps {
   readonly canInsert: ReadableState<boolean>;
   readonly canWrap: ReadableState<boolean>;
-  readonly isSelectionActive: ReadableState<boolean>;
+  readonly selectionActive: ReadableState<boolean>;
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;

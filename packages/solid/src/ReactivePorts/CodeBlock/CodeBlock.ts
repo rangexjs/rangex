@@ -13,7 +13,7 @@ export const CodeBlock = <T extends CodeBlockPublicPort | undefined>(
   const port: ReactiveCodeBlockPort = {
     canInsert: createStateAccessor(publicPort.canInsert),
     canWrap: createStateAccessor(publicPort.canWrap),
-    isSelectionActive: createStateAccessor(publicPort.isSelectionActive),
+    selectionActive: createStateAccessor(publicPort.selectionActive),
   };
 
   return port as PreserveUndefined<T, ReactiveCodeBlockPort>;

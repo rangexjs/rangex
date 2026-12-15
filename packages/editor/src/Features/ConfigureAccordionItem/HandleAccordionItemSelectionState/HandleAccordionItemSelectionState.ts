@@ -11,7 +11,7 @@ export const handleAccordionItemSelectionState = ({
   editorStore,
   componentLookup,
 }: HandleAccordionItemSelectionStateParams) => {
-  const isSelectionActiveCleanup = configPort.bindIsSelectionActive({
+  const selectionActiveCleanup = configPort.bindSelectionActive({
     compute: () => {
       const accordionItem = componentLookup.closestBySelection({
         components: [componentsName.accordionItem],
@@ -23,6 +23,6 @@ export const handleAccordionItemSelectionState = ({
   });
 
   return () => {
-    isSelectionActiveCleanup();
+    selectionActiveCleanup();
   };
 };

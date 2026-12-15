@@ -20,7 +20,7 @@ export const CustomComponentToolbarButton = () => {
   const disabled = createMemo(
     () =>
       !(
-        $accordionItem?.isSelectionActive() ||
+        $accordionItem?.selectionActive() ||
         $accordionItem?.canInsert() ||
         $separator?.canInsert()
       ) || !!$readOnly?.isEnabled(),
@@ -38,16 +38,16 @@ export const CustomComponentToolbarButton = () => {
     const items: ToolbarDropdownList = [];
 
     if (accordionItem && $accordionItem) {
-      const disabled = !($accordionItem.isSelectionActive() || $accordionItem.canInsert());
+      const disabled = !($accordionItem.selectionActive() || $accordionItem.canInsert());
 
       items.push({
         icon: "CaretCircleRight",
         text: "Accordion",
-        checked: $accordionItem.isSelectionActive(),
+        checked: $accordionItem.selectionActive(),
         button: {
           disabled,
           onClick: () => {
-            if ($accordionItem.isSelectionActive()) {
+            if ($accordionItem.selectionActive()) {
               accordionItem.unwrap();
               return;
             }

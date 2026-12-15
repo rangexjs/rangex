@@ -38,11 +38,11 @@ export const createCodeBlockAdapter = (
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
   const canWrapState = createDerivedState({ initialState: false, scheduler });
-  const isSelectionActiveState = createDerivedState({ initialState: false, scheduler });
+  const selectionActiveState = createDerivedState({ initialState: false, scheduler });
 
   const canInsert = createReadableState({ state: canInsertState });
   const canWrap = createReadableState({ state: canWrapState });
-  const isSelectionActive = createReadableState({ state: isSelectionActiveState });
+  const selectionActive = createReadableState({ state: selectionActiveState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
@@ -71,8 +71,8 @@ export const createCodeBlockAdapter = (
       return unbind;
     },
 
-    bindIsSelectionActive(params) {
-      const unbind = isSelectionActiveState.bind(params);
+    bindSelectionActive(params) {
+      const unbind = selectionActiveState.bind(params);
 
       return unbind;
     },
@@ -117,8 +117,8 @@ export const createCodeBlockAdapter = (
       return canWrap;
     },
 
-    get isSelectionActive() {
-      return isSelectionActive;
+    get selectionActive() {
+      return selectionActive;
     },
 
     insert(params) {

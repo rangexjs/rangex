@@ -11,7 +11,7 @@ export const handleCodeBlockSelectionState = ({
   editorStore,
   componentLookup,
 }: HandleCodeBlockSelectionStateParams) => {
-  const isSelectionActiveCleanup = configPort.bindIsSelectionActive({
+  const selectionActiveCleanup = configPort.bindSelectionActive({
     compute: () => {
       const codeBlock = componentLookup.closestBySelection({
         components: [componentsName.codeBlock],
@@ -23,6 +23,6 @@ export const handleCodeBlockSelectionState = ({
   });
 
   return () => {
-    isSelectionActiveCleanup();
+    selectionActiveCleanup();
   };
 };

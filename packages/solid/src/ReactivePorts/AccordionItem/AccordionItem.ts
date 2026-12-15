@@ -13,7 +13,7 @@ export const AccordionItem = <T extends AccordionItemPublicPort | undefined>(
   const port: ReactiveAccordionItemPort = {
     canInsert: createStateAccessor(publicPort.canInsert),
     canWrap: createStateAccessor(publicPort.canWrap),
-    isSelectionActive: createStateAccessor(publicPort.isSelectionActive),
+    selectionActive: createStateAccessor(publicPort.selectionActive),
   };
 
   return port as PreserveUndefined<T, ReactiveAccordionItemPort>;

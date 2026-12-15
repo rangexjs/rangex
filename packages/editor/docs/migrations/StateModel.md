@@ -65,6 +65,8 @@ Reference: `Features/ConfigureCodeBlock/HandleCodeBlockSelectionState/`.
 - A state object is always truthy. Search the other packages for reads like `if (port.canInsert)`: TypeScript does not
   catch them.
 - Restrict what a consumer can do by giving it a different object, never by giving the same object a narrower type.
+- Name a state without an `is` prefix, like `dialog.open`: the property is a state object, not a boolean
+  (`selectionActive`, `quickActionsOpen`, bound with `bindSelectionActive`, `bindQuickActionsOpen`).
 
 ### 4. Providers use `createProvider`
 
@@ -110,7 +112,7 @@ Reference: `Adapters/AccordionItemAdapter/CreateAccordionItemHandle/`,
 Once nothing reads `currentComponent`:
 
 - Commands that act on the selected component look it up when they run, with `componentLookup.closestBySelection`.
-- `isSelectionActive` becomes a derived state.
+- `isSelectionActive` becomes the derived state `selectionActive`, bound with `bindSelectionActive`.
 - Remove the `CurrentComponentPort` and `handleSelectionComponent` from the Adapter and its Feature.
 
 ### 7. Remove what the handle replaced
