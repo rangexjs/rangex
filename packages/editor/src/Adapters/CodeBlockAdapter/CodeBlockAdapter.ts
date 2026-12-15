@@ -1,4 +1,3 @@
-import { componentsName } from "#constants";
 import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
 
 import { createFloatingElementRegistry, createUnwrapPort } from "../_Utilities";
@@ -18,9 +17,7 @@ import { type CodeBlockPublicHandle, createCodeBlockHandle } from "./CreateCodeB
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
 ): CreateCodeBlockAdapterResult => {
-  const [settings, { componentsStore, floatingContainer, scheduler }] = params;
-
-  const { attrValidators: codeBlockAttrValidators } = componentsStore.get(componentsName.codeBlock);
+  const [settings, { floatingContainer, scheduler }] = params;
 
   const internals: CodeBlockInternals = {
     // Providers
@@ -48,10 +45,6 @@ export const createCodeBlockAdapter = (
   const configPort: CodeBlockConfigPort = extendObjectProperties(unwrapPort.configPort, {
     get getHighlightInfo() {
       return internals.getHighlightInfo;
-    },
-
-    get attrValidators() {
-      return codeBlockAttrValidators;
     },
 
     bindCanInsert(params) {

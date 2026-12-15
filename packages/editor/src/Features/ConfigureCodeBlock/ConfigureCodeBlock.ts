@@ -30,10 +30,11 @@ export const configureCodeBlock = ({
     componentsStore,
   });
   const componentLookup = createComponentLookup({ editorAPI });
+  const { attrValidators } = componentsStore.get(componentsName.codeBlock);
   const codeHighlighter = new CodeHighlighter({
     editorAPI,
     getHighlightInfo: configPort.getHighlightInfo,
-    attrValidators: configPort.attrValidators,
+    attrValidators,
   });
 
   const selectionStateCleanup = handleCodeBlockSelectionState({

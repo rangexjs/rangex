@@ -1,6 +1,5 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { CodeBlockAttrValidators } from "#components/CodeBlock";
 import type { BindDerivedStateParams } from "#utilities";
 
 import type {
@@ -80,7 +79,6 @@ export type RegisterQuickActionsElementCallbackFn =
 
 export interface CodeBlockConfigPortProps {
   readonly getHighlightInfo: GetHighlightInfoFn | null;
-  readonly attrValidators: CodeBlockAttrValidators;
 
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
