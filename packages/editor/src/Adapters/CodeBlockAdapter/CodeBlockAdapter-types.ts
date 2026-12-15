@@ -7,13 +7,13 @@ import type {
   CreateAdapterParams,
   CurrentComponentConfigPort,
   CurrentComponentPublicPort,
-  QuickActionsConfigPort,
-  QuickActionsPublicPort,
+  RegisterFloatingElementCallbackFn,
   RemoveConfigPort,
   RemovePublicPort,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
+import type { CodeBlockConfigHandle, CodeBlockPublicHandle } from "./CreateCodeBlockHandle";
 
 export interface CodeBlockTheme {
   light: string;
@@ -78,23 +78,22 @@ export type ValidateThemeResult = CodeBlockFieldMismatch | null;
 export type ValidateLanguageProviderFn = (language: string | null) => ValidateLanguageResult;
 export type ValidateThemeProviderFn = (theme: CodeBlockTheme | null) => ValidateThemeResult;
 
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterFloatingElementCallbackFn<CodeBlockPublicHandle>;
+
 export interface CodeBlockConfigPortProps {
-  readonly quickActions: QuickActionsConfigPort;
   readonly getHighlightInfo: GetHighlightInfoFn | null;
   readonly attrValidators: CodeBlockAttrValidators;
 
-  bindLanguage(params: BindDerivedStateParams<string | null>): () => void;
-  bindTheme(params: BindDerivedStateParams<CodeBlockTheme | null>): () => void;
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
-  onChangeLanguage(callback: OnChangeLanguageCallbackFn): () => void;
-  onChangeTheme(callback: OnChangeThemeCallbackFn): () => void;
-  registerPlainTextProvider(provider: PlainTextProviderFn): void;
   registerValidateLanguage(provider: ValidateLanguageProviderFn): void;
   registerValidateTheme(provider: ValidateThemeProviderFn): void;
+
+  createHandle(component: BlockComponent): CodeBlockConfigHandle;
 }
 
 export interface CodeBlockConfigPort
@@ -109,28 +108,19 @@ export interface InsertParams extends CodeBlockPlacementOption {}
 export interface WrapParams extends CodeBlockPlacementOption {}
 
 export interface CodeBlockPublicPortProps {
-  readonly quickActions: QuickActionsPublicPort;
-
   readonly canHighlight: boolean;
   readonly canInsert: boolean;
   readonly canWrap: boolean;
-  readonly language: string | null;
-  readonly theme: CodeBlockTheme | null;
 
   onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
   onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
-  onLanguageUpdate(callback: OnLanguageUpdateCallbackFn): () => void;
-  onThemeUpdate(callback: OnThemeUpdateCallbackFn): () => void;
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
-  changeLanguage(language: string | null): void;
-  changeTheme(theme: CodeBlockTheme | null): void;
-
-  getPlainText(): string[];
-
   validateLanguage(language: string | null): ValidateLanguageResult;
   validateTheme(theme: CodeBlockTheme | null): ValidateThemeResult;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface CodeBlockPublicPort
@@ -142,7 +132,6 @@ export interface CodeBlockPublicPort
 
 export interface CodeBlockInternals {
   getHighlightInfo: GetHighlightInfoFn | null;
-  plainTextProvider: PlainTextProviderFn | null;
   validateLanguageProvider: ValidateLanguageProviderFn | null;
   validateThemeProvider: ValidateThemeProviderFn | null;
 }

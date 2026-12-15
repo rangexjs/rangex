@@ -2,22 +2,18 @@ import { validateCodeBlockLanguage, validateCodeBlockTheme } from "#components/C
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  handleComponentUnwrap,
-  handleQuickActionsAppearance,
-  handleSelectionComponent,
-} from "../_Utilities";
+import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
 import { CodeHighlighter } from "./CodeHighlighter";
 import type { ConfigureCodeBlockParams } from "./ConfigureCodeBlock-types";
 import { handleCodeBlockPlacement } from "./HandleCodeBlockPlacement";
 import { handleCodeBlockPlacementState } from "./HandleCodeBlockPlacementState";
-import { handleCodeBlockState } from "./HandleCodeBlockState";
 import { handleLineNumbers } from "./HandleLineNumbers";
+import { watchCodeBlockHandles } from "./WatchCodeBlockHandles";
 
 /*
  * Wires up the code block component: the language's and theme's validators, toolbar button state,
- * insert/wrap placement, line numbers, syntax highlighting, and the quick actions overlay. Returns
- * a cleanup function.
+ * insert/wrap placement, line numbers, syntax highlighting, and each code block's handle with its quick
+ * actions. Returns a cleanup function.
  */
 export const configureCodeBlock = ({
   componentsStore,
@@ -64,14 +60,7 @@ export const configureCodeBlock = ({
 
   const lineNumbersCleanup = handleLineNumbers({ editorAPI });
 
-  const quickActionsCleanup = handleQuickActionsAppearance({
-    port: configPort,
-    quickActionsPort: configPort.quickActions,
-    editorAPI,
-    componentName: componentsName.codeBlock,
-  });
-
-  const codeBlockStateCleanup = handleCodeBlockState({
+  const codeBlockHandlesCleanup = watchCodeBlockHandles({
     configPort,
     editorAPI,
     codeHighlighter,
@@ -83,8 +72,7 @@ export const configureCodeBlock = ({
     unwrapCleanup();
     placementCleanup();
     lineNumbersCleanup();
-    codeBlockStateCleanup();
-    quickActionsCleanup();
+    codeBlockHandlesCleanup();
     codeHighlighter.cleanup();
   };
 };

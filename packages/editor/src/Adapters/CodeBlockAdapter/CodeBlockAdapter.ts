@@ -5,7 +5,7 @@ import { createDerivedState, createEmitter, extendObjectProperties } from "#util
 
 import {
   createCurrentComponentPort,
-  createQuickActionsPort,
+  createFloatingElementRegistry,
   createRemovePort,
   createUnwrapPort,
 } from "../_Utilities";
@@ -15,14 +15,12 @@ import type {
   CodeBlockInternals,
   CodeBlockPublicPort,
   CodeBlockPublicPortProps,
-  CodeBlockTheme,
   CreateCodeBlockAdapterParams,
   CreateCodeBlockAdapterResult,
-  OnChangeLanguageCallbackFn,
-  OnChangeThemeCallbackFn,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
 } from "./CodeBlockAdapter-types";
+import { type CodeBlockPublicHandle, createCodeBlockHandle } from "./CreateCodeBlockHandle";
 
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
@@ -33,7 +31,6 @@ export const createCodeBlockAdapter = (
 
   const internals: CodeBlockInternals = {
     // Providers
-    plainTextProvider: null,
     validateLanguageProvider: null,
     validateThemeProvider: null,
     // Rest
@@ -41,49 +38,32 @@ export const createCodeBlockAdapter = (
   };
 
   // States
-  const languageState = createDerivedState<string | null>({ initialState: null, scheduler });
-  const themeState = createDerivedState<CodeBlockTheme | null>({ initialState: null, scheduler });
   const canInsertState = createDerivedState({ initialState: false, scheduler });
   const canWrapState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
-  const changeLanguageEmitter = createEmitter<OnChangeLanguageCallbackFn>();
-  const changeThemeEmitter = createEmitter<OnChangeThemeCallbackFn>();
 
   const removePort = createRemovePort();
   const unwrapPort = createUnwrapPort();
   const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const quickActionsPort = createQuickActionsPort({ floatingContainer });
+
+  const quickActionsRegistry = createFloatingElementRegistry<CodeBlockPublicHandle>({
+    floatingContainer,
+  });
 
   const configPort: CodeBlockConfigPort = extendObjectProperties(
     removePort.configPort,
     unwrapPort.configPort,
     currentComponentPort.configPort,
     {
-      get quickActions() {
-        return quickActionsPort.configPort;
-      },
-
       get getHighlightInfo() {
         return internals.getHighlightInfo;
       },
 
       get attrValidators() {
         return codeBlockAttrValidators;
-      },
-
-      bindLanguage(params) {
-        const unbind = languageState.bind(params);
-
-        return unbind;
-      },
-
-      bindTheme(params) {
-        const unbind = themeState.bind(params);
-
-        return unbind;
       },
 
       bindCanInsert(params) {
@@ -106,24 +86,22 @@ export const createCodeBlockAdapter = (
         return wrapEmitter.subscribe(callback);
       },
 
-      onChangeLanguage(callback) {
-        return changeLanguageEmitter.subscribe(callback);
-      },
-
-      onChangeTheme(callback) {
-        return changeThemeEmitter.subscribe(callback);
-      },
-
-      registerPlainTextProvider(provider) {
-        internals.plainTextProvider = provider;
-      },
-
       registerValidateLanguage(provider) {
         internals.validateLanguageProvider = provider;
       },
 
       registerValidateTheme(provider) {
         internals.validateThemeProvider = provider;
+      },
+
+      createHandle(component) {
+        const configHandle = createCodeBlockHandle({
+          component,
+          scheduler,
+          quickActionsRegistry,
+        });
+
+        return configHandle;
       },
     } satisfies CodeBlockConfigPortProps,
   );
@@ -133,10 +111,6 @@ export const createCodeBlockAdapter = (
     unwrapPort.publicPort,
     currentComponentPort.publicPort,
     {
-      get quickActions() {
-        return quickActionsPort.publicPort;
-      },
-
       get canHighlight() {
         return internals.getHighlightInfo !== null;
       },
@@ -153,18 +127,6 @@ export const createCodeBlockAdapter = (
         return canWrap;
       },
 
-      get language() {
-        const language = languageState.get();
-
-        return language;
-      },
-
-      get theme() {
-        const theme = themeState.get();
-
-        return theme;
-      },
-
       onCanInsertUpdate(callback) {
         const unsubscribe = canInsertState.subscribe(callback);
 
@@ -177,40 +139,12 @@ export const createCodeBlockAdapter = (
         return unsubscribe;
       },
 
-      onLanguageUpdate(callback) {
-        const unsubscribe = languageState.subscribe(callback);
-
-        return unsubscribe;
-      },
-
-      onThemeUpdate(callback) {
-        const unsubscribe = themeState.subscribe(callback);
-
-        return unsubscribe;
-      },
-
       insert(params) {
         insertEmitter.emit(params);
       },
 
       wrap(params) {
         wrapEmitter.emit(params);
-      },
-
-      changeLanguage(language) {
-        changeLanguageEmitter.emit(language);
-      },
-
-      changeTheme(theme) {
-        changeThemeEmitter.emit(theme);
-      },
-
-      getPlainText() {
-        if (!internals.plainTextProvider) {
-          throw new Error("Plain text provider wasn't registered.");
-        }
-
-        return internals.plainTextProvider();
       },
 
       validateLanguage(language) {
@@ -227,6 +161,10 @@ export const createCodeBlockAdapter = (
         }
 
         return internals.validateThemeProvider(theme);
+      },
+
+      registerQuickActionsElement(callback) {
+        quickActionsRegistry.register(callback);
       },
     } satisfies CodeBlockPublicPortProps,
   );
