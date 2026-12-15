@@ -1,44 +1,35 @@
-import { getVideoParts, videoAttrsShape } from "#components/Video";
+import { videoAttrsShape } from "#components/Video";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
-  handleCaptionState,
-  handleDOMAttrs,
-  handleQuickActionsAppearance,
-  handleSelectionComponent,
-  handleSwapToSourcePlaceholder,
+  handleValidateDOMAttrs,
 } from "../_Utilities";
 import type { ConfigureVideoParams } from "./ConfigureVideo-types";
+import { watchVideoHandles } from "./WatchVideoHandles";
 
 /*
- * Wires up the video feature: quick-actions overlay, resize, alignment, caption, attributes and
- * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
+ * Wires up the video feature: attribute validation, resize, caption placeholders and a handle per video. Returns a
+ * cleanup function that tears down all of it.
  */
 export const configureVideo = ({
   componentsStore,
   configPort,
   editorAPI,
 }: ConfigureVideoParams) => {
+  const { attrValidators } = componentsStore.get(componentsName.video);
+
+  handleValidateDOMAttrs({
+    configPort,
+    componentAttrsShape: videoAttrsShape,
+    componentAttrValidators: attrValidators,
+  });
+
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
-  });
-
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.video,
-  });
-
-  const quickActionsCleanup = handleQuickActionsAppearance({
-    port: configPort,
-    quickActionsPort: configPort.quickActions,
-    editorAPI,
-    componentName: componentsName.video,
   });
 
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
@@ -47,50 +38,23 @@ export const configureVideo = ({
     componentName: componentsName.video,
   });
 
-  const alignStateCleanup = handleBlockAlignState({
-    port: configPort,
-    editorAPI,
-  });
-
   const captionPlaceholderCleanup = handleCaptionPlaceholder({
     editorAPI,
     componentName: componentsName.video,
     text: configPort.captionPlaceholder,
   });
 
-  const captionStateCleanup = handleCaptionState({
-    port: configPort,
+  const handlesCleanup = watchVideoHandles({
+    configPort,
     editorAPI,
-    localName: "video",
-  });
-
-  const domAttrsCleanup = handleDOMAttrs({
-    currentComponentPort: configPort,
-    domAttrsPort: configPort,
-    editorAPI,
-    componentAttrsShape: videoAttrsShape,
-    componentAttrValidators: configPort.attrValidators,
-    resolveElements: (blockComponent) => {
-      const { line, block, video } = getVideoParts({ blockComponent });
-
-      return { line, block, video };
-    },
-  });
-
-  const swapCleanup = handleSwapToSourcePlaceholder({
-    port: configPort,
-    editorAPI,
+    componentsStore,
     blockComponentPlacement,
+    attrValidators,
   });
 
   return () => {
-    selectionComponentCleanup();
-    quickActionsCleanup();
     resizeAppearanceCleanup();
-    alignStateCleanup();
     captionPlaceholderCleanup();
-    captionStateCleanup();
-    domAttrsCleanup();
-    swapCleanup();
+    handlesCleanup();
   };
 };

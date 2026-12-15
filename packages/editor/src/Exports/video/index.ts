@@ -1,4 +1,9 @@
-export type { VideoPublicPort, VideoSettings } from "#adapters/Video";
+export type {
+  RegisterQuickActionsElementCallbackFn,
+  VideoPublicHandle,
+  VideoPublicPort,
+  VideoSettings,
+} from "#adapters/Video";
 export type {
   CreateVideoAttrValidatorsParams,
   VideoAttrs,

@@ -2,11 +2,10 @@ import type { BlockAlignValue, CaptionPosition } from "@rangex/editor";
 import type { VideoAttrs } from "@rangex/editor/video";
 import type { Accessor } from "solid-js";
 
-export interface ReactiveVideoPort {
+export interface ReactiveVideoHandle {
+  domAttrs: Accessor<VideoAttrs | null>;
+  align: Accessor<BlockAlignValue>;
   captionEnabled: Accessor<boolean>;
   captionPosition: Accessor<CaptionPosition>;
-  align: Accessor<BlockAlignValue>;
-  domAttrs: Accessor<VideoAttrs | null>;
-  currentComponent: Accessor<HTMLElement | null>;
-  isSelectionActive: Accessor<boolean>;
+  quickActionsOpen: Accessor<boolean>;
 }
