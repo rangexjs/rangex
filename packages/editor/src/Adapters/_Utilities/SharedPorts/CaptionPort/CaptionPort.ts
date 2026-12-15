@@ -1,79 +1,80 @@
 import type { CaptionPosition } from "#components/_Utilities";
-import { createEmitter, createStateEmitter } from "#utilities";
+import { createDerivedState, createEmitter, createWritableState } from "#utilities";
 
 import type {
   CaptionConfigPort,
   CaptionPublicPort,
+  CreateCaptionPortParams,
   CreateCaptionPortResult,
-  OnChangeCaptionEnabledCallbackFn,
-  OnChangeCaptionPositionCallbackFn,
-  UpdateStateParams,
+  OnSetCaptionEnabledCallbackFn,
+  OnSetCaptionPositionCallbackFn,
 } from "./CaptionPort-types";
 
-export const createCaptionPort = (): CreateCaptionPortResult => {
+/*
+ * Holds one source component's caption state for its handle: whether it has a caption and where. Both are bound by the
+ * configure phase (see handleCaptionState), which also applies the values set on the public side.
+ */
+export const createCaptionPort = ({
+  scheduler,
+}: CreateCaptionPortParams): CreateCaptionPortResult => {
   // States
-  const captionEnabledState = createStateEmitter<boolean>(false);
-  const captionPositionState = createStateEmitter<CaptionPosition>("below");
+  const captionEnabledState = createDerivedState({ initialState: false, scheduler });
+  const captionPositionState = createDerivedState<CaptionPosition>({
+    initialState: "below",
+    scheduler,
+  });
 
   // CommandListeners
-  const changeCaptionEnabledEmitter = createEmitter<OnChangeCaptionEnabledCallbackFn>();
-  const changeCaptionPositionEmitter = createEmitter<OnChangeCaptionPositionCallbackFn>();
+  const setCaptionEnabledEmitter = createEmitter<OnSetCaptionEnabledCallbackFn>();
+  const setCaptionPositionEmitter = createEmitter<OnSetCaptionPositionCallbackFn>();
 
-  const updateState = ({ captionEnabled, captionPosition }: UpdateStateParams) => {
-    if (captionEnabled !== undefined) {
-      captionEnabledState.set(captionEnabled);
-    }
+  const captionEnabled = createWritableState({
+    state: captionEnabledState,
+    set: (value) => {
+      setCaptionEnabledEmitter.emit(value);
+    },
+  });
 
-    if (captionPosition !== undefined) {
-      captionPositionState.set(captionPosition);
-    }
-  };
+  const captionPosition = createWritableState({
+    state: captionPositionState,
+    set: (value) => {
+      setCaptionPositionEmitter.emit(value);
+    },
+  });
 
   const configPort: CaptionConfigPort = {
-    get captionEnabled() {
-      return captionEnabledState.get();
+    bindCaptionEnabled(params) {
+      const unbind = captionEnabledState.bind(params);
+
+      return unbind;
     },
 
-    get captionPosition() {
-      return captionPositionState.get();
+    bindCaptionPosition(params) {
+      const unbind = captionPositionState.bind(params);
+
+      return unbind;
     },
 
-    updateCaption(params) {
-      updateState(params);
+    onSetCaptionEnabled(callback) {
+      const unsubscribe = setCaptionEnabledEmitter.subscribe(callback);
+
+      return unsubscribe;
     },
 
-    onChangeCaptionEnabled(callback) {
-      return changeCaptionEnabledEmitter.subscribe(callback);
-    },
+    onSetCaptionPosition(callback) {
+      const unsubscribe = setCaptionPositionEmitter.subscribe(callback);
 
-    onChangeCaptionPosition(callback) {
-      return changeCaptionPositionEmitter.subscribe(callback);
+      return unsubscribe;
     },
   };
 
   const publicPort: CaptionPublicPort = {
     get captionEnabled() {
-      return captionEnabledState.get();
+      return captionEnabled;
     },
 
     get captionPosition() {
-      return captionPositionState.get();
-    },
-
-    onCaptionEnabledUpdate(callback) {
-      return captionEnabledState.subscribe(callback);
-    },
-
-    onCaptionPositionUpdate(callback) {
-      return captionPositionState.subscribe(callback);
-    },
-
-    changeCaptionEnabled(enabled) {
-      changeCaptionEnabledEmitter.emit(enabled);
-    },
-
-    changeCaptionPosition(position) {
-      changeCaptionPositionEmitter.emit(position);
+      return captionPosition;
     },
   };
 

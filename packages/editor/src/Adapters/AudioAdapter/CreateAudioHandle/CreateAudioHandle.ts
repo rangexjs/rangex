@@ -2,12 +2,12 @@ import type { AudioAttrsShape } from "#components/Audio";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPortNext,
-  createCaptionPortNext,
+  createBlockAlignPort,
+  createCaptionPort,
   createDOMAttrsPortNext,
   createQuickActionsPortNext,
   createRemovePort,
-  createSwapToSourcePlaceholderPortNext,
+  createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
 import type {
   AudioConfigHandle,
@@ -29,9 +29,9 @@ export const createAudioHandle = ({
 }: CreateAudioHandleParams): CreateAudioHandleResult => {
   const removePort = createRemovePort();
   const domAttrsPort = createDOMAttrsPortNext<AudioAttrsShape>({ scheduler });
-  const blockAlignPort = createBlockAlignPortNext({ scheduler });
-  const captionPort = createCaptionPortNext({ scheduler });
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPortNext();
+  const blockAlignPort = createBlockAlignPort({ scheduler });
+  const captionPort = createCaptionPort({ scheduler });
+  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort();
   const quickActionsPort = createQuickActionsPortNext({
     scheduler,
     quickActionsRegistry,

@@ -88,6 +88,11 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
      while the component is out of the editor. `validateDOMAttrs` doesn't need a component, so it stays on the Adapter:
      `createValidateDOMAttrsPort()` there, registered with `handleValidateDOMAttrs` in `configure*`.
    - `createRemovePort()`: `onRemove` and the public `remove()`.
+   - For source components (image, video, audio, embed): `createBlockAlignPort({ scheduler })` (`align`),
+     `createCaptionPort({ scheduler })` (`captionEnabled`, `captionPosition`) and
+     `createSwapToSourcePlaceholderPort()` (`swap()`). Their Features are `handleBlockAlignState`,
+     `handleCaptionState` and `handleSwapToSourcePlaceholder`, each called with the handle and its component.
+     `canSwap` doesn't depend on a component, so it stays a plain getter on the Adapter.
 
    A component without state of its own needs nothing else on its public side.
 2. **Adapter**: one `createFloatingElementRegistry<XPublicHandle>({ floatingContainer })` per kind of floating

@@ -1,11 +1,3 @@
-export { createCaptionPort } from "./CaptionPort";
-export { defaultCaptionPlaceholder } from "./CaptionPort-default";
-export type {
-  CaptionConfigPort,
-  CaptionPort,
-  CaptionPublicPort,
-  OnCaptionEnabledUpdateCallbackFn,
-  OnCaptionPositionUpdateCallbackFn,
-  OnChangeCaptionEnabledCallbackFn,
-  OnChangeCaptionPositionCallbackFn,
-} from "./CaptionPort-types";
+export * from "./CaptionPort";
+export * from "./CaptionPort-default";
+export * from "./CaptionPort-types";

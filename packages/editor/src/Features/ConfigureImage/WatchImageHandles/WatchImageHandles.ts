@@ -5,12 +5,12 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  handleBlockAlignStateNext,
-  handleCaptionStateNext,
+  handleBlockAlignState,
+  handleCaptionState,
   handleDOMAttrsNext,
   handleLineRemove,
   handleQuickActionsAppearanceNext,
-  handleSwapToSourcePlaceholderNext,
+  handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
 import type { WatchImageHandlesParams, WatchImageHandlesResult } from "./WatchImageHandles-types";
 
@@ -44,20 +44,20 @@ export const watchImageHandles = ({
       },
     });
 
-    const alignCleanup = handleBlockAlignStateNext({
+    const alignCleanup = handleBlockAlignState({
       configPort: configHandle,
       component,
       editorAPI,
     });
 
-    const captionCleanup = handleCaptionStateNext({
+    const captionCleanup = handleCaptionState({
       configPort: configHandle,
       component,
       editorAPI,
       localName: "img",
     });
 
-    const swapCleanup = handleSwapToSourcePlaceholderNext({
+    const swapCleanup = handleSwapToSourcePlaceholder({
       configPort: configHandle,
       component,
       editorAPI,

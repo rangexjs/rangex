@@ -4,10 +4,10 @@ import type { EmbedAttrsShape } from "#components/Embed";
 import type { Scheduler } from "#utilities";
 
 import type {
-  BlockAlignConfigPortNext,
-  BlockAlignPublicPortNext,
-  CaptionConfigPortNext,
-  CaptionPublicPortNext,
+  BlockAlignConfigPort,
+  BlockAlignPublicPort,
+  CaptionConfigPort,
+  CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
   FloatingElementRegistry,
@@ -15,8 +15,8 @@ import type {
   QuickActionsPublicPortNext,
   RemoveConfigPort,
   RemovePublicPort,
-  SwapToSourcePlaceholderConfigPortNext,
-  SwapToSourcePlaceholderPublicPortNext,
+  SwapToSourcePlaceholderConfigPort,
+  SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
 
 export interface EmbedConfigHandleProps {
@@ -28,18 +28,18 @@ export interface EmbedConfigHandle
     EmbedConfigHandleProps,
     RemoveConfigPort,
     DOMAttrsConfigPortNext<EmbedAttrsShape>,
-    BlockAlignConfigPortNext,
-    CaptionConfigPortNext,
-    SwapToSourcePlaceholderConfigPortNext,
+    BlockAlignConfigPort,
+    CaptionConfigPort,
+    SwapToSourcePlaceholderConfigPort,
     QuickActionsConfigPortNext {}
 
 export interface EmbedPublicHandle
   extends
     RemovePublicPort,
     DOMAttrsPublicPortNext<EmbedAttrsShape>,
-    BlockAlignPublicPortNext,
-    CaptionPublicPortNext,
-    SwapToSourcePlaceholderPublicPortNext,
+    BlockAlignPublicPort,
+    CaptionPublicPort,
+    SwapToSourcePlaceholderPublicPort,
     QuickActionsPublicPortNext {}
 
 export interface CreateEmbedHandleParams {

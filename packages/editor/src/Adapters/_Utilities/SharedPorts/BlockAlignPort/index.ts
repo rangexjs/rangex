@@ -1,8 +1,2 @@
-export { createBlockAlignPort } from "./BlockAlignPort";
-export type {
-  BlockAlignConfigPort,
-  BlockAlignPort,
-  BlockAlignPublicPort,
-  OnAlignUpdateCallbackFn,
-  OnChangeAlignCallbackFn,
-} from "./BlockAlignPort-types";
+export * from "./BlockAlignPort";
+export * from "./BlockAlignPort-types";

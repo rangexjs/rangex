@@ -4,10 +4,10 @@ import type { VideoAttrsShape } from "#components/Video";
 import type { Scheduler } from "#utilities";
 
 import type {
-  BlockAlignConfigPortNext,
-  BlockAlignPublicPortNext,
-  CaptionConfigPortNext,
-  CaptionPublicPortNext,
+  BlockAlignConfigPort,
+  BlockAlignPublicPort,
+  CaptionConfigPort,
+  CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
   FloatingElementRegistry,
@@ -15,8 +15,8 @@ import type {
   QuickActionsPublicPortNext,
   RemoveConfigPort,
   RemovePublicPort,
-  SwapToSourcePlaceholderConfigPortNext,
-  SwapToSourcePlaceholderPublicPortNext,
+  SwapToSourcePlaceholderConfigPort,
+  SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
 
 export interface VideoConfigHandleProps {
@@ -28,18 +28,18 @@ export interface VideoConfigHandle
     VideoConfigHandleProps,
     RemoveConfigPort,
     DOMAttrsConfigPortNext<VideoAttrsShape>,
-    BlockAlignConfigPortNext,
-    CaptionConfigPortNext,
-    SwapToSourcePlaceholderConfigPortNext,
+    BlockAlignConfigPort,
+    CaptionConfigPort,
+    SwapToSourcePlaceholderConfigPort,
     QuickActionsConfigPortNext {}
 
 export interface VideoPublicHandle
   extends
     RemovePublicPort,
     DOMAttrsPublicPortNext<VideoAttrsShape>,
-    BlockAlignPublicPortNext,
-    CaptionPublicPortNext,
-    SwapToSourcePlaceholderPublicPortNext,
+    BlockAlignPublicPort,
+    CaptionPublicPort,
+    SwapToSourcePlaceholderPublicPort,
     QuickActionsPublicPortNext {}
 
 export interface CreateVideoHandleParams {

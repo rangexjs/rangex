@@ -4,10 +4,10 @@ import type { ImageAttrsShape } from "#components/Image";
 import type { Scheduler } from "#utilities";
 
 import type {
-  BlockAlignConfigPortNext,
-  BlockAlignPublicPortNext,
-  CaptionConfigPortNext,
-  CaptionPublicPortNext,
+  BlockAlignConfigPort,
+  BlockAlignPublicPort,
+  CaptionConfigPort,
+  CaptionPublicPort,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
   FloatingElementRegistry,
@@ -15,8 +15,8 @@ import type {
   QuickActionsPublicPortNext,
   RemoveConfigPort,
   RemovePublicPort,
-  SwapToSourcePlaceholderConfigPortNext,
-  SwapToSourcePlaceholderPublicPortNext,
+  SwapToSourcePlaceholderConfigPort,
+  SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
 
 export interface ImageConfigHandleProps {
@@ -28,18 +28,18 @@ export interface ImageConfigHandle
     ImageConfigHandleProps,
     RemoveConfigPort,
     DOMAttrsConfigPortNext<ImageAttrsShape>,
-    BlockAlignConfigPortNext,
-    CaptionConfigPortNext,
-    SwapToSourcePlaceholderConfigPortNext,
+    BlockAlignConfigPort,
+    CaptionConfigPort,
+    SwapToSourcePlaceholderConfigPort,
     QuickActionsConfigPortNext {}
 
 export interface ImagePublicHandle
   extends
     RemovePublicPort,
     DOMAttrsPublicPortNext<ImageAttrsShape>,
-    BlockAlignPublicPortNext,
-    CaptionPublicPortNext,
-    SwapToSourcePlaceholderPublicPortNext,
+    BlockAlignPublicPort,
+    CaptionPublicPort,
+    SwapToSourcePlaceholderPublicPort,
     QuickActionsPublicPortNext {}
 
 export interface CreateImageHandleParams {

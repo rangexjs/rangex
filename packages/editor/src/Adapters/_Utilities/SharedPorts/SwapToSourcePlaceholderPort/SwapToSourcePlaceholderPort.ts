@@ -1,35 +1,29 @@
-import { componentsName } from "#constants";
 import { createEmitter } from "#utilities";
 
-import type { OnSwapCallbackFn } from "../SwapToSourcePlaceholderPortNext";
 import type {
-  CreateSwapToSourcePlaceholderPortParams,
   CreateSwapToSourcePlaceholderPortResult,
+  OnSwapCallbackFn,
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "./SwapToSourcePlaceholderPort-types";
 
-export const createSwapToSourcePlaceholderPort = ({
-  componentsStore,
-}: CreateSwapToSourcePlaceholderPortParams): CreateSwapToSourcePlaceholderPortResult => {
+/*
+ * Sends a handle's swap command to the configure phase (see handleSwapToSourcePlaceholder), which replaces the
+ * handle's component with a SourcePlaceholder.
+ */
+export const createSwapToSourcePlaceholderPort = (): CreateSwapToSourcePlaceholderPortResult => {
   // CommandListeners
   const swapEmitter = createEmitter<OnSwapCallbackFn>();
 
   const configPort: SwapToSourcePlaceholderConfigPort = {
-    get canSwap() {
-      return componentsStore.has(componentsName.sourcePlaceholder);
-    },
-
     onSwap(callback) {
-      return swapEmitter.subscribe(callback);
+      const unsubscribe = swapEmitter.subscribe(callback);
+
+      return unsubscribe;
     },
   };
 
   const publicPort: SwapToSourcePlaceholderPublicPort = {
-    get canSwap() {
-      return componentsStore.has(componentsName.sourcePlaceholder);
-    },
-
     swap() {
       swapEmitter.emit();
     },

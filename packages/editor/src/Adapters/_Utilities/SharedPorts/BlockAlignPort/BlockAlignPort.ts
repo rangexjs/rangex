@@ -1,48 +1,51 @@
-import { createEmitter, createStateEmitter } from "#utilities";
+import { createDerivedState, createEmitter, createWritableState } from "#utilities";
 
-import type { BlockAlignValue } from "../BlockAlignPortNext";
 import type {
   BlockAlignConfigPort,
   BlockAlignPublicPort,
+  BlockAlignValue,
+  CreateBlockAlignPortParams,
   CreateBlockAlignPortResult,
-  OnChangeAlignCallbackFn,
-  UpdateStateParams,
+  OnSetAlignCallbackFn,
 } from "./BlockAlignPort-types";
 
-export const createBlockAlignPort = (): CreateBlockAlignPortResult => {
+/*
+ * Holds one block component's alignment for its handle. The alignment is bound by the configure phase (see
+ * handleBlockAlignState), which also applies the values set on the public side.
+ */
+export const createBlockAlignPort = ({
+  scheduler,
+}: CreateBlockAlignPortParams): CreateBlockAlignPortResult => {
   // States
-  const alignState = createStateEmitter<BlockAlignValue>("center");
+  const alignState = createDerivedState<BlockAlignValue>({ initialState: "center", scheduler });
 
   // CommandListeners
-  const changeAlignEmitter = createEmitter<OnChangeAlignCallbackFn>();
+  const setAlignEmitter = createEmitter<OnSetAlignCallbackFn>();
 
-  const updateState = ({ align }: UpdateStateParams) => {
-    if (align !== undefined) {
-      alignState.set(align);
-    }
-  };
+  const align = createWritableState({
+    state: alignState,
+    set: (value) => {
+      setAlignEmitter.emit(value);
+    },
+  });
 
   const configPort: BlockAlignConfigPort = {
-    updateBlockAlign(params) {
-      updateState(params);
+    bindAlign(params) {
+      const unbind = alignState.bind(params);
+
+      return unbind;
     },
 
-    onChangeAlign(callback) {
-      return changeAlignEmitter.subscribe(callback);
+    onSetAlign(callback) {
+      const unsubscribe = setAlignEmitter.subscribe(callback);
+
+      return unsubscribe;
     },
   };
 
   const publicPort: BlockAlignPublicPort = {
     get align() {
-      return alignState.get();
-    },
-
-    onAlignUpdate(callback) {
-      return alignState.subscribe(callback);
-    },
-
-    changeAlign(align) {
-      changeAlignEmitter.emit(align);
+      return align;
     },
   };
 

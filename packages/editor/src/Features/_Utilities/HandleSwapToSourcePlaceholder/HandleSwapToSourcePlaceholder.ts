@@ -1,38 +1,35 @@
 import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
+import { componentsName } from "#constants";
 
 import type { HandleSwapToSourcePlaceholderParams } from "./HandleSwapToSourcePlaceholder-types";
 
 /*
- * Wires a swap control to the engine: when swapping is allowed, clears the current block's line, registers a snapshot
- * boundary, and inserts a SourcePlaceholder in its place.
+ * Wires a handle's swap command to the engine: when the SourcePlaceholder is available, clears the line of the handle's
+ * component, registers a snapshot boundary, and inserts a SourcePlaceholder in its place. Returns a cleanup function.
  */
 export const handleSwapToSourcePlaceholder = ({
-  port,
+  configPort,
+  component,
   editorAPI,
+  componentsStore,
   blockComponentPlacement,
 }: HandleSwapToSourcePlaceholderParams) => {
-  const unsubscribeSwap = port.onSwap(() => {
-    if (!port.canSwap) {
+  const unsubscribeSwap = configPort.onSwap(() => {
+    if (!componentsStore.has(componentsName.sourcePlaceholder)) {
       return;
     }
 
-    const { currentComponent } = port;
+    const { $$parentElement: line } = component;
 
-    if (!currentComponent) {
+    if (!line) {
       return;
-    }
-
-    const { $$parentElement } = currentComponent;
-
-    if (!$$parentElement) {
-      throw new Error("ParentElement not supposed to be null.");
     }
 
     editorAPI.removeNodesInRange({
-      fromNode: $$parentElement,
+      fromNode: line,
       fromOffset: 0,
-      toNode: $$parentElement,
-      toOffset: $$parentElement.$$childNodes.length,
+      toNode: line,
+      toOffset: line.$$childNodes.length,
     });
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();

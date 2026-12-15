@@ -2,12 +2,12 @@ import type { VideoAttrsShape } from "#components/Video";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPortNext,
-  createCaptionPortNext,
+  createBlockAlignPort,
+  createCaptionPort,
   createDOMAttrsPortNext,
   createQuickActionsPortNext,
   createRemovePort,
-  createSwapToSourcePlaceholderPortNext,
+  createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
 import type {
   CreateVideoHandleParams,
@@ -29,9 +29,9 @@ export const createVideoHandle = ({
 }: CreateVideoHandleParams): CreateVideoHandleResult => {
   const removePort = createRemovePort();
   const domAttrsPort = createDOMAttrsPortNext<VideoAttrsShape>({ scheduler });
-  const blockAlignPort = createBlockAlignPortNext({ scheduler });
-  const captionPort = createCaptionPortNext({ scheduler });
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPortNext();
+  const blockAlignPort = createBlockAlignPort({ scheduler });
+  const captionPort = createCaptionPort({ scheduler });
+  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort();
   const quickActionsPort = createQuickActionsPortNext({
     scheduler,
     quickActionsRegistry,

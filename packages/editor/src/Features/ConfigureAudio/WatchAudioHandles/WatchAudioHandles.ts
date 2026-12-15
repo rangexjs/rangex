@@ -5,12 +5,12 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  handleBlockAlignStateNext,
-  handleCaptionStateNext,
+  handleBlockAlignState,
+  handleCaptionState,
   handleDOMAttrsNext,
   handleLineRemove,
   handleQuickActionsAppearanceNext,
-  handleSwapToSourcePlaceholderNext,
+  handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
 import type { WatchAudioHandlesParams, WatchAudioHandlesResult } from "./WatchAudioHandles-types";
 
@@ -49,20 +49,20 @@ export const watchAudioHandles = ({
       },
     });
 
-    const alignCleanup = handleBlockAlignStateNext({
+    const alignCleanup = handleBlockAlignState({
       configPort: configHandle,
       component,
       editorAPI,
     });
 
-    const captionCleanup = handleCaptionStateNext({
+    const captionCleanup = handleCaptionState({
       configPort: configHandle,
       component,
       editorAPI,
       localName: "audio",
     });
 
-    const swapCleanup = handleSwapToSourcePlaceholderNext({
+    const swapCleanup = handleSwapToSourcePlaceholder({
       configPort: configHandle,
       component,
       editorAPI,
