@@ -5,8 +5,6 @@ import type { BindDerivedStateParams } from "#utilities";
 
 import type {
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
   RegisterFloatingElementCallbackFn,
   RemoveConfigPort,
   RemovePublicPort,
@@ -47,6 +45,7 @@ export type HighlightCodeFn = (params: GetHighlightInfoParams) => HighlightInfo 
 
 export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
 export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
+export type OnIsSelectionActiveUpdateCallbackFn = (isSelectionActive: boolean) => void;
 export type OnLanguageUpdateCallbackFn = (value: string | null) => void;
 export type OnThemeUpdateCallbackFn = (value: CodeBlockTheme | null) => void;
 
@@ -87,6 +86,7 @@ export interface CodeBlockConfigPortProps {
 
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
+  bindIsSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
@@ -97,11 +97,7 @@ export interface CodeBlockConfigPortProps {
 }
 
 export interface CodeBlockConfigPort
-  extends
-    CodeBlockConfigPortProps,
-    RemoveConfigPort,
-    UnwrapConfigPort,
-    CurrentComponentConfigPort<BlockComponent> {}
+  extends CodeBlockConfigPortProps, RemoveConfigPort, UnwrapConfigPort {}
 
 export interface InsertParams extends CodeBlockPlacementOption {}
 
@@ -111,9 +107,11 @@ export interface CodeBlockPublicPortProps {
   readonly canHighlight: boolean;
   readonly canInsert: boolean;
   readonly canWrap: boolean;
+  readonly isSelectionActive: boolean;
 
   onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
   onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
+  onIsSelectionActiveUpdate(callback: OnIsSelectionActiveUpdateCallbackFn): () => void;
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
@@ -124,11 +122,7 @@ export interface CodeBlockPublicPortProps {
 }
 
 export interface CodeBlockPublicPort
-  extends
-    CodeBlockPublicPortProps,
-    RemovePublicPort,
-    UnwrapPublicPort,
-    CurrentComponentPublicPort {}
+  extends CodeBlockPublicPortProps, RemovePublicPort, UnwrapPublicPort {}
 
 export interface CodeBlockInternals {
   getHighlightInfo: GetHighlightInfoFn | null;

@@ -1,12 +1,13 @@
 import { validateCodeBlockLanguage, validateCodeBlockTheme } from "#components/CodeBlock";
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import { CodeHighlighter } from "./CodeHighlighter";
 import type { ConfigureCodeBlockParams } from "./ConfigureCodeBlock-types";
 import { handleCodeBlockPlacement } from "./HandleCodeBlockPlacement";
 import { handleCodeBlockPlacementState } from "./HandleCodeBlockPlacementState";
+import { handleCodeBlockSelectionState } from "./HandleCodeBlockSelectionState";
 import { handleLineNumbers } from "./HandleLineNumbers";
 import { watchCodeBlockHandles } from "./WatchCodeBlockHandles";
 
@@ -28,16 +29,17 @@ export const configureCodeBlock = ({
     editorAPI,
     componentsStore,
   });
+  const componentLookup = createComponentLookup({ editorAPI });
   const codeHighlighter = new CodeHighlighter({
     editorAPI,
     getHighlightInfo: configPort.getHighlightInfo,
     attrValidators: configPort.attrValidators,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
+  const selectionStateCleanup = handleCodeBlockSelectionState({
+    configPort,
     editorAPI,
-    componentName: componentsName.codeBlock,
+    componentLookup,
   });
 
   const placementStateCleanup = handleCodeBlockPlacementState({
@@ -49,7 +51,13 @@ export const configureCodeBlock = ({
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const codeBlock = componentLookup.closestBySelection({
+        components: [componentsName.codeBlock],
+      });
+
+      return codeBlock;
+    },
   });
 
   const placementCleanup = handleCodeBlockPlacement({
@@ -67,7 +75,7 @@ export const configureCodeBlock = ({
   });
 
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     placementCleanup();

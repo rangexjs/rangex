@@ -1,14 +1,7 @@
-import type { BlockComponent } from "@rangex/core";
-
 import { componentsName } from "#constants";
 import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
 
-import {
-  createCurrentComponentPort,
-  createFloatingElementRegistry,
-  createRemovePort,
-  createUnwrapPort,
-} from "../_Utilities";
+import { createFloatingElementRegistry, createRemovePort, createUnwrapPort } from "../_Utilities";
 import type {
   CodeBlockConfigPort,
   CodeBlockConfigPortProps,
@@ -40,6 +33,7 @@ export const createCodeBlockAdapter = (
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
   const canWrapState = createDerivedState({ initialState: false, scheduler });
+  const isSelectionActiveState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
@@ -47,7 +41,6 @@ export const createCodeBlockAdapter = (
 
   const removePort = createRemovePort();
   const unwrapPort = createUnwrapPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
 
   const quickActionsRegistry = createFloatingElementRegistry<CodeBlockPublicHandle>({
     floatingContainer,
@@ -56,7 +49,6 @@ export const createCodeBlockAdapter = (
   const configPort: CodeBlockConfigPort = extendObjectProperties(
     removePort.configPort,
     unwrapPort.configPort,
-    currentComponentPort.configPort,
     {
       get getHighlightInfo() {
         return internals.getHighlightInfo;
@@ -74,6 +66,12 @@ export const createCodeBlockAdapter = (
 
       bindCanWrap(params) {
         const unbind = canWrapState.bind(params);
+
+        return unbind;
+      },
+
+      bindIsSelectionActive(params) {
+        const unbind = isSelectionActiveState.bind(params);
 
         return unbind;
       },
@@ -109,7 +107,6 @@ export const createCodeBlockAdapter = (
   const publicPort: CodeBlockPublicPort = extendObjectProperties(
     removePort.publicPort,
     unwrapPort.publicPort,
-    currentComponentPort.publicPort,
     {
       get canHighlight() {
         return internals.getHighlightInfo !== null;
@@ -127,6 +124,12 @@ export const createCodeBlockAdapter = (
         return canWrap;
       },
 
+      get isSelectionActive() {
+        const isSelectionActive = isSelectionActiveState.get();
+
+        return isSelectionActive;
+      },
+
       onCanInsertUpdate(callback) {
         const unsubscribe = canInsertState.subscribe(callback);
 
@@ -135,6 +138,12 @@ export const createCodeBlockAdapter = (
 
       onCanWrapUpdate(callback) {
         const unsubscribe = canWrapState.subscribe(callback);
+
+        return unsubscribe;
+      },
+
+      onIsSelectionActiveUpdate(callback) {
+        const unsubscribe = isSelectionActiveState.subscribe(callback);
 
         return unsubscribe;
       },

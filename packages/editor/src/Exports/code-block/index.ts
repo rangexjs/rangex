@@ -11,6 +11,7 @@ export type {
   OnCanInsertUpdateCallbackFn,
   OnCanWrapUpdateCallbackFn,
   OnIsQuickActionsOpenUpdateCallbackFn,
+  OnIsSelectionActiveUpdateCallbackFn,
   OnLanguageUpdateCallbackFn,
   OnThemeUpdateCallbackFn,
   RegisterQuickActionsElementCallbackFn,
