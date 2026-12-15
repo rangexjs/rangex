@@ -5,7 +5,6 @@ import {
   mergeComponentAttrs,
   readComponentAttrs,
   validateComponentAttrs,
-  validateComponentAttrsPatch,
   writeComponentAttrs,
 } from "#dom-attrs";
 import { createEmitter } from "#utilities";
@@ -28,9 +27,8 @@ const getAttrNames = (componentAttrsShape: ComponentAttrsShape) => {
  * Binds a handle's domAttrs to its component: they're read on every get, and recomputed whenever the component's
  * structure or one of the shape's attributes changes (e.g. by undo/redo). They're null while the component isn't in the
  * editor. An element outside the component (e.g. its BlockComponentLine) is observed too, for its attributes only.
- * Registers the handle's validateDOMAttrs and changeDOMAttrs: both normalize the attributes first. validateDOMAttrs
- * checks only the given attributes; changeDOMAttrs checks all of them once merged, writes the valid ones, then registers
- * a snapshot boundary. Returns a cleanup function.
+ * Registers the handle's changeDOMAttrs: it merges the attributes, normalizes and checks all of them, writes the valid
+ * ones, then registers a snapshot boundary. Returns a cleanup function.
  */
 export const handleDOMAttrsNext = <
   TComponent extends Component,
@@ -89,18 +87,6 @@ export const handleDOMAttrsNext = <
       return domAttrs;
     },
     sources: [attrsChangeEmitter],
-  });
-
-  configPort.registerValidateDOMAttrs((patch) => {
-    const normalizedPatch = normalizeDOMAttrs(patch);
-
-    const mismatch = validateComponentAttrsPatch({
-      componentAttrsPatch: normalizedPatch,
-      componentAttrsShape,
-      componentAttrValidators,
-    });
-
-    return mismatch;
   });
 
   configPort.registerChangeDOMAttrs((patch) => {

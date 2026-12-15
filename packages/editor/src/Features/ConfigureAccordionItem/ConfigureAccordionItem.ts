@@ -1,7 +1,8 @@
+import { accordionItemAttrsShape } from "#components/AccordionItem";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap } from "../_Utilities";
+import { handleComponentUnwrap, handleValidateDOMAttrs } from "../_Utilities";
 import type { ConfigureAccordionItemParams } from "./ConfigureAccordionItem-types";
 import { handleAccordionItemPlacement } from "./HandleAccordionItemPlacement";
 import { handleAccordionItemPlacementState } from "./HandleAccordionItemPlacementState";
@@ -20,6 +21,12 @@ export const configureAccordionItem = ({
   editorStore,
 }: ConfigureAccordionItemParams) => {
   const { attrValidators } = componentsStore.get(componentsName.accordionItem);
+
+  handleValidateDOMAttrs({
+    configPort,
+    componentAttrsShape: accordionItemAttrsShape,
+    componentAttrValidators: attrValidators,
+  });
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

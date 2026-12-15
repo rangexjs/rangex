@@ -23,14 +23,12 @@ export type ChangeDOMAttrsProviderFn<TShape extends ComponentAttrsShape> = (
 export interface DOMAttrsConfigPortNext<TShape extends ComponentAttrsShape> {
   bindDOMAttrs(params: BindDerivedStateParams<ComponentAttrs<TShape> | null>): () => void;
 
-  registerValidateDOMAttrs(provider: ValidateDOMAttrsProviderFn<TShape>): void;
   registerChangeDOMAttrs(provider: ChangeDOMAttrsProviderFn<TShape>): void;
 }
 
 export interface DOMAttrsPublicPortNext<TShape extends ComponentAttrsShape> {
   readonly domAttrs: ReadableState<ComponentAttrs<TShape> | null>;
 
-  validateDOMAttrs(patch: ComponentAttrsPatch<TShape>): ValidateDOMAttrsResult<TShape>;
   changeDOMAttrs(patch: ComponentAttrsPatch<TShape>): ChangeDOMAttrsResult<TShape>;
 }
 

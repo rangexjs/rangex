@@ -18,4 +18,5 @@ export * from "./HandleSelectionComponent";
 export * from "./HandleSelectionContextChange";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";
+export * from "./HandleValidateDOMAttrs";
 export * from "./Utilities-types";

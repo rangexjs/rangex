@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AccordionItemAttrs } from "#components/AccordionItem";
+import type { AccordionItemAttrs, AccordionItemAttrsShape } from "#components/AccordionItem";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -8,6 +8,8 @@ import type {
   RegisterFloatingElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type {
   AccordionItemConfigHandle,
@@ -39,7 +41,11 @@ export interface AccordionItemConfigPortProps {
   createHandle(component: BlockComponent): AccordionItemConfigHandle;
 }
 
-export interface AccordionItemConfigPort extends AccordionItemConfigPortProps, UnwrapConfigPort {}
+export interface AccordionItemConfigPort
+  extends
+    AccordionItemConfigPortProps,
+    UnwrapConfigPort,
+    ValidateDOMAttrsConfigPort<AccordionItemAttrsShape> {}
 
 export interface AccordionItemPublicPortProps {
   readonly canInsert: ReadableState<boolean>;
@@ -52,7 +58,11 @@ export interface AccordionItemPublicPortProps {
   registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface AccordionItemPublicPort extends AccordionItemPublicPortProps, UnwrapPublicPort {}
+export interface AccordionItemPublicPort
+  extends
+    AccordionItemPublicPortProps,
+    UnwrapPublicPort,
+    ValidateDOMAttrsPublicPort<AccordionItemAttrsShape> {}
 
 export interface AccordionItemAdapter {
   configPort: AccordionItemConfigPort;

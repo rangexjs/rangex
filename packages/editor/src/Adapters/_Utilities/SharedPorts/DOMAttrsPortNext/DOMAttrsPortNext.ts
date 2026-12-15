@@ -7,19 +7,16 @@ import type {
   CreateDOMAttrsPortNextResult,
   DOMAttrsConfigPortNext,
   DOMAttrsPublicPortNext,
-  ValidateDOMAttrsProviderFn,
 } from "./DOMAttrsPortNext-types";
 
 /*
- * Holds one component's attributes for its handle, and passes validateDOMAttrs and changeDOMAttrs to the providers
- * registered by the configure phase (see handleDOMAttrsNext), as they need the editor to validate and write.
+ * Holds one component's attributes for its handle, and passes changeDOMAttrs to the provider registered by the configure
+ * phase (see handleDOMAttrsNext), as it needs the editor to write.
  */
 export const createDOMAttrsPortNext = <TShape extends ComponentAttrsShape>({
   scheduler,
 }: CreateDOMAttrsPortNextParams): CreateDOMAttrsPortNextResult<TShape> => {
   // Providers
-  const validateDOMAttrsProvider =
-    createProvider<ValidateDOMAttrsProviderFn<TShape>>("ValidateDOMAttrs");
   const changeDOMAttrsProvider = createProvider<ChangeDOMAttrsProviderFn<TShape>>("ChangeDOMAttrs");
 
   // States
@@ -37,10 +34,6 @@ export const createDOMAttrsPortNext = <TShape extends ComponentAttrsShape>({
       return unbind;
     },
 
-    registerValidateDOMAttrs(provider) {
-      validateDOMAttrsProvider.register(provider);
-    },
-
     registerChangeDOMAttrs(provider) {
       changeDOMAttrsProvider.register(provider);
     },
@@ -49,12 +42,6 @@ export const createDOMAttrsPortNext = <TShape extends ComponentAttrsShape>({
   const publicPort: DOMAttrsPublicPortNext<TShape> = {
     get domAttrs() {
       return domAttrs;
-    },
-
-    validateDOMAttrs(patch) {
-      const result = validateDOMAttrsProvider.call(patch);
-
-      return result;
     },
 
     changeDOMAttrs(patch) {

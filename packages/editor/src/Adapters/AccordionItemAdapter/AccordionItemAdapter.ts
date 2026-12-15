@@ -1,3 +1,4 @@
+import type { AccordionItemAttrsShape } from "#components/AccordionItem";
 import {
   createDerivedState,
   createEmitter,
@@ -5,7 +6,11 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import { createFloatingElementRegistry, createUnwrapPort } from "../_Utilities";
+import {
+  createFloatingElementRegistry,
+  createUnwrapPort,
+  createValidateDOMAttrsPort,
+} from "../_Utilities";
 import type {
   AccordionItemConfigPort,
   AccordionItemConfigPortProps,
@@ -42,74 +47,83 @@ export const createAccordionItemAdapter = (
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
 
   const unwrapPort = createUnwrapPort();
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<AccordionItemAttrsShape>();
 
   const quickActionsRegistry = createFloatingElementRegistry<AccordionItemPublicHandle>({
     floatingContainer,
   });
 
-  const configPort: AccordionItemConfigPort = extendObjectProperties(unwrapPort.configPort, {
-    bindCanInsert(params) {
-      const unbind = canInsertState.bind(params);
+  const configPort: AccordionItemConfigPort = extendObjectProperties(
+    unwrapPort.configPort,
+    validateDOMAttrsPort.configPort,
+    {
+      bindCanInsert(params) {
+        const unbind = canInsertState.bind(params);
 
-      return unbind;
-    },
+        return unbind;
+      },
 
-    bindCanWrap(params) {
-      const unbind = canWrapState.bind(params);
+      bindCanWrap(params) {
+        const unbind = canWrapState.bind(params);
 
-      return unbind;
-    },
+        return unbind;
+      },
 
-    bindSelectionActive(params) {
-      const unbind = selectionActiveState.bind(params);
+      bindSelectionActive(params) {
+        const unbind = selectionActiveState.bind(params);
 
-      return unbind;
-    },
+        return unbind;
+      },
 
-    onInsert(callback) {
-      return insertEmitter.subscribe(callback);
-    },
+      onInsert(callback) {
+        return insertEmitter.subscribe(callback);
+      },
 
-    onWrap(callback) {
-      return wrapEmitter.subscribe(callback);
-    },
+      onWrap(callback) {
+        return wrapEmitter.subscribe(callback);
+      },
 
-    createHandle(component) {
-      const configHandle = createAccordionItemHandle({
-        component,
-        scheduler,
-        quickActionsRegistry,
-      });
+      createHandle(component) {
+        const configHandle = createAccordionItemHandle({
+          component,
+          scheduler,
+          quickActionsRegistry,
+        });
 
-      return configHandle;
-    },
-  } satisfies AccordionItemConfigPortProps);
+        return configHandle;
+      },
+    } satisfies AccordionItemConfigPortProps,
+  );
 
-  const publicPort: AccordionItemPublicPort = extendObjectProperties(unwrapPort.publicPort, {
-    get canInsert() {
-      return canInsert;
-    },
+  const publicPort: AccordionItemPublicPort = extendObjectProperties(
+    unwrapPort.publicPort,
+    validateDOMAttrsPort.publicPort,
+    {
+      get canInsert() {
+        return canInsert;
+      },
 
-    get canWrap() {
-      return canWrap;
-    },
+      get canWrap() {
+        return canWrap;
+      },
 
-    get selectionActive() {
-      return selectionActive;
-    },
+      get selectionActive() {
+        return selectionActive;
+      },
 
-    insert(params: InsertParams) {
-      insertEmitter.emit(params);
-    },
+      insert(params: InsertParams) {
+        insertEmitter.emit(params);
+      },
 
-    wrap(params: WrapParams) {
-      wrapEmitter.emit(params);
-    },
+      wrap(params: WrapParams) {
+        wrapEmitter.emit(params);
+      },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
-    },
-  } satisfies AccordionItemPublicPortProps);
+      registerQuickActionsElement(callback) {
+        quickActionsRegistry.register(callback);
+      },
+    } satisfies AccordionItemPublicPortProps,
+  );
 
   return { configPort, publicPort };
 };

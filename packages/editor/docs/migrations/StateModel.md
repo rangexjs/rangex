@@ -83,9 +83,10 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindQuickActionsOpen`,
      `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `quickActionsOpen`. `getContext`
      returns the handle's public side, which the registry passes to the consumer.
-   - `createDOMAttrsPortNext({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`, the
-     validate/change provider registrations, and the public `domAttrs`, `validateDOMAttrs` and `changeDOMAttrs`.
-     `domAttrs` is `null` while unbound and while the component is out of the editor.
+   - `createDOMAttrsPortNext({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`,
+     `registerChangeDOMAttrs`, and the public `domAttrs` and `changeDOMAttrs`. `domAttrs` is `null` while unbound and
+     while the component is out of the editor. `validateDOMAttrs` doesn't need a component, so it stays on the Adapter:
+     `createValidateDOMAttrsPort()` there, registered with `handleValidateDOMAttrs` in `configure*`.
    - `createRemovePort()`: `onRemove` and the public `remove()`.
 
    A component without state of its own needs nothing else on its public side.
