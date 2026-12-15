@@ -32,7 +32,8 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
 - **One handle per component.** UI attached to a component (quick actions, menus, grips) belongs to that component's
   handle, not to the Adapter. A handle reads its state from its own component, so no `currentComponent` is needed.
   Every component gets a handle and a quick actions element, even when `@rangex/rich-text-editor` registers no UI for
-  it: someone using `@rangex/editor` on its own can register their own.
+  it: someone using `@rangex/editor` on its own can register their own. The exception is a component whose own UI
+  already covers it, such as SourcePlaceholder's slotted element: it gets a handle but no quick actions element.
 
 ## Steps
 
@@ -112,6 +113,11 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
 Reference: `Adapters/AccordionItemAdapter/CreateAccordionItemHandle/`,
 `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own states and commands,
 `Adapters/CodeBlockAdapter/CreateCodeBlockHandle/` and `Features/ConfigureCodeBlock/WatchCodeBlockHandles/`.
+
+An element that isn't floating uses the same registry with another container. SourcePlaceholder's slotted element is
+created with `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the
+component's DetachedContext by its Feature: `Adapters/SourcePlaceholderAdapter/CreateSourcePlaceholderHandle/`,
+`Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
 
 ### 6. Remove `currentComponent`
 

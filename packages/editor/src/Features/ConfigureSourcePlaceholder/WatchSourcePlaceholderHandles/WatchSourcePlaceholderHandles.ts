@@ -1,29 +1,23 @@
-import {
-  type BlockComponent,
-  blockComponentRole,
-  detachedContextRole,
-  isEditorNode,
-} from "@rangex/core";
+import { type BlockComponent, detachedContextRole } from "@rangex/core";
 
 import { insertAudio, validateAudioPlacement } from "#components/Audio";
 import { insertEmbed, validateEmbedPlacement } from "#components/Embed";
 import { insertImage, validateImagePlacement } from "#components/Image";
 import { insertVideo, validateVideoPlacement } from "#components/Video";
-import { componentsName, createComponentSelector } from "#constants";
-import { getClosestBlockComponent } from "#engine-links";
+import { componentsName } from "#constants";
+import { watchComponents } from "#engine-links";
 import { assertNever } from "#utilities";
 
+import { handleLineRemove } from "../../_Utilities";
 import type {
   FinalizeResolveParams,
   InsertSourceComponentParams,
   InsertSourceComponentResult,
   ValidateSourcePlacementParams,
   ValidateSourcePlacementResult,
-  WatchSourcePlaceholderParams,
-  WatchSourcePlaceholderResult,
-} from "./WatchSourcePlaceholder-types";
-
-const sourcePlaceholderSelector = createComponentSelector(componentsName.sourcePlaceholder);
+  WatchSourcePlaceholderHandlesParams,
+  WatchSourcePlaceholderHandlesResult,
+} from "./WatchSourcePlaceholderHandles-types";
 
 const getPlaceholderDetachedContext = (blockComponent: BlockComponent) => {
   const detachedContext = blockComponent.$$firstChild;
@@ -145,25 +139,18 @@ const insertSourceComponent = ({
 };
 
 /*
- * Tracks source placeholder block components in the root editable, mounting a slotted element for each one, and resolves
- * submissions (see SourcePlaceholder's resolve): replaces the placeholder block with the source if the editor has its
- * component and its attributes are valid. Reacts to whatever is actually in the tree, however it got there. Returns a
- * cleanup function.
+ * Gives every source placeholder in the RootEditable a handle while it's there: creates its slotted element, assigned to
+ * the placeholder's DetachedContext, and wires its resolve and its removal. A resolve replaces the placeholder with the
+ * source if the editor has its component and its attributes are valid. All of them are removed when the placeholder
+ * leaves. Returns a cleanup function.
  */
-export const watchSourcePlaceholder = ({
+export const watchSourcePlaceholderHandles = ({
   componentsStore,
   configPort,
   editorAPI,
   blockComponentPlacement,
-}: WatchSourcePlaceholderParams): WatchSourcePlaceholderResult => {
-  const { shadowRoot, rootEditable } = editorAPI;
-  const host = shadowRoot.host;
-
-  if (!(host instanceof HTMLElement)) {
-    throw new Error("Host must be an HTMLElement.");
-  }
-
-  const containersByBlock: Map<BlockComponent, HTMLDivElement> = new Map();
+}: WatchSourcePlaceholderHandlesParams): WatchSourcePlaceholderHandlesResult => {
+  const placeholderCleanups = new Map<BlockComponent, () => void>();
 
   /**
    * Removes the placeholder block via `removeNodesInRange`, then inserts the source's component at the now-collapsed
@@ -173,7 +160,7 @@ export const watchSourcePlaceholder = ({
     const blockComponentLine = blockComponent.$$parentElement;
 
     if (!blockComponentLine) {
-      throw new Error("SourcePlaceholder block's parent must be a BlockComponentLine.");
+      return;
     }
 
     editorAPI.removeNodesInRange({
@@ -203,112 +190,71 @@ export const watchSourcePlaceholder = ({
     editorAPI.focus();
   };
 
-  const unsubscribeResolve = configPort.onResolve(({ element, detail }) => {
-    const assignedSlot = element.assignedSlot;
+  const attachPlaceholder = (component: BlockComponent) => {
+    const configHandle = configPort.createHandle(component);
 
-    if (!(assignedSlot && isEditorNode(assignedSlot))) {
-      return;
-    }
+    const unsubscribeResolve = configHandle.onResolve((detail) => {
+      if (!componentsStore.has(detail.type)) {
+        console.warn(`The editor has no ${detail.type} component.`);
+        return;
+      }
 
-    if (assignedSlot.$$editorRole !== detachedContextRole) {
-      return;
-    }
+      const placementMismatch = validateSourcePlacement({ componentsStore, detail });
 
-    const blockComponent = getClosestBlockComponent({
-      fromNode: assignedSlot,
-      components: [componentsName.sourcePlaceholder],
+      if (placementMismatch) {
+        console.warn(placementMismatch);
+        return;
+      }
+
+      finalizeResolve({ blockComponent: component, detail });
     });
 
-    if (!blockComponent) {
-      return;
-    }
+    const removeCleanup = handleLineRemove({
+      port: configHandle,
+      editorAPI,
+      getCurrentLine: () => {
+        const line = component.$$parentElement;
 
-    if (!componentsStore.has(detail.type)) {
-      console.warn(`The editor has no ${detail.type} component.`);
-      return;
-    }
+        return line;
+      },
+    });
 
-    const placementMismatch = validateSourcePlacement({ componentsStore, detail });
+    const detachedContext = getPlaceholderDetachedContext(component);
+    const slottedElement = configHandle.createSlottedElement();
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
-      return;
-    }
-
-    finalizeResolve({ blockComponent, detail });
-  });
-
-  const queryPlaceholderBlocks = (): Set<BlockComponent> => {
-    const queriedPlaceholderBlocks = rootEditable.$$querySelectorAll(sourcePlaceholderSelector);
-
-    if (
-      !queriedPlaceholderBlocks.every(
-        (placeholderBlock) => placeholderBlock.$$editorRole === blockComponentRole,
-      )
-    ) {
-      throw new Error("SourcePlaceholder block's type is invalid.");
-    }
-
-    return new Set(queriedPlaceholderBlocks);
-  };
-
-  const attachPlaceholderBlock = (blockComponent: BlockComponent) => {
-    const detachedContext = getPlaceholderDetachedContext(blockComponent);
-
-    const slottedElement = configPort.createSlottedElement();
-    host.append(slottedElement);
     detachedContext.assign(slottedElement);
-    containersByBlock.set(blockComponent, slottedElement);
+
+    placeholderCleanups.set(component, () => {
+      detachedContext.assign();
+      configHandle.removeSlottedElement();
+      removeCleanup();
+      unsubscribeResolve();
+    });
   };
 
-  const detachPlaceholderBlock = (blockComponent: BlockComponent) => {
-    const detachedContext = getPlaceholderDetachedContext(blockComponent);
+  const detachPlaceholder = (component: BlockComponent) => {
+    const placeholderCleanup = placeholderCleanups.get(component);
 
-    const slottedElement = containersByBlock.get(blockComponent);
-
-    if (!slottedElement) {
-      throw new Error("No tracked container for the given SourcePlaceholder block.");
+    if (!placeholderCleanup) {
+      throw new Error("SourcePlaceholder isn't tracked.");
     }
 
-    detachedContext.assign();
-    slottedElement.remove();
-    containersByBlock.delete(blockComponent);
-    configPort.removeSlottedElement(slottedElement);
+    placeholderCleanup();
+    placeholderCleanups.delete(component);
   };
 
-  let tracked = queryPlaceholderBlocks();
-
-  for (const blockComponent of tracked) {
-    attachPlaceholderBlock(blockComponent);
-  }
-
-  const placeholderBlockObserver = new MutationObserver(() => {
-    const containedPlaceholderBlocks = queryPlaceholderBlocks();
-
-    const addedPlaceholderBlocks = containedPlaceholderBlocks.difference(tracked);
-    const removedPlaceholderBlocks = tracked.difference(containedPlaceholderBlocks);
-
-    for (const blockComponent of addedPlaceholderBlocks) {
-      attachPlaceholderBlock(blockComponent);
-    }
-
-    for (const blockComponent of removedPlaceholderBlocks) {
-      detachPlaceholderBlock(blockComponent);
-    }
-
-    tracked = containedPlaceholderBlocks;
+  const watchCleanup = watchComponents({
+    editorAPI,
+    componentName: componentsName.sourcePlaceholder,
+    onAttach: (component) => {
+      attachPlaceholder(component);
+    },
+    onDetach: (component) => {
+      detachPlaceholder(component);
+    },
   });
-
-  placeholderBlockObserver.observe(rootEditable, { childList: true, subtree: true });
 
   return () => {
-    placeholderBlockObserver.disconnect();
-    unsubscribeResolve();
-
-    for (const blockComponent of tracked) {
-      detachPlaceholderBlock(blockComponent);
-    }
-
-    tracked = new Set();
+    watchCleanup();
   };
 };

@@ -1,116 +1,72 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import { createDerivedState, createEmitter, createReadableState } from "#utilities";
 
-import { sourceTypes } from "../_Utilities";
+import { createElementRegistry, sourceTypes } from "../_Utilities";
+import {
+  createSourcePlaceholderHandle,
+  type SourcePlaceholderPublicHandle,
+} from "./CreateSourcePlaceholderHandle";
 import type {
   CreateSourcePlaceholderAdapterParams,
   CreateSourcePlaceholderAdapterResult,
   OnInsertCallbackFn,
-  OnResolveCallbackFn,
   SourcePlaceholderConfigPort,
   SourcePlaceholderConfigPortProps,
-  SourcePlaceholderInternals,
   SourcePlaceholderPublicPort,
   SourcePlaceholderPublicPortProps,
-  UpdateStateParams,
 } from "./SourcePlaceholderAdapter-types";
 
 export const createSourcePlaceholderAdapter = (
   ...params: CreateSourcePlaceholderAdapterParams
 ): CreateSourcePlaceholderAdapterResult => {
-  const [_settings, { componentsStore }] = params;
-
-  const internals: SourcePlaceholderInternals = {
-    // Rest
-    registerSlottedElement: null,
-  };
-
-  const slottedElements: Set<HTMLDivElement> = new Set();
-  const disposes: Map<HTMLDivElement, () => void> = new Map();
+  const [_settings, { componentsStore, editorHost, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+
+  const canInsert = createReadableState({ state: canInsertState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
-  const resolveEmitter = createEmitter<OnResolveCallbackFn>();
 
-  const updateState = ({ canInsert }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
-  };
+  const slottedElementRegistry = createElementRegistry<SourcePlaceholderPublicHandle>({
+    container: editorHost,
+  });
 
-  const configPort: SourcePlaceholderConfigPort = extendObjectProperties({}, {
-    createSlottedElement() {
-      const container = document.createElement("div");
+  const configPort: SourcePlaceholderConfigPort = {
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
 
-      slottedElements.add(container);
-
-      const dispose = internals.registerSlottedElement?.(container);
-
-      if (dispose) {
-        disposes.set(container, dispose);
-      }
-
-      return container;
-    },
-
-    removeSlottedElement(container) {
-      if (!slottedElements.has(container)) {
-        throw new Error("Container wasn't registered.");
-      }
-
-      const dispose = disposes.get(container);
-      dispose?.();
-      disposes.delete(container);
-      slottedElements.delete(container);
-    },
-
-    updateState(params) {
-      updateState(params);
+      return unbind;
     },
 
     onInsert(callback) {
       return insertEmitter.subscribe(callback);
     },
 
-    onResolve(callback) {
-      return resolveEmitter.subscribe(callback);
-    },
-  } satisfies SourcePlaceholderConfigPortProps);
+    createHandle(component) {
+      const configHandle = createSourcePlaceholderHandle({ component, slottedElementRegistry });
 
-  const publicPort: SourcePlaceholderPublicPort = extendObjectProperties({}, {
+      return configHandle;
+    },
+  } satisfies SourcePlaceholderConfigPortProps;
+
+  const publicPort: SourcePlaceholderPublicPort = {
     get canInsert() {
-      return canInsertState.get();
+      return canInsert;
     },
 
     get supportedSourceTypes() {
       return sourceTypes.filter((type) => componentsStore.has(type));
     },
 
-    registerSlottedElement(callback) {
-      internals.registerSlottedElement = callback;
-
-      for (const element of slottedElements) {
-        disposes.get(element)?.();
-
-        const dispose = internals.registerSlottedElement(element);
-        disposes.set(element, dispose);
-      }
-    },
-
-    onCanInsertUpdate(callback) {
-      return canInsertState.subscribe(callback);
-    },
-
     insert() {
       insertEmitter.emit();
     },
 
-    resolve(params) {
-      resolveEmitter.emit(params);
+    registerSlottedElement(callback) {
+      slottedElementRegistry.register(callback);
     },
-  } satisfies SourcePlaceholderPublicPortProps);
+  } satisfies SourcePlaceholderPublicPortProps;
 
   return { configPort, publicPort };
 };

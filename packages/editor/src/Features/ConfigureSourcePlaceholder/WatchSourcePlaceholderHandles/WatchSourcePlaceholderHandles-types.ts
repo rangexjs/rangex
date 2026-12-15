@@ -9,14 +9,14 @@ import type { ImageAttrsMismatch } from "#components/Image";
 import type { VideoAttrsMismatch } from "#components/Video";
 import type { BlockComponentPlacement } from "#engine-links";
 
-export interface WatchSourcePlaceholderParams {
+export interface WatchSourcePlaceholderHandlesParams {
   componentsStore: ComponentsStore;
   configPort: SourcePlaceholderConfigPort;
   editorAPI: EditorAPI;
   blockComponentPlacement: BlockComponentPlacement;
 }
 
-export type WatchSourcePlaceholderResult = () => void;
+export type WatchSourcePlaceholderHandlesResult = () => void;
 
 export interface ValidateSourcePlacementParams {
   componentsStore: ComponentsStore;

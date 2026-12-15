@@ -6,7 +6,7 @@ import type { ConfigureAdapterResult, RegisterAdapterResult } from "../AdapterFa
 import type { RegisterAdaptersParams, RegisterAdaptersResult } from "./RegisterAdapters-types";
 
 /*
- * Creates every given Adapter with a shared ComponentsStore (the SnapshotSchema's components), Scheduler and EditorStore,
+ * Creates every given Adapter with a shared ComponentsStore (the SnapshotSchema's components), the editor's host, Scheduler and EditorStore,
  * then configures them. All of them are created before the first one is configured, so each can rely on the others'
  * ports. Returns the cleanup of every configured Adapter, run in order, followed by the EditorStore's.
  */
@@ -20,12 +20,17 @@ export const registerAdapters = ({
   const componentsStore = new ComponentsStore({ components });
   const scheduler = createScheduler();
   const editorStore = createEditorStore({ editorAPI, scheduler });
+  const editorHost = editorAPI.shadowRoot.host;
+
+  if (!(editorHost instanceof HTMLElement)) {
+    throw new Error("Editor host must be an HTMLElement.");
+  }
 
   const registeredAdapters: RegisterAdapterResult[] = [];
 
   for (const adapter of adapters) {
     const registeredAdapter = adapter(
-      { componentsStore, floatingContainer, scheduler, editorStore },
+      { componentsStore, floatingContainer, editorHost, scheduler, editorStore },
       { editor },
     );
 

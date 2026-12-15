@@ -32,6 +32,7 @@ import type { VideoAdapter } from "../VideoAdapter";
 export interface AdapterOptions {
   componentsStore: ComponentsStore;
   floatingContainer: HTMLDivElement;
+  editorHost: HTMLElement;
   scheduler: Scheduler;
   editorStore: EditorStore;
 }

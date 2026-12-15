@@ -1,5 +1,6 @@
 import type { RangeXEditor } from "@rangex/editor";
 import type { FileId } from "@rangex/editor/snapshot";
+import type { SourcePlaceholderPublicHandle } from "@rangex/editor/source-placeholder";
 
 import type { DetectSourceUrlTypeSettings } from "../_Utilities";
 
@@ -32,6 +33,6 @@ export interface SourcePlaceholderSlotSettings extends DetectSourceUrlTypeSettin
 
 export interface SourcePlaceholderSlotProps {
   editor: RangeXEditor;
-  container: HTMLDivElement;
+  handle: SourcePlaceholderPublicHandle;
   settings: SourcePlaceholderSlotSettings;
 }

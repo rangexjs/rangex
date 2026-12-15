@@ -36,7 +36,7 @@ const createUnknownLinkMessage = (supportedSourceTypes: SourceType[]) => {
 };
 
 /*
- * Takes a capture from a file or a link down to `sourcePlaceholder.resolve`, which replaces the placeholder: a file is uploaded
+ * Takes a capture from a file or a link down to the placeholder handle's `resolve`, which replaces the placeholder: a file is uploaded
  * first (see uploadMediaFile), and a link's source type is detected (see detectSourceUrlType). The source's attributes
  * must be valid. Holds the status of the attempt. The upload and the detection are aborted once the placeholder is removed
  * (the slot is disposed with it).
@@ -44,7 +44,7 @@ const createUnknownLinkMessage = (supportedSourceTypes: SourceType[]) => {
 export const createSourceResolver = ({
   editor,
   sourcePlaceholder,
-  container,
+  handle,
   settings,
 }: CreateSourceResolverParams): CreateSourceResolverResult => {
   const [status, setStatus] = createSignal<SlotStatus>({ status: "idle" });
@@ -104,7 +104,7 @@ export const createSourceResolver = ({
       return;
     }
 
-    sourcePlaceholder.resolve({ element: container, detail });
+    handle.resolve(detail);
   };
 
   /*
