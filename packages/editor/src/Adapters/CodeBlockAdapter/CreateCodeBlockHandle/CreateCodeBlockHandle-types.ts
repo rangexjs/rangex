@@ -49,7 +49,6 @@ export interface CodeBlockPublicHandleProps {
 export interface CodeBlockPublicHandle extends CodeBlockPublicHandleProps, RemovePublicPort {}
 
 export interface CodeBlockHandleInternals {
-  plainTextProvider: PlainTextProviderFn | null;
   quickActionsElement: HTMLDivElement | null;
 }
 

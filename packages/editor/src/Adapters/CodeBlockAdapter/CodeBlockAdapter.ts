@@ -1,4 +1,9 @@
-import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createProvider,
+  extendObjectProperties,
+} from "#utilities";
 
 import { createFloatingElementRegistry, createUnwrapPort } from "../_Utilities";
 import type {
@@ -11,6 +16,8 @@ import type {
   CreateCodeBlockAdapterResult,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
+  ValidateLanguageProviderFn,
+  ValidateThemeProviderFn,
 } from "./CodeBlockAdapter-types";
 import { type CodeBlockPublicHandle, createCodeBlockHandle } from "./CreateCodeBlockHandle";
 
@@ -20,12 +27,12 @@ export const createCodeBlockAdapter = (
   const [settings, { floatingContainer, scheduler }] = params;
 
   const internals: CodeBlockInternals = {
-    // Providers
-    validateLanguageProvider: null,
-    validateThemeProvider: null,
-    // Rest
     getHighlightInfo: settings.getHighlightInfo ?? null,
   };
+
+  // Providers
+  const validateLanguageProvider = createProvider<ValidateLanguageProviderFn>("ValidateLanguage");
+  const validateThemeProvider = createProvider<ValidateThemeProviderFn>("ValidateTheme");
 
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
@@ -74,11 +81,11 @@ export const createCodeBlockAdapter = (
     },
 
     registerValidateLanguage(provider) {
-      internals.validateLanguageProvider = provider;
+      validateLanguageProvider.register(provider);
     },
 
     registerValidateTheme(provider) {
-      internals.validateThemeProvider = provider;
+      validateThemeProvider.register(provider);
     },
 
     createHandle(component) {
@@ -142,19 +149,15 @@ export const createCodeBlockAdapter = (
     },
 
     validateLanguage(language) {
-      if (!internals.validateLanguageProvider) {
-        throw new Error("ValidateLanguage provider wasn't registered.");
-      }
+      const result = validateLanguageProvider.call(language);
 
-      return internals.validateLanguageProvider(language);
+      return result;
     },
 
     validateTheme(theme) {
-      if (!internals.validateThemeProvider) {
-        throw new Error("ValidateTheme provider wasn't registered.");
-      }
+      const result = validateThemeProvider.call(theme);
 
-      return internals.validateThemeProvider(theme);
+      return result;
     },
 
     registerQuickActionsElement(callback) {

@@ -120,8 +120,6 @@ export interface CodeBlockPublicPort extends CodeBlockPublicPortProps, UnwrapPub
 
 export interface CodeBlockInternals {
   getHighlightInfo: GetHighlightInfoFn | null;
-  validateLanguageProvider: ValidateLanguageProviderFn | null;
-  validateThemeProvider: ValidateThemeProviderFn | null;
 }
 
 export interface CodeBlockAdapter {

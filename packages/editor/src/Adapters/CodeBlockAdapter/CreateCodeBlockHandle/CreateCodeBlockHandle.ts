@@ -1,10 +1,16 @@
-import { createDerivedState, createEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createProvider,
+  extendObjectProperties,
+} from "#utilities";
 
 import { createRemovePort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnChangeLanguageCallbackFn,
   OnChangeThemeCallbackFn,
+  PlainTextProviderFn,
 } from "../CodeBlockAdapter-types";
 import type {
   CodeBlockConfigHandle,
@@ -27,9 +33,11 @@ export const createCodeBlockHandle = ({
   quickActionsRegistry,
 }: CreateCodeBlockHandleParams): CreateCodeBlockHandleResult => {
   const internals: CodeBlockHandleInternals = {
-    plainTextProvider: null,
     quickActionsElement: null,
   };
+
+  // Providers
+  const plainTextProvider = createProvider<PlainTextProviderFn>("PlainText");
 
   // States
   const languageState = createDerivedState<string | null>({ initialState: null, scheduler });
@@ -78,7 +86,7 @@ export const createCodeBlockHandle = ({
     },
 
     registerPlainTextProvider(provider) {
-      internals.plainTextProvider = provider;
+      plainTextProvider.register(provider);
     },
 
     createQuickActionsElement() {
@@ -150,11 +158,7 @@ export const createCodeBlockHandle = ({
     },
 
     getPlainText() {
-      if (!internals.plainTextProvider) {
-        throw new Error("Plain text provider wasn't registered.");
-      }
-
-      const plainText = internals.plainTextProvider();
+      const plainText = plainTextProvider.call();
 
       return plainText;
     },
