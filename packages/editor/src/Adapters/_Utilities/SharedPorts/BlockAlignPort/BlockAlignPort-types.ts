@@ -1,4 +1,4 @@
-export type BlockAlignValue = "left" | "center" | "right";
+import type { BlockAlignValue } from "../BlockAlignPortNext";
 
 export interface UpdateStateParams {
   align?: BlockAlignValue;

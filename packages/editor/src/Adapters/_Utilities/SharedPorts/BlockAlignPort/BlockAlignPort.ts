@@ -1,9 +1,9 @@
 import { createEmitter, createStateEmitter } from "#utilities";
 
+import type { BlockAlignValue } from "../BlockAlignPortNext";
 import type {
   BlockAlignConfigPort,
   BlockAlignPublicPort,
-  BlockAlignValue,
   CreateBlockAlignPortResult,
   OnChangeAlignCallbackFn,
   UpdateStateParams,

@@ -1,6 +1,7 @@
 export * from "./BlockAlign";
 export * from "./GetLastListItemNestedEditable";
 export * from "./HandleBlockAlignState";
+export * from "./HandleBlockAlignStateNext";
 export * from "./HandleBlockLineDuplication";
 export * from "./HandleBlockResizeAppearance";
 export * from "./HandleCaptionPlaceholder";

@@ -3,7 +3,6 @@ export type {
   BlockAlignConfigPort,
   BlockAlignPort,
   BlockAlignPublicPort,
-  BlockAlignValue,
   OnAlignUpdateCallbackFn,
   OnChangeAlignCallbackFn,
 } from "./BlockAlignPort-types";

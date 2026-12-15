@@ -1,4 +1,5 @@
 export * from "./BlockAlignPort";
+export * from "./BlockAlignPortNext";
 export * from "./CaptionPort";
 export * from "./CaretMenuPort";
 export * from "./CurrentComponentPort";
