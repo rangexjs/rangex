@@ -2,6 +2,8 @@ import {
   createDerivedState,
   createEmitter,
   createProvider,
+  createReadableState,
+  createWritableState,
   extendObjectProperties,
 } from "#utilities";
 
@@ -112,49 +114,33 @@ export const createCodeBlockHandle = ({
     },
   } satisfies CodeBlockConfigHandleProps);
 
+  const language = createWritableState({
+    state: languageState,
+    set: (value) => {
+      changeLanguageEmitter.emit(value);
+    },
+  });
+
+  const theme = createWritableState({
+    state: themeState,
+    set: (value) => {
+      changeThemeEmitter.emit(value);
+    },
+  });
+
+  const isQuickActionsOpen = createReadableState({ state: isQuickActionsOpenState });
+
   const publicHandle: CodeBlockPublicHandle = extendObjectProperties(removePort.publicPort, {
     get language() {
-      const language = languageState.get();
-
       return language;
     },
 
     get theme() {
-      const theme = themeState.get();
-
       return theme;
     },
 
     get isQuickActionsOpen() {
-      const isQuickActionsOpen = isQuickActionsOpenState.get();
-
       return isQuickActionsOpen;
-    },
-
-    onLanguageUpdate(callback) {
-      const unsubscribe = languageState.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    onThemeUpdate(callback) {
-      const unsubscribe = themeState.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    onIsQuickActionsOpenUpdate(callback) {
-      const unsubscribe = isQuickActionsOpenState.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    changeLanguage(language) {
-      changeLanguageEmitter.emit(language);
-    },
-
-    changeTheme(theme) {
-      changeThemeEmitter.emit(theme);
     },
 
     getPlainText() {

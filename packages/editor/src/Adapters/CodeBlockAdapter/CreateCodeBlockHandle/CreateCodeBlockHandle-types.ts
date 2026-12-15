@@ -1,18 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { BindDerivedStateParams, Scheduler } from "#utilities";
+import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } from "#utilities";
 
 import type { FloatingElementRegistry, RemoveConfigPort, RemovePublicPort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnChangeLanguageCallbackFn,
   OnChangeThemeCallbackFn,
-  OnLanguageUpdateCallbackFn,
-  OnThemeUpdateCallbackFn,
   PlainTextProviderFn,
 } from "../CodeBlockAdapter-types";
-
-export type OnIsQuickActionsOpenUpdateCallbackFn = (isQuickActionsOpen: boolean) => void;
 
 export interface CodeBlockConfigHandleProps {
   readonly component: BlockComponent;
@@ -32,16 +28,9 @@ export interface CodeBlockConfigHandleProps {
 export interface CodeBlockConfigHandle extends CodeBlockConfigHandleProps, RemoveConfigPort {}
 
 export interface CodeBlockPublicHandleProps {
-  readonly language: string | null;
-  readonly theme: CodeBlockTheme | null;
-  readonly isQuickActionsOpen: boolean;
-
-  onLanguageUpdate(callback: OnLanguageUpdateCallbackFn): () => void;
-  onThemeUpdate(callback: OnThemeUpdateCallbackFn): () => void;
-  onIsQuickActionsOpenUpdate(callback: OnIsQuickActionsOpenUpdateCallbackFn): () => void;
-
-  changeLanguage(language: string | null): void;
-  changeTheme(theme: CodeBlockTheme | null): void;
+  readonly language: WritableState<string | null>;
+  readonly theme: WritableState<CodeBlockTheme | null>;
+  readonly isQuickActionsOpen: ReadableState<boolean>;
 
   getPlainText(): string[];
 }

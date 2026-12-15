@@ -1,4 +1,4 @@
-import { CodeBlockHandle, ReadOnly } from "@rangex/solid";
+import { ReadOnly } from "@rangex/solid";
 import { createSignal } from "solid-js";
 
 import { Icon } from "#ui";
@@ -7,7 +7,6 @@ import { CodeBlockHighlight } from "./CodeBlockHighlight";
 import type { CodeBlockQuickActionsProps } from "./CodeBlockQuickActions-types";
 
 export const CodeBlockQuickActions = (props: CodeBlockQuickActionsProps) => {
-  const $handle = CodeBlockHandle(props.handle);
   const $readOnly = ReadOnly(props.editor.readOnly);
 
   const [copied, setCopied] = createSignal(false);
@@ -36,12 +35,7 @@ export const CodeBlockQuickActions = (props: CodeBlockQuickActionsProps) => {
         <Icon name={copied() ? "Check" : "CopySimple"} class="size-4" />
       </button>
 
-      <CodeBlockHighlight
-        handle={props.handle}
-        $handle={$handle}
-        readOnly={$readOnly}
-        options={props.options}
-      />
+      <CodeBlockHighlight handle={props.handle} readOnly={$readOnly} options={props.options} />
     </div>
   );
 };

@@ -43,8 +43,6 @@ export type HighlightCodeFn = (params: GetHighlightInfoParams) => HighlightInfo 
 export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
 export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
 export type OnIsSelectionActiveUpdateCallbackFn = (isSelectionActive: boolean) => void;
-export type OnLanguageUpdateCallbackFn = (value: string | null) => void;
-export type OnThemeUpdateCallbackFn = (value: CodeBlockTheme | null) => void;
 
 export interface CodeBlockPlacementOption {
   language: string | null;
