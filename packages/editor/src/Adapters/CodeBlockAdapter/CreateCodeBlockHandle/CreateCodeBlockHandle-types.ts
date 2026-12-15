@@ -1,8 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } from "#utilities";
+import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
 
-import type { FloatingElementRegistry, RemoveConfigPort, RemovePublicPort } from "../../_Utilities";
+import type {
+  FloatingElementRegistry,
+  QuickActionsConfigPortNext,
+  QuickActionsPublicPortNext,
+  RemoveConfigPort,
+  RemovePublicPort,
+} from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnSetLanguageCallbackFn,
@@ -15,31 +21,24 @@ export interface CodeBlockConfigHandleProps {
 
   bindLanguage(params: BindDerivedStateParams<string | null>): () => void;
   bindTheme(params: BindDerivedStateParams<CodeBlockTheme | null>): () => void;
-  bindIsQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   onSetLanguage(callback: OnSetLanguageCallbackFn): () => void;
   onSetTheme(callback: OnSetThemeCallbackFn): () => void;
   registerPlainTextProvider(provider: PlainTextProviderFn): void;
-
-  createQuickActionsElement(): HTMLDivElement;
-  removeQuickActionsElement(): void;
 }
 
-export interface CodeBlockConfigHandle extends CodeBlockConfigHandleProps, RemoveConfigPort {}
+export interface CodeBlockConfigHandle
+  extends CodeBlockConfigHandleProps, RemoveConfigPort, QuickActionsConfigPortNext {}
 
 export interface CodeBlockPublicHandleProps {
   readonly language: WritableState<string | null>;
   readonly theme: WritableState<CodeBlockTheme | null>;
-  readonly isQuickActionsOpen: ReadableState<boolean>;
 
   getPlainText(): string[];
 }
 
-export interface CodeBlockPublicHandle extends CodeBlockPublicHandleProps, RemovePublicPort {}
-
-export interface CodeBlockHandleInternals {
-  quickActionsElement: HTMLDivElement | null;
-}
+export interface CodeBlockPublicHandle
+  extends CodeBlockPublicHandleProps, RemovePublicPort, QuickActionsPublicPortNext {}
 
 export interface CreateCodeBlockHandleParams {
   component: BlockComponent;

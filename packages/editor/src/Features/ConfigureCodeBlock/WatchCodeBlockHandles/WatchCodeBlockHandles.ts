@@ -1,28 +1,16 @@
-import {
-  type BlockComponent,
-  type EditorElement,
-  snapshotIndexChangeEventType,
-} from "@rangex/core";
+import { type BlockComponent, snapshotIndexChangeEventType } from "@rangex/core";
 
 import { codeBlockStorageFallbacks, ensureCodeBlockStorage } from "#components/CodeBlock";
 import { componentsName } from "#constants";
-import {
-  createAnchoredOverlayController,
-  createHoverOverlayTrigger,
-  watchComponents,
-} from "#engine-links";
+import { watchComponents } from "#engine-links";
 import { createEmitter, type DerivedStateSource } from "#utilities";
 
+import { handleQuickActionsAppearanceNext } from "../../_Utilities";
 import { handleCodeBlockCommands } from "./HandleCodeBlockCommands";
 import type {
   WatchCodeBlockHandlesParams,
   WatchCodeBlockHandlesResult,
 } from "./WatchCodeBlockHandles-types";
-
-const quickActionsAnchorStyle = {
-  top: "calc(anchor(top) + 4px)",
-  right: "calc(anchor(right) + 4px)",
-};
 
 /*
  * Gives every code block in the RootEditable a handle while it's there: binds its language/theme to the block's storage
@@ -90,48 +78,14 @@ export const watchCodeBlockHandles = ({
       },
     });
 
-    const quickActionsElement = configHandle.createQuickActionsElement();
-
-    const quickActionsToggleEmitter = createEmitter<() => void>();
-
-    const quickActionsController = createAnchoredOverlayController({
-      element: quickActionsElement,
-      options: {
-        lightDismiss: false,
-        closeOnEscape: false,
-        onToggle: () => {
-          quickActionsToggleEmitter.emit();
-        },
-      },
-    });
-
-    const isQuickActionsOpenCleanup = configHandle.bindIsQuickActionsOpen({
-      compute: () => quickActionsController.isOpen,
-      sources: [quickActionsToggleEmitter],
-    });
-
-    const hoverOverlayTrigger = createHoverOverlayTrigger({
+    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+      configPort: configHandle,
+      component,
       editorAPI,
-      when: (element: EditorElement): element is BlockComponent => element === component,
-      overlays: [quickActionsElement],
-      onShow() {
-        quickActionsController.show(component, {
-          clear: true,
-          position: "absolute",
-          ...quickActionsAnchorStyle,
-        });
-      },
-      onClose() {
-        quickActionsController.hide({});
-      },
     });
 
     codeBlockCleanups.set(component, () => {
-      hoverOverlayTrigger.cleanup();
-      quickActionsController.hide({});
-      quickActionsController.cleanup();
-      configHandle.removeQuickActionsElement();
-      isQuickActionsOpenCleanup();
+      quickActionsCleanup();
       commandsCleanup();
       languageCleanup();
       themeCleanup();

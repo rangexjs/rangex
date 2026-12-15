@@ -11,11 +11,11 @@ import type {
 } from "./HandleAccordionItemPlacement-types";
 
 const isValidPlacement = ({
-  configPort,
+  attrValidators,
   attrs,
 }: IsValidPlacementParams): IsValidPlacementResult => {
   const placementMismatch = validateAccordionItemPlacement({
-    attrValidators: configPort.attrValidators,
+    attrValidators,
     attrs,
   });
 
@@ -35,12 +35,13 @@ export const handleAccordionItemPlacement = ({
   configPort,
   editorAPI,
   blockComponentPlacement,
+  attrValidators,
 }: HandleAccordionItemPlacementParams) => {
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(({ attrs }) => {
-    if (!isValidPlacement({ configPort, attrs })) {
+    if (!isValidPlacement({ attrValidators, attrs })) {
       return;
     }
 
@@ -59,7 +60,7 @@ export const handleAccordionItemPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(({ attrs }) => {
-    if (!isValidPlacement({ configPort, attrs })) {
+    if (!isValidPlacement({ attrValidators, attrs })) {
       return;
     }
 

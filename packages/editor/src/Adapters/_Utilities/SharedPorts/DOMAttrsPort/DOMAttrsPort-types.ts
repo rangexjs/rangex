@@ -1,27 +1,15 @@
+import type { ComponentAttrs, ComponentAttrsPatch, ComponentAttrsShape } from "#dom-attrs";
+
 import type {
-  ComponentAttrs,
-  ComponentAttrsMismatch,
-  ComponentAttrsPatch,
-  ComponentAttrsShape,
-} from "#dom-attrs";
-
-export type ValidateDOMAttrsResult<TShape extends ComponentAttrsShape> =
-  ComponentAttrsMismatch<TShape> | null;
-
-export type ChangeDOMAttrsResult<TShape extends ComponentAttrsShape> =
-  ComponentAttrsMismatch<TShape> | null;
+  ChangeDOMAttrsProviderFn,
+  ChangeDOMAttrsResult,
+  ValidateDOMAttrsProviderFn,
+  ValidateDOMAttrsResult,
+} from "../DOMAttrsPortNext";
 
 export type OnDOMAttrsUpdateCallbackFn<TShape extends ComponentAttrsShape> = (
   domAttrs: ComponentAttrs<TShape> | null,
 ) => void;
-
-export type ValidateDOMAttrsProviderFn<TShape extends ComponentAttrsShape> = (
-  patch: ComponentAttrsPatch<TShape>,
-) => ValidateDOMAttrsResult<TShape>;
-
-export type ChangeDOMAttrsProviderFn<TShape extends ComponentAttrsShape> = (
-  patch: ComponentAttrsPatch<TShape>,
-) => ChangeDOMAttrsResult<TShape>;
 
 export interface DOMAttrsInternals<TShape extends ComponentAttrsShape> {
   validateDOMAttrsProvider: ValidateDOMAttrsProviderFn<TShape> | null;

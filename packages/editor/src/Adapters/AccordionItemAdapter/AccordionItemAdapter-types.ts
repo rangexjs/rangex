@@ -1,30 +1,18 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type {
-  AccordionItemAttrs,
-  AccordionItemAttrsShape,
-  AccordionItemAttrValidators,
-} from "#components/AccordionItem";
+import type { AccordionItemAttrs } from "#components/AccordionItem";
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
-  RemoveConfigPort,
-  RemovePublicPort,
+  RegisterFloatingElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
-
-export interface AccordionItemState {
-  canInsert?: boolean;
-  canWrap?: boolean;
-}
-
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
-export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
+import type {
+  AccordionItemConfigHandle,
+  AccordionItemPublicHandle,
+} from "./CreateAccordionItemHandle";
 
 export interface AccordionItemPlacementOption {
   attrs: AccordionItemAttrs;
@@ -37,43 +25,34 @@ export interface WrapParams extends AccordionItemPlacementOption {}
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type OnWrapCallbackFn = (params: WrapParams) => void;
 
-export interface UpdateStateParams extends AccordionItemState {}
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterFloatingElementCallbackFn<AccordionItemPublicHandle>;
 
 export interface AccordionItemConfigPortProps {
-  readonly attrValidators: AccordionItemAttrValidators;
-
-  updateState(params: UpdateStateParams): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
+  bindIsSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
+
+  createHandle(component: BlockComponent): AccordionItemConfigHandle;
 }
 
-export interface AccordionItemConfigPort
-  extends
-    AccordionItemConfigPortProps,
-    RemoveConfigPort,
-    UnwrapConfigPort,
-    CurrentComponentConfigPort<BlockComponent>,
-    DOMAttrsConfigPort<AccordionItemAttrsShape> {}
+export interface AccordionItemConfigPort extends AccordionItemConfigPortProps, UnwrapConfigPort {}
 
 export interface AccordionItemPublicPortProps {
-  readonly canInsert: boolean;
-  readonly canWrap: boolean;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
+  readonly canInsert: ReadableState<boolean>;
+  readonly canWrap: ReadableState<boolean>;
+  readonly isSelectionActive: ReadableState<boolean>;
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface AccordionItemPublicPort
-  extends
-    AccordionItemPublicPortProps,
-    RemovePublicPort,
-    UnwrapPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<AccordionItemAttrsShape> {}
+export interface AccordionItemPublicPort extends AccordionItemPublicPortProps, UnwrapPublicPort {}
 
 export interface AccordionItemAdapter {
   configPort: AccordionItemConfigPort;

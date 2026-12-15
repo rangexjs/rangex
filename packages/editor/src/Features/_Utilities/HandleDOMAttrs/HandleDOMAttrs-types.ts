@@ -1,23 +1,9 @@
 import type { Component, EditorAPI } from "@rangex/core";
 
 import type { CurrentComponentConfigPort, DOMAttrsConfigPort } from "#adapters";
-import type {
-  ComponentAttrs,
-  ComponentAttrsPatch,
-  ComponentAttrsShape,
-  ComponentAttrValidators,
-  ComponentElements,
-} from "#dom-attrs";
+import type { ComponentAttrs, ComponentAttrsShape, ComponentAttrValidators } from "#dom-attrs";
 
-export type NormalizeDOMAttrsFn<TShape extends ComponentAttrsShape> = <
-  TDOMAttrs extends ComponentAttrsPatch<TShape>,
->(
-  domAttrs: TDOMAttrs,
-) => TDOMAttrs;
-
-export type ResolveElementsFn<TComponent extends Component, TShape extends ComponentAttrsShape> = (
-  component: TComponent,
-) => ComponentElements<TShape>;
+import type { NormalizeDOMAttrsFn, ResolveElementsFn } from "../HandleDOMAttrsNext";
 
 export interface HandleDOMAttrsParams<
   TComponent extends Component,

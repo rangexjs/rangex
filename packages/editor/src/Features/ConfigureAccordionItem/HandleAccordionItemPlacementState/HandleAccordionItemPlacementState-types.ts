@@ -1,10 +1,9 @@
-import type { EditorAPI } from "@rangex/core";
-
 import type { AccordionItemConfigPort } from "#adapters/AccordionItem";
+import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface HandleAccordionItemPlacementStateParams {
   configPort: AccordionItemConfigPort;
-  editorAPI: EditorAPI;
+  editorStore: EditorStore;
   blockComponentPlacement: BlockComponentPlacement;
 }

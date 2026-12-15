@@ -1,10 +1,10 @@
 export type {
   AccordionItemPlacementOption,
+  AccordionItemPublicHandle,
   AccordionItemPublicPort,
   AccordionItemSettings,
   InsertParams,
-  OnCanInsertUpdateCallbackFn,
-  OnCanWrapUpdateCallbackFn,
+  RegisterQuickActionsElementCallbackFn,
   WrapParams,
 } from "#adapters/AccordionItem";
 export type {

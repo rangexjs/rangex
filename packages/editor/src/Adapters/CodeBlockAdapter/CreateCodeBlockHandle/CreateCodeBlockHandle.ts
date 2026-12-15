@@ -2,12 +2,11 @@ import {
   createDerivedState,
   createEmitter,
   createProvider,
-  createReadableState,
   createWritableState,
   extendObjectProperties,
 } from "#utilities";
 
-import { createRemovePort } from "../../_Utilities";
+import { createQuickActionsPortNext, createRemovePort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnSetLanguageCallbackFn,
@@ -17,7 +16,6 @@ import type {
 import type {
   CodeBlockConfigHandle,
   CodeBlockConfigHandleProps,
-  CodeBlockHandleInternals,
   CodeBlockPublicHandle,
   CodeBlockPublicHandleProps,
   CreateCodeBlockHandleParams,
@@ -34,85 +32,61 @@ export const createCodeBlockHandle = ({
   scheduler,
   quickActionsRegistry,
 }: CreateCodeBlockHandleParams): CreateCodeBlockHandleResult => {
-  const internals: CodeBlockHandleInternals = {
-    quickActionsElement: null,
-  };
-
   // Providers
   const plainTextProvider = createProvider<PlainTextProviderFn>("PlainText");
 
   // States
   const languageState = createDerivedState<string | null>({ initialState: null, scheduler });
   const themeState = createDerivedState<CodeBlockTheme | null>({ initialState: null, scheduler });
-  const isQuickActionsOpenState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
   const setLanguageEmitter = createEmitter<OnSetLanguageCallbackFn>();
   const setThemeEmitter = createEmitter<OnSetThemeCallbackFn>();
 
   const removePort = createRemovePort();
+  const quickActionsPort = createQuickActionsPortNext({
+    scheduler,
+    quickActionsRegistry,
+    getContext: () => publicHandle,
+  });
 
-  const configHandle: CodeBlockConfigHandle = extendObjectProperties(removePort.configPort, {
-    get component() {
-      return component;
-    },
+  const configHandle: CodeBlockConfigHandle = extendObjectProperties(
+    removePort.configPort,
+    quickActionsPort.configPort,
+    {
+      get component() {
+        return component;
+      },
 
-    bindLanguage(params) {
-      const unbind = languageState.bind(params);
+      bindLanguage(params) {
+        const unbind = languageState.bind(params);
 
-      return unbind;
-    },
+        return unbind;
+      },
 
-    bindTheme(params) {
-      const unbind = themeState.bind(params);
+      bindTheme(params) {
+        const unbind = themeState.bind(params);
 
-      return unbind;
-    },
+        return unbind;
+      },
 
-    bindIsQuickActionsOpen(params) {
-      const unbind = isQuickActionsOpenState.bind(params);
+      onSetLanguage(callback) {
+        const unsubscribe = setLanguageEmitter.subscribe(callback);
 
-      return unbind;
-    },
+        return unsubscribe;
+      },
 
-    onSetLanguage(callback) {
-      const unsubscribe = setLanguageEmitter.subscribe(callback);
+      onSetTheme(callback) {
+        const unsubscribe = setThemeEmitter.subscribe(callback);
 
-      return unsubscribe;
-    },
+        return unsubscribe;
+      },
 
-    onSetTheme(callback) {
-      const unsubscribe = setThemeEmitter.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    registerPlainTextProvider(provider) {
-      plainTextProvider.register(provider);
-    },
-
-    createQuickActionsElement() {
-      if (internals.quickActionsElement) {
-        throw new Error("QuickActions element was already created.");
-      }
-
-      const element = quickActionsRegistry.create(publicHandle);
-
-      internals.quickActionsElement = element;
-
-      return element;
-    },
-
-    removeQuickActionsElement() {
-      if (!internals.quickActionsElement) {
-        throw new Error("QuickActions element wasn't created.");
-      }
-
-      quickActionsRegistry.remove(internals.quickActionsElement);
-
-      internals.quickActionsElement = null;
-    },
-  } satisfies CodeBlockConfigHandleProps);
+      registerPlainTextProvider(provider) {
+        plainTextProvider.register(provider);
+      },
+    } satisfies CodeBlockConfigHandleProps,
+  );
 
   const language = createWritableState({
     state: languageState,
@@ -128,27 +102,25 @@ export const createCodeBlockHandle = ({
     },
   });
 
-  const isQuickActionsOpen = createReadableState({ state: isQuickActionsOpenState });
+  const publicHandle: CodeBlockPublicHandle = extendObjectProperties(
+    removePort.publicPort,
+    quickActionsPort.publicPort,
+    {
+      get language() {
+        return language;
+      },
 
-  const publicHandle: CodeBlockPublicHandle = extendObjectProperties(removePort.publicPort, {
-    get language() {
-      return language;
-    },
+      get theme() {
+        return theme;
+      },
 
-    get theme() {
-      return theme;
-    },
+      getPlainText() {
+        const plainText = plainTextProvider.call();
 
-    get isQuickActionsOpen() {
-      return isQuickActionsOpen;
-    },
-
-    getPlainText() {
-      const plainText = plainTextProvider.call();
-
-      return plainText;
-    },
-  } satisfies CodeBlockPublicHandleProps);
+        return plainText;
+      },
+    } satisfies CodeBlockPublicHandleProps,
+  );
 
   return configHandle;
 };
