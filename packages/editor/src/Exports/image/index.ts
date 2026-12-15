@@ -1,4 +1,9 @@
-export type { ImagePublicPort, ImageSettings } from "#adapters/Image";
+export type {
+  ImagePublicHandle,
+  ImagePublicPort,
+  ImageSettings,
+  RegisterQuickActionsElementCallbackFn,
+} from "#adapters/Image";
 export type {
   CreateImageAttrValidatorsParams,
   ImageAttrs,

@@ -1,19 +1,14 @@
-import type { BlockComponent } from "@rangex/core";
-
 import type { ImageAttrsShape } from "#components/Image";
 import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPort,
   createBlockResize,
-  createCaptionPort,
-  createCurrentComponentPort,
-  createDOMAttrsPort,
-  createQuickActionsPort,
-  createSwapToSourcePlaceholderPort,
+  createFloatingElementRegistry,
+  createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
+import { createImageHandle, type ImagePublicHandle } from "./CreateImageHandle";
 import type {
   CreateImageAdapterParams,
   CreateImageAdapterResult,
@@ -28,59 +23,46 @@ export const createImageAdapter = (
 ): CreateImageAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { componentsStore, floatingContainer },
+    { componentsStore, floatingContainer, scheduler },
   ] = params;
-
-  const { attrValidators: imageAttrValidators } = componentsStore.get(componentsName.image);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 
-  const captionPort = createCaptionPort();
-  const blockAlignPort = createBlockAlignPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const domAttrsPort = createDOMAttrsPort<ImageAttrsShape>();
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    componentsStore,
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
+
+  const quickActionsRegistry = createFloatingElementRegistry<ImagePublicHandle>({
+    floatingContainer,
   });
-  const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
-  const configPort: ImageConfigPort = extendObjectProperties(
-    captionPort.configPort,
-    blockAlignPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
-    swapToSourcePlaceholderPort.configPort,
-    {
-      get blockResize() {
-        return blockResize;
-      },
+  const configPort: ImageConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+    get blockResize() {
+      return blockResize;
+    },
 
-      get captionPlaceholder() {
-        return captionPlaceholder;
-      },
+    get captionPlaceholder() {
+      return captionPlaceholder;
+    },
 
-      get attrValidators() {
-        return imageAttrValidators;
-      },
+    createHandle(component) {
+      const configHandle = createImageHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
 
-      get quickActions() {
-        return quickActionsPort.configPort;
-      },
-    } satisfies ImageConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies ImageConfigPortProps);
 
-  const publicPort: ImagePublicPort = extendObjectProperties(
-    captionPort.publicPort,
-    blockAlignPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
-    swapToSourcePlaceholderPort.publicPort,
-    {
-      get quickActions() {
-        return quickActionsPort.publicPort;
-      },
-    } satisfies ImagePublicPortProps,
-  );
+  const publicPort: ImagePublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get canSwap() {
+      return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies ImagePublicPortProps);
 
   return { configPort, publicPort };
 };

@@ -1,10 +1,10 @@
 import { componentsName } from "#constants";
 import { createEmitter } from "#utilities";
 
+import type { OnSwapCallbackFn } from "../SwapToSourcePlaceholderPortNext";
 import type {
   CreateSwapToSourcePlaceholderPortParams,
   CreateSwapToSourcePlaceholderPortResult,
-  OnSwapCallbackFn,
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "./SwapToSourcePlaceholderPort-types";

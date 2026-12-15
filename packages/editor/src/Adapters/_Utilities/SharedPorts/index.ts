@@ -1,6 +1,7 @@
 export * from "./BlockAlignPort";
 export * from "./BlockAlignPortNext";
 export * from "./CaptionPort";
+export * from "./CaptionPortNext";
 export * from "./CaretMenuPort";
 export * from "./CurrentComponentPort";
 export * from "./DOMAttrsPortNext";
@@ -12,5 +13,6 @@ export * from "./QuickActionsPortNext";
 export * from "./RemovePort";
 export * from "./SelectionMenuPort";
 export * from "./SwapToSourcePlaceholderPort";
+export * from "./SwapToSourcePlaceholderPortNext";
 export * from "./UnwrapPort";
 export * from "./ValidateDOMAttrsPort";

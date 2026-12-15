@@ -1,6 +1,6 @@
 import type { ComponentsStore } from "#components-store";
 
-export type OnSwapCallbackFn = () => void;
+import type { OnSwapCallbackFn } from "../SwapToSourcePlaceholderPortNext";
 
 export interface SwapToSourcePlaceholderConfigPort {
   readonly canSwap: boolean;

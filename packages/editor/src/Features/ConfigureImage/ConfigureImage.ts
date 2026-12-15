@@ -1,44 +1,35 @@
-import { getImageParts, imageAttrsShape } from "#components/Image";
+import { imageAttrsShape } from "#components/Image";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
 import {
-  handleBlockAlignState,
   handleBlockResizeAppearance,
   handleCaptionPlaceholder,
-  handleCaptionState,
-  handleDOMAttrs,
-  handleQuickActionsAppearance,
-  handleSelectionComponent,
-  handleSwapToSourcePlaceholder,
+  handleValidateDOMAttrs,
 } from "../_Utilities";
 import type { ConfigureImageParams } from "./ConfigureImage-types";
+import { watchImageHandles } from "./WatchImageHandles";
 
 /*
- * Wires up the image feature: quick-actions overlay, resize, alignment, caption, attributes and
- * source-placeholder swap behavior. Returns a cleanup function that tears down all of it.
+ * Wires up the image feature: attribute validation, resize, caption placeholders and a handle per image. Returns a
+ * cleanup function that tears down all of it.
  */
 export const configureImage = ({
   componentsStore,
   configPort,
   editorAPI,
 }: ConfigureImageParams) => {
+  const { attrValidators } = componentsStore.get(componentsName.image);
+
+  handleValidateDOMAttrs({
+    configPort,
+    componentAttrsShape: imageAttrsShape,
+    componentAttrValidators: attrValidators,
+  });
+
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
-  });
-
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.image,
-  });
-
-  const quickActionsCleanup = handleQuickActionsAppearance({
-    port: configPort,
-    quickActionsPort: configPort.quickActions,
-    editorAPI,
-    componentName: componentsName.image,
   });
 
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
@@ -47,50 +38,23 @@ export const configureImage = ({
     componentName: componentsName.image,
   });
 
-  const alignStateCleanup = handleBlockAlignState({
-    port: configPort,
-    editorAPI,
-  });
-
   const captionPlaceholderCleanup = handleCaptionPlaceholder({
     editorAPI,
     componentName: componentsName.image,
     text: configPort.captionPlaceholder,
   });
 
-  const captionStateCleanup = handleCaptionState({
-    port: configPort,
+  const handlesCleanup = watchImageHandles({
+    configPort,
     editorAPI,
-    localName: "img",
-  });
-
-  const domAttrsCleanup = handleDOMAttrs({
-    currentComponentPort: configPort,
-    domAttrsPort: configPort,
-    editorAPI,
-    componentAttrsShape: imageAttrsShape,
-    componentAttrValidators: configPort.attrValidators,
-    resolveElements: (blockComponent) => {
-      const { line, block, img } = getImageParts({ blockComponent });
-
-      return { line, block, img };
-    },
-  });
-
-  const swapCleanup = handleSwapToSourcePlaceholder({
-    port: configPort,
-    editorAPI,
+    componentsStore,
     blockComponentPlacement,
+    attrValidators,
   });
 
   return () => {
-    selectionComponentCleanup();
-    quickActionsCleanup();
     resizeAppearanceCleanup();
-    alignStateCleanup();
     captionPlaceholderCleanup();
-    captionStateCleanup();
-    domAttrsCleanup();
-    swapCleanup();
+    handlesCleanup();
   };
 };

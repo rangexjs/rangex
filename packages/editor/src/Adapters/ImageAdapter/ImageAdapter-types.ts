@@ -1,52 +1,37 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { ImageAttrsShape, ImageAttrValidators } from "#components/Image";
+import type { ImageAttrsShape } from "#components/Image";
 
 import type {
-  BlockAlignConfigPort,
-  BlockAlignPublicPort,
   BlockResize,
-  CaptionConfigPort,
-  CaptionPublicPort,
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
-  QuickActionsConfigPort,
-  QuickActionsPublicPort,
-  SwapToSourcePlaceholderConfigPort,
-  SwapToSourcePlaceholderPublicPort,
+  RegisterFloatingElementCallbackFn,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
+import type { ImageConfigHandle, ImagePublicHandle } from "./CreateImageHandle";
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterFloatingElementCallbackFn<ImagePublicHandle>;
 
 export interface ImageConfigPortProps {
   readonly blockResize: BlockResize;
   readonly captionPlaceholder: string;
-  readonly attrValidators: ImageAttrValidators;
-  readonly quickActions: QuickActionsConfigPort;
+
+  createHandle(component: BlockComponent): ImageConfigHandle;
 }
 
 export interface ImageConfigPort
-  extends
-    ImageConfigPortProps,
-    CaptionConfigPort,
-    BlockAlignConfigPort,
-    CurrentComponentConfigPort<BlockComponent>,
-    DOMAttrsConfigPort<ImageAttrsShape>,
-    SwapToSourcePlaceholderConfigPort {}
+  extends ImageConfigPortProps, ValidateDOMAttrsConfigPort<ImageAttrsShape> {}
 
 export interface ImagePublicPortProps {
-  readonly quickActions: QuickActionsPublicPort;
+  readonly canSwap: boolean;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface ImagePublicPort
-  extends
-    ImagePublicPortProps,
-    CaptionPublicPort,
-    BlockAlignPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<ImageAttrsShape>,
-    SwapToSourcePlaceholderPublicPort {}
+  extends ImagePublicPortProps, ValidateDOMAttrsPublicPort<ImageAttrsShape> {}
 
 export interface ImageAdapter {
   configPort: ImageConfigPort;
