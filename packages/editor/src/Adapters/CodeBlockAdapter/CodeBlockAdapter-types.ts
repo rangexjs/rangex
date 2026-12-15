@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { BindDerivedStateParams } from "#utilities";
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
@@ -39,10 +39,6 @@ export interface HighlightInfo {
 export type GetHighlightInfoFn = (params: GetHighlightInfoParams) => Promise<HighlightInfo | null>;
 
 export type HighlightCodeFn = (params: GetHighlightInfoParams) => HighlightInfo | null;
-
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
-export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
-export type OnIsSelectionActiveUpdateCallbackFn = (isSelectionActive: boolean) => void;
 
 export interface CodeBlockPlacementOption {
   language: string | null;
@@ -98,13 +94,9 @@ export interface WrapParams extends CodeBlockPlacementOption {}
 
 export interface CodeBlockPublicPortProps {
   readonly canHighlight: boolean;
-  readonly canInsert: boolean;
-  readonly canWrap: boolean;
-  readonly isSelectionActive: boolean;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
-  onIsSelectionActiveUpdate(callback: OnIsSelectionActiveUpdateCallbackFn): () => void;
+  readonly canInsert: ReadableState<boolean>;
+  readonly canWrap: ReadableState<boolean>;
+  readonly isSelectionActive: ReadableState<boolean>;
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
