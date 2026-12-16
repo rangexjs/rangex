@@ -18,7 +18,7 @@ export const UnorderedListToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($list.isSelectionActive() || $list.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($list.selectionActive() || $list.canWrap()) || !!$readOnly?.isEnabled(),
   );
 
   const onClick = () => {
@@ -30,7 +30,7 @@ export const UnorderedListToolbarButton = () => {
     }
 
     if (localName) {
-      list.changeLocalName("ul");
+      list.localName.set("ul");
       return;
     }
 

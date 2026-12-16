@@ -1,8 +1,15 @@
-import type { BlockComponent, ListLocalName } from "@rangex/core";
+import type { ListLocalName } from "@rangex/core";
 
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  createWritableState,
+  extendObjectProperties,
+} from "#utilities";
 
-import { createCurrentComponentPort, createUnwrapPort } from "../_Utilities";
+import { createElementRegistry, createUnwrapPort } from "../_Utilities";
+import { createListHandle, type ListPublicHandle } from "./CreateListHandle";
 import type {
   CreateListAdapterParams,
   CreateListAdapterResult,
@@ -10,105 +17,121 @@ import type {
   ListConfigPortProps,
   ListPublicPort,
   ListPublicPortProps,
-  OnChangeLocalNameCallbackFn,
   OnInsertCallbackFn,
+  OnSetLocalNameCallbackFn,
   OnWrapCallbackFn,
-  UpdateStateParams,
 } from "./ListAdapter-types";
 
 export const createListAdapter = (...params: CreateListAdapterParams): CreateListAdapterResult => {
-  const [_settings, _options] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
-  const canWrapState = createStateEmitter<boolean>(false);
-  const localNameState = createStateEmitter<ListLocalName | null>(null);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const canWrapState = createDerivedState({ initialState: false, scheduler });
+  const selectionActiveState = createDerivedState({ initialState: false, scheduler });
+  const localNameState = createDerivedState<ListLocalName | null>({
+    initialState: null,
+    scheduler,
+  });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
-  const changeLocalNameEmitter = createEmitter<OnChangeLocalNameCallbackFn>();
+  const setLocalNameEmitter = createEmitter<OnSetLocalNameCallbackFn>();
+
+  const canInsert = createReadableState({ state: canInsertState });
+  const canWrap = createReadableState({ state: canWrapState });
+  const selectionActive = createReadableState({ state: selectionActiveState });
+  const localName = createWritableState({
+    state: localNameState,
+    set: (value) => {
+      if (value === null) {
+        return;
+      }
+
+      setLocalNameEmitter.emit(value);
+    },
+  });
 
   const unwrapPort = createUnwrapPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
 
-  const updateState = ({ canInsert, canWrap, localName }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
+  const quickActionsRegistry = createElementRegistry<ListPublicHandle>({
+    container: floatingContainer,
+  });
 
-    if (canWrap !== undefined) {
-      canWrapState.set(canWrap);
-    }
+  const configPort: ListConfigPort = extendObjectProperties(unwrapPort.configPort, {
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
 
-    if (localName !== undefined) {
-      localNameState.set(localName);
-    }
-  };
+      return unbind;
+    },
 
-  const configPort: ListConfigPort = extendObjectProperties(
-    unwrapPort.configPort,
-    currentComponentPort.configPort,
-    {
-      updateState(params) {
-        updateState(params);
-      },
+    bindCanWrap(params) {
+      const unbind = canWrapState.bind(params);
 
-      onInsert(callback) {
-        return insertEmitter.subscribe(callback);
-      },
+      return unbind;
+    },
 
-      onWrap(callback) {
-        return wrapEmitter.subscribe(callback);
-      },
+    bindSelectionActive(params) {
+      const unbind = selectionActiveState.bind(params);
 
-      onChangeLocalName(callback) {
-        return changeLocalNameEmitter.subscribe(callback);
-      },
-    } satisfies ListConfigPortProps,
-  );
+      return unbind;
+    },
 
-  const publicPort: ListPublicPort = extendObjectProperties(
-    unwrapPort.publicPort,
-    currentComponentPort.publicPort,
-    {
-      get canInsert() {
-        return canInsertState.get();
-      },
+    bindLocalName(params) {
+      const unbind = localNameState.bind(params);
 
-      get canWrap() {
-        return canWrapState.get();
-      },
+      return unbind;
+    },
 
-      get localName() {
-        return localNameState.get();
-      },
+    onInsert(callback) {
+      return insertEmitter.subscribe(callback);
+    },
 
-      onCanInsertUpdate(callback) {
-        return canInsertState.subscribe(callback);
-      },
+    onWrap(callback) {
+      return wrapEmitter.subscribe(callback);
+    },
 
-      onCanWrapUpdate(callback) {
-        return canWrapState.subscribe(callback);
-      },
+    onSetLocalName(callback) {
+      return setLocalNameEmitter.subscribe(callback);
+    },
 
-      onLocalNameUpdate(callback) {
-        return localNameState.subscribe(callback);
-      },
+    createHandle(component) {
+      const configHandle = createListHandle({ component, scheduler, quickActionsRegistry });
 
-      insert(params) {
-        insertEmitter.emit(params);
-      },
+      return configHandle;
+    },
+  } satisfies ListConfigPortProps);
 
-      wrap(params) {
-        wrapEmitter.emit(params);
-      },
+  const publicPort: ListPublicPort = extendObjectProperties(unwrapPort.publicPort, {
+    get canInsert() {
+      return canInsert;
+    },
 
-      changeLocalName(localName) {
-        changeLocalNameEmitter.emit(localName);
-      },
-    } satisfies ListPublicPortProps,
-  );
+    get canWrap() {
+      return canWrap;
+    },
+
+    get selectionActive() {
+      return selectionActive;
+    },
+
+    get localName() {
+      return localName;
+    },
+
+    insert(params) {
+      insertEmitter.emit(params);
+    },
+
+    wrap(params) {
+      wrapEmitter.emit(params);
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies ListPublicPortProps);
 
   return { configPort, publicPort };
 };

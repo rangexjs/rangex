@@ -131,6 +131,10 @@ Once nothing reads `currentComponent`:
 
 - Commands that act on the selected component look it up when they run, with `componentLookup.closestBySelection`.
 - `isSelectionActive` becomes the derived state `selectionActive`, bound with `bindSelectionActive`.
+- A per-component state the toolbar also needs for the selected component exists twice: on the handle for that
+  component, and on the Adapter for the component under the selection, derived with `closestBySelection` and set on
+  that component. Both `set` paths share one Feature helper. Reference: List's `localName`
+  (`Features/ConfigureList/HandleListSelectionState/`, `Features/ConfigureList/WatchListHandles/`).
 - Remove the `CurrentComponentPort` and `handleSelectionComponent` from the Adapter and its Feature.
 
 ### 7. Remove what the handle replaced

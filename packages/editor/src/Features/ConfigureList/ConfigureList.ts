@@ -1,39 +1,53 @@
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import type { ConfigureListParams } from "./ConfigureList-types";
 import { handleListPlacement } from "./HandleListPlacement";
 import { handleListPlacementState } from "./HandleListPlacementState";
-import { handleListState } from "./HandleListState";
+import { handleListSelectionState } from "./HandleListSelectionState";
+import { watchListHandles } from "./WatchListHandles";
 
 /*
- * Wires up list toolbar button state and placement handling, returning a cleanup function.
+ * Wires up the list: toolbar button state, the selection's list type, insert/wrap placement, unwrap and a handle per
+ * list. Returns a cleanup function.
  */
-export const configureList = ({ componentsStore, configPort, editorAPI }: ConfigureListParams) => {
+export const configureList = ({
+  componentsStore,
+  configPort,
+  editorAPI,
+  editorStore,
+}: ConfigureListParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
+  const componentLookup = createComponentLookup({ editorAPI });
+
+  const selectionStateCleanup = handleListSelectionState({
+    configPort,
     editorAPI,
-    componentName: componentsName.list,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleListPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
-
-  const listStateCleanup = handleListState({ configPort, editorAPI });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const list = componentLookup.closestBySelection({
+        components: [componentsName.list],
+      });
+
+      return list;
+    },
   });
 
   const placementCleanup = handleListPlacement({
@@ -42,11 +56,13 @@ export const configureList = ({ componentsStore, configPort, editorAPI }: Config
     blockComponentPlacement,
   });
 
+  const handlesCleanup = watchListHandles({ configPort, editorAPI });
+
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     placementCleanup();
-    listStateCleanup();
+    handlesCleanup();
   };
 };

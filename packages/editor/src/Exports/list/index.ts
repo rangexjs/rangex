@@ -1,11 +1,10 @@
 export type { ListLocalName } from "@rangex/core";
 export type {
   InsertParams,
+  ListPublicHandle,
   ListPublicPort,
   ListSettings,
-  OnCanInsertUpdateCallbackFn,
-  OnCanWrapUpdateCallbackFn,
-  OnLocalNameUpdateCallbackFn,
+  RegisterQuickActionsElementCallbackFn,
   WrapParams,
 } from "#adapters/List";
 export { List } from "#rangex-editor";
