@@ -1,49 +1,46 @@
 import type { BlockComponent } from "@rangex/core";
 
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type {
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
+  RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
-
-export interface BlockQuoteState {
-  canInsert?: boolean;
-  canWrap?: boolean;
-}
-
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
-export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
+import type { BlockQuoteConfigHandle, BlockQuotePublicHandle } from "./CreateBlockQuoteHandle";
 
 export type OnInsertCallbackFn = () => void;
 export type OnWrapCallbackFn = () => void;
 
-export interface UpdateStateParams extends BlockQuoteState {}
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<BlockQuotePublicHandle>;
 
 export interface BlockQuoteConfigPortProps {
-  updateState(params: UpdateStateParams): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
+  bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
+
+  createHandle(component: BlockComponent): BlockQuoteConfigHandle;
 }
 
-export interface BlockQuoteConfigPort
-  extends BlockQuoteConfigPortProps, UnwrapConfigPort, CurrentComponentConfigPort<BlockComponent> {}
+export interface BlockQuoteConfigPort extends BlockQuoteConfigPortProps, UnwrapConfigPort {}
 
 export interface BlockQuotePublicPortProps {
-  readonly canInsert: boolean;
-  readonly canWrap: boolean;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
+  readonly canInsert: ReadableState<boolean>;
+  readonly canWrap: ReadableState<boolean>;
+  readonly selectionActive: ReadableState<boolean>;
 
   insert(): void;
   wrap(): void;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface BlockQuotePublicPort
-  extends BlockQuotePublicPortProps, UnwrapPublicPort, CurrentComponentPublicPort {}
+export interface BlockQuotePublicPort extends BlockQuotePublicPortProps, UnwrapPublicPort {}
 
 export interface BlockQuoteAdapter {
   configPort: BlockQuoteConfigPort;

@@ -1,10 +1,9 @@
-import type { EditorAPI } from "@rangex/core";
-
 import type { BlockQuoteConfigPort } from "#adapters/BlockQuote";
+import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface HandleBlockQuotePlacementStateParams {
   configPort: BlockQuoteConfigPort;
-  editorAPI: EditorAPI;
+  editorStore: EditorStore;
   blockComponentPlacement: BlockComponentPlacement;
 }
