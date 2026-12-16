@@ -1,28 +1,25 @@
-import { FloatingPortal, Link } from "@rangex/solid";
+import { LinkHandle } from "@rangex/solid";
 import { createEffect, createSignal, flush, onCleanup } from "solid-js";
 
-import { useEditorContext } from "#context";
 import { createTextFieldController } from "#ui";
 
-import { getDisplayTextField, LinkEdit, LinkPreview } from "../_Utilities";
+import { LinkEdit, LinkPreview } from "../_Utilities";
+import type { LinkMenuProps } from "./LinkMenu-types";
 
 type MenuView = "preview" | "edit";
 
-export const LinkMenu = () => {
-  const editor = useEditorContext();
-  const { link } = editor;
+export const LinkMenu = (props: LinkMenuProps) => {
+  const { link } = props.editor;
 
   if (!link) {
     throw new Error("Link can't be undefined.");
   }
 
-  const $link = Link(link);
+  const $handle = LinkHandle(props.handle);
 
   const [view, setView] = createSignal<MenuView>("preview");
 
   const [displayTextHandle, displayTextControls] = createTextFieldController<HTMLInputElement>({});
-  const [displayTextDisabled, setDisplayTextDisabled] = createSignal(false);
-  const [displayTextPlaceholder, setDisplayTextPlaceholder] = createSignal("");
 
   const [urlHandle, urlControls] = createTextFieldController<HTMLInputElement>({
     error: {
@@ -44,12 +41,8 @@ export const LinkMenu = () => {
 
   const [isNewTab, setIsNewTab] = createSignal(false);
 
-  const [isOpen, setIsOpen] = createSignal(false);
-
-  const { linkMenuEl } = link;
-
   const getDOMAttrs = () => {
-    const { domAttrs } = link;
+    const domAttrs = props.handle.domAttrs.get();
 
     if (!domAttrs) {
       throw new Error("DOMAttrs not supposed to be null.");
@@ -59,7 +52,7 @@ export const LinkMenu = () => {
   };
 
   const focusDisplayTextInput = () => {
-    const input = linkMenuEl.querySelector<HTMLInputElement>(`#${displayTextHandle.id}`);
+    const input = props.element.querySelector<HTMLInputElement>(`#${displayTextHandle.id}`);
 
     if (!input) {
       throw new Error("Input wasn't found.");
@@ -69,7 +62,7 @@ export const LinkMenu = () => {
   };
 
   createEffect(
-    () => ({ domAttrs: $link.domAttrs(), view: view(), isOpen: isOpen() }),
+    () => ({ domAttrs: $handle.domAttrs(), view: view(), isOpen: $handle.linkMenuOpen() }),
     ({ domAttrs, view, isOpen }) => {
       if (!isOpen || view !== "preview" || !domAttrs) {
         return;
@@ -77,11 +70,7 @@ export const LinkMenu = () => {
 
       const { anchor } = domAttrs;
 
-      const { value, disabled, placeholder } = getDisplayTextField(link.getDisplayText());
-
-      displayTextHandle.reset(value);
-      setDisplayTextDisabled(disabled);
-      setDisplayTextPlaceholder(placeholder);
+      displayTextHandle.reset(props.handle.displayText.get());
 
       urlHandle.reset(anchor.href);
 
@@ -89,10 +78,8 @@ export const LinkMenu = () => {
     },
   );
 
-  const linkMenuToggleCleanup = link.onLinkMenuToggle(() => {
-    setIsOpen(link.linkMenuOpen);
-
-    if (!link.linkMenuOpen) {
+  const linkMenuOpenCleanup = props.handle.linkMenuOpen.subscribe((linkMenuOpen) => {
+    if (!linkMenuOpen) {
       return;
     }
 
@@ -100,7 +87,7 @@ export const LinkMenu = () => {
   });
 
   onCleanup(() => {
-    linkMenuToggleCleanup();
+    linkMenuOpenCleanup();
   });
 
   const onEdit = () => {
@@ -116,7 +103,7 @@ export const LinkMenu = () => {
   };
 
   const onUnwrap = () => {
-    link.unwrap();
+    props.handle.unwrap();
   };
 
   const onNewTabChange = () => {
@@ -131,7 +118,7 @@ export const LinkMenu = () => {
     }
 
     // The attributes first, so the text stays unchanged if they're rejected
-    const changeFailed = link.changeDOMAttrs({
+    const changeFailed = props.handle.changeDOMAttrs({
       anchor: {
         href: urlHandle.value(),
         target: isNewTab() ? "_blank" : null,
@@ -148,7 +135,7 @@ export const LinkMenu = () => {
 
     const displayText = displayTextHandle.value() || href;
 
-    link.changeDisplayText({ displayText });
+    props.handle.displayText.set(displayText);
 
     setView("preview");
   };
@@ -158,13 +145,10 @@ export const LinkMenu = () => {
   };
 
   return (
-    <FloatingPortal
-      mount={linkMenuEl}
-      class="z-20 w-64 overflow-visible rounded-lg border border-neutral-300 bg-white p-2 shadow-md dark:border-neutral-700 dark:bg-neutral-900"
-    >
+    <>
       <span class="absolute -top-1.5 left-1/2 inline-block size-3 -translate-x-1/2 rotate-45 border-t border-l border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900" />
       <LinkPreview
-        url={$link.domAttrs()?.anchor.href ?? ""}
+        url={$handle.domAttrs()?.anchor.href ?? ""}
         onEdit={onEdit}
         onCopy={onCopy}
         onUnwrap={onUnwrap}
@@ -174,8 +158,8 @@ export const LinkMenu = () => {
         mode="modify"
         displayTextHandle={displayTextHandle}
         displayTextControls={displayTextControls}
-        displayTextDisabled={displayTextDisabled()}
-        displayTextPlaceholder={displayTextPlaceholder()}
+        displayTextDisabled={false}
+        displayTextPlaceholder="Example"
         urlHandle={urlHandle}
         urlControls={urlControls}
         onNewTabChange={onNewTabChange}
@@ -184,6 +168,6 @@ export const LinkMenu = () => {
         onCancel={onCancel}
         class={{ hidden: view() !== "edit" }}
       />
-    </FloatingPortal>
+    </>
   );
 };

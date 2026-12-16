@@ -8,7 +8,6 @@ export * from "./HandleCaptionState";
 export * from "./HandleCaretMenuAppearance";
 export * from "./HandleCaretMenuNavigation";
 export * from "./HandleComponentUnwrap";
-export * from "./HandleDOMAttrsNext";
 export * from "./HandleDOMAttrs";
 export * from "./HandleInsertRootLine";
 export * from "./HandleLineRemove";

@@ -84,7 +84,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindQuickActionsOpen`,
      `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `quickActionsOpen`. `getContext`
      returns the handle's public side, which the registry passes to the consumer.
-   - `createDOMAttrsPortNext({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`,
+   - `createDOMAttrsPort({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`,
      `registerChangeDOMAttrs`, and the public `domAttrs` and `changeDOMAttrs`. `domAttrs` is `null` while unbound and
      while the component is out of the editor. `validateDOMAttrs` doesn't need a component, so it stays on the Adapter:
      `createValidateDOMAttrsPort()` there, registered with `handleValidateDOMAttrs` in `configure*`.
@@ -101,7 +101,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
 3. **Feature** (`Features/Configure<X>/Watch<X>Handles/`): `watchComponents` calls attach and detach for every
    component. On attach, in this order:
    1. create the handle;
-   2. bind its states (`handleDOMAttrsNext` for the DOM attributes, with the component's own MutationObserver as
+   2. bind its states (`handleDOMAttrs` for the DOM attributes, with the component's own MutationObserver as
       source);
    3. wire its commands, including `remove` with `handleLineRemove` on the component's own line;
    4. `handleQuickActionsAppearanceNext({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
@@ -118,6 +118,12 @@ An element that isn't floating uses the same registry with another container. So
 created with `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the
 component's DetachedContext by its Feature: `Adapters/SourcePlaceholderAdapter/CreateSourcePlaceholderHandle/`,
 `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
+
+An element that isn't shown on hover gets its own appearance Feature. Link's menu opens on click, on selection-in or
+after insertion: one shared click listener and one selection subscription find the link's handle and open or close its
+own popover, and an insertion marks the new link to open its menu once the watcher attaches it
+(`afterInsertionLink` in the Feature's internals), so content inserted by other means doesn't open it: `Adapters/LinkAdapter/CreateLinkHandle/`,
+`Features/ConfigureLink/WatchLinkHandles/`, `Features/ConfigureLink/HandleLinkMenuTriggers/`.
 
 ### 6. Remove `currentComponent`
 
@@ -156,8 +162,6 @@ placement handler), not through the configPort.
    |---|---|
    | `QuickActionsPortNext` | `QuickActionsPort` |
    | `handleQuickActionsAppearanceNext` | `handleQuickActionsAppearance` |
-   | `DOMAttrsPortNext` | `DOMAttrsPort` |
-   | `handleDOMAttrsNext` | `handleDOMAttrs` |
 
 2. Run `npm run lint` from the repo root after every change.
 3. Check the behavior in the browser: the states' values, notifications, attach and detach, undo and redo.

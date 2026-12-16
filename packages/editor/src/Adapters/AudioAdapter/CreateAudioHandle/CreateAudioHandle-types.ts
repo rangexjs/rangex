@@ -8,8 +8,8 @@ import type {
   BlockAlignPublicPort,
   CaptionConfigPort,
   CaptionPublicPort,
-  DOMAttrsConfigPortNext,
-  DOMAttrsPublicPortNext,
+  DOMAttrsConfigPort,
+  DOMAttrsPublicPort,
   ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
@@ -27,7 +27,7 @@ export interface AudioConfigHandle
   extends
     AudioConfigHandleProps,
     RemoveConfigPort,
-    DOMAttrsConfigPortNext<AudioAttrsShape>,
+    DOMAttrsConfigPort<AudioAttrsShape>,
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
@@ -36,7 +36,7 @@ export interface AudioConfigHandle
 export interface AudioPublicHandle
   extends
     RemovePublicPort,
-    DOMAttrsPublicPortNext<AudioAttrsShape>,
+    DOMAttrsPublicPort<AudioAttrsShape>,
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,

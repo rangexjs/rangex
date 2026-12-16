@@ -8,8 +8,8 @@ import type {
   BlockAlignPublicPort,
   CaptionConfigPort,
   CaptionPublicPort,
-  DOMAttrsConfigPortNext,
-  DOMAttrsPublicPortNext,
+  DOMAttrsConfigPort,
+  DOMAttrsPublicPort,
   ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
@@ -27,7 +27,7 @@ export interface ImageConfigHandle
   extends
     ImageConfigHandleProps,
     RemoveConfigPort,
-    DOMAttrsConfigPortNext<ImageAttrsShape>,
+    DOMAttrsConfigPort<ImageAttrsShape>,
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
@@ -36,7 +36,7 @@ export interface ImageConfigHandle
 export interface ImagePublicHandle
   extends
     RemovePublicPort,
-    DOMAttrsPublicPortNext<ImageAttrsShape>,
+    DOMAttrsPublicPort<ImageAttrsShape>,
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,

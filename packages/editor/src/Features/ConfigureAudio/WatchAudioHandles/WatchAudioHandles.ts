@@ -7,7 +7,7 @@ import { watchComponents } from "#engine-links";
 import {
   handleBlockAlignState,
   handleCaptionState,
-  handleDOMAttrsNext,
+  handleDOMAttrs,
   handleLineRemove,
   handleQuickActionsAppearanceNext,
   handleSwapToSourcePlaceholder,
@@ -36,7 +36,7 @@ export const watchAudioHandles = ({
   const attachAudio = (component: BlockComponent) => {
     const configHandle = configPort.createHandle(component);
 
-    const domAttrsCleanup = handleDOMAttrsNext({
+    const domAttrsCleanup = handleDOMAttrs({
       configPort: configHandle,
       component,
       editorAPI,

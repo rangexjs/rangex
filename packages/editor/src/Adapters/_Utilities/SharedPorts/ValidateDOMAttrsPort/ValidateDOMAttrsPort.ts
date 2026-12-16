@@ -1,7 +1,7 @@
 import type { ComponentAttrsShape } from "#dom-attrs";
 import { createProvider } from "#utilities";
 
-import type { ValidateDOMAttrsProviderFn } from "../DOMAttrsPortNext";
+import type { ValidateDOMAttrsProviderFn } from "../DOMAttrsPort";
 import type {
   CreateValidateDOMAttrsPortResult,
   ValidateDOMAttrsConfigPort,

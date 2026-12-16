@@ -14,7 +14,6 @@ export type {
   OnActiveIndexUpdateCallbackFn,
   OnCommitCallbackFn,
   OnCurrentComponentUpdateCallbackFn,
-  OnDOMAttrsUpdateCallbackFn,
   OnIsSelectionActiveUpdateCallbackFn,
   OnQueryUpdateCallbackFn,
   OnQuickActionsToggleCallbackFn,

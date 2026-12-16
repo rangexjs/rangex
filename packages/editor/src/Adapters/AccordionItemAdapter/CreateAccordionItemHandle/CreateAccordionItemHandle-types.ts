@@ -4,8 +4,8 @@ import type { AccordionItemAttrsShape } from "#components/AccordionItem";
 import type { Scheduler } from "#utilities";
 
 import type {
-  DOMAttrsConfigPortNext,
-  DOMAttrsPublicPortNext,
+  DOMAttrsConfigPort,
+  DOMAttrsPublicPort,
   ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
@@ -21,13 +21,13 @@ export interface AccordionItemConfigHandle
   extends
     AccordionItemConfigHandleProps,
     RemoveConfigPort,
-    DOMAttrsConfigPortNext<AccordionItemAttrsShape>,
+    DOMAttrsConfigPort<AccordionItemAttrsShape>,
     QuickActionsConfigPortNext {}
 
 export interface AccordionItemPublicHandle
   extends
     RemovePublicPort,
-    DOMAttrsPublicPortNext<AccordionItemAttrsShape>,
+    DOMAttrsPublicPort<AccordionItemAttrsShape>,
     QuickActionsPublicPortNext {}
 
 export interface CreateAccordionItemHandleParams {

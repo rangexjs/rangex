@@ -8,8 +8,8 @@ import type {
   BlockAlignPublicPort,
   CaptionConfigPort,
   CaptionPublicPort,
-  DOMAttrsConfigPortNext,
-  DOMAttrsPublicPortNext,
+  DOMAttrsConfigPort,
+  DOMAttrsPublicPort,
   ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
@@ -27,7 +27,7 @@ export interface VideoConfigHandle
   extends
     VideoConfigHandleProps,
     RemoveConfigPort,
-    DOMAttrsConfigPortNext<VideoAttrsShape>,
+    DOMAttrsConfigPort<VideoAttrsShape>,
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
@@ -36,7 +36,7 @@ export interface VideoConfigHandle
 export interface VideoPublicHandle
   extends
     RemovePublicPort,
-    DOMAttrsPublicPortNext<VideoAttrsShape>,
+    DOMAttrsPublicPort<VideoAttrsShape>,
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,

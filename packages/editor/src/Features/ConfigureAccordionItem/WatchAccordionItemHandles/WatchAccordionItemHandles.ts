@@ -5,7 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  handleDOMAttrsNext,
+  handleDOMAttrs,
   handleLineRemove,
   handleQuickActionsAppearanceNext,
 } from "../../_Utilities";
@@ -29,7 +29,7 @@ export const watchAccordionItemHandles = ({
   const attachAccordionItem = (component: BlockComponent) => {
     const configHandle = configPort.createHandle(component);
 
-    const domAttrsCleanup = handleDOMAttrsNext({
+    const domAttrsCleanup = handleDOMAttrs({
       configPort: configHandle,
       component,
       editorAPI,

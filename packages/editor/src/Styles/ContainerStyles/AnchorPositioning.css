@@ -6,10 +6,6 @@
   display: none !important;
 }
 
-[data-er-class~="disable-transition"] {
-  transition: none !important;
-}
-
 [data-er-class~="anchored-overlay"] {
   position-visibility: anchor-valid;
 }

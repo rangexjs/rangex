@@ -7,7 +7,7 @@ export * from "./CreateStateEmitter";
 export * from "./ERClass";
 export * from "./ErrorHandling";
 export * from "./ExtendObjectProperties";
-export * from "./ForceReflowWithoutTransition";
+export * from "./FinishTransitions";
 export * from "./IsDeepEqual";
 export * from "./IsSafeURL";
 export * from "./JSONCheck";

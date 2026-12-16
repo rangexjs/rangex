@@ -8,8 +8,8 @@ import type {
   BlockAlignPublicPort,
   CaptionConfigPort,
   CaptionPublicPort,
-  DOMAttrsConfigPortNext,
-  DOMAttrsPublicPortNext,
+  DOMAttrsConfigPort,
+  DOMAttrsPublicPort,
   ElementRegistry,
   QuickActionsConfigPortNext,
   QuickActionsPublicPortNext,
@@ -27,7 +27,7 @@ export interface EmbedConfigHandle
   extends
     EmbedConfigHandleProps,
     RemoveConfigPort,
-    DOMAttrsConfigPortNext<EmbedAttrsShape>,
+    DOMAttrsConfigPort<EmbedAttrsShape>,
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
@@ -36,7 +36,7 @@ export interface EmbedConfigHandle
 export interface EmbedPublicHandle
   extends
     RemovePublicPort,
-    DOMAttrsPublicPortNext<EmbedAttrsShape>,
+    DOMAttrsPublicPort<EmbedAttrsShape>,
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,

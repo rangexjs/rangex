@@ -2,7 +2,7 @@
 /// <reference path="./CloseWatcher.d.ts" />
 import { dataAnchorName } from "@rangex/core";
 
-import { addERClass, forceReflowWithoutTransition, removeERClass } from "#utilities";
+import { addERClass, finishTransitions, removeERClass } from "#utilities";
 
 import type {
   AnchoredOverlayController,
@@ -148,7 +148,7 @@ export const createAnchoredOverlayController = ({
     anchorElement = null;
 
     if (instant || anchorDetached) {
-      forceReflowWithoutTransition(element);
+      finishTransitions(element);
     }
   };
 
@@ -240,6 +240,8 @@ export const createPopoverOverlayController = ({
   element.setAttribute("popover", "manual");
   addERClass(element, popoverOverlayClass);
 
+  finishTransitions(element);
+
   let isOpen = false;
   let closeWatcher: CloseWatcher | null = null;
   let anchorElement: HTMLElement | null = null;
@@ -261,7 +263,7 @@ export const createPopoverOverlayController = ({
     anchorElement = null;
 
     if (instant || anchorDetached) {
-      forceReflowWithoutTransition(element);
+      finishTransitions(element);
     }
   };
 

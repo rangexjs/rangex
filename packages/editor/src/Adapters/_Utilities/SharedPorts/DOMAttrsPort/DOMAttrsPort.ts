@@ -1,70 +1,53 @@
 import type { ComponentAttrs, ComponentAttrsShape } from "#dom-attrs";
-import { createStateEmitter } from "#utilities";
+import { createDerivedState, createProvider, createReadableState } from "#utilities";
 
 import type {
+  ChangeDOMAttrsProviderFn,
+  CreateDOMAttrsPortParams,
   CreateDOMAttrsPortResult,
   DOMAttrsConfigPort,
-  DOMAttrsInternals,
   DOMAttrsPublicPort,
 } from "./DOMAttrsPort-types";
 
 /*
- * Holds the current component's attributes, and passes validateDOMAttrs and changeDOMAttrs to the providers registered by
- * the configure phase (see handleDOMAttrs), as they need the editor to validate and write.
+ * Holds one component's attributes for its handle, and passes changeDOMAttrs to the provider registered by the configure
+ * phase (see handleDOMAttrs), as it needs the editor to write.
  */
-export const createDOMAttrsPort = <
-  TShape extends ComponentAttrsShape,
->(): CreateDOMAttrsPortResult<TShape> => {
-  const internals: DOMAttrsInternals<TShape> = {
-    // Providers
-    validateDOMAttrsProvider: null,
-    changeDOMAttrsProvider: null,
-  };
+export const createDOMAttrsPort = <TShape extends ComponentAttrsShape>({
+  scheduler,
+}: CreateDOMAttrsPortParams): CreateDOMAttrsPortResult<TShape> => {
+  // Providers
+  const changeDOMAttrsProvider = createProvider<ChangeDOMAttrsProviderFn<TShape>>("ChangeDOMAttrs");
 
   // States
-  const domAttrsState = createStateEmitter<ComponentAttrs<TShape> | null>(null);
+  const domAttrsState = createDerivedState<ComponentAttrs<TShape> | null>({
+    initialState: null,
+    scheduler,
+  });
+
+  const domAttrs = createReadableState({ state: domAttrsState });
 
   const configPort: DOMAttrsConfigPort<TShape> = {
-    get domAttrs() {
-      return domAttrsState.get();
-    },
+    bindDOMAttrs(params) {
+      const unbind = domAttrsState.bind(params);
 
-    updateDOMAttrs(domAttrs) {
-      domAttrsState.set(domAttrs);
-    },
-
-    registerValidateDOMAttrs(provider) {
-      internals.validateDOMAttrsProvider = provider;
+      return unbind;
     },
 
     registerChangeDOMAttrs(provider) {
-      internals.changeDOMAttrsProvider = provider;
+      changeDOMAttrsProvider.register(provider);
     },
   };
 
   const publicPort: DOMAttrsPublicPort<TShape> = {
     get domAttrs() {
-      return domAttrsState.get();
-    },
-
-    onDOMAttrsUpdate(callback) {
-      return domAttrsState.subscribe(callback);
-    },
-
-    validateDOMAttrs(patch) {
-      if (!internals.validateDOMAttrsProvider) {
-        throw new Error("ValidateDOMAttrs provider wasn't registered.");
-      }
-
-      return internals.validateDOMAttrsProvider(patch);
+      return domAttrs;
     },
 
     changeDOMAttrs(patch) {
-      if (!internals.changeDOMAttrsProvider) {
-        throw new Error("ChangeDOMAttrs provider wasn't registered.");
-      }
+      const result = changeDOMAttrsProvider.call(patch);
 
-      return internals.changeDOMAttrsProvider(patch);
+      return result;
     },
   };
 

@@ -6,11 +6,11 @@ import {
 } from "@rangex/core";
 
 import { createLink, normalizeLinkAttrs, validateLinkPlacement } from "#components/Link";
+import { componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
 import { getLinkPlacementMode } from "../_Utilities";
 import type {
-  AnchorToLinkParams,
   HandleLinkInsertionParams,
   InsertAtCaretParams,
   SetSelectionToLinkEndParams,
@@ -35,25 +35,10 @@ const setSelectionToLinkEnd = ({ link, selection }: SetSelectionToLinkEndParams)
   });
 };
 
-const anchorToLink = ({ link, linkMenuPopoverController }: AnchorToLinkParams) => {
-  linkMenuPopoverController.show(link, {
-    clear: true,
-    position: "fixed",
-    "justify-self": "anchor-center",
-    top: "calc(anchor(bottom) + 8px)",
-  });
-};
-
 /*
- * Creates a link at the collapsed caret, inserts it, then anchors the preview popover to it.
+ * Creates a link at the collapsed caret and inserts it, setting it as the internals' afterInsertionLink.
  */
-const insertAtCaret = ({
-  configPort,
-  editorAPI,
-  text,
-  attrs,
-  linkMenuPopoverController,
-}: InsertAtCaretParams) => {
+const insertAtCaret = ({ configPort, editorAPI, text, attrs, internals }: InsertAtCaretParams) => {
   const link = createLink({ text, attrs });
 
   const selection = editorAPI.getEditorSelection();
@@ -68,28 +53,27 @@ const insertAtCaret = ({
   });
 
   setSelectionToLinkEnd({ link, selection });
-  configPort.updateCurrentComponent({ selectionComponent: link });
 
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
   snapshotTimeline.registerSnapshotBoundary();
 
   if (configPort.linkMenuSettings.openAt.includes("after-insertion")) {
-    anchorToLink({ link, linkMenuPopoverController });
+    internals.afterInsertionLink = link;
   }
 
   editorAPI.focus();
 };
 
 /*
- * Wraps each of the given wrappable segments with a link.
+ * Wraps each of the given wrappable segments with a link, setting the last one as the internals' afterInsertionLink.
  */
 const wrapWithLink = ({
   configPort,
   editorAPI,
   segments,
   attrs,
-  linkMenuPopoverController,
+  internals,
 }: WrapWithLinkParams) => {
   const selection = editorAPI.getEditorSelection();
 
@@ -131,14 +115,13 @@ const wrapWithLink = ({
   }
 
   setSelectionToLinkEnd({ link: currentLink, selection });
-  configPort.updateCurrentComponent({ selectionComponent: currentLink });
 
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
   snapshotTimeline.registerSnapshotBoundary();
 
   if (configPort.linkMenuSettings.openAt.includes("after-insertion")) {
-    anchorToLink({ link: currentLink, linkMenuPopoverController });
+    internals.afterInsertionLink = currentLink;
   }
 
   editorAPI.focus();
@@ -151,10 +134,14 @@ const wrapWithLink = ({
 export const handleLinkInsertion = ({
   configPort,
   editorAPI,
-  linkMenuPopoverController,
+  componentLookup,
+  attrValidators,
+  internals,
 }: HandleLinkInsertionParams) => {
   const unsubscribe = configPort.onInsert(({ displayText, attrs }) => {
-    if (configPort.currentComponent) {
+    const selectionLink = componentLookup.closestBySelection({ components: [componentsName.link] });
+
+    if (selectionLink) {
       console.warn("handleLinkInsertion: link is not supposed to be active.");
       return;
     }
@@ -167,7 +154,7 @@ export const handleLinkInsertion = ({
     }
 
     const placementMismatch = validateLinkPlacement({
-      attrValidators: configPort.attrValidators,
+      attrValidators,
       attrs,
     });
 
@@ -184,7 +171,7 @@ export const handleLinkInsertion = ({
         editorAPI,
         text: displayText || normalizedAttrs.anchor.href,
         attrs: normalizedAttrs,
-        linkMenuPopoverController,
+        internals,
       });
       return;
     }
@@ -195,7 +182,7 @@ export const handleLinkInsertion = ({
         editorAPI,
         segments: mode.segments,
         attrs: normalizedAttrs,
-        linkMenuPopoverController,
+        internals,
       });
       return;
     }

@@ -2,7 +2,6 @@ export * from "./BlockAlignPort";
 export * from "./CaptionPort";
 export * from "./CaretMenuPort";
 export * from "./CurrentComponentPort";
-export * from "./DOMAttrsPortNext";
 export * from "./DOMAttrsPort";
 export * from "./DuplicatePort";
 export * from "./InsertRootLinePort";

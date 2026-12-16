@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 import {
   createBlockAlignPort,
   createCaptionPort,
-  createDOMAttrsPortNext,
+  createDOMAttrsPort,
   createQuickActionsPortNext,
   createRemovePort,
   createSwapToSourcePlaceholderPort,
@@ -28,7 +28,7 @@ export const createAudioHandle = ({
   quickActionsRegistry,
 }: CreateAudioHandleParams): CreateAudioHandleResult => {
   const removePort = createRemovePort();
-  const domAttrsPort = createDOMAttrsPortNext<AudioAttrsShape>({ scheduler });
+  const domAttrsPort = createDOMAttrsPort<AudioAttrsShape>({ scheduler });
   const blockAlignPort = createBlockAlignPort({ scheduler });
   const captionPort = createCaptionPort({ scheduler });
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort();

@@ -4,7 +4,7 @@ import { extendObjectProperties } from "#utilities";
 import {
   createBlockAlignPort,
   createCaptionPort,
-  createDOMAttrsPortNext,
+  createDOMAttrsPort,
   createQuickActionsPortNext,
   createRemovePort,
   createSwapToSourcePlaceholderPort,
@@ -28,7 +28,7 @@ export const createEmbedHandle = ({
   quickActionsRegistry,
 }: CreateEmbedHandleParams): CreateEmbedHandleResult => {
   const removePort = createRemovePort();
-  const domAttrsPort = createDOMAttrsPortNext<EmbedAttrsShape>({ scheduler });
+  const domAttrsPort = createDOMAttrsPort<EmbedAttrsShape>({ scheduler });
   const blockAlignPort = createBlockAlignPort({ scheduler });
   const captionPort = createCaptionPort({ scheduler });
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort();

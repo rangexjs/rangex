@@ -1,6 +1,6 @@
 import type { ComponentAttrsPatch, ComponentAttrsShape } from "#dom-attrs";
 
-import type { ValidateDOMAttrsProviderFn, ValidateDOMAttrsResult } from "../DOMAttrsPortNext";
+import type { ValidateDOMAttrsProviderFn, ValidateDOMAttrsResult } from "../DOMAttrsPort";
 
 export interface ValidateDOMAttrsConfigPort<TShape extends ComponentAttrsShape> {
   registerValidateDOMAttrs(provider: ValidateDOMAttrsProviderFn<TShape>): void;
