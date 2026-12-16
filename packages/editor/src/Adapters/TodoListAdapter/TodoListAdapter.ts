@@ -1,8 +1,12 @@
-import type { BlockComponent } from "@rangex/core";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
-
-import { createCurrentComponentPort, createUnwrapPort } from "../_Utilities";
+import { createElementRegistry, createUnwrapPort } from "../_Utilities";
+import { createTodoListHandle, type TodoListPublicHandle } from "./CreateTodoListHandle";
 import type {
   CreateTodoListAdapterParams,
   CreateTodoListAdapterResult,
@@ -12,82 +16,91 @@ import type {
   TodoListConfigPortProps,
   TodoListPublicPort,
   TodoListPublicPortProps,
-  UpdateStateParams,
 } from "./TodoListAdapter-types";
 
 export const createTodoListAdapter = (
   ...params: CreateTodoListAdapterParams
 ): CreateTodoListAdapterResult => {
-  const [_settings, _options] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
-  const canWrapState = createStateEmitter<boolean>(false);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const canWrapState = createDerivedState({ initialState: false, scheduler });
+  const selectionActiveState = createDerivedState({ initialState: false, scheduler });
+
+  const canInsert = createReadableState({ state: canInsertState });
+  const canWrap = createReadableState({ state: canWrapState });
+  const selectionActive = createReadableState({ state: selectionActiveState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
 
   const unwrapPort = createUnwrapPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
 
-  const updateState = ({ canInsert, canWrap }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
+  const quickActionsRegistry = createElementRegistry<TodoListPublicHandle>({
+    container: floatingContainer,
+  });
 
-    if (canWrap !== undefined) {
-      canWrapState.set(canWrap);
-    }
-  };
+  const configPort: TodoListConfigPort = extendObjectProperties(unwrapPort.configPort, {
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
 
-  const configPort: TodoListConfigPort = extendObjectProperties(
-    unwrapPort.configPort,
-    currentComponentPort.configPort,
-    {
-      updateState(params) {
-        updateState(params);
-      },
+      return unbind;
+    },
 
-      onInsert(callback) {
-        return insertEmitter.subscribe(callback);
-      },
+    bindCanWrap(params) {
+      const unbind = canWrapState.bind(params);
 
-      onWrap(callback) {
-        return wrapEmitter.subscribe(callback);
-      },
-    } satisfies TodoListConfigPortProps,
-  );
+      return unbind;
+    },
 
-  const publicPort: TodoListPublicPort = extendObjectProperties(
-    unwrapPort.publicPort,
-    currentComponentPort.publicPort,
-    {
-      get canInsert() {
-        return canInsertState.get();
-      },
+    bindSelectionActive(params) {
+      const unbind = selectionActiveState.bind(params);
 
-      get canWrap() {
-        return canWrapState.get();
-      },
+      return unbind;
+    },
 
-      onCanInsertUpdate(callback) {
-        return canInsertState.subscribe(callback);
-      },
+    onInsert(callback) {
+      return insertEmitter.subscribe(callback);
+    },
 
-      onCanWrapUpdate(callback) {
-        return canWrapState.subscribe(callback);
-      },
+    onWrap(callback) {
+      return wrapEmitter.subscribe(callback);
+    },
 
-      insert() {
-        insertEmitter.emit();
-      },
+    createHandle(component) {
+      const configHandle = createTodoListHandle({ component, scheduler, quickActionsRegistry });
 
-      wrap() {
-        wrapEmitter.emit();
-      },
-    } satisfies TodoListPublicPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies TodoListConfigPortProps);
+
+  const publicPort: TodoListPublicPort = extendObjectProperties(unwrapPort.publicPort, {
+    get canInsert() {
+      return canInsert;
+    },
+
+    get canWrap() {
+      return canWrap;
+    },
+
+    get selectionActive() {
+      return selectionActive;
+    },
+
+    insert() {
+      insertEmitter.emit();
+    },
+
+    wrap() {
+      wrapEmitter.emit();
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies TodoListPublicPortProps);
 
   return { configPort, publicPort };
 };

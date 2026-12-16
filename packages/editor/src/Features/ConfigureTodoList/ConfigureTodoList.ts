@@ -1,42 +1,53 @@
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import type { ConfigureTodoListParams } from "./ConfigureTodoList-types";
 import { handleTodoListCheckboxState } from "./HandleTodoListCheckboxState";
 import { handleTodoListPlacement } from "./HandleTodoListPlacement";
 import { handleTodoListPlacementState } from "./HandleTodoListPlacementState";
+import { handleTodoListSelectionState } from "./HandleTodoListSelectionState";
+import { watchTodoListHandles } from "./WatchTodoListHandles";
 
 /*
- * Wires up the todo list block component: toolbar button state, insert/wrap placement,
- * and checkbox state syncing. Returns a cleanup function that tears down all of it.
+ * Wires up the todo list: toolbar button state, insert/wrap placement, unwrap, checkbox state syncing and a handle per
+ * todo list. Returns a cleanup function.
  */
 export const configureTodoList = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureTodoListParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.todoList,
+  const componentLookup = createComponentLookup({ editorAPI });
+
+  const selectionStateCleanup = handleTodoListSelectionState({
+    configPort,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleTodoListPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const todoList = componentLookup.closestBySelection({
+        components: [componentsName.todoList],
+      });
+
+      return todoList;
+    },
   });
 
   const placementCleanup = handleTodoListPlacement({
@@ -47,11 +58,14 @@ export const configureTodoList = ({
 
   const checkboxStateCleanup = handleTodoListCheckboxState({ editorAPI });
 
+  const handlesCleanup = watchTodoListHandles({ configPort, editorAPI });
+
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     placementCleanup();
     checkboxStateCleanup();
+    handlesCleanup();
   };
 };

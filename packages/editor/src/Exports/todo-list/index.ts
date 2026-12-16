@@ -1,6 +1,6 @@
 export type {
-  OnCanInsertUpdateCallbackFn,
-  OnCanWrapUpdateCallbackFn,
+  RegisterQuickActionsElementCallbackFn,
+  TodoListPublicHandle,
   TodoListPublicPort,
   TodoListSettings,
 } from "#adapters/TodoList";
