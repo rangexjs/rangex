@@ -1,3 +1,5 @@
+import { finishTransitions } from "../FinishTransitions";
+
 interface HidePopoverIfOpenOptions {
   instant?: boolean;
 }
@@ -13,9 +15,7 @@ export const hidePopoverIfOpen = (popover: HTMLElement, options: HidePopoverIfOp
   if (options.instant) {
     popover.hidePopover();
 
-    for (const animation of popover.getAnimations()) {
-      animation.finish();
-    }
+    finishTransitions(popover);
 
     return;
   }

@@ -2,7 +2,7 @@ import { TableHandle } from "@rangex/solid";
 import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 import { Icon } from "#ui";
-import { assertNever, hidePopoverIfOpen } from "#utilities";
+import { assertNever, finishTransitions, hidePopoverIfOpen } from "#utilities";
 
 import {
   type ActionItem,
@@ -123,6 +123,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   const popoverId = createUniqueId();
 
+  let trigger: HTMLDivElement | undefined;
   let subMenu: HTMLDivElement | undefined;
 
   const closeNestedPopovers = () => {
@@ -140,7 +141,13 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
   });
 
   const unsubscribeContextMenuMove = props.handle.onContextMenuMove(() => {
+    if (!trigger) {
+      throw new Error("Trigger can't be undefined.");
+    }
+
     closeNestedPopovers();
+
+    finishTransitions(trigger, { subtree: true });
   });
 
   onCleanup(() => {
@@ -153,7 +160,10 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       hidden={!contextMenuItems.length}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
     >
-      <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
+      <div
+        ref={trigger}
+        class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5"
+      >
         <button
           type="button"
           class="btn-primary-solid size-full rounded-full"
