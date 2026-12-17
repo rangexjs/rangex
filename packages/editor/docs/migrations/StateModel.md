@@ -119,7 +119,8 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    3. wire its commands, including `remove` with `handleLineRemove` on the component's own line;
    4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
       the element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover
-      trigger.
+      trigger. It takes block and inline components; an inline one passes its own `anchorStyle` (Mention anchors
+      below the mention).
 
    On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
 
@@ -186,12 +187,13 @@ placement handler), not through the configPort.
 
 ## Status
 
-Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, Embed, Image, Link, List, SourcePlaceholder, Table, TodoList,
-Video. Their old shared code (`CurrentComponentPort`, `handleSelectionComponent`, the old `QuickActionsPort` and
+Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, Embed, Image, Link, List, Mention, SourcePlaceholder, Table,
+TodoList, Video. Their old shared code (`CurrentComponentPort`, `handleSelectionComponent`, the old `QuickActionsPort` and
 `handleQuickActionsAppearance`) is removed.
 
-Not migrated yet: CharacterCount, CommandMenu, Emoji, FindReplace, Formatting, LineHandler, Markdown, Mention, ReadOnly,
+Not migrated yet: CharacterCount, CommandMenu, Emoji, FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
 Separator, Shortcuts, Symbols, TemplateVariable and UndoRedo, along with the CaretMenuPort and the SettingsNamespace.
+Mention's caret menu still uses the old CaretMenuPort.
 Until then, `createStateEmitter` and `handleSelectionContextChange` stay, and
 [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.
 

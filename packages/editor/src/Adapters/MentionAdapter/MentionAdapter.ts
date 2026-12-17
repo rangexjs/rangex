@@ -1,36 +1,39 @@
-import { createEmitter, extendObjectProperties } from "#utilities";
+import { createEmitter, createProvider } from "#utilities";
 
-import { createCaretMenuPort, createUnwrapPort } from "../_Utilities";
+import { createCaretMenuPort, createElementRegistry } from "../_Utilities";
+import { createMentionHandle } from "./CreateMentionHandle";
 import type {
   CreateMentionAdapterParams,
   CreateMentionAdapterResult,
   MentionConfigPort,
   MentionConfigPortProps,
-  MentionInternals,
   MentionPublicPort,
   MentionPublicPortProps,
   OnSelectCallbackFn,
+  QuickActionsElementContext,
   SelectParams,
+  ValidateDisplayTextProviderFn,
 } from "./MentionAdapter-types";
 
 export const createMentionAdapter = (
   ...params: CreateMentionAdapterParams
 ): CreateMentionAdapterResult => {
-  const [_settings, { floatingContainer }] = params;
-
-  const internals: MentionInternals = {
-    // Providers
-    validateDisplayTextProvider: null,
-  };
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // CommandListeners
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
+  // Providers
+  const validateDisplayTextProvider =
+    createProvider<ValidateDisplayTextProviderFn>("ValidateDisplayText");
+
   const caretMenuPort = createCaretMenuPort({ floatingContainer });
 
-  const unwrapPort = createUnwrapPort();
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+    container: floatingContainer,
+  });
 
-  const configPort: MentionConfigPort = extendObjectProperties(unwrapPort.configPort, {
+  const configPort: MentionConfigPort = {
     get caretMenu() {
       return caretMenuPort.configPort;
     },
@@ -40,11 +43,17 @@ export const createMentionAdapter = (
     },
 
     registerValidateDisplayText(provider) {
-      internals.validateDisplayTextProvider = provider;
+      validateDisplayTextProvider.register(provider);
     },
-  } satisfies MentionConfigPortProps);
 
-  const publicPort: MentionPublicPort = extendObjectProperties(unwrapPort.publicPort, {
+    createHandle(component) {
+      const configHandle = createMentionHandle({ component, scheduler, quickActionsRegistry });
+
+      return configHandle;
+    },
+  } satisfies MentionConfigPortProps;
+
+  const publicPort: MentionPublicPort = {
     get caretMenu() {
       return caretMenuPort.publicPort;
     },
@@ -54,13 +63,15 @@ export const createMentionAdapter = (
     },
 
     validateDisplayText(displayText) {
-      if (!internals.validateDisplayTextProvider) {
-        throw new Error("ValidateDisplayText provider wasn't registered.");
-      }
+      const result = validateDisplayTextProvider.call(displayText);
 
-      return internals.validateDisplayTextProvider(displayText);
+      return result;
     },
-  } satisfies MentionPublicPortProps);
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies MentionPublicPortProps;
 
   return { configPort, publicPort };
 };

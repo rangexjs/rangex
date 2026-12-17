@@ -1,4 +1,4 @@
-import type { BlockComponent, EditorElement } from "@rangex/core";
+import type { BlockComponent, EditorElement, InlineComponent } from "@rangex/core";
 
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 import { createEmitter } from "#utilities";
@@ -43,7 +43,8 @@ export const handleQuickActionsAppearance = ({
 
   const hoverOverlayTrigger = createHoverOverlayTrigger({
     editorAPI,
-    when: (element: EditorElement): element is BlockComponent => element === component,
+    when: (element: EditorElement): element is BlockComponent | InlineComponent =>
+      element === component,
     overlays: [quickActionsElement],
     onShow() {
       quickActionsController.show(component, {

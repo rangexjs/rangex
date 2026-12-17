@@ -1,7 +1,10 @@
 export type {
   DisplayTextMismatch,
+  MentionPublicHandle,
   MentionPublicPort,
   MentionSettings,
+  QuickActionsElementContext,
+  RegisterQuickActionsElementCallbackFn,
   SelectParams,
   ValidateDisplayTextResult,
 } from "#adapters/Mention";
