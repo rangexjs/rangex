@@ -7,10 +7,12 @@ import { handleCountUpdate } from "./HandleCountUpdate";
 export const configureCharacterCount = ({
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureCharacterCountParams) => {
   const countUpdateCleanup = handleCountUpdate({
     configPort,
     editorAPI,
+    editorStore,
   });
 
   return () => {

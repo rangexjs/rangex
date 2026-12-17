@@ -1,32 +1,22 @@
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type { CreateAdapterParams } from "../_Utilities";
 
 export type CounterFn = (text: string) => number;
-
-export interface CharacterCountState {
-  characters?: number;
-  words?: number;
-}
-
-export type OnCharactersUpdateCallbackFn = (characters: number) => void;
-export type OnWordsUpdateCallbackFn = (words: number) => void;
-
-export interface UpdateStateParams extends CharacterCountState {}
 
 export interface CharacterCountConfigPortProps {
   readonly countCharacters: CounterFn;
   readonly countWords: CounterFn;
 
-  updateState(params: UpdateStateParams): void;
+  bindCharacters(params: BindDerivedStateParams<number>): () => void;
+  bindWords(params: BindDerivedStateParams<number>): () => void;
 }
 
 export interface CharacterCountConfigPort extends CharacterCountConfigPortProps {}
 
 export interface CharacterCountPublicPortProps {
-  readonly characters: number;
-  readonly words: number;
-
-  onCharactersUpdate(callback: OnCharactersUpdateCallbackFn): () => void;
-  onWordsUpdate(callback: OnWordsUpdateCallbackFn): () => void;
+  readonly characters: ReadableState<number>;
+  readonly words: ReadableState<number>;
 }
 
 export interface CharacterCountPublicPort extends CharacterCountPublicPortProps {}

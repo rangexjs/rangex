@@ -1,4 +1,5 @@
 import {
+  contentChangeEventType,
   editorSelectionChangeEventType,
   snapshotIndexChangeEventType,
   tableSelectionChangeEventType,
@@ -7,6 +8,7 @@ import {
 import { createDerivedState, createEmitter, type DerivedStateSource } from "#utilities";
 
 import type {
+  CreateContentChangeParams,
   CreateEditorStoreParams,
   CreateEditorStoreResult,
   CreateSelectionStateParams,
@@ -149,10 +151,30 @@ const createSnapshotIndex = ({ editorAPI }: CreateSnapshotIndexParams): DerivedS
 };
 
 /*
+ * Creates the content change source: it notifies whenever the editor's content changes, text edits included.
+ */
+const createContentChange = ({ editorAPI }: CreateContentChangeParams): DerivedStateSource => {
+  const contentChange: DerivedStateSource = {
+    subscribe(callback) {
+      const unsubscribe = editorAPI.subscribeEditorEvent({
+        type: contentChangeEventType,
+        callback: () => {
+          callback();
+        },
+      });
+
+      return unsubscribe;
+    },
+  };
+
+  return contentChange;
+};
+
+/*
  * Creates the editor's shared states, derived from the editor itself, for every Adapter and Feature to read: selection
  * holds the editor selection's boundary points and notifies when they change, structureChange notifies on every
- * structural change under the RootEditable, tableSelection on every change of a table's multi-cell selection and
- * snapshotIndex on every snapshot index change. Returns them with a cleanup function.
+ * structural change under the RootEditable, contentChange on every content change (text edits included),
+ * tableSelection on every change of a table's multi-cell selection and snapshotIndex on every snapshot index change. Returns them with a cleanup function.
  */
 export const createEditorStore = ({
   editorAPI,
@@ -160,6 +182,7 @@ export const createEditorStore = ({
 }: CreateEditorStoreParams): CreateEditorStoreResult => {
   const { selection, cleanup: selectionCleanup } = createSelectionState({ editorAPI, scheduler });
   const { structureChange, cleanup: structureChangeCleanup } = createStructureChange({ editorAPI });
+  const contentChange = createContentChange({ editorAPI });
   const tableSelection = createTableSelection({ editorAPI });
   const snapshotIndex = createSnapshotIndex({ editorAPI });
 
@@ -170,6 +193,10 @@ export const createEditorStore = ({
 
     get structureChange() {
       return structureChange;
+    },
+
+    get contentChange() {
+      return contentChange;
     },
 
     get tableSelection() {

@@ -16,6 +16,7 @@ export interface SelectionState extends DerivedStateSource {
 export interface EditorStore {
   readonly selection: SelectionState;
   readonly structureChange: DerivedStateSource;
+  readonly contentChange: DerivedStateSource;
   readonly tableSelection: DerivedStateSource;
   readonly snapshotIndex: DerivedStateSource;
   cleanup(): void;
@@ -38,6 +39,10 @@ export interface CreateStructureChangeParams {
 export interface CreateStructureChangeResult {
   structureChange: DerivedStateSource;
   cleanup(): void;
+}
+
+export interface CreateContentChangeParams {
+  editorAPI: EditorAPI;
 }
 
 export interface CreateTableSelectionParams {

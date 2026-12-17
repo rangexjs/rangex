@@ -24,6 +24,7 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
   through `AdapterOptions.editorStore` and `ConfigureFeatureParams.editorStore`:
   - `selection`: the selection's boundary points, notifies when they change.
   - `structureChange`: notifies on every structural change under the RootEditable.
+  - `contentChange`: notifies on every content change, text edits included.
   - `tableSelection`: notifies on every change of a table's multi-cell selection.
   - `snapshotIndex`: notifies on every registered snapshot and on undo/redo.
 
@@ -59,7 +60,8 @@ Reference: `Adapters/CodeBlockAdapter/CodeBlockAdapter.ts`, `Features/ConfigureC
 
 Replace `handleSelectionContextChange` with `sources: [editorStore.selection, editorStore.structureChange]`. The
 Feature gets `editorStore` from its params. A state that only depends on the selection itself can list
-`editorStore.selection` alone. For changes the DOM structure doesn't show, use `editorStore.tableSelection` (a
+`editorStore.selection` alone. For text edits, which `structureChange` doesn't see, use `editorStore.contentChange`. For changes the DOM structure
+doesn't show, use `editorStore.tableSelection` (a
 table's multi-cell selection) and `editorStore.snapshotIndex` (every registered snapshot and undo/redo, e.g. attribute
 or storage changes), instead of subscribing to those editor events in the Feature.
 
@@ -187,7 +189,7 @@ placement handler), not through the configPort.
 
 ## Status
 
-Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, CommandMenu, Emoji, Embed, Image, Link, List, Mention, Separator,
+Migrated: AccordionItem, Audio, BlockQuote, CharacterCount, CodeBlock, CommandMenu, Emoji, Embed, Image, Link, List, Mention, Separator,
 SourcePlaceholder, Table, TemplateVariable, TodoList, Video. Emoji had nothing to change: it has no component. Their old shared code
 (`CurrentComponentPort`, `handleSelectionComponent`, `handleSelectionContextChange`, the old `QuickActionsPort` and
 `handleQuickActionsAppearance`) is removed. The CaretMenuPort they share is migrated too: one per Adapter, nested as
@@ -195,7 +197,7 @@ SourcePlaceholder, Table, TemplateVariable, TodoList, Video. Emoji had nothing t
 while the menu is closed) and `activeIndex` and `itemCount` as `WritableState`s (bound by `handleCaretMenuNavigation`,
 which holds both values); its element is still created by the port and mounted by the consumer.
 
-Not migrated yet: CharacterCount, FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
+Not migrated yet: FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
 Shortcuts, Symbols and UndoRedo, along with the SettingsNamespace.
 Until then, `createStateEmitter` stays, and
 [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.

@@ -1,4 +1,4 @@
-import { createStateEmitter, extendObjectProperties } from "#utilities";
+import { createDerivedState, createReadableState, extendObjectProperties } from "#utilities";
 
 import {
   createDefaultCharacterCounter,
@@ -11,7 +11,6 @@ import type {
   CharacterCountPublicPortProps,
   CreateCharacterCountAdapterParams,
   CreateCharacterCountAdapterResult,
-  UpdateStateParams,
 } from "./CharacterCountAdapter-types";
 
 export const createCharacterCountAdapter = (
@@ -19,22 +18,15 @@ export const createCharacterCountAdapter = (
 ): CreateCharacterCountAdapterResult => {
   const [
     { countCharacters = createDefaultCharacterCounter(), countWords = createDefaultWordCounter() },
-    _options,
+    { scheduler },
   ] = params;
 
   // States
-  const charactersState = createStateEmitter<number>(0);
-  const wordsState = createStateEmitter<number>(0);
+  const charactersState = createDerivedState({ initialState: 0, scheduler });
+  const wordsState = createDerivedState({ initialState: 0, scheduler });
 
-  const updateState = ({ characters, words }: UpdateStateParams) => {
-    if (characters !== undefined) {
-      charactersState.set(characters);
-    }
-
-    if (words !== undefined) {
-      wordsState.set(words);
-    }
-  };
+  const characters = createReadableState({ state: charactersState });
+  const words = createReadableState({ state: wordsState });
 
   const configPort: CharacterCountConfigPort = extendObjectProperties({}, {
     get countCharacters() {
@@ -45,26 +37,26 @@ export const createCharacterCountAdapter = (
       return countWords;
     },
 
-    updateState(params) {
-      updateState(params);
+    bindCharacters(params) {
+      const unbind = charactersState.bind(params);
+
+      return unbind;
+    },
+
+    bindWords(params) {
+      const unbind = wordsState.bind(params);
+
+      return unbind;
     },
   } satisfies CharacterCountConfigPortProps);
 
   const publicPort: CharacterCountPublicPort = extendObjectProperties({}, {
     get characters() {
-      return charactersState.get();
+      return characters;
     },
 
     get words() {
-      return wordsState.get();
-    },
-
-    onCharactersUpdate(callback) {
-      return charactersState.subscribe(callback);
-    },
-
-    onWordsUpdate(callback) {
-      return wordsState.subscribe(callback);
+      return words;
     },
   } satisfies CharacterCountPublicPortProps);
 
