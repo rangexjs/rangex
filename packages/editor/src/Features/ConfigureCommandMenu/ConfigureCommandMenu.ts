@@ -37,6 +37,7 @@ export const configureCommandMenu = ({
   const caretMenuCleanup = handleCaretMenuAppearance({
     port: configPort.caretMenu,
     editorAPI,
+    editorStore,
     getQuery: getCommandMenuQuery,
   });
 

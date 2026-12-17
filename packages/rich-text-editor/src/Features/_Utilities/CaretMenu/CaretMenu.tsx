@@ -24,7 +24,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
   createEffect(
     () => props.items(),
     (items) => {
-      props.caretMenu.changeItemCount(items.length);
+      props.caretMenu.itemCount.set(items.length);
       props.caretMenu.element.scrollTo({ top: 0 });
     },
   );
@@ -43,7 +43,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
   );
 
   const commitCleanup = props.caretMenu.onCommit(() => {
-    props.onSelect(props.caretMenu.activeIndex);
+    props.onSelect(props.caretMenu.activeIndex.get());
   });
 
   onCleanup(() => {
@@ -67,7 +67,7 @@ export const CaretMenu = (props: CaretMenuProps) => {
               <li
                 class="scroll-my-1"
                 onPointerDown={(event) => event.preventDefault()}
-                onPointerMove={() => props.caretMenu.changeActiveIndex(index())}
+                onPointerMove={() => props.caretMenu.activeIndex.set(index())}
               >
                 {item({ index, isActive })}
               </li>

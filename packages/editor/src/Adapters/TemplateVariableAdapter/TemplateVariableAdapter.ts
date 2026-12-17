@@ -65,7 +65,7 @@ export const createTemplateVariableAdapter = (
     },
   });
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer });
+  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
   const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,

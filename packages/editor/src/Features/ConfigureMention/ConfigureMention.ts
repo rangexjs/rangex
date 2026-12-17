@@ -28,6 +28,7 @@ export const configureMention = ({
   const caretMenuCleanup = handleCaretMenuAppearance({
     port: configPort.caretMenu,
     editorAPI,
+    editorStore,
     getQuery: getMentionQuery,
   });
 

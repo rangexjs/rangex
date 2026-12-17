@@ -6,37 +6,90 @@ import {
 } from "@rangex/core";
 
 import { createAnchoredOverlayController, positionToSelection } from "#engine-links";
+import { createEmitter } from "#utilities";
 
 import type { HandleCaretMenuAppearanceParams } from "./HandleCaretMenuAppearance-types";
 
 /*
- * Wires a caret-anchored overlay's appearance to the engine: on selection change and on editor focus, pushes the query
- * `getQuery` finds at the caret and shows the overlay near the cursor, or hides it when there's none or it starts with
- * whitespace (a trigger followed by a space stays plain text). Also closes on editor blur or Escape. Any close resets the query to null, so the query is non-null exactly while the overlay is open.
+ * Wires a caret-anchored overlay's appearance to the engine: on selection change and on editor focus, shows the overlay
+ * near the cursor while `getQuery` finds a query at the caret, or hides it when there's none or it starts with
+ * whitespace (a trigger followed by a space stays plain text). Also closes on editor blur or Escape. Binds the port's
+ * open state to the overlay and its query to the one at the caret while the overlay is open, null otherwise. Returns a
+ * cleanup function.
  */
 export const handleCaretMenuAppearance = ({
   port,
   editorAPI,
+  editorStore,
   getQuery,
 }: HandleCaretMenuAppearanceParams) => {
   const selection = editorAPI.getEditorSelection();
+
+  const toggleEmitter = createEmitter<() => void>();
 
   const anchorController = createAnchoredOverlayController({
     element: port.element,
     options: {
       lightDismiss: false,
       closeOnEscape: true,
-      onToggle(isOpen) {
-        if (isOpen) {
-          return;
-        }
-
-        port.updateCaretMenu({ query: null });
+      onToggle() {
+        toggleEmitter.emit();
       },
       onEscape() {
         editorAPI.focus();
       },
     },
+  });
+
+  const getQueryResult = () => {
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    const range = new EditorRange({
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
+    });
+
+    // Caret menus only trigger from a collapsed cursor, not a range selection
+    if (!range.isSinglePoint) {
+      return null;
+    }
+
+    const { startText, startOffset } = range;
+
+    const queryResult = getQuery({
+      editorAPI,
+      fromText: startText,
+      fromOffset: startOffset,
+    });
+
+    // A trigger followed by whitespace (`/ `, `@ `) is plain text, not a menu query
+    if (queryResult && /^\s/.test(queryResult.query)) {
+      return null;
+    }
+
+    return queryResult;
+  };
+
+  const openCleanup = port.bindOpen({
+    compute: () => anchorController.isOpen,
+    sources: [toggleEmitter],
+  });
+
+  const queryCleanup = port.bindQuery({
+    compute: () => {
+      if (!anchorController.isOpen) {
+        return null;
+      }
+
+      const queryResult = getQueryResult();
+
+      const query = queryResult ? queryResult.query : null;
+
+      return query;
+    },
+    sources: [toggleEmitter, editorStore.selection, editorStore.structureChange],
   });
 
   const unsubscribeEditorBlurClose = editorAPI.subscribeEditorEvent({
@@ -62,42 +115,9 @@ export const handleCaretMenuAppearance = ({
   });
 
   const syncAppearance = () => {
-    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+    const queryResult = getQueryResult();
 
-    const range = new EditorRange({
-      fromNode: fromText,
-      fromOffset,
-      toNode: toText,
-      toOffset,
-    });
-
-    const result = (() => {
-      // Caret menus only trigger from a collapsed cursor, not a range selection
-      if (!range.isSinglePoint) {
-        return null;
-      }
-
-      const { startText, startOffset } = range;
-
-      const queryResult = getQuery({
-        editorAPI,
-        fromText: startText,
-        fromOffset: startOffset,
-      });
-
-      // A trigger followed by whitespace (`/ `, `@ `) is plain text, not a menu query
-      if (queryResult && /^\s/.test(queryResult.query)) {
-        return null;
-      }
-
-      return queryResult;
-    })();
-
-    const query = result ? result.query : null;
-
-    port.updateCaretMenu({ query });
-
-    if (!result) {
+    if (!queryResult) {
       if (anchorController.isOpen) {
         anchorController.hide({});
       }
@@ -130,6 +150,8 @@ export const handleCaretMenuAppearance = ({
     unsubscribeEditorBlurClose();
     unsubscribeSelectionChange();
     unsubscribeFocusIn();
+    queryCleanup();
+    openCleanup();
     anchorController.cleanup();
   };
 };

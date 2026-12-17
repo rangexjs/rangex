@@ -27,7 +27,7 @@ export const createMentionAdapter = (
   const validateDisplayTextProvider =
     createProvider<ValidateDisplayTextProviderFn>("ValidateDisplayText");
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer });
+  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
   const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,

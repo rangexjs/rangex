@@ -57,7 +57,7 @@ export const createCommandMenuAdapter = (
   // CommandListeners
   const beforeSelectEmitter = createEmitter<OnBeforeSelectCallbackFn>();
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer });
+  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
   const configPort: CommandMenuConfigPort = extendObjectProperties({}, {
     get caretMenu() {

@@ -75,6 +75,7 @@ export const configureTemplateVariable = ({
   const caretMenuCleanup = handleCaretMenuAppearance({
     port: configPort.caretMenu,
     editorAPI,
+    editorStore,
     getQuery: getTemplateVariableQuery,
   });
 
