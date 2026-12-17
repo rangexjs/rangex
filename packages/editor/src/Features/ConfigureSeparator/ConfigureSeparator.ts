@@ -3,14 +3,17 @@ import { createBlockComponentPlacement } from "#engine-links";
 import type { ConfigureSeparatorParams } from "./ConfigureSeparator-types";
 import { handleSeparatorPlacement } from "./HandleSeparatorPlacement";
 import { handleSeparatorPlacementState } from "./HandleSeparatorPlacementState";
+import { watchSeparatorHandles } from "./WatchSeparatorHandles";
 
 /*
- * Wires up separator toolbar button state and placement handling, returning a cleanup function.
+ * Wires up the separator feature: its insert availability, insertion, and a handle for every separator with its removal
+ * and quick actions. Returns a cleanup function.
  */
 export const configureSeparator = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureSeparatorParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
@@ -19,7 +22,7 @@ export const configureSeparator = ({
 
   const placementStateCleanup = handleSeparatorPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
@@ -29,8 +32,11 @@ export const configureSeparator = ({
     blockComponentPlacement,
   });
 
+  const handlesCleanup = watchSeparatorHandles({ configPort, editorAPI });
+
   return () => {
     placementStateCleanup();
     insertionCleanup();
+    handlesCleanup();
   };
 };

@@ -1,0 +1,29 @@
+import type { BlockComponent } from "@rangex/core";
+
+import type { Scheduler } from "#utilities";
+
+import type {
+  ElementRegistry,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
+  RemoveConfigPort,
+  RemovePublicPort,
+} from "../../_Utilities";
+import type { QuickActionsElementContext } from "../SeparatorAdapter-types";
+
+export interface SeparatorConfigHandleProps {
+  readonly component: BlockComponent;
+}
+
+export interface SeparatorConfigHandle
+  extends SeparatorConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
+
+export interface SeparatorPublicHandle extends RemovePublicPort, QuickActionsPublicPort {}
+
+export interface CreateSeparatorHandleParams {
+  component: BlockComponent;
+  scheduler: Scheduler;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+}
+
+export interface CreateSeparatorHandleResult extends SeparatorConfigHandle {}

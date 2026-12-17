@@ -1,29 +1,37 @@
-import type { CreateAdapterParams } from "../_Utilities";
+import type { BlockComponent } from "@rangex/core";
 
-export interface SeparatorState {
-  canInsert?: boolean;
-}
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
-export interface UpdateStateParams extends SeparatorState {}
+import type {
+  CreateAdapterParams,
+  HandleElementContext,
+  RegisterElementCallbackFn,
+} from "../_Utilities";
+import type { SeparatorConfigHandle, SeparatorPublicHandle } from "./CreateSeparatorHandle";
 
 export type OnInsertCallbackFn = () => void;
 
+export type QuickActionsElementContext = HandleElementContext<SeparatorPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
+
 export interface SeparatorConfigPortProps {
-  updateState(params: UpdateStateParams): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
+
+  createHandle(component: BlockComponent): SeparatorConfigHandle;
 }
 
 export interface SeparatorConfigPort extends SeparatorConfigPortProps {}
 
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
-
 export interface SeparatorPublicPortProps {
-  readonly canInsert: boolean;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
+  readonly canInsert: ReadableState<boolean>;
 
   insert(): void;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface SeparatorPublicPort extends SeparatorPublicPortProps {}

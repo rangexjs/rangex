@@ -187,8 +187,8 @@ placement handler), not through the configPort.
 
 ## Status
 
-Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, CommandMenu, Emoji, Embed, Image, Link, List, Mention, SourcePlaceholder,
-Table, TemplateVariable, TodoList, Video. Emoji had nothing to change: it has no component. Their old shared code
+Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, CommandMenu, Emoji, Embed, Image, Link, List, Mention, Separator,
+SourcePlaceholder, Table, TemplateVariable, TodoList, Video. Emoji had nothing to change: it has no component. Their old shared code
 (`CurrentComponentPort`, `handleSelectionComponent`, `handleSelectionContextChange`, the old `QuickActionsPort` and
 `handleQuickActionsAppearance`) is removed. The CaretMenuPort they share is migrated too: one per Adapter, nested as
 `caretMenu`, with `open` and `query` as `ReadableState`s (bound by `handleCaretMenuAppearance`; `query` is `null`
@@ -196,7 +196,7 @@ while the menu is closed) and `activeIndex` and `itemCount` as `WritableState`s 
 which holds both values); its element is still created by the port and mounted by the consumer.
 
 Not migrated yet: CharacterCount, FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
-Separator, Shortcuts, Symbols and UndoRedo, along with the SettingsNamespace.
+Shortcuts, Symbols and UndoRedo, along with the SettingsNamespace.
 Until then, `createStateEmitter` stays, and
 [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.
 
