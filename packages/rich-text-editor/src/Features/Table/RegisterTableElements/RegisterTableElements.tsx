@@ -25,7 +25,7 @@ export const registerTableElements = ({
     throw new Error("Table can't be undefined.");
   }
 
-  table.registerContextMenuElement((element, handle) => {
+  table.registerContextMenuElement((element, { handle }) => {
     const dispose = render(
       () => <TableContextMenu handle={handle} options={contextMenuOptions} />,
       element,

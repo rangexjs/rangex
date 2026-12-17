@@ -11,7 +11,7 @@ export const registerEmbedQuickActions = ({ editor }: RegisterEmbedQuickActionsP
     throw new Error("Embed can't be undefined.");
   }
 
-  editor.embed.registerQuickActionsElement((element, handle) => {
+  editor.embed.registerQuickActionsElement((element, { handle }) => {
     const dispose = render(() => <EmbedQuickActions editor={editor} handle={handle} />, element);
 
     return () => {

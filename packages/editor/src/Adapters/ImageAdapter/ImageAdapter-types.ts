@@ -5,13 +5,17 @@ import type { ImageAttrsShape } from "#components/Image";
 import type {
   BlockResize,
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { ImageConfigHandle, ImagePublicHandle } from "./CreateImageHandle";
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<ImagePublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<ImagePublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface ImageConfigPortProps {
   readonly blockResize: BlockResize;

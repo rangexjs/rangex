@@ -11,7 +11,7 @@ export const registerVideoQuickActions = ({ editor }: RegisterVideoQuickActionsP
     throw new Error("Video can't be undefined.");
   }
 
-  editor.video.registerQuickActionsElement((element, handle) => {
+  editor.video.registerQuickActionsElement((element, { handle }) => {
     const dispose = render(() => <VideoQuickActions editor={editor} handle={handle} />, element);
 
     return () => {

@@ -9,6 +9,7 @@ export type {
   CaretMenuPublicPort,
   CaretMenuQuery,
   ChangeDOMAttrsResult,
+  HandleElementContext,
   InsertRootLinePosition,
   MediaType,
   OnActiveIndexUpdateCallbackFn,

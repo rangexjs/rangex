@@ -8,7 +8,7 @@ import {
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
-import { createImageHandle, type ImagePublicHandle } from "./CreateImageHandle";
+import { createImageHandle } from "./CreateImageHandle";
 import type {
   CreateImageAdapterParams,
   CreateImageAdapterResult,
@@ -16,6 +16,7 @@ import type {
   ImageConfigPortProps,
   ImagePublicPort,
   ImagePublicPortProps,
+  QuickActionsElementContext,
 } from "./ImageAdapter-types";
 
 export const createImageAdapter = (
@@ -30,7 +31,7 @@ export const createImageAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<ImagePublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

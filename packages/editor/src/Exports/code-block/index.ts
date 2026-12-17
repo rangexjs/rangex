@@ -8,6 +8,7 @@ export type {
   HighlightCodeFn,
   HighlightInfo,
   InsertParams,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
   ThemedCodeLine,
   ThemedCodeLines,

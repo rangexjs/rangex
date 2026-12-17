@@ -25,7 +25,7 @@ export const createAccordionItemHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
 
   const configHandle: AccordionItemConfigHandle = extendObjectProperties(

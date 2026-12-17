@@ -9,6 +9,7 @@ import type {
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
+import type { QuickActionsElementContext } from "../BlockQuoteAdapter-types";
 
 export interface BlockQuoteConfigHandleProps {
   readonly component: BlockComponent;
@@ -22,7 +23,7 @@ export interface BlockQuotePublicHandle extends RemovePublicPort, QuickActionsPu
 export interface CreateBlockQuoteHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<BlockQuotePublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateBlockQuoteHandleResult extends BlockQuoteConfigHandle {}

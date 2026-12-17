@@ -2,6 +2,7 @@ export type {
   EmbedPublicHandle,
   EmbedPublicPort,
   EmbedSettings,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
 } from "#adapters/Embed";
 export type {

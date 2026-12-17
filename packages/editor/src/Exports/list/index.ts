@@ -4,6 +4,7 @@ export type {
   ListPublicHandle,
   ListPublicPort,
   ListSettings,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
   WrapParams,
 } from "#adapters/List";

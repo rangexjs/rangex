@@ -1,6 +1,7 @@
 export type {
   InsertParams,
   LinkDisplayText,
+  LinkMenuElementContext,
   LinkMenuOpenTrigger,
   LinkMenuSettings,
   LinkPublicHandle,

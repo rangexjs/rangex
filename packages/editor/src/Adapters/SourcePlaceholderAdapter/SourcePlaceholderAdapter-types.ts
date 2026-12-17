@@ -2,7 +2,12 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
-import type { CreateAdapterParams, RegisterElementCallbackFn, SourceType } from "../_Utilities";
+import type {
+  CreateAdapterParams,
+  HandleElementContext,
+  RegisterElementCallbackFn,
+  SourceType,
+} from "../_Utilities";
 import type {
   SourcePlaceholderConfigHandle,
   SourcePlaceholderPublicHandle,
@@ -10,8 +15,9 @@ import type {
 
 export type OnInsertCallbackFn = () => void;
 
-export type RegisterSlottedElementCallbackFn =
-  RegisterElementCallbackFn<SourcePlaceholderPublicHandle>;
+export type SlottedElementContext = HandleElementContext<SourcePlaceholderPublicHandle>;
+
+export type RegisterSlottedElementCallbackFn = RegisterElementCallbackFn<SlottedElementContext>;
 
 export interface SourcePlaceholderConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;

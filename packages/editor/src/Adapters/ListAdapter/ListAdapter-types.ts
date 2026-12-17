@@ -4,6 +4,7 @@ import type { BindDerivedStateParams, ReadableState, WritableState } from "#util
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -24,7 +25,10 @@ export type OnWrapCallbackFn = (params: OnWrapCallbackParams) => void;
 
 export type OnSetLocalNameCallbackFn = (localName: ListLocalName) => void;
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<ListPublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<ListPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface ListConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;

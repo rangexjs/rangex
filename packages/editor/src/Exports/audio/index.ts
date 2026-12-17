@@ -2,6 +2,7 @@ export type {
   AudioPublicHandle,
   AudioPublicPort,
   AudioSettings,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
 } from "#adapters/Audio";
 export type {

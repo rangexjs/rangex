@@ -4,6 +4,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -13,7 +14,10 @@ import type { TodoListConfigHandle, TodoListPublicHandle } from "./CreateTodoLis
 export type OnInsertCallbackFn = () => void;
 export type OnWrapCallbackFn = () => void;
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<TodoListPublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<TodoListPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface TodoListConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;

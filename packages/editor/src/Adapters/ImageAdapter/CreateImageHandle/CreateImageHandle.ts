@@ -35,7 +35,7 @@ export const createImageHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
 
   const configHandle: ImageConfigHandle = extendObjectProperties(

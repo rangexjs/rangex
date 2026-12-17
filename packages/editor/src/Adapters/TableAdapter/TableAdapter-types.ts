@@ -5,6 +5,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -96,8 +97,11 @@ export type TableAxis = "row" | "col";
 
 export type TableAxisElements = Record<TableAxis, HTMLDivElement>;
 
-export interface TableAxisElementContext {
-  handle: TablePublicHandle;
+export type QuickActionsElementContext = HandleElementContext<TablePublicHandle>;
+
+export type ContextMenuElementContext = HandleElementContext<TablePublicHandle>;
+
+export interface AxisElementContext extends HandleElementContext<TablePublicHandle> {
   axis: TableAxis;
 }
 
@@ -124,11 +128,12 @@ export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) =
 export type OnClearContentsCallbackFn = () => void;
 export type OnContextMenuMoveCallbackFn = () => void;
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<TablePublicHandle>;
-export type RegisterContextMenuElementCallbackFn = RegisterElementCallbackFn<TablePublicHandle>;
-export type RegisterEdgeHandleElementCallbackFn =
-  RegisterElementCallbackFn<TableAxisElementContext>;
-export type RegisterGripElementCallbackFn = RegisterElementCallbackFn<TableAxisElementContext>;
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type RegisterContextMenuElementCallbackFn =
+  RegisterElementCallbackFn<ContextMenuElementContext>;
+export type RegisterEdgeHandleElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
+export type RegisterGripElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;

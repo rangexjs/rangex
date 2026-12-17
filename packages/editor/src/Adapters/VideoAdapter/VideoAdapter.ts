@@ -8,10 +8,11 @@ import {
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
-import { createVideoHandle, type VideoPublicHandle } from "./CreateVideoHandle";
+import { createVideoHandle } from "./CreateVideoHandle";
 import type {
   CreateVideoAdapterParams,
   CreateVideoAdapterResult,
+  QuickActionsElementContext,
   VideoConfigPort,
   VideoConfigPortProps,
   VideoPublicPort,
@@ -30,7 +31,7 @@ export const createVideoAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<VideoPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

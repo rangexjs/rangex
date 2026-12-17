@@ -11,7 +11,7 @@ export const registerAudioQuickActions = ({ editor }: RegisterAudioQuickActionsP
     throw new Error("Audio can't be undefined.");
   }
 
-  editor.audio.registerQuickActionsElement((element, handle) => {
+  editor.audio.registerQuickActionsElement((element, { handle }) => {
     const dispose = render(() => <AudioQuickActions editor={editor} handle={handle} />, element);
 
     return () => {

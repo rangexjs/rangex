@@ -105,8 +105,12 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
      `canSwap` doesn't depend on a component, so it stays a plain getter on the Adapter.
 
    A component without state of its own needs nothing else on its public side.
-2. **Adapter**: one `createElementRegistry<XPublicHandle>({ container: floatingContainer })` per kind of floating
-   element, `configPort.createHandle(component)` and `publicPort.registerXElement(callback)`.
+2. **Adapter**: per kind of floating element, a named context type in `-types.ts`
+   (`export type QuickActionsElementContext = HandleElementContext<XPublicHandle>;`, exported from the feature's
+   subpath) and one `createElementRegistry<QuickActionsElementContext>({ container: floatingContainer })`, plus
+   `configPort.createHandle(component)` and `publicPort.registerXElement(callback)`. The callback gets
+   `(element, { handle })`: the context is always an object, so element kinds with more context (Table's
+   `AxisElementContext`) extend it.
 3. **Feature** (`Features/Configure<X>/Watch<X>Handles/`): `watchComponents` calls attach and detach for every
    component. On attach, in this order:
    1. create the handle;
@@ -129,7 +133,7 @@ component's DetachedContext by its Feature: `Adapters/SourcePlaceholderAdapter/C
 `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
 
 A component with several kinds of elements gets one registry per kind. Elements that come in pairs share one registry
-and get the axis in their context: Table's edge handles and grips use `ElementRegistry<{ handle, axis }>`
+and get the axis in their context: Table's edge handles and grips use `AxisElementContext` (`{ handle, axis }`)
 (`registerEdgeHandleElement`, `registerGripElement`). Table's context menu is per table too, though only the table
 holding the selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the
 table doesn't hold the selection) and exposed one group at a time, its commands act only while the table holds the

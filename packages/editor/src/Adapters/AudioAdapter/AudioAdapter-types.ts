@@ -5,13 +5,17 @@ import type { AudioAttrsShape } from "#components/Audio";
 import type {
   BlockResize,
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { AudioConfigHandle, AudioPublicHandle } from "./CreateAudioHandle";
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<AudioPublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<AudioPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface AudioConfigPortProps {
   readonly blockResize: BlockResize;

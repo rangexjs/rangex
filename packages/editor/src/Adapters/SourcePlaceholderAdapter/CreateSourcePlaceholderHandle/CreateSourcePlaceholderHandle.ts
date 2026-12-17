@@ -46,7 +46,7 @@ export const createSourcePlaceholderHandle = ({
           throw new Error("Slotted element was already created.");
         }
 
-        const element = slottedElementRegistry.create(publicHandle);
+        const element = slottedElementRegistry.create({ handle: publicHandle });
 
         internals.slottedElement = element;
 

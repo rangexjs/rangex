@@ -1,3 +1,7 @@
+export interface HandleElementContext<Handle> {
+  handle: Handle;
+}
+
 export type RegisterElementCallbackFn<Context> = (
   element: HTMLDivElement,
   context: Context,

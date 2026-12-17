@@ -12,7 +12,7 @@ import {
   createSelectionMenuPort,
   createValidateDOMAttrsPort,
 } from "../_Utilities";
-import { createLinkHandle, type LinkPublicHandle } from "./CreateLinkHandle";
+import { createLinkHandle } from "./CreateLinkHandle";
 import { defaultLinkMenuSettings } from "./LinkAdapter-default";
 import type {
   CreateLinkAdapterParams,
@@ -21,6 +21,7 @@ import type {
   InsertParams,
   LinkConfigPort,
   LinkConfigPortProps,
+  LinkMenuElementContext,
   LinkPublicPort,
   LinkPublicPortProps,
   OnInsertCallbackFn,
@@ -45,7 +46,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
   const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
   const selectionMenuPort = createSelectionMenuPort({ floatingContainer });
 
-  const linkMenuRegistry = createElementRegistry<LinkPublicHandle>({
+  const linkMenuRegistry = createElementRegistry<LinkMenuElementContext>({
     container: floatingContainer,
   });
 

@@ -9,6 +9,7 @@ import type {
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
+import type { QuickActionsElementContext } from "../TodoListAdapter-types";
 
 export interface TodoListConfigHandleProps {
   readonly component: BlockComponent;
@@ -22,7 +23,7 @@ export interface TodoListPublicHandle extends RemovePublicPort, QuickActionsPubl
 export interface CreateTodoListHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<TodoListPublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateTodoListHandleResult extends TodoListConfigHandle {}

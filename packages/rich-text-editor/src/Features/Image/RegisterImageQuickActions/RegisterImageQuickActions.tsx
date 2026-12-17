@@ -11,7 +11,7 @@ export const registerImageQuickActions = ({ editor }: RegisterImageQuickActionsP
     throw new Error("Image can't be undefined.");
   }
 
-  editor.image.registerQuickActionsElement((element, handle) => {
+  editor.image.registerQuickActionsElement((element, { handle }) => {
     const dispose = render(() => <ImageQuickActions editor={editor} handle={handle} />, element);
 
     return () => {

@@ -18,6 +18,7 @@ import type {
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
+import type { QuickActionsElementContext } from "../EmbedAdapter-types";
 
 export interface EmbedConfigHandleProps {
   readonly component: BlockComponent;
@@ -45,7 +46,7 @@ export interface EmbedPublicHandle
 export interface CreateEmbedHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<EmbedPublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateEmbedHandleResult extends EmbedConfigHandle {}

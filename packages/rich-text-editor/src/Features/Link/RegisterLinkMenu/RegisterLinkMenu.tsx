@@ -14,7 +14,7 @@ export const registerLinkMenu = ({ editor }: RegisterLinkMenuParams) => {
     throw new Error("Link can't be undefined.");
   }
 
-  editor.link.registerLinkMenuElement((element, handle) => {
+  editor.link.registerLinkMenuElement((element, { handle }) => {
     element.className = linkMenuClass;
 
     const dispose = render(

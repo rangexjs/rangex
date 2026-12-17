@@ -17,10 +17,11 @@ import type {
   CreateCodeBlockAdapterResult,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
+  QuickActionsElementContext,
   ValidateLanguageProviderFn,
   ValidateThemeProviderFn,
 } from "./CodeBlockAdapter-types";
-import { type CodeBlockPublicHandle, createCodeBlockHandle } from "./CreateCodeBlockHandle";
+import { createCodeBlockHandle } from "./CreateCodeBlockHandle";
 
 export const createCodeBlockAdapter = (
   ...params: CreateCodeBlockAdapterParams
@@ -50,7 +51,7 @@ export const createCodeBlockAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<CodeBlockPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

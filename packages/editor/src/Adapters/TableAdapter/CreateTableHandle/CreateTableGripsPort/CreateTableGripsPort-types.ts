@@ -2,10 +2,10 @@ import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilitie
 
 import type { ElementRegistry } from "../../../_Utilities";
 import type {
+  AxisElementContext,
   GripDragStartParams,
   OnGripDragStartCallbackFn,
   TableAxis,
-  TableAxisElementContext,
   TableAxisElements,
 } from "../../TableAdapter-types";
 
@@ -35,8 +35,8 @@ export interface TableGripsPortInternals {
 
 export interface CreateTableGripsPortParams {
   scheduler: Scheduler;
-  gripRegistry: ElementRegistry<TableAxisElementContext>;
-  getContext: (axis: TableAxis) => TableAxisElementContext;
+  gripRegistry: ElementRegistry<AxisElementContext>;
+  getContext: (axis: TableAxis) => AxisElementContext;
 }
 
 export interface CreateTableGripsPortResult extends TableGripsPort {}

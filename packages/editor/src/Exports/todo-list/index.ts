@@ -1,4 +1,5 @@
 export type {
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
   TodoListPublicHandle,
   TodoListPublicPort,

@@ -4,6 +4,7 @@ export type {
   AccordionItemPublicPort,
   AccordionItemSettings,
   InsertParams,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
   WrapParams,
 } from "#adapters/AccordionItem";

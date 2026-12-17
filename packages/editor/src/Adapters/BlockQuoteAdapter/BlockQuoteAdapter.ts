@@ -15,8 +15,9 @@ import type {
   CreateBlockQuoteAdapterResult,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
+  QuickActionsElementContext,
 } from "./BlockQuoteAdapter-types";
-import { type BlockQuotePublicHandle, createBlockQuoteHandle } from "./CreateBlockQuoteHandle";
+import { createBlockQuoteHandle } from "./CreateBlockQuoteHandle";
 
 export const createBlockQuoteAdapter = (
   ...params: CreateBlockQuoteAdapterParams
@@ -38,7 +39,7 @@ export const createBlockQuoteAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<BlockQuotePublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

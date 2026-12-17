@@ -4,6 +4,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -13,8 +14,10 @@ import type { BlockQuoteConfigHandle, BlockQuotePublicHandle } from "./CreateBlo
 export type OnInsertCallbackFn = () => void;
 export type OnWrapCallbackFn = () => void;
 
+export type QuickActionsElementContext = HandleElementContext<BlockQuotePublicHandle>;
+
 export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<BlockQuotePublicHandle>;
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface BlockQuoteConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;

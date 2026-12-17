@@ -10,6 +10,7 @@ import type {
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../../_Utilities";
+import type { LinkMenuElementContext } from "../LinkAdapter-types";
 
 export type OnSetDisplayTextCallbackFn = (displayText: string) => void;
 
@@ -43,7 +44,7 @@ export interface LinkHandleInternals {
 export interface CreateLinkHandleParams {
   component: InlineComponent;
   scheduler: Scheduler;
-  linkMenuRegistry: ElementRegistry<LinkPublicHandle>;
+  linkMenuRegistry: ElementRegistry<LinkMenuElementContext>;
 }
 
 export interface CreateLinkHandleResult extends LinkConfigHandle {}

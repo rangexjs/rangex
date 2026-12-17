@@ -81,7 +81,7 @@ export const createLinkHandle = ({
           throw new Error("Link menu element was already created.");
         }
 
-        const element = linkMenuRegistry.create(publicHandle);
+        const element = linkMenuRegistry.create({ handle: publicHandle });
 
         internals.linkMenuElement = element;
 

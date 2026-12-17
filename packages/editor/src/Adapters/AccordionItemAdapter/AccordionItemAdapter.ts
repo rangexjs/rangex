@@ -17,12 +17,10 @@ import type {
   InsertParams,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
+  QuickActionsElementContext,
   WrapParams,
 } from "./AccordionItemAdapter-types";
-import {
-  type AccordionItemPublicHandle,
-  createAccordionItemHandle,
-} from "./CreateAccordionItemHandle";
+import { createAccordionItemHandle } from "./CreateAccordionItemHandle";
 
 export const createAccordionItemAdapter = (
   ...params: CreateAccordionItemAdapterParams
@@ -45,7 +43,7 @@ export const createAccordionItemAdapter = (
   const unwrapPort = createUnwrapPort();
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AccordionItemAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<AccordionItemPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

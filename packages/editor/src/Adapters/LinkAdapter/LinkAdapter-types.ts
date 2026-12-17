@@ -5,6 +5,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
@@ -46,7 +47,9 @@ export interface InsertParams {
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type DisplayTextProviderFn = () => LinkDisplayText;
 
-export type RegisterLinkMenuElementCallbackFn = RegisterElementCallbackFn<LinkPublicHandle>;
+export type LinkMenuElementContext = HandleElementContext<LinkPublicHandle>;
+
+export type RegisterLinkMenuElementCallbackFn = RegisterElementCallbackFn<LinkMenuElementContext>;
 
 export interface LinkConfigPortProps {
   readonly linkMenuSettings: LinkMenuSettings;

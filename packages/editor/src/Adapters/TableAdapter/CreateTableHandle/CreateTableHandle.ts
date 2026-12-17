@@ -50,12 +50,12 @@ export const createTableHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
   const contextMenuPort = createTableContextMenuPort({
     scheduler,
     contextMenuRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
   const edgeHandlesPort = createTableEdgeHandlesPort({
     edgeHandleRegistry,

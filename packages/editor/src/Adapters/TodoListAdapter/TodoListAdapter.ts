@@ -6,12 +6,13 @@ import {
 } from "#utilities";
 
 import { createElementRegistry, createUnwrapPort } from "../_Utilities";
-import { createTodoListHandle, type TodoListPublicHandle } from "./CreateTodoListHandle";
+import { createTodoListHandle } from "./CreateTodoListHandle";
 import type {
   CreateTodoListAdapterParams,
   CreateTodoListAdapterResult,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
+  QuickActionsElementContext,
   TodoListConfigPort,
   TodoListConfigPortProps,
   TodoListPublicPort,
@@ -38,7 +39,7 @@ export const createTodoListAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<TodoListPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

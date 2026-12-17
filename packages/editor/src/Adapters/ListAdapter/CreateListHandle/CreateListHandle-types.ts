@@ -10,6 +10,7 @@ import type {
   RemovePublicPort,
 } from "../../_Utilities";
 import type { OnSetLocalNameCallbackFn } from "../ListAdapter-types";
+import type { QuickActionsElementContext } from "../ListAdapter-types";
 
 export interface ListConfigHandleProps {
   readonly component: BlockComponent;
@@ -32,7 +33,7 @@ export interface ListPublicHandle
 export interface CreateListHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<ListPublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateListHandleResult extends ListConfigHandle {}

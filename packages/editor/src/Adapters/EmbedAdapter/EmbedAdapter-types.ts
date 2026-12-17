@@ -5,13 +5,17 @@ import type { EmbedAttrsShape } from "#components/Embed";
 import type {
   BlockResize,
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { EmbedConfigHandle, EmbedPublicHandle } from "./CreateEmbedHandle";
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<EmbedPublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<EmbedPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface EmbedConfigPortProps {
   readonly blockResize: BlockResize;

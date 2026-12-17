@@ -4,6 +4,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -68,8 +69,10 @@ export type ValidateThemeResult = CodeBlockFieldMismatch | null;
 export type ValidateLanguageProviderFn = (language: string | null) => ValidateLanguageResult;
 export type ValidateThemeProviderFn = (theme: CodeBlockTheme | null) => ValidateThemeResult;
 
+export type QuickActionsElementContext = HandleElementContext<CodeBlockPublicHandle>;
+
 export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<CodeBlockPublicHandle>;
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface CodeBlockConfigPortProps {
   readonly getHighlightInfo: GetHighlightInfoFn | null;

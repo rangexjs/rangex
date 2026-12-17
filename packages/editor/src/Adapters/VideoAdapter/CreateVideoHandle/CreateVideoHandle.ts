@@ -35,7 +35,7 @@ export const createVideoHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
 
   const configHandle: VideoConfigHandle = extendObjectProperties(

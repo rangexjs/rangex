@@ -14,7 +14,7 @@ export const registerSourcePlaceholder = ({
     throw new Error("SourcePlaceholder can't be undefined.");
   }
 
-  editor.sourcePlaceholder.registerSlottedElement((container, handle) => {
+  editor.sourcePlaceholder.registerSlottedElement((container, { handle }) => {
     const dispose = render(
       () => <SourcePlaceholderSlot editor={editor} handle={handle} settings={settings} />,
       container,

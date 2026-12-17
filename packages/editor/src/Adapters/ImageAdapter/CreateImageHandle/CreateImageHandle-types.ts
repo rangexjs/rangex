@@ -18,6 +18,7 @@ import type {
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
+import type { QuickActionsElementContext } from "../ImageAdapter-types";
 
 export interface ImageConfigHandleProps {
   readonly component: BlockComponent;
@@ -45,7 +46,7 @@ export interface ImagePublicHandle
 export interface CreateImageHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<ImagePublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateImageHandleResult extends ImageConfigHandle {}

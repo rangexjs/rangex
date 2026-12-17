@@ -18,6 +18,7 @@ import type {
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
+import type { QuickActionsElementContext } from "../VideoAdapter-types";
 
 export interface VideoConfigHandleProps {
   readonly component: BlockComponent;
@@ -45,7 +46,7 @@ export interface VideoPublicHandle
 export interface CreateVideoHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<VideoPublicHandle>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
 }
 
 export interface CreateVideoHandleResult extends VideoConfigHandle {}

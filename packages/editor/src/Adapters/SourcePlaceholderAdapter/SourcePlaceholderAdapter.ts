@@ -1,14 +1,12 @@
 import { createDerivedState, createEmitter, createReadableState } from "#utilities";
 
 import { createElementRegistry, sourceTypes } from "../_Utilities";
-import {
-  createSourcePlaceholderHandle,
-  type SourcePlaceholderPublicHandle,
-} from "./CreateSourcePlaceholderHandle";
+import { createSourcePlaceholderHandle } from "./CreateSourcePlaceholderHandle";
 import type {
   CreateSourcePlaceholderAdapterParams,
   CreateSourcePlaceholderAdapterResult,
   OnInsertCallbackFn,
+  SlottedElementContext,
   SourcePlaceholderConfigPort,
   SourcePlaceholderConfigPortProps,
   SourcePlaceholderPublicPort,
@@ -28,7 +26,7 @@ export const createSourcePlaceholderAdapter = (
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-  const slottedElementRegistry = createElementRegistry<SourcePlaceholderPublicHandle>({
+  const slottedElementRegistry = createElementRegistry<SlottedElementContext>({
     container: editorHost,
   });
 

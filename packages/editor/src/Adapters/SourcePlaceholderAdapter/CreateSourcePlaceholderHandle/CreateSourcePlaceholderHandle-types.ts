@@ -6,6 +6,7 @@ import type {
   RemovePublicPort,
   SourceResolveDetail,
 } from "../../_Utilities";
+import type { SlottedElementContext } from "../SourcePlaceholderAdapter-types";
 
 export type OnResolveCallbackFn = (detail: SourceResolveDetail) => void;
 
@@ -34,7 +35,7 @@ export interface SourcePlaceholderHandleInternals {
 
 export interface CreateSourcePlaceholderHandleParams {
   component: BlockComponent;
-  slottedElementRegistry: ElementRegistry<SourcePlaceholderPublicHandle>;
+  slottedElementRegistry: ElementRegistry<SlottedElementContext>;
 }
 
 export interface CreateSourcePlaceholderHandleResult extends SourcePlaceholderConfigHandle {}

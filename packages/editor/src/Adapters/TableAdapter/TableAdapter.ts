@@ -7,12 +7,14 @@ import {
 } from "#utilities";
 
 import { createElementRegistry, createUnwrapPort } from "../_Utilities";
-import { createTableHandle, type TablePublicHandle } from "./CreateTableHandle";
+import { createTableHandle } from "./CreateTableHandle";
 import type {
+  AxisElementContext,
+  ContextMenuElementContext,
   CreateTableAdapterParams,
   CreateTableAdapterResult,
   OnInsertCallbackFn,
-  TableAxisElementContext,
+  QuickActionsElementContext,
   TableConfigPort,
   TableConfigPortProps,
   TablePublicPort,
@@ -38,16 +40,16 @@ export const createTableAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<TablePublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
-  const contextMenuRegistry = createElementRegistry<TablePublicHandle>({
+  const contextMenuRegistry = createElementRegistry<ContextMenuElementContext>({
     container: floatingContainer,
   });
-  const edgeHandleRegistry = createElementRegistry<TableAxisElementContext>({
+  const edgeHandleRegistry = createElementRegistry<AxisElementContext>({
     container: floatingContainer,
   });
-  const gripRegistry = createElementRegistry<TableAxisElementContext>({
+  const gripRegistry = createElementRegistry<AxisElementContext>({
     container: floatingContainer,
   });
 

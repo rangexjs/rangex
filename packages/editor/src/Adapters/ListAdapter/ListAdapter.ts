@@ -9,7 +9,7 @@ import {
 } from "#utilities";
 
 import { createElementRegistry, createUnwrapPort } from "../_Utilities";
-import { createListHandle, type ListPublicHandle } from "./CreateListHandle";
+import { createListHandle } from "./CreateListHandle";
 import type {
   CreateListAdapterParams,
   CreateListAdapterResult,
@@ -20,6 +20,7 @@ import type {
   OnInsertCallbackFn,
   OnSetLocalNameCallbackFn,
   OnWrapCallbackFn,
+  QuickActionsElementContext,
 } from "./ListAdapter-types";
 
 export const createListAdapter = (...params: CreateListAdapterParams): CreateListAdapterResult => {
@@ -55,7 +56,7 @@ export const createListAdapter = (...params: CreateListAdapterParams): CreateLis
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<ListPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

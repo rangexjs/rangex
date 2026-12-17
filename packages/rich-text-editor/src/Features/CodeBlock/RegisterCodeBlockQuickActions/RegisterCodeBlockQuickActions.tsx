@@ -15,7 +15,7 @@ export const registerCodeBlockQuickActions = ({
     throw new Error("CodeBlock can't be undefined.");
   }
 
-  editor.codeBlock.registerQuickActionsElement((element, handle) => {
+  editor.codeBlock.registerQuickActionsElement((element, { handle }) => {
     const dispose = render(
       () => <CodeBlockQuickActions editor={editor} handle={handle} options={options} />,
       element,

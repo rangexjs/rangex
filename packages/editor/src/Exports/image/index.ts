@@ -2,6 +2,7 @@ export type {
   ImagePublicHandle,
   ImagePublicPort,
   ImageSettings,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
 } from "#adapters/Image";
 export type {

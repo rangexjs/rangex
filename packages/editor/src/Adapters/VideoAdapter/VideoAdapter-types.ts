@@ -5,13 +5,17 @@ import type { VideoAttrsShape } from "#components/Video";
 import type {
   BlockResize,
   CreateAdapterParams,
+  HandleElementContext,
   RegisterElementCallbackFn,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { VideoConfigHandle, VideoPublicHandle } from "./CreateVideoHandle";
 
-export type RegisterQuickActionsElementCallbackFn = RegisterElementCallbackFn<VideoPublicHandle>;
+export type QuickActionsElementContext = HandleElementContext<VideoPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface VideoConfigPortProps {
   readonly blockResize: BlockResize;

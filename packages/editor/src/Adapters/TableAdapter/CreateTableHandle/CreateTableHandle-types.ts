@@ -9,7 +9,11 @@ import type {
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
-import type { TableAxisElementContext } from "../TableAdapter-types";
+import type {
+  AxisElementContext,
+  ContextMenuElementContext,
+  QuickActionsElementContext,
+} from "../TableAdapter-types";
 import type {
   TableContextMenuConfigPort,
   TableContextMenuPublicPort,
@@ -51,10 +55,10 @@ export interface TablePublicHandle
 export interface CreateTableHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<TablePublicHandle>;
-  contextMenuRegistry: ElementRegistry<TablePublicHandle>;
-  edgeHandleRegistry: ElementRegistry<TableAxisElementContext>;
-  gripRegistry: ElementRegistry<TableAxisElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  contextMenuRegistry: ElementRegistry<ContextMenuElementContext>;
+  edgeHandleRegistry: ElementRegistry<AxisElementContext>;
+  gripRegistry: ElementRegistry<AxisElementContext>;
 }
 
 export interface CreateTableHandleResult extends TableConfigHandle {}

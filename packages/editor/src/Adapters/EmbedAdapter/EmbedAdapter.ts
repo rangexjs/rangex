@@ -8,7 +8,7 @@ import {
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
-import { createEmbedHandle, type EmbedPublicHandle } from "./CreateEmbedHandle";
+import { createEmbedHandle } from "./CreateEmbedHandle";
 import type {
   CreateEmbedAdapterParams,
   CreateEmbedAdapterResult,
@@ -16,6 +16,7 @@ import type {
   EmbedConfigPortProps,
   EmbedPublicPort,
   EmbedPublicPortProps,
+  QuickActionsElementContext,
 } from "./EmbedAdapter-types";
 
 export const createEmbedAdapter = (
@@ -30,7 +31,7 @@ export const createEmbedAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<EmbedPublicHandle>({
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
     container: floatingContainer,
   });
 

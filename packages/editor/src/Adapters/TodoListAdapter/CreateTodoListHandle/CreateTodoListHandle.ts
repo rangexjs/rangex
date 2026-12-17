@@ -23,7 +23,7 @@ export const createTodoListHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
-    getContext: () => publicHandle,
+    getContext: () => ({ handle: publicHandle }),
   });
 
   const configHandle: TodoListConfigHandle = extendObjectProperties(

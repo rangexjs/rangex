@@ -2,6 +2,7 @@ export type {
   BlockQuotePublicHandle,
   BlockQuotePublicPort,
   BlockQuoteSettings,
+  QuickActionsElementContext,
   RegisterQuickActionsElementCallbackFn,
 } from "#adapters/BlockQuote";
 export { BlockQuote } from "#rangex-editor";
