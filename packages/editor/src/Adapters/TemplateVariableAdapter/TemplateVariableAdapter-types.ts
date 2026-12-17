@@ -1,12 +1,19 @@
+import type { InlineComponent } from "@rangex/core";
+
 import type { TemplateVariableFields } from "#storage";
+import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
 import type {
   CaretMenuConfigPort,
   CaretMenuPublicPort,
   CreateAdapterParams,
-  UnwrapConfigPort,
-  UnwrapPublicPort,
+  HandleElementContext,
+  RegisterElementCallbackFn,
 } from "../_Utilities";
+import type {
+  TemplateVariableConfigHandle,
+  TemplateVariablePublicHandle,
+} from "./CreateTemplateVariableHandle";
 
 export interface TemplateVariableFieldConfig {
   placeholder: string;
@@ -24,13 +31,6 @@ export interface TemplateVariableItem {
 
 export type TemplateVariableItems = TemplateVariableItem[];
 
-export interface TemplateVariableState {
-  canInsert?: boolean;
-  fields?: TemplateVariableFields;
-}
-
-export interface UpdateStateParams extends TemplateVariableState {}
-
 export interface InsertParams {
   fieldName: string;
 }
@@ -43,58 +43,56 @@ export type ValidateFieldNameResult = FieldMismatch | null;
 export type ValidateFieldValueResult = FieldMismatch | null;
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
-export type OnChangeFieldsCallbackFn = (fields: TemplateVariableFields) => void;
+export type OnSetFieldsCallbackFn = (fields: TemplateVariableFields) => void;
 export type OnSelectCallbackFn = (item: TemplateVariableItem) => void;
 export type ValidateFieldNameProviderFn = (fieldName: string) => ValidateFieldNameResult;
 export type ValidateFieldValueProviderFn = (value: string) => ValidateFieldValueResult;
+
+export type QuickActionsElementContext = HandleElementContext<TemplateVariablePublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface TemplateVariableConfigPortProps {
   readonly caretMenu: CaretMenuConfigPort;
   readonly fieldsConfig: TemplateVariableFieldsConfig;
 
-  updateState(params: UpdateStateParams): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindFields(params: BindDerivedStateParams<TemplateVariableFields>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
-  onChangeFields(callback: OnChangeFieldsCallbackFn): () => void;
+  onSetFields(callback: OnSetFieldsCallbackFn): () => void;
   onSelect(callback: OnSelectCallbackFn): () => void;
 
   registerValidateFieldName(provider: ValidateFieldNameProviderFn): void;
   registerValidateFieldValue(provider: ValidateFieldValueProviderFn): void;
+
+  createHandle(component: InlineComponent): TemplateVariableConfigHandle;
 }
 
-export interface TemplateVariableConfigPort
-  extends TemplateVariableConfigPortProps, UnwrapConfigPort {}
-
-export type OnCanInsertUpdateCallbackFn = (value: boolean) => void;
-export type OnFieldsUpdateCallbackFn = (value: TemplateVariableFields) => void;
+export interface TemplateVariableConfigPort extends TemplateVariableConfigPortProps {}
 
 export interface TemplateVariablePublicPortProps {
   readonly caretMenu: CaretMenuPublicPort;
-  readonly canInsert: boolean;
-  readonly fields: TemplateVariableFields;
+  readonly canInsert: ReadableState<boolean>;
+  readonly fields: WritableState<TemplateVariableFields>;
   readonly fieldsConfig: TemplateVariableFieldsConfig;
   readonly items: TemplateVariableItems;
 
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onFieldsUpdate(callback: OnFieldsUpdateCallbackFn): () => void;
-
   insert(params: InsertParams): void;
-  changeFields(fields: TemplateVariableFields): void;
   select(item: TemplateVariableItem): void;
 
   validateFieldName(fieldName: string): ValidateFieldNameResult;
   validateFieldValue(value: string): ValidateFieldValueResult;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface TemplateVariablePublicPort
-  extends TemplateVariablePublicPortProps, UnwrapPublicPort {}
+export interface TemplateVariablePublicPort extends TemplateVariablePublicPortProps {}
 
 export interface TemplateVariableInternals {
   fieldsConfig: TemplateVariableFieldsConfig;
   items: TemplateVariableItems;
-  // Providers
-  validateFieldNameProvider: ValidateFieldNameProviderFn | null;
-  validateFieldValueProvider: ValidateFieldValueProviderFn | null;
 }
 
 export interface TemplateVariableAdapter {
