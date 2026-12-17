@@ -15,6 +15,7 @@ export const configureCommandMenu = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureCommandMenuParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
@@ -24,6 +25,7 @@ export const configureCommandMenu = ({
   const availableItemsCleanup = handleCommandMenuAvailableItems({
     configPort,
     editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 

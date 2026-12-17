@@ -1,4 +1,9 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import { createCaretMenuPort } from "../_Utilities";
 import type {
@@ -11,7 +16,6 @@ import type {
   CreateCommandMenuAdapterParams,
   CreateCommandMenuAdapterResult,
   OnBeforeSelectCallbackFn,
-  UpdateStateParams,
 } from "./CommandMenuAdapter-types";
 
 /*
@@ -40,29 +44,30 @@ export const commandMenuItemValues: CommandMenuItemValue[] = [
 export const createCommandMenuAdapter = (
   ...params: CreateCommandMenuAdapterParams
 ): CreateCommandMenuAdapterResult => {
-  const [_settings, { floatingContainer }] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
-  const availableItemsState = createStateEmitter<CommandMenuAvailableItems>([]);
+  const availableItemsState = createDerivedState<CommandMenuAvailableItems>({
+    initialState: [],
+    scheduler,
+  });
+
+  const availableItems = createReadableState({ state: availableItemsState });
 
   // CommandListeners
   const beforeSelectEmitter = createEmitter<OnBeforeSelectCallbackFn>();
 
   const caretMenuPort = createCaretMenuPort({ floatingContainer });
 
-  const updateState = ({ availableItems }: UpdateStateParams) => {
-    if (availableItems !== undefined) {
-      availableItemsState.set(availableItems);
-    }
-  };
-
   const configPort: CommandMenuConfigPort = extendObjectProperties({}, {
     get caretMenu() {
       return caretMenuPort.configPort;
     },
 
-    updateState(params) {
-      updateState(params);
+    bindAvailableItems(params) {
+      const unbind = availableItemsState.bind(params);
+
+      return unbind;
     },
 
     onBeforeSelect(callback) {
@@ -76,11 +81,7 @@ export const createCommandMenuAdapter = (
     },
 
     get availableItems() {
-      return availableItemsState.get();
-    },
-
-    onAvailableItemsUpdate(callback) {
-      return availableItemsState.subscribe(callback);
+      return availableItems;
     },
 
     beforeSelect() {
