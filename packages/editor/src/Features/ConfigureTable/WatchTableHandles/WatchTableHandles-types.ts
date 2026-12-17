@@ -11,12 +11,7 @@ export interface WatchTableHandlesParams {
   editorStore: EditorStore;
 }
 
-export interface TableHandles {
-  syncContextMenus(): void;
-  cleanup(): void;
-}
-
-export type WatchTableHandlesResult = TableHandles;
+export type WatchTableHandlesResult = () => void;
 
 export interface TrackedTable {
   contextMenuAppearance: TableContextMenuAppearance;

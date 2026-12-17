@@ -1,16 +1,16 @@
 import type { BlockComponent } from "@rangex/core";
 
 import { componentsName } from "#constants";
-import { getClosestBlockComponent, watchComponents } from "#engine-links";
+import { watchComponents } from "#engine-links";
 
 import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
-import { getSelectionTableCell } from "../_Utilities";
 import { handleTableContextMenuAppearance } from "../HandleTableContextMenuAppearance";
 import { handleTableContextMenuButtonsInteraction } from "../HandleTableContextMenuButtonsInteraction";
 import { handleTableContextMenuButtonsState } from "../HandleTableContextMenuButtonsState";
 import { handleTableEdgeHandles } from "../HandleTableEdgeHandles";
 import { handleTableGrips } from "../HandleTableGrips";
 import { handleTableWidthMode } from "../HandleTableWidthMode";
+import { handleTableContextMenuSync } from "./HandleTableContextMenuSync";
 import type {
   TrackedTable,
   WatchTableHandlesParams,
@@ -21,8 +21,8 @@ import type {
  * Gives every table in the RootEditable a handle while it's there: binds its widthMode and context menu states, wires
  * its commands and removal, and creates its elements: quick actions, edge handles and grips, shown while it's hovered,
  * and a context menu, shown at the TableCell of the selection while the table holds it. All of them are removed when the
- * table leaves. Returns syncContextMenus, which shows the context menu of the table holding the selection and hides the
- * others, and a cleanup function.
+ * table leaves. Keeps the context menus in sync as the selection, the table selection or a table's shape changes: only
+ * the table holding the selection shows its context menu. Returns a cleanup function.
  */
 export const watchTableHandles = ({
   configPort,
@@ -33,22 +33,7 @@ export const watchTableHandles = ({
 
   const { limits } = configPort;
 
-  const syncContextMenus = () => {
-    const tableCell = getSelectionTableCell({ editorAPI });
-
-    const activeComponent = tableCell
-      ? getClosestBlockComponent({ fromNode: tableCell, components: [componentsName.table] })
-      : null;
-
-    for (const [component, { contextMenuAppearance }] of trackedTables) {
-      if (tableCell && component === activeComponent) {
-        contextMenuAppearance.show(tableCell);
-        continue;
-      }
-
-      contextMenuAppearance.hide();
-    }
-  };
+  const contextMenuSync = handleTableContextMenuSync({ editorAPI, editorStore, trackedTables });
 
   const attachTable = (component: BlockComponent) => {
     const configHandle = configPort.createHandle(component);
@@ -120,7 +105,7 @@ export const watchTableHandles = ({
       },
     });
 
-    syncContextMenus();
+    contextMenuSync.sync();
   };
 
   const detachTable = (component: BlockComponent) => {
@@ -145,15 +130,8 @@ export const watchTableHandles = ({
     },
   });
 
-  const tableHandles: WatchTableHandlesResult = {
-    syncContextMenus() {
-      syncContextMenus();
-    },
-
-    cleanup() {
-      watchCleanup();
-    },
+  return () => {
+    contextMenuSync.cleanup();
+    watchCleanup();
   };
-
-  return tableHandles;
 };

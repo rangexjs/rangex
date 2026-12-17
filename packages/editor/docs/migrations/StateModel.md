@@ -133,8 +133,7 @@ and get the axis in their context: Table's edge handles and grips use `ElementRe
 (`registerEdgeHandleElement`, `registerGripElement`). Table's context menu is per table too, though only the table
 holding the selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the
 table doesn't hold the selection) and exposed one group at a time, its commands act only while the table holds the
-selection, and one shared subscription (`HandleTableContextMenuTriggers`) shows the active table's menu and hides the
-others: `Adapters/TableAdapter/CreateTableHandle/`, `Features/ConfigureTable/WatchTableHandles/`.
+selection, and the watcher's shared subscriptions show the active table's menu and hide the others: `Adapters/TableAdapter/CreateTableHandle/`, `Features/ConfigureTable/WatchTableHandles/`.
 
 An element that isn't shown on hover gets its own appearance Feature. Link's menu opens on click, on selection-in or
 after insertion: one shared click listener and one selection subscription find the link's handle and open or close its

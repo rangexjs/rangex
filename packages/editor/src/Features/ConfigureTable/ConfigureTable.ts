@@ -3,15 +3,14 @@ import { createBlockComponentPlacement, createComponentLookup } from "#engine-li
 
 import { handleComponentUnwrap } from "../_Utilities";
 import type { ConfigureTableParams } from "./ConfigureTable-types";
-import { handleTableContextMenuTriggers } from "./HandleTableContextMenuTriggers";
 import { handleTableInsertion } from "./HandleTableInsertion";
 import { handleTablePlacementState } from "./HandleTablePlacementState";
 import { handleTableSelectionState } from "./HandleTableSelectionState";
 import { watchTableHandles } from "./WatchTableHandles";
 
 /*
- * Wires up the table: toolbar button state, insertion, unwrap and a handle per table with its elements and context menu
- * triggers. Returns a cleanup function.
+ * Wires up the table: toolbar button state, insertion, unwrap and a handle per table with its elements. Returns a
+ * cleanup function.
  */
 export const configureTable = ({
   componentsStore,
@@ -56,20 +55,13 @@ export const configureTable = ({
     blockComponentPlacement,
   });
 
-  const tableHandles = watchTableHandles({ configPort, editorAPI, editorStore });
-
-  const contextMenuTriggersCleanup = handleTableContextMenuTriggers({
-    editorAPI,
-    editorStore,
-    tableHandles,
-  });
+  const handlesCleanup = watchTableHandles({ configPort, editorAPI, editorStore });
 
   return () => {
     selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     tableInsertionCleanup();
-    contextMenuTriggersCleanup();
-    tableHandles.cleanup();
+    handlesCleanup();
   };
 };
