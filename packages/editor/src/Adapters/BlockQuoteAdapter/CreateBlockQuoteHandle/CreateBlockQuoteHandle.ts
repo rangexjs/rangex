@@ -1,6 +1,6 @@
 import { extendObjectProperties } from "#utilities";
 
-import { createQuickActionsPortNext, createRemovePort } from "../../_Utilities";
+import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import type {
   BlockQuoteConfigHandle,
   BlockQuoteConfigHandleProps,
@@ -20,7 +20,7 @@ export const createBlockQuoteHandle = ({
   quickActionsRegistry,
 }: CreateBlockQuoteHandleParams): CreateBlockQuoteHandleResult => {
   const removePort = createRemovePort();
-  const quickActionsPort = createQuickActionsPortNext({
+  const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
     getContext: () => publicHandle,

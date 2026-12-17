@@ -11,8 +11,8 @@ import type {
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -31,7 +31,7 @@ export interface ImageConfigHandle
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
-    QuickActionsConfigPortNext {}
+    QuickActionsConfigPort {}
 
 export interface ImagePublicHandle
   extends
@@ -40,7 +40,7 @@ export interface ImagePublicHandle
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,
-    QuickActionsPublicPortNext {}
+    QuickActionsPublicPort {}
 
 export interface CreateImageHandleParams {
   component: BlockComponent;

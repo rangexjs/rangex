@@ -1,6 +1,6 @@
-import type { EditorAPI, Table, TableCell } from "@rangex/core";
+import type { BlockComponent, EditorAPI, Table, TableCell } from "@rangex/core";
 
-import type { TableConfigPort } from "#adapters/Table";
+import type { TableConfigHandle } from "#adapters/Table";
 
 export interface GetGripEdgeCellsParams {
   table: Table;
@@ -26,6 +26,7 @@ export interface ApplyDragImageParams {
 }
 
 export interface HandleTableGripsParams {
-  configPort: TableConfigPort;
+  configHandle: TableConfigHandle;
+  component: BlockComponent;
   editorAPI: EditorAPI;
 }

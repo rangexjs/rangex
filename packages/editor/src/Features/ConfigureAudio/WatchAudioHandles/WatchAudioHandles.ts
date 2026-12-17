@@ -9,7 +9,7 @@ import {
   handleCaptionState,
   handleDOMAttrs,
   handleLineRemove,
-  handleQuickActionsAppearanceNext,
+  handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
 import type { WatchAudioHandlesParams, WatchAudioHandlesResult } from "./WatchAudioHandles-types";
@@ -80,7 +80,7 @@ export const watchAudioHandles = ({
       },
     });
 
-    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+    const quickActionsCleanup = handleQuickActionsAppearance({
       configPort: configHandle,
       component,
       editorAPI,

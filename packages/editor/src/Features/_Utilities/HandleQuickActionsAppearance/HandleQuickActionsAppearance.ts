@@ -1,6 +1,7 @@
-import { type BlockComponent, blockComponentRole } from "@rangex/core";
+import type { BlockComponent, EditorElement } from "@rangex/core";
 
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
+import { createEmitter } from "#utilities";
 
 import type { HandleQuickActionsAppearanceParams } from "./HandleQuickActionsAppearance-types";
 
@@ -10,51 +11,57 @@ const defaultAnchorStyle = {
 };
 
 /*
- * Wires a block component's quick-actions overlay appearance to the engine, anchoring it to
- * the hovered block (by `anchorStyle`) and tracking that block as the port's hover component while open.
- * Returns a cleanup function.
+ * Creates a handle's quick actions element and shows it, anchored to its component (by anchorStyle), while the component
+ * or the element is hovered. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and
+ * removes the element.
  */
 export const handleQuickActionsAppearance = ({
-  port,
-  quickActionsPort,
+  configPort,
+  component,
   editorAPI,
-  componentName,
   anchorStyle = defaultAnchorStyle,
 }: HandleQuickActionsAppearanceParams) => {
-  const anchorController = createAnchoredOverlayController({
-    element: quickActionsPort.element,
+  const quickActionsElement = configPort.createQuickActionsElement();
+
+  const quickActionsToggleEmitter = createEmitter<() => void>();
+
+  const quickActionsController = createAnchoredOverlayController({
+    element: quickActionsElement,
     options: {
       lightDismiss: false,
       closeOnEscape: false,
-      onToggle: (isOpen) => quickActionsPort.updateQuickActions({ isOpen }),
+      onToggle: () => {
+        quickActionsToggleEmitter.emit();
+      },
     },
   });
 
-  const { cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
+  const quickActionsOpenCleanup = configPort.bindQuickActionsOpen({
+    compute: () => quickActionsController.isOpen,
+    sources: [quickActionsToggleEmitter],
+  });
+
+  const hoverOverlayTrigger = createHoverOverlayTrigger({
     editorAPI,
-    when: (element): element is BlockComponent =>
-      element.$$editorRole === blockComponentRole && element.$$name === componentName,
-    overlays: [anchorController.element],
-    onShow({ element }) {
-      anchorController.hide({});
-
-      port.updateCurrentComponent({ hoverComponent: element });
-
-      anchorController.show(element, {
+    when: (element: EditorElement): element is BlockComponent => element === component,
+    overlays: [quickActionsElement],
+    onShow() {
+      quickActionsController.show(component, {
         clear: true,
         position: "absolute",
         ...anchorStyle,
       });
     },
     onClose() {
-      anchorController.hide({});
-
-      port.updateCurrentComponent({ hoverComponent: null });
+      quickActionsController.hide({});
     },
   });
 
   return () => {
-    hoverOverlayTriggerCleanup();
-    anchorController.cleanup();
+    hoverOverlayTrigger.cleanup();
+    quickActionsController.hide({});
+    quickActionsController.cleanup();
+    quickActionsOpenCleanup();
+    configPort.removeQuickActionsElement();
   };
 };

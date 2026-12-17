@@ -6,7 +6,7 @@ import {
   createHoverOverlayTrigger,
   getClosestBlockComponent,
 } from "#engine-links";
-import { assertNever } from "#utilities";
+import { assertNever, createEmitter } from "#utilities";
 
 import { createColsDragImage } from "./CreateColsDragImage";
 import { createRowsDragImage } from "./CreateRowsDragImage";
@@ -147,20 +147,34 @@ const setColsDragImage = ({ dragEvent, table, tableCells }: SetDragImageParams) 
 };
 
 /*
- * Shows a row grip left of the hovered TableCell's rows and a column grip above its columns. Each grip spans the rows or
- * columns that would move together, so it never cuts through a merged TableCell. Dragging a grip hands the drag to the
- * engine, which moves those rows or columns, and refocuses the editor when it ends. Returns a cleanup function.
+ * Creates one table's grips and shows them for its hovered TableCell: a row grip left of its rows and a column grip
+ * above its columns. Each grip spans the rows or columns that would move together, so it never cuts through a merged
+ * TableCell. Dragging a grip hands the drag to the engine, which moves those rows or columns, and refocuses the editor
+ * when it ends. Binds the handle's gripsOpen to them. Returns a cleanup function that hides and removes the grips.
  */
-export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsParams) => {
-  const { rowGripEl, colGripEl } = configPort;
+export const handleTableGrips = ({
+  configHandle,
+  component,
+  editorAPI,
+}: HandleTableGripsParams) => {
+  const { row: rowGripEl, col: colGripEl } = configHandle.createGripElements();
+
+  const gripsToggleEmitter = createEmitter<() => void>();
 
   const rowAnchorController = createAnchoredOverlayController({
     element: rowGripEl,
     options: {
       lightDismiss: false,
       closeOnEscape: false,
-      onToggle: (open) => configPort.setGrips({ open }),
+      onToggle: () => {
+        gripsToggleEmitter.emit();
+      },
     },
+  });
+
+  const gripsOpenCleanup = configHandle.bindGripsOpen({
+    compute: () => rowAnchorController.isOpen,
+    sources: [gripsToggleEmitter],
   });
 
   const colAnchorController = createAnchoredOverlayController({
@@ -175,15 +189,6 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
       throw new Error("TableCell must be inside a Table.");
     }
 
-    const blockComponent = getClosestBlockComponent({
-      fromNode: table,
-      components: [componentsName.table],
-    });
-
-    if (!blockComponent) {
-      throw new Error("Table must be inside a table BlockComponent.");
-    }
-
     const rowEdgeCells = getRowGripEdgeCells({ table, tableCell });
     const colEdgeCells = getColGripEdgeCells({ table, tableCell });
 
@@ -194,7 +199,7 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
 
     // The row grip sits left of the rows, centered on them, but stays at the block's left edge when the table overflows
     // it; the UI sets its gap
-    rowAnchorController.show(blockComponent, {
+    rowAnchorController.show(component, {
       clear: true,
       position: "absolute",
       top: `anchor(${rowFirstAnchorName} top)`,
@@ -205,7 +210,7 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
 
     // The column grip sits above the columns, centered on them, but stays within the block's edges when the table
     // overflows it; the UI sets its gap
-    colAnchorController.show(blockComponent, {
+    colAnchorController.show(component, {
       clear: true,
       position: "absolute",
       top: `anchor(${colFirstAnchorName} top)`,
@@ -222,7 +227,18 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
 
   const { getCurrentElement, cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
     editorAPI,
-    when: (element): element is TableCell => element.$$editorRole === tableCellRole,
+    when: (element): element is TableCell => {
+      if (element.$$editorRole !== tableCellRole) {
+        return false;
+      }
+
+      const closestComponent = getClosestBlockComponent({
+        fromNode: element,
+        components: [componentsName.table],
+      });
+
+      return closestComponent === component;
+    },
     overlays: [rowGripEl, colGripEl],
     hideDelayMs: gripHideDelayMs,
     onShow({ element }) {
@@ -259,7 +275,7 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
     },
   });
 
-  const unsubscribeGripDragStart = configPort.onGripDragStart(({ axis, dragEvent }) => {
+  const unsubscribeGripDragStart = configHandle.onGripDragStart(({ axis, dragEvent }) => {
     const tableCell = getCurrentElement();
 
     if (!tableCell) {
@@ -313,7 +329,10 @@ export const handleTableGrips = ({ configPort, editorAPI }: HandleTableGripsPara
     unsubscribeGripDragStart();
     unsubscribeTableStructure();
     hoverOverlayTriggerCleanup();
+    hideGrips();
+    gripsOpenCleanup();
     rowAnchorController.cleanup();
     colAnchorController.cleanup();
+    configHandle.removeGripElements();
   };
 };

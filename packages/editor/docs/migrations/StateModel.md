@@ -4,9 +4,9 @@ How to move an Adapter from the old state model (state emitters set by `updateSt
 and `currentComponent` per Adapter) to the new one (derived states, the EditorStore, public state objects and one handle
 per component). Migrate one Adapter at a time.
 
-Two Adapters are migrated and serve as references: the CodeBlock (a handle with states and commands of its own) and the
-AccordionItem (a handle built only from shared ports). When a step below is unclear, read how they do it. Until every
-Adapter is migrated, [Adapters.md](../architecture/Adapters.md) still describes the old model.
+The main references are the CodeBlock (a handle with states and commands of its own), the AccordionItem (a handle
+built only from shared ports) and the Table (several element kinds per handle). When a step below is unclear, read how
+they do it. Until every Adapter is migrated, [Adapters.md](../architecture/Adapters.md) still describes the old model.
 
 Paths are relative to `packages/editor/src/` unless noted otherwise.
 
@@ -24,6 +24,8 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
   through `AdapterOptions.editorStore` and `ConfigureFeatureParams.editorStore`:
   - `selection`: the selection's boundary points, notifies when they change.
   - `structureChange`: notifies on every structural change under the RootEditable.
+  - `tableSelection`: notifies on every change of a table's multi-cell selection.
+  - `snapshotIndex`: notifies on every registered snapshot and on undo/redo.
 
   States owned by an Adapter (for example, whether a menu is open) stay on that Adapter's ports.
 - **Public states are objects.** A state is a `ReadableState` (`get`, `subscribe`) or a `WritableState` (adds `set`),
@@ -34,6 +36,11 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
   Every component gets a handle and a quick actions element, even when `@rangex/rich-text-editor` registers no UI for
   it: someone using `@rangex/editor` on its own can register their own. The exception is a component whose own UI
   already covers it, such as SourcePlaceholder's slotted element: it gets a handle but no quick actions element.
+- **Adapter or handle?** The Adapter holds what exists before or outside any component: insertion (`canInsert`,
+  `insert`), the toolbar's view of the selection (`selectionActive`, `unwrap`, List's `localName`), and values that
+  don't depend on a component (`validateDOMAttrs`, `canSwap`, Table's `limits`). The handle holds everything a
+  component's own elements show or do, including element kinds that follow the selection, such as Table's context
+  menu.
 
 ## Steps
 
@@ -83,7 +90,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    returns only the config handle. The config side holds the component, the `bindX` methods, the `onSetX` listeners
    and the provider registrations. The public side never exposes the component; it only reaches the consumer through
    the floating element registry. Build it from the shared handle ports with `extendObjectProperties`:
-   - `createQuickActionsPortNext({ scheduler, quickActionsRegistry, getContext })`: `bindQuickActionsOpen`,
+   - `createQuickActionsPort({ scheduler, quickActionsRegistry, getContext })`: `bindQuickActionsOpen`,
      `createQuickActionsElement()`/`removeQuickActionsElement()` and the public `quickActionsOpen`. `getContext`
      returns the handle's public side, which the registry passes to the consumer.
    - `createDOMAttrsPort({ scheduler })`, for components with DOM attributes: `bindDOMAttrs`,
@@ -106,7 +113,7 @@ Replace each provider slot in `internals` (the null check, the `throw` and the c
    2. bind its states (`handleDOMAttrs` for the DOM attributes, with the component's own MutationObserver as
       source);
    3. wire its commands, including `remove` with `handleLineRemove` on the component's own line;
-   4. `handleQuickActionsAppearanceNext({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
+   4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates
       the element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover
       trigger.
 
@@ -120,6 +127,14 @@ An element that isn't floating uses the same registry with another container. So
 created with `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the
 component's DetachedContext by its Feature: `Adapters/SourcePlaceholderAdapter/CreateSourcePlaceholderHandle/`,
 `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
+
+A component with several kinds of elements gets one registry per kind. Elements that come in pairs share one registry
+and get the axis in their context: Table's edge handles and grips use `ElementRegistry<{ handle, axis }>`
+(`registerEdgeHandleElement`, `registerGripElement`). Table's context menu is per table too, though only the table
+holding the selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the
+table doesn't hold the selection) and exposed one group at a time, its commands act only while the table holds the
+selection, and one shared subscription (`HandleTableContextMenuTriggers`) shows the active table's menu and hides the
+others: `Adapters/TableAdapter/CreateTableHandle/`, `Features/ConfigureTable/WatchTableHandles/`.
 
 An element that isn't shown on hover gets its own appearance Feature. Link's menu opens on click, on selection-in or
 after insertion: one shared click listener and one selection subscription find the link's handle and open or close its
@@ -161,25 +176,26 @@ placement handler), not through the configPort.
 
 ## Process
 
-1. Build the new implementation next to the old one, with a `Next` suffix where names collide. Shared code with a
-   `Next` suffix replaces its old counterpart once every Adapter is migrated:
-
-   | New | Replaces |
-   |---|---|
-   | `QuickActionsPortNext` | `QuickActionsPort` |
-   | `handleQuickActionsAppearanceNext` | `handleQuickActionsAppearance` |
-
+1. Build the new implementation next to the old one, with a `Next` suffix where names collide.
 2. Run `npm run lint` from the repo root after every change.
 3. Check the behavior in the browser: the states' values, notifications, attach and detach, undo and redo.
 4. Remove the old implementation and drop the `Next` suffixes.
-5. When every Adapter is migrated, update [Adapters.md](../architecture/Adapters.md), remove the shared code nothing
-   uses anymore (`handleSelectionContextChange`, `handleSelectionComponent`, `createStateEmitter`, the
-   `CurrentComponentPort` and the old counterparts in the table above), then drop the `Next` suffixes.
+
+## Status
+
+Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, Embed, Image, Link, List, SourcePlaceholder, Table, TodoList,
+Video. Their old shared code (`CurrentComponentPort`, `handleSelectionComponent`, the old `QuickActionsPort` and
+`handleQuickActionsAppearance`) is removed.
+
+Not migrated yet: CharacterCount, CommandMenu, Emoji, FindReplace, Formatting, LineHandler, Markdown, Mention, ReadOnly,
+Separator, Shortcuts, Symbols, TemplateVariable and UndoRedo, along with the CaretMenuPort and the SettingsNamespace.
+Until then, `createStateEmitter` and `handleSelectionContextChange` stay, and
+[Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.
 
 ## Known differences
 
 - With one hover trigger per component, a component whose UI holds focus (for example an open options popover) stays
   open while another component is hovered, so two can be open at once. This is accepted.
 - Every component has a quick actions element, so hovering one without a registered UI shows an empty element.
-- The default anchor (`handleQuickActionsAppearanceNext`'s top-right) can cover part of the component, for example the
+- The default anchor (`handleQuickActionsAppearance`'s top-right) can cover part of the component, for example the
   AccordionItem's collapse chevron. Pass `anchorStyle` when adding a UI for such a component.

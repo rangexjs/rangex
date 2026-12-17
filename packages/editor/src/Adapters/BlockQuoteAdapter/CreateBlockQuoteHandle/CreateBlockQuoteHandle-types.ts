@@ -4,8 +4,8 @@ import type { Scheduler } from "#utilities";
 
 import type {
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
@@ -15,9 +15,9 @@ export interface BlockQuoteConfigHandleProps {
 }
 
 export interface BlockQuoteConfigHandle
-  extends BlockQuoteConfigHandleProps, RemoveConfigPort, QuickActionsConfigPortNext {}
+  extends BlockQuoteConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
 
-export interface BlockQuotePublicHandle extends RemovePublicPort, QuickActionsPublicPortNext {}
+export interface BlockQuotePublicHandle extends RemovePublicPort, QuickActionsPublicPort {}
 
 export interface CreateBlockQuoteHandleParams {
   component: BlockComponent;

@@ -7,8 +7,8 @@ import type {
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
@@ -22,13 +22,10 @@ export interface AccordionItemConfigHandle
     AccordionItemConfigHandleProps,
     RemoveConfigPort,
     DOMAttrsConfigPort<AccordionItemAttrsShape>,
-    QuickActionsConfigPortNext {}
+    QuickActionsConfigPort {}
 
 export interface AccordionItemPublicHandle
-  extends
-    RemovePublicPort,
-    DOMAttrsPublicPort<AccordionItemAttrsShape>,
-    QuickActionsPublicPortNext {}
+  extends RemovePublicPort, DOMAttrsPublicPort<AccordionItemAttrsShape>, QuickActionsPublicPort {}
 
 export interface CreateAccordionItemHandleParams {
   component: BlockComponent;

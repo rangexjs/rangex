@@ -1,0 +1,115 @@
+import type { TableWidthMode } from "@rangex/core";
+
+import {
+  createDerivedState,
+  createEmitter,
+  createWritableState,
+  extendObjectProperties,
+} from "#utilities";
+
+import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import type { TableAxis } from "../TableAdapter-types";
+import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
+import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
+import { createTableGripsPort } from "./CreateTableGripsPort";
+import type {
+  CreateTableHandleParams,
+  CreateTableHandleResult,
+  OnSetWidthModeCallbackFn,
+  TableConfigHandle,
+  TableConfigHandleProps,
+  TablePublicHandle,
+  TablePublicHandleProps,
+} from "./CreateTableHandle-types";
+
+/*
+ * Creates the handle of one table: the config side holds the component, binds its width mode and context menu states
+ * and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
+ * changes the table without exposing the component. Returns the config side; the public side reaches the consumer only
+ * with the elements.
+ */
+export const createTableHandle = ({
+  component,
+  scheduler,
+  quickActionsRegistry,
+  contextMenuRegistry,
+  edgeHandleRegistry,
+  gripRegistry,
+}: CreateTableHandleParams): CreateTableHandleResult => {
+  const widthModeState = createDerivedState<TableWidthMode>({ initialState: "full", scheduler });
+
+  const setWidthModeEmitter = createEmitter<OnSetWidthModeCallbackFn>();
+
+  const getAxisContext = (axis: TableAxis) => {
+    const axisContext = { handle: publicHandle, axis };
+
+    return axisContext;
+  };
+
+  const removePort = createRemovePort();
+  const quickActionsPort = createQuickActionsPort({
+    scheduler,
+    quickActionsRegistry,
+    getContext: () => publicHandle,
+  });
+  const contextMenuPort = createTableContextMenuPort({
+    scheduler,
+    contextMenuRegistry,
+    getContext: () => publicHandle,
+  });
+  const edgeHandlesPort = createTableEdgeHandlesPort({
+    edgeHandleRegistry,
+    getContext: getAxisContext,
+  });
+  const gripsPort = createTableGripsPort({
+    scheduler,
+    gripRegistry,
+    getContext: getAxisContext,
+  });
+
+  const configHandle: TableConfigHandle = extendObjectProperties(
+    removePort.configPort,
+    quickActionsPort.configPort,
+    contextMenuPort.configPort,
+    edgeHandlesPort.configPort,
+    gripsPort.configPort,
+    {
+      get component() {
+        return component;
+      },
+
+      bindWidthMode(params) {
+        const unbind = widthModeState.bind(params);
+
+        return unbind;
+      },
+
+      onSetWidthMode(callback) {
+        const unsubscribe = setWidthModeEmitter.subscribe(callback);
+
+        return unsubscribe;
+      },
+    } satisfies TableConfigHandleProps,
+  );
+
+  const widthMode = createWritableState({
+    state: widthModeState,
+    set: (value) => {
+      setWidthModeEmitter.emit(value);
+    },
+  });
+
+  const publicHandle: TablePublicHandle = extendObjectProperties(
+    removePort.publicPort,
+    quickActionsPort.publicPort,
+    contextMenuPort.publicPort,
+    gripsPort.publicPort,
+    {
+      get widthMode() {
+        return widthMode;
+      },
+    } satisfies TablePublicHandleProps,
+  );
+
+  return configHandle;
+};

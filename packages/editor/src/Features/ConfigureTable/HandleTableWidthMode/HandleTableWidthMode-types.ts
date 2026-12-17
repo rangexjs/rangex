@@ -1,8 +1,11 @@
-import type { EditorAPI } from "@rangex/core";
+import type { BlockComponent, EditorAPI } from "@rangex/core";
 
-import type { TableConfigPort } from "#adapters/Table";
+import type { TableConfigHandle } from "#adapters/Table";
+import type { EditorStore } from "#editor-store";
 
 export interface HandleTableWidthModeParams {
-  configPort: TableConfigPort;
+  configHandle: TableConfigHandle;
+  component: BlockComponent;
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
 }

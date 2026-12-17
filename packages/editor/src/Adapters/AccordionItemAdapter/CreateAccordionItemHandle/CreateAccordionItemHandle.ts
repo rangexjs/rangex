@@ -1,7 +1,7 @@
 import type { AccordionItemAttrsShape } from "#components/AccordionItem";
 import { extendObjectProperties } from "#utilities";
 
-import { createDOMAttrsPort, createQuickActionsPortNext, createRemovePort } from "../../_Utilities";
+import { createDOMAttrsPort, createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import type {
   AccordionItemConfigHandle,
   AccordionItemConfigHandleProps,
@@ -22,7 +22,7 @@ export const createAccordionItemHandle = ({
 }: CreateAccordionItemHandleParams): CreateAccordionItemHandleResult => {
   const removePort = createRemovePort();
   const domAttrsPort = createDOMAttrsPort<AccordionItemAttrsShape>({ scheduler });
-  const quickActionsPort = createQuickActionsPortNext({
+  const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
     getContext: () => publicHandle,

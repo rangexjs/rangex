@@ -4,8 +4,8 @@ import type { Scheduler } from "#utilities";
 
 import type {
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
@@ -15,9 +15,9 @@ export interface TodoListConfigHandleProps {
 }
 
 export interface TodoListConfigHandle
-  extends TodoListConfigHandleProps, RemoveConfigPort, QuickActionsConfigPortNext {}
+  extends TodoListConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
 
-export interface TodoListPublicHandle extends RemovePublicPort, QuickActionsPublicPortNext {}
+export interface TodoListPublicHandle extends RemovePublicPort, QuickActionsPublicPort {}
 
 export interface CreateTodoListHandleParams {
   component: BlockComponent;

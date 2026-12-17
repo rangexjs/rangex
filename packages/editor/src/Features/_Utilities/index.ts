@@ -12,8 +12,6 @@ export * from "./HandleDOMAttrs";
 export * from "./HandleInsertRootLine";
 export * from "./HandleLineRemove";
 export * from "./HandleQuickActionsAppearance";
-export * from "./HandleQuickActionsAppearanceNext";
-export * from "./HandleSelectionComponent";
 export * from "./HandleSelectionContextChange";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";

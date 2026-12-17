@@ -5,7 +5,7 @@ import {
   createBlockAlignPort,
   createCaptionPort,
   createDOMAttrsPort,
-  createQuickActionsPortNext,
+  createQuickActionsPort,
   createRemovePort,
   createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
@@ -32,7 +32,7 @@ export const createImageHandle = ({
   const blockAlignPort = createBlockAlignPort({ scheduler });
   const captionPort = createCaptionPort({ scheduler });
   const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort();
-  const quickActionsPort = createQuickActionsPortNext({
+  const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
     getContext: () => publicHandle,

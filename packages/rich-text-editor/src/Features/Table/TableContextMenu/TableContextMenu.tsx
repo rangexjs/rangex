@@ -1,7 +1,6 @@
-import { FloatingPortal, Table } from "@rangex/solid";
+import { TableHandle } from "@rangex/solid";
 import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
-import { useEditorContext, useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
 import { assertNever, hidePopoverIfOpen } from "#utilities";
 
@@ -11,6 +10,7 @@ import {
   createContextMenuItems,
   type SubmenuItem,
 } from "./ContextMenuItems";
+import type { TableContextMenuProps } from "./TableContextMenu-types";
 
 interface ActionTriggerProps extends Omit<ActionItem, "type"> {
   mainPopoverId: string;
@@ -112,27 +112,13 @@ const Menu = (props: MenuProps) => {
   );
 };
 
-export const TableContextMenu = () => {
-  const editor = useEditorContext();
-  const uiOptions = useUIOptionsContext();
-  const { table } = editor;
-
-  if (!table) {
-    throw new Error("Table can't be undefined.");
-  }
-
-  const $table = Table(table);
-
-  const tableOptions = uiOptions.table;
-
-  if (!tableOptions) {
-    throw new Error("Table UI options can't be undefined.");
-  }
+export const TableContextMenu = (props: TableContextMenuProps) => {
+  const $handle = TableHandle(props.handle);
 
   const contextMenuItems = createContextMenuItems({
-    table,
-    $table,
-    options: tableOptions.contextMenu ?? {},
+    handle: props.handle,
+    $handle,
+    options: props.options,
   });
 
   const popoverId = createUniqueId();
@@ -147,44 +133,47 @@ export const TableContextMenu = () => {
     hidePopoverIfOpen(subMenu, { instant: true });
   };
 
-  const unsubscribeIsOpen = table.onContextMenuToggle(() => {
-    if (!table.contextMenuOpen) {
+  const unsubscribeContextMenuOpen = props.handle.contextMenuOpen.subscribe((contextMenuOpen) => {
+    if (!contextMenuOpen) {
       closeNestedPopovers();
     }
   });
 
+  const unsubscribeContextMenuMove = props.handle.onContextMenuMove(() => {
+    closeNestedPopovers();
+  });
+
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeContextMenuOpen();
+    unsubscribeContextMenuMove();
   });
 
   return (
-    <FloatingPortal mount={table.contextMenuEl}>
-      <div
-        hidden={!contextMenuItems.length}
-        class="z-20 inline-flex justify-center overflow-visible bg-transparent"
-      >
-        <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
-          <button
-            type="button"
-            class="btn-primary-solid size-full rounded-full"
-            commandfor={popoverId}
-            command="toggle-popover"
-          >
-            <Icon
-              name="Gear"
-              title="Table options"
-              class="inline-block size-3 opacity-0 transition-opacity group-hover:opacity-100 [div:has(+_[popover]:popover-open)_&]:opacity-100"
-            />
-          </button>
-        </div>
-
-        <Menu
-          ref={subMenu}
-          mainPopoverId={popoverId}
-          popoverId={popoverId}
-          items={contextMenuItems}
-        />
+    <div
+      hidden={!contextMenuItems.length}
+      class="z-20 inline-flex justify-center overflow-visible bg-transparent"
+    >
+      <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
+        <button
+          type="button"
+          class="btn-primary-solid size-full rounded-full"
+          commandfor={popoverId}
+          command="toggle-popover"
+        >
+          <Icon
+            name="Gear"
+            title="Table options"
+            class="inline-block size-3 opacity-0 transition-opacity group-hover:opacity-100 [div:has(+_[popover]:popover-open)_&]:opacity-100"
+          />
+        </button>
       </div>
-    </FloatingPortal>
+
+      <Menu
+        ref={subMenu}
+        mainPopoverId={popoverId}
+        popoverId={popoverId}
+        items={contextMenuItems}
+      />
+    </div>
   );
 };

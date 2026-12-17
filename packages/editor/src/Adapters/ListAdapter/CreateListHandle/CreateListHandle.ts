@@ -7,7 +7,7 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import { createQuickActionsPortNext, createRemovePort } from "../../_Utilities";
+import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import type { OnSetLocalNameCallbackFn } from "../ListAdapter-types";
 import type {
   CreateListHandleParams,
@@ -33,7 +33,7 @@ export const createListHandle = ({
   const setLocalNameEmitter = createEmitter<OnSetLocalNameCallbackFn>();
 
   const removePort = createRemovePort();
-  const quickActionsPort = createQuickActionsPortNext({
+  const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
     getContext: () => publicHandle,

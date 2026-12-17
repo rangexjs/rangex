@@ -1,6 +1,7 @@
-import type { EditorAPI, Table, TableCell, TableCol } from "@rangex/core";
+import type { BlockComponent, EditorAPI, Table, TableCell, TableCol } from "@rangex/core";
 
-import type { TableConfigPort } from "#adapters/Table";
+import type { TableConfigHandle } from "#adapters/Table";
+import type { TableLimits } from "#components/Table";
 
 export type TableEdgeAxis = "row" | "col";
 
@@ -42,7 +43,7 @@ export interface GetLastGroupParams {
 }
 
 export interface CanAddParams {
-  configPort: TableConfigPort;
+  limits: TableLimits;
   axis: TableEdgeAxis;
   table: Table;
 }
@@ -68,13 +69,15 @@ export interface RemoveLastGroupParams {
 }
 
 export interface ResolveEdgeDragParams {
-  configPort: TableConfigPort;
+  limits: TableLimits;
   editorAPI: EditorAPI;
   dragState: TableEdgeDragState;
   pointerOffset: number;
 }
 
 export interface HandleTableEdgeHandlesParams {
-  configPort: TableConfigPort;
+  configHandle: TableConfigHandle;
+  component: BlockComponent;
   editorAPI: EditorAPI;
+  limits: TableLimits;
 }

@@ -1,6 +1,6 @@
 import {
   type BlockComponent,
-  blockComponentRole,
+  type EditorElement,
   nestedEditableRole,
   nestedEditableRoleSelector,
   snapshotBeforeAddEventType,
@@ -9,7 +9,6 @@ import {
 } from "@rangex/core";
 
 import { getTableParts } from "#components/Table";
-import { componentsName } from "#constants";
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 import { assertNever } from "#utilities";
 
@@ -27,7 +26,6 @@ import type {
   HandleTableEdgeHandlesParams,
   RemoveLastGroupParams,
   ResolveEdgeDragParams,
-  TableEdgeAxis,
   TableEdgeDragState,
   TableEdgeGroup,
 } from "./HandleTableEdgeHandles-types";
@@ -181,8 +179,8 @@ const getLastGroup = ({ axis, table }: GetLastGroupParams): TableEdgeGroup => {
   return assertNever(axis);
 };
 
-const canAdd = ({ configPort, axis, table }: CanAddParams) => {
-  const { maxRows, maxCols } = configPort.limits;
+const canAdd = ({ limits, axis, table }: CanAddParams) => {
+  const { maxRows, maxCols } = limits;
 
   if (axis === "row") {
     const isBelowLimit = table.$$rowGroups.length < maxRows;
@@ -323,14 +321,14 @@ const removeLastGroup = ({ editorAPI, dragState, group }: RemoveLastGroupParams)
  * covers it, as long as every cell in it is empty. A fast pointer can cross several of them in one move.
  */
 const resolveEdgeDrag = ({
-  configPort,
+  limits,
   editorAPI,
   dragState,
   pointerOffset,
 }: ResolveEdgeDragParams) => {
   const { axis, table } = dragState;
 
-  const { maxRows, maxCols } = configPort.limits;
+  const { maxRows, maxCols } = limits;
 
   const maxSteps = maxRows + maxCols;
 
@@ -342,7 +340,7 @@ const resolveEdgeDrag = ({
     const shouldAdd = pointerOffset - edgeOffset > defaultSize * addThresholdRatio;
 
     if (shouldAdd) {
-      const isBelowLimit = canAdd({ configPort, axis, table });
+      const isBelowLimit = canAdd({ limits, axis, table });
 
       if (!isBelowLimit) {
         return;
@@ -385,18 +383,21 @@ const resolveEdgeDrag = ({
 };
 
 /*
- * Shows a handle below the hovered table and one right of it. Dragging the row handle adds rows past the table's bottom
- * and removes the empty last ones it covers; the column handle does the same with columns, switching a "full" table to
- * the "exact" WidthMode. A click adds one row or column. Snapshots are cancelled during a drag, and one is registered
- * when it ends, refocusing the editor. Returns a cleanup function.
+ * Creates one table's edge handles and shows them, one below the table and one right of it, while the table or a handle
+ * is hovered. Dragging the row handle adds rows past the table's bottom and removes the empty last ones it covers; the
+ * column handle does the same with columns, switching a "full" table to the "exact" WidthMode. A click adds one row or
+ * column. Snapshots are cancelled during a drag, and one is registered when it ends, refocusing the editor. Returns a
+ * cleanup function that hides and removes the handles.
  */
-export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdgeHandlesParams) => {
-  const { rowEdgeHandleEl, colEdgeHandleEl } = configPort;
+export const handleTableEdgeHandles = ({
+  configHandle,
+  component,
+  editorAPI,
+  limits,
+}: HandleTableEdgeHandlesParams) => {
+  const handleEls = configHandle.createEdgeHandleElements();
 
-  const handleEls: Record<TableEdgeAxis, HTMLDivElement> = {
-    row: rowEdgeHandleEl,
-    col: colEdgeHandleEl,
-  };
+  const { row: rowEdgeHandleEl, col: colEdgeHandleEl } = handleEls;
 
   let dragState: TableEdgeDragState | null = null;
 
@@ -443,12 +444,11 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
 
   const { getCurrentElement, cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
     editorAPI,
-    when: (element): element is BlockComponent =>
-      element.$$editorRole === blockComponentRole && element.$$name === componentsName.table,
+    when: (element: EditorElement): element is BlockComponent => element === component,
     overlays: [rowEdgeHandleEl, colEdgeHandleEl],
     hideDelayMs: handleHideDelayMs,
-    onShow({ element }) {
-      showHandles(element);
+    onShow() {
+      showHandles(component);
     },
     onClose() {
       hideHandles();
@@ -519,7 +519,7 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
 
         const pointerOffset = dragState.startEdgeOffset + pointerDelta;
 
-        resolveEdgeDrag({ configPort, editorAPI, dragState, pointerOffset });
+        resolveEdgeDrag({ limits, editorAPI, dragState, pointerOffset });
       },
       { signal },
     );
@@ -531,7 +531,7 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
           return;
         }
 
-        const isBelowLimit = canAdd({ configPort, axis, table: dragState.table });
+        const isBelowLimit = canAdd({ limits, axis, table: dragState.table });
 
         if (!isBelowLimit) {
           return;
@@ -571,7 +571,9 @@ export const handleTableEdgeHandles = ({ configPort, editorAPI }: HandleTableEdg
     abortController.abort();
     unsubscribeSnapshotBeforeAdd();
     hoverOverlayTriggerCleanup();
+    hideHandles();
     rowAnchorController.cleanup();
     colAnchorController.cleanup();
+    configHandle.removeEdgeHandleElements();
   };
 };

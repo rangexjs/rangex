@@ -4,7 +4,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleLineRemove, handleQuickActionsAppearanceNext } from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import { changeListLocalName, getComponentList } from "../_Utilities";
 import type { WatchListHandlesParams, WatchListHandlesResult } from "./WatchListHandles-types";
 
@@ -52,7 +52,7 @@ export const watchListHandles = ({
       },
     });
 
-    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+    const quickActionsCleanup = handleQuickActionsAppearance({
       configPort: configHandle,
       component,
       editorAPI,

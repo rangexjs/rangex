@@ -3,7 +3,7 @@ import type { BlockComponent } from "@rangex/core";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleLineRemove, handleQuickActionsAppearanceNext } from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   WatchTodoListHandlesParams,
   WatchTodoListHandlesResult,
@@ -33,7 +33,7 @@ export const watchTodoListHandles = ({
       },
     });
 
-    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+    const quickActionsCleanup = handleQuickActionsAppearance({
       configPort: configHandle,
       component,
       editorAPI,

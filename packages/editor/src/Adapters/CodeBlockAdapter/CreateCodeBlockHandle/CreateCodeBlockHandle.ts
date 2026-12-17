@@ -6,7 +6,7 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import { createQuickActionsPortNext, createRemovePort } from "../../_Utilities";
+import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import type {
   CodeBlockTheme,
   OnSetLanguageCallbackFn,
@@ -44,7 +44,7 @@ export const createCodeBlockHandle = ({
   const setThemeEmitter = createEmitter<OnSetThemeCallbackFn>();
 
   const removePort = createRemovePort();
-  const quickActionsPort = createQuickActionsPortNext({
+  const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
     getContext: () => publicHandle,

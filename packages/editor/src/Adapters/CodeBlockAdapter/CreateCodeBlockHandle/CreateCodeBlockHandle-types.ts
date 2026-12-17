@@ -4,8 +4,8 @@ import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilitie
 
 import type {
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
@@ -28,7 +28,7 @@ export interface CodeBlockConfigHandleProps {
 }
 
 export interface CodeBlockConfigHandle
-  extends CodeBlockConfigHandleProps, RemoveConfigPort, QuickActionsConfigPortNext {}
+  extends CodeBlockConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
 
 export interface CodeBlockPublicHandleProps {
   readonly language: WritableState<string | null>;
@@ -38,7 +38,7 @@ export interface CodeBlockPublicHandleProps {
 }
 
 export interface CodeBlockPublicHandle
-  extends CodeBlockPublicHandleProps, RemovePublicPort, QuickActionsPublicPortNext {}
+  extends CodeBlockPublicHandleProps, RemovePublicPort, QuickActionsPublicPort {}
 
 export interface CreateCodeBlockHandleParams {
   component: BlockComponent;

@@ -11,8 +11,8 @@ import type {
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
   SwapToSourcePlaceholderConfigPort,
@@ -31,7 +31,7 @@ export interface AudioConfigHandle
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
-    QuickActionsConfigPortNext {}
+    QuickActionsConfigPort {}
 
 export interface AudioPublicHandle
   extends
@@ -40,7 +40,7 @@ export interface AudioPublicHandle
     BlockAlignPublicPort,
     CaptionPublicPort,
     SwapToSourcePlaceholderPublicPort,
-    QuickActionsPublicPortNext {}
+    QuickActionsPublicPort {}
 
 export interface CreateAudioHandleParams {
   component: BlockComponent;

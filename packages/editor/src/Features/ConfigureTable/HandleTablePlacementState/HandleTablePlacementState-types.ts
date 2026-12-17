@@ -1,10 +1,9 @@
-import type { EditorAPI } from "@rangex/core";
-
 import type { TableConfigPort } from "#adapters/Table";
+import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface HandleTablePlacementStateParams {
   configPort: TableConfigPort;
-  editorAPI: EditorAPI;
+  editorStore: EditorStore;
   blockComponentPlacement: BlockComponentPlacement;
 }

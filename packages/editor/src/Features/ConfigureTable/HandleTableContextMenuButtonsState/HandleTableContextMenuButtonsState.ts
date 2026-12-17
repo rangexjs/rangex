@@ -1,137 +1,44 @@
-import {
-  editorSelectionChangeEventType,
-  snapshotIndexChangeEventType,
-  tableSelectionChangeEventType,
-  tableStructureChangeEventType,
-} from "@rangex/core";
+import { disabledTableContextMenuButtons } from "#adapters/Table";
 
-import { getCommonTableCellFromSelection } from "../_Utilities";
+import { getComponentTable, isTableActive } from "../_Utilities";
+import { getTableContextMenuButtonsState } from "./GetTableContextMenuButtonsState";
 import type { HandleTableContextMenuButtonsStateParams } from "./HandleTableContextMenuButtonsState-types";
-import { updateTableContextMenuButtonsState } from "./UpdateTableContextMenuButtonsState";
 
 /*
- * Subscribes to selection, table-structure and snapshot-index editor events to keep the
- * context-menu button states (disabled/checked, with reasons) in sync with the active table
- * selection.
- *
- * Changes that fire no editor event of their own (vertical alignment, clear contents, undo/redo)
- * are picked up through snapshot-index-change. This assumes every such change registers a
- * snapshot; a change that doesn't, or a snapshot push cancelled in snapshot-before-add, leaves
- * the state stale until the next event.
+ * Binds one table's context menu button states to the selection, the table selection and the editor content: every
+ * button is disabled while the table doesn't hold the selection. Changes that only show in attributes (vertical
+ * alignment) and undo/redo are picked up through the snapshot index. Returns a cleanup function.
  */
 export const handleTableContextMenuButtonsState = ({
-  configPort,
+  configHandle,
+  component,
   editorAPI,
+  editorStore,
+  limits,
 }: HandleTableContextMenuButtonsStateParams) => {
-  const unsubscribeSelection = editorAPI.subscribeEditorEvent({
-    type: editorSelectionChangeEventType,
-    callback: () => {
-      const tableCell = getCommonTableCellFromSelection({ editorAPI });
+  const buttonsCleanup = configHandle.bindContextMenuButtons({
+    compute: () => {
+      const table = getComponentTable({ component });
 
-      if (!tableCell) {
-        return;
+      const isActive = isTableActive({ editorAPI, table });
+
+      if (!isActive) {
+        return disabledTableContextMenuButtons;
       }
 
-      const { $$table } = tableCell;
+      const contextMenuButtons = getTableContextMenuButtonsState({ editorAPI, table, limits });
 
-      if (!$$table) {
-        throw new Error("Table can't be null.");
-      }
-
-      /** When table selection is active, state is updated via tableSelectionChangeEventType instead. */
-      if ($$table.$$isTableSelectionActive) {
-        return;
-      }
-
-      updateTableContextMenuButtonsState({
-        configPort,
-        editorAPI,
-        table: $$table,
-      });
+      return contextMenuButtons;
     },
-  });
-
-  const unsubscribeTableSelection = editorAPI.subscribeEditorEvent({
-    type: tableSelectionChangeEventType,
-    callback: ({ tables }) => {
-      const tableCell = getCommonTableCellFromSelection({ editorAPI });
-
-      if (!tableCell) {
-        return;
-      }
-
-      const { $$table } = tableCell;
-
-      if (!$$table) {
-        throw new Error("Table can't be null.");
-      }
-
-      if (!tables.has($$table)) {
-        return;
-      }
-
-      updateTableContextMenuButtonsState({
-        configPort,
-        editorAPI,
-        table: $$table,
-      });
-    },
-  });
-
-  const unsubscribeTableStructure = editorAPI.subscribeEditorEvent({
-    type: tableStructureChangeEventType,
-    callback: ({ tables }) => {
-      const tableCell = getCommonTableCellFromSelection({ editorAPI });
-
-      if (!tableCell) {
-        return;
-      }
-
-      const { $$table } = tableCell;
-
-      if (!$$table) {
-        throw new Error("Table can't be null.");
-      }
-
-      if (!tables.has($$table)) {
-        return;
-      }
-
-      updateTableContextMenuButtonsState({
-        configPort,
-        editorAPI,
-        table: $$table,
-      });
-    },
-  });
-
-  const unsubscribeSnapshotIndex = editorAPI.subscribeEditorEvent({
-    type: snapshotIndexChangeEventType,
-    callback: () => {
-      const tableCell = getCommonTableCellFromSelection({ editorAPI });
-
-      if (!tableCell) {
-        return;
-      }
-
-      const { $$table } = tableCell;
-
-      if (!$$table) {
-        throw new Error("Table can't be null.");
-      }
-
-      updateTableContextMenuButtonsState({
-        configPort,
-        editorAPI,
-        table: $$table,
-      });
-    },
+    sources: [
+      editorStore.selection,
+      editorStore.tableSelection,
+      editorStore.structureChange,
+      editorStore.snapshotIndex,
+    ],
   });
 
   return () => {
-    unsubscribeSelection();
-    unsubscribeTableSelection();
-    unsubscribeTableStructure();
-    unsubscribeSnapshotIndex();
+    buttonsCleanup();
   };
 };

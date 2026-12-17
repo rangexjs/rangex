@@ -9,7 +9,7 @@ import {
   handleCaptionState,
   handleDOMAttrs,
   handleLineRemove,
-  handleQuickActionsAppearanceNext,
+  handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
 import type { WatchImageHandlesParams, WatchImageHandlesResult } from "./WatchImageHandles-types";
@@ -75,7 +75,7 @@ export const watchImageHandles = ({
       },
     });
 
-    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+    const quickActionsCleanup = handleQuickActionsAppearance({
       configPort: configHandle,
       component,
       editorAPI,

@@ -4,8 +4,8 @@ import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilitie
 
 import type {
   ElementRegistry,
-  QuickActionsConfigPortNext,
-  QuickActionsPublicPortNext,
+  QuickActionsConfigPort,
+  QuickActionsPublicPort,
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
@@ -20,14 +20,14 @@ export interface ListConfigHandleProps {
 }
 
 export interface ListConfigHandle
-  extends ListConfigHandleProps, RemoveConfigPort, QuickActionsConfigPortNext {}
+  extends ListConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
 
 export interface ListPublicHandleProps {
   readonly localName: WritableState<ListLocalName>;
 }
 
 export interface ListPublicHandle
-  extends ListPublicHandleProps, RemovePublicPort, QuickActionsPublicPortNext {}
+  extends ListPublicHandleProps, RemovePublicPort, QuickActionsPublicPort {}
 
 export interface CreateListHandleParams {
   component: BlockComponent;

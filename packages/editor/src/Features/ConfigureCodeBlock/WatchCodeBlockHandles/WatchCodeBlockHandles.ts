@@ -5,7 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleQuickActionsAppearanceNext } from "../../_Utilities";
+import { handleQuickActionsAppearance } from "../../_Utilities";
 import { handleCodeBlockCommands } from "./HandleCodeBlockCommands";
 import type {
   WatchCodeBlockHandlesParams,
@@ -66,7 +66,7 @@ export const watchCodeBlockHandles = ({
       },
     });
 
-    const quickActionsCleanup = handleQuickActionsAppearanceNext({
+    const quickActionsCleanup = handleQuickActionsAppearance({
       configPort: configHandle,
       component,
       editorAPI,

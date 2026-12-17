@@ -1,49 +1,34 @@
-import type { EditorAPI, Table } from "@rangex/core";
+import type { BlockComponent, EditorAPI, Table } from "@rangex/core";
 
-import type { TableConfigPort } from "#adapters/Table";
+import type { TableConfigHandle } from "#adapters/Table";
+import type { TableLimits } from "#components/Table";
 
-export interface GetActiveTableParams {
+export type GetActiveTableFn = () => Table | null;
+
+export interface TableActionHandlerParams {
+  configHandle: TableConfigHandle;
   editorAPI: EditorAPI;
+  getActiveTable: GetActiveTableFn;
+  limits: TableLimits;
 }
 
-export type GetActiveTableResult = Table | null;
+export interface HandleSelectionTypeParams extends TableActionHandlerParams {}
 
-export interface HandleSelectionTypeParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleMergeSplitParams extends TableActionHandlerParams {}
 
-export interface HandleMergeSplitParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleInsertDeleteParams extends TableActionHandlerParams {}
 
-export interface HandleInsertDeleteParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleCellTypeParams extends TableActionHandlerParams {}
 
-export interface HandleCellTypeParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleVerticalAlignmentParams extends TableActionHandlerParams {}
 
-export interface HandleVerticalAlignmentParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleCellResizingParams extends TableActionHandlerParams {}
 
-export interface HandleCellResizingParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
-
-export interface HandleClearContentsParams {
-  configPort: TableConfigPort;
-  editorAPI: EditorAPI;
-}
+export interface HandleClearContentsParams extends TableActionHandlerParams {}
 
 export interface HandleTableContextMenuButtonsInteractionParams {
-  configPort: TableConfigPort;
+  configHandle: TableConfigHandle;
+  component: BlockComponent;
   editorAPI: EditorAPI;
+  limits: TableLimits;
 }

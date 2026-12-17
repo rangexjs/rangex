@@ -1,8 +1,6 @@
 import {
   nestedEditableRole,
   nestedEditableRoleSelector,
-  tableRole,
-  tableRoleSelector,
   type TableSectionLocalName,
 } from "@rangex/core";
 
@@ -11,12 +9,11 @@ import { verticalAlignAttr } from "#constants";
 import {
   getActiveTableCells,
   getCommonTableCellFromSelection,
-  getCommonTableFromSelection,
+  getComponentTable,
   getTableCapacity,
+  isTableActive,
 } from "../_Utilities";
 import type {
-  GetActiveTableParams,
-  GetActiveTableResult,
   HandleCellResizingParams,
   HandleCellTypeParams,
   HandleClearContentsParams,
@@ -27,31 +24,12 @@ import type {
   HandleVerticalAlignmentParams,
 } from "./HandleTableContextMenuButtonsInteraction-types";
 
-/**
- * The "active" table is the one that owns the current selection — either via
- * TableSelection (a table has $$isTableSelectionActive) or EditorSelection
- * (the cursor is inside a table cell). TableSelection takes priority.
- */
-const getActiveTable = ({ editorAPI }: GetActiveTableParams): GetActiveTableResult => {
-  const { rootEditable } = editorAPI;
-
-  const tables = rootEditable.$$querySelectorAll(tableRoleSelector);
-
-  for (const table of tables) {
-    if (table.$$editorRole !== tableRole) {
-      throw new Error("Table's type is invalid.");
-    }
-
-    if (table.$$isTableSelectionActive) {
-      return table;
-    }
-  }
-
-  return getCommonTableFromSelection({ editorAPI });
-};
-
-const handleSelectionType = ({ configPort, editorAPI }: HandleSelectionTypeParams) => {
-  return configPort.onChangeSectionType((type) => {
+const handleSelectionType = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+}: HandleSelectionTypeParams) => {
+  return configHandle.onChangeSectionType((type) => {
     const toSection: TableSectionLocalName = (
       {
         header: "thead",
@@ -60,7 +38,7 @@ const handleSelectionType = ({ configPort, editorAPI }: HandleSelectionTypeParam
       } as const
     )[type];
 
-    const table = getActiveTable({ editorAPI });
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -76,9 +54,14 @@ const handleSelectionType = ({ configPort, editorAPI }: HandleSelectionTypeParam
   });
 };
 
-const handleMergeSplit = ({ configPort, editorAPI }: HandleMergeSplitParams) => {
-  return configPort.onChangeMergeSplit((action) => {
-    const table = getActiveTable({ editorAPI });
+const handleMergeSplit = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+  limits,
+}: HandleMergeSplitParams) => {
+  return configHandle.onChangeMergeSplit((action) => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -87,7 +70,7 @@ const handleMergeSplit = ({ configPort, editorAPI }: HandleMergeSplitParams) => 
     const { canSplitHorizontally, canSplitVertically } = getTableCapacity({
       table,
       tableCell: getCommonTableCellFromSelection({ editorAPI }),
-      limits: configPort.limits,
+      limits,
     });
 
     const isWithinLimits =
@@ -114,9 +97,14 @@ const handleMergeSplit = ({ configPort, editorAPI }: HandleMergeSplitParams) => 
   });
 };
 
-const handleInsertDelete = ({ configPort, editorAPI }: HandleInsertDeleteParams) => {
-  return configPort.onChangeInsertDelete((action) => {
-    const table = getActiveTable({ editorAPI });
+const handleInsertDelete = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+  limits,
+}: HandleInsertDeleteParams) => {
+  return configHandle.onChangeInsertDelete((action) => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -125,7 +113,7 @@ const handleInsertDelete = ({ configPort, editorAPI }: HandleInsertDeleteParams)
     const { canAddRow, canAddCol } = getTableCapacity({
       table,
       tableCell: getCommonTableCellFromSelection({ editorAPI }),
-      limits: configPort.limits,
+      limits,
     });
 
     const isRowInsert = action === "insertRowAbove" || action === "insertRowBelow";
@@ -151,9 +139,9 @@ const handleInsertDelete = ({ configPort, editorAPI }: HandleInsertDeleteParams)
   });
 };
 
-const handleCellType = ({ configPort, editorAPI }: HandleCellTypeParams) => {
-  return configPort.onChangeCellType((action) => {
-    const table = getActiveTable({ editorAPI });
+const handleCellType = ({ configHandle, editorAPI, getActiveTable }: HandleCellTypeParams) => {
+  return configHandle.onChangeCellType((action) => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -176,11 +164,15 @@ const handleCellType = ({ configPort, editorAPI }: HandleCellTypeParams) => {
   });
 };
 
-const handleVerticalAlignment = ({ configPort, editorAPI }: HandleVerticalAlignmentParams) => {
+const handleVerticalAlignment = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+}: HandleVerticalAlignmentParams) => {
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
-  return configPort.onChangeVerticalAlignment((action) => {
-    const table = getActiveTable({ editorAPI });
+  return configHandle.onChangeVerticalAlignment((action) => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -204,9 +196,13 @@ const handleVerticalAlignment = ({ configPort, editorAPI }: HandleVerticalAlignm
   });
 };
 
-const handleCellResizing = ({ configPort, editorAPI }: HandleCellResizingParams) => {
-  return configPort.onChangeCellResizing((action) => {
-    const table = getActiveTable({ editorAPI });
+const handleCellResizing = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+}: HandleCellResizingParams) => {
+  return configHandle.onChangeCellResizing((action) => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -253,11 +249,15 @@ const handleCellResizing = ({ configPort, editorAPI }: HandleCellResizingParams)
   });
 };
 
-const handleClearContents = ({ configPort, editorAPI }: HandleClearContentsParams) => {
+const handleClearContents = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+}: HandleClearContentsParams) => {
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
-  return configPort.onClear(() => {
-    const table = getActiveTable({ editorAPI });
+  return configHandle.onClear(() => {
+    const table = getActiveTable();
 
     if (!table) {
       return;
@@ -288,41 +288,37 @@ const handleClearContents = ({ configPort, editorAPI }: HandleClearContentsParam
 };
 
 /*
- * Registers handlers for every table context-menu button action (section type, merge/split,
- * insert/delete, cell type, vertical alignment, cell resizing, clear contents).
+ * Registers one table's handlers for every context menu button action (section type, merge/split, insert/delete, cell
+ * type, vertical alignment, cell resizing, clear contents). An action does nothing while the table doesn't hold the
+ * selection. Returns a cleanup function.
  */
 export const handleTableContextMenuButtonsInteraction = ({
-  configPort,
+  configHandle,
+  component,
   editorAPI,
+  limits,
 }: HandleTableContextMenuButtonsInteractionParams) => {
-  const sectionTypeCleanup = handleSelectionType({
-    configPort,
-    editorAPI,
-  });
-  const mergeSplitCleanup = handleMergeSplit({
-    configPort,
-    editorAPI,
-  });
-  const insertDeleteCleanup = handleInsertDelete({
-    configPort,
-    editorAPI,
-  });
-  const cellTypeCleanup = handleCellType({
-    configPort,
-    editorAPI,
-  });
-  const verticalAlignmentCleanup = handleVerticalAlignment({
-    configPort,
-    editorAPI,
-  });
-  const cellResizingCleanup = handleCellResizing({
-    configPort,
-    editorAPI,
-  });
-  const clearContentsCleanup = handleClearContents({
-    configPort,
-    editorAPI,
-  });
+  const getActiveTable = () => {
+    const table = getComponentTable({ component });
+
+    const isActive = isTableActive({ editorAPI, table });
+
+    if (!isActive) {
+      return null;
+    }
+
+    return table;
+  };
+
+  const handlerParams = { configHandle, editorAPI, getActiveTable, limits };
+
+  const sectionTypeCleanup = handleSelectionType(handlerParams);
+  const mergeSplitCleanup = handleMergeSplit(handlerParams);
+  const insertDeleteCleanup = handleInsertDelete(handlerParams);
+  const cellTypeCleanup = handleCellType(handlerParams);
+  const verticalAlignmentCleanup = handleVerticalAlignment(handlerParams);
+  const cellResizingCleanup = handleCellResizing(handlerParams);
+  const clearContentsCleanup = handleClearContents(handlerParams);
 
   return () => {
     sectionTypeCleanup();
