@@ -243,11 +243,18 @@ export const handleLineHover = ({
     root.addEventListener("scroll", onScroll, { capture: true, signal });
   }
 
-  // The overlay can't be anchored to a detached Line, so close it (and its nested popovers) instead.
+  // The overlay belongs to a top-level Line, so close it (and its nested popovers) once its Line is removed or moved
+  // out of RootEditable's direct children (e.g. wrapped into a BlockComponent).
   const unobserveLineRemoval = observeEditorNodeAttachment({
     editorAPI,
     onMutation: () => {
-      if (!currentLine || currentLine.isConnected) {
+      if (!currentLine) {
+        return;
+      }
+
+      const isTopLevelLine = editorAPI.rootEditable.$$childNodes.includes(currentLine);
+
+      if (isTopLevelLine) {
         return;
       }
 

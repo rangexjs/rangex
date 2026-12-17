@@ -1,5 +1,10 @@
 import { componentsName } from "#constants";
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import {
   createDuplicatePort,
@@ -17,28 +22,35 @@ import type {
   OnDragStartCallbackFn,
   OnTurnIntoCallbackFn,
   TurnIntoAvailability,
-  UpdateStateParams,
 } from "./LineHandlerAdapter-types";
 
 export const createLineHandlerAdapter = (
   ...params: CreateLineHandlerAdapterParams
 ): CreateLineHandlerAdapterResult => {
-  const [_settings, { floatingContainer }] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   const element = document.createElement("div");
   floatingContainer.append(element);
 
   // States
-  const turnIntoAvailabilityState = createStateEmitter<TurnIntoAvailability>({
-    [componentsName.accordionItem]: false,
-    [componentsName.blockQuote]: false,
-    [componentsName.codeBlock]: false,
-    [componentsName.list]: false,
-    [componentsName.todoList]: false,
+  const turnIntoAvailabilityState = createDerivedState<TurnIntoAvailability>({
+    initialState: {
+      [componentsName.accordionItem]: false,
+      [componentsName.blockQuote]: false,
+      [componentsName.codeBlock]: false,
+      [componentsName.list]: false,
+      [componentsName.todoList]: false,
+    },
+    scheduler,
   });
-  const canRemoveState = createStateEmitter<boolean>(true);
-  const canDuplicateState = createStateEmitter<boolean>(true);
-  const canUnwrapState = createStateEmitter<boolean>(false);
+  const canRemoveState = createDerivedState({ initialState: false, scheduler });
+  const canDuplicateState = createDerivedState({ initialState: false, scheduler });
+  const canUnwrapState = createDerivedState({ initialState: false, scheduler });
+
+  const turnIntoAvailability = createReadableState({ state: turnIntoAvailabilityState });
+  const canRemove = createReadableState({ state: canRemoveState });
+  const canDuplicate = createReadableState({ state: canDuplicateState });
+  const canUnwrap = createReadableState({ state: canUnwrapState });
 
   // CommandListeners
   const dragStartEmitter = createEmitter<OnDragStartCallbackFn>();
@@ -48,29 +60,6 @@ export const createLineHandlerAdapter = (
   const unwrapPort = createUnwrapPort();
   const duplicatePort = createDuplicatePort();
   const insertRootLinePort = createInsertRootLinePort();
-
-  const updateState = ({
-    turnIntoAvailability,
-    canRemove,
-    canDuplicate,
-    canUnwrap,
-  }: UpdateStateParams) => {
-    if (turnIntoAvailability !== undefined) {
-      turnIntoAvailabilityState.set(turnIntoAvailability);
-    }
-
-    if (canRemove !== undefined) {
-      canRemoveState.set(canRemove);
-    }
-
-    if (canDuplicate !== undefined) {
-      canDuplicateState.set(canDuplicate);
-    }
-
-    if (canUnwrap !== undefined) {
-      canUnwrapState.set(canUnwrap);
-    }
-  };
 
   const configPort: LineHandlerConfigPort = extendObjectProperties(
     removePort.configPort,
@@ -82,8 +71,28 @@ export const createLineHandlerAdapter = (
         return element;
       },
 
-      updateState(params) {
-        updateState(params);
+      bindTurnIntoAvailability(params) {
+        const unbind = turnIntoAvailabilityState.bind(params);
+
+        return unbind;
+      },
+
+      bindCanRemove(params) {
+        const unbind = canRemoveState.bind(params);
+
+        return unbind;
+      },
+
+      bindCanDuplicate(params) {
+        const unbind = canDuplicateState.bind(params);
+
+        return unbind;
+      },
+
+      bindCanUnwrap(params) {
+        const unbind = canUnwrapState.bind(params);
+
+        return unbind;
       },
 
       onDragStart(callback) {
@@ -107,35 +116,19 @@ export const createLineHandlerAdapter = (
       },
 
       get turnIntoAvailability() {
-        return turnIntoAvailabilityState.get();
+        return turnIntoAvailability;
       },
 
       get canRemove() {
-        return canRemoveState.get();
+        return canRemove;
       },
 
       get canDuplicate() {
-        return canDuplicateState.get();
+        return canDuplicate;
       },
 
       get canUnwrap() {
-        return canUnwrapState.get();
-      },
-
-      onTurnIntoAvailabilityUpdate(callback) {
-        return turnIntoAvailabilityState.subscribe(callback);
-      },
-
-      onCanRemoveUpdate(callback) {
-        return canRemoveState.subscribe(callback);
-      },
-
-      onCanDuplicateUpdate(callback) {
-        return canDuplicateState.subscribe(callback);
-      },
-
-      onCanUnwrapUpdate(callback) {
-        return canUnwrapState.subscribe(callback);
+        return canUnwrap;
       },
 
       dragStart(dragEvent) {

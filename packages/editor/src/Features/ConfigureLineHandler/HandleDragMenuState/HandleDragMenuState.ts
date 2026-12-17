@@ -5,17 +5,48 @@ import {
   contentLineRole,
 } from "@rangex/core";
 
+import type { TurnIntoAvailability } from "#adapters/LineHandler";
 import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
 import type {
-  HandleBlockComponentLineParams,
-  HandleContentLineParams,
+  ComputeCanUnwrapParams,
+  ComputeCanUnwrapResult,
+  ComputeTurnIntoAvailabilityParams,
+  ComputeTurnIntoAvailabilityResult,
+  GetLineBlockComponentNameParams,
+  GetLineBlockComponentNameResult,
   HandleDragMenuStateParams,
-  HandleDragMenuStateResult,
   IsAllowedAtLineParams,
   IsAllowedAtLineResult,
 } from "./HandleDragMenuState-types";
+
+const { accordionItem, blockQuote, codeBlock, list, table, todoList } = componentsName;
+
+const turnableComponents: BlockComponentName[] = [
+  accordionItem,
+  blockQuote,
+  codeBlock,
+  list,
+  todoList,
+];
+
+const unwrappableComponents: BlockComponentName[] = [
+  accordionItem,
+  blockQuote,
+  codeBlock,
+  list,
+  table,
+  todoList,
+];
+
+const emptyTurnIntoAvailability: TurnIntoAvailability = {
+  [accordionItem]: false,
+  [blockQuote]: false,
+  [codeBlock]: false,
+  [list]: false,
+  [todoList]: false,
+};
 
 /*
  * Whether the ScopedEditable holding line accepts the named component, per its
@@ -26,7 +57,7 @@ const isAllowedAtLine = ({
   line,
   name,
 }: IsAllowedAtLineParams): IsAllowedAtLineResult => {
-  return blockComponentPlacement.canWrap({
+  const allowed = blockComponentPlacement.canWrap({
     fromNode: line,
     fromOffset: 0,
     toNode: line,
@@ -34,124 +65,138 @@ const isAllowedAtLine = ({
     scope: "current",
     allowedComponents: [name],
   });
+
+  return allowed;
 };
 
-const handleContentLine = ({
-  configPort,
-  blockComponentPlacement,
-  contentLine,
-}: HandleContentLineParams) => {
-  const isVisible = (name: BlockComponentName) =>
-    isAllowedAtLine({ blockComponentPlacement, line: contentLine, name });
-
-  const { accordionItem, blockQuote, codeBlock, list, todoList } = componentsName;
-
-  configPort.updateState({
-    turnIntoAvailability: {
-      [accordionItem]: isVisible(accordionItem),
-      [blockQuote]: isVisible(blockQuote),
-      [codeBlock]: isVisible(codeBlock),
-      [list]: isVisible(list),
-      [todoList]: isVisible(todoList),
-    },
-    canRemove: true,
-    canDuplicate: true,
-    canUnwrap: false,
-  });
-};
-
-const handleBlockComponentLine = ({
-  configPort,
-  blockComponentPlacement,
+/*
+ * The name of the BlockComponent a BlockComponentLine holds.
+ */
+const getLineBlockComponentName = ({
   blockComponentLine,
-}: HandleBlockComponentLineParams) => {
+}: GetLineBlockComponentNameParams): GetLineBlockComponentNameResult => {
   const blockComponent = blockComponentLine.$$querySelector(blockComponentRoleSelector);
 
   if (blockComponent?.$$editorRole !== blockComponentRole) {
     throw new Error("BlockComponent's type is invalid.");
   }
 
-  const { $$name } = blockComponent;
+  return blockComponent.$$name;
+};
 
-  const { accordionItem, blockQuote, codeBlock, list, table, todoList } = componentsName;
+/*
+ * Which "Turn Into" targets are valid for line. A target is only offered when the line's ScopedEditable allows that
+ * component; a BlockComponentLine additionally hides its own component, and offers nothing when its component isn't
+ * turnable at all.
+ */
+const computeTurnIntoAvailability = ({
+  blockComponentPlacement,
+  line,
+}: ComputeTurnIntoAvailabilityParams): ComputeTurnIntoAvailabilityResult => {
+  if (!line) {
+    return emptyTurnIntoAvailability;
+  }
 
-  const turnableComponents: BlockComponentName[] = [
-    accordionItem,
-    blockQuote,
-    codeBlock,
-    list,
-    todoList,
-  ];
+  if (line.$$editorRole === contentLineRole) {
+    const isVisible = (name: BlockComponentName) =>
+      isAllowedAtLine({ blockComponentPlacement, line, name });
 
-  const isVisible = (name: BlockComponentName) =>
-    $$name !== name &&
-    turnableComponents.includes($$name as (typeof turnableComponents)[number]) &&
-    isAllowedAtLine({
-      blockComponentPlacement,
-      line: blockComponentLine,
-      name,
-    });
-
-  const unwrappableComponents: BlockComponentName[] = [
-    accordionItem,
-    blockQuote,
-    codeBlock,
-    list,
-    table,
-    todoList,
-  ];
-
-  const canUnwrap = unwrappableComponents.some((name) => name === $$name);
-
-  configPort.updateState({
-    turnIntoAvailability: {
+    const availability: TurnIntoAvailability = {
       [accordionItem]: isVisible(accordionItem),
       [blockQuote]: isVisible(blockQuote),
       [codeBlock]: isVisible(codeBlock),
       [list]: isVisible(list),
       [todoList]: isVisible(todoList),
-    },
-    canRemove: true,
-    canDuplicate: true,
-    canUnwrap,
-  });
+    };
+
+    return availability;
+  }
+
+  if (line.$$editorRole === blockComponentLineRole) {
+    const lineComponentName = getLineBlockComponentName({ blockComponentLine: line });
+
+    const isVisible = (name: BlockComponentName) =>
+      lineComponentName !== name &&
+      turnableComponents.some((turnableName) => turnableName === lineComponentName) &&
+      isAllowedAtLine({ blockComponentPlacement, line, name });
+
+    const availability: TurnIntoAvailability = {
+      [accordionItem]: isVisible(accordionItem),
+      [blockQuote]: isVisible(blockQuote),
+      [codeBlock]: isVisible(codeBlock),
+      [list]: isVisible(list),
+      [todoList]: isVisible(todoList),
+    };
+
+    return availability;
+  }
+
+  return assertNever(line);
 };
 
 /*
- * Builds the onLineChange callback forwarded into handleLineHover. Whenever the hovered line
- * changes, recomputes which "Turn Into" targets are valid for it and pushes the result through
- * configPort.updateState. A target is only offered when the line's ScopedEditable allows that
- * component; a BlockComponentLine additionally hides its own component, since turning a
- * component into what it already is is a no-op, and offers nothing when its component isn't
- * turnable at all.
+ * Whether line is a BlockComponentLine whose component can be unwrapped into text.
+ */
+const computeCanUnwrap = ({ line }: ComputeCanUnwrapParams): ComputeCanUnwrapResult => {
+  if (line?.$$editorRole !== blockComponentLineRole) {
+    return false;
+  }
+
+  const lineComponentName = getLineBlockComponentName({ blockComponentLine: line });
+
+  const canUnwrap = unwrappableComponents.some((name) => name === lineComponentName);
+
+  return canUnwrap;
+};
+
+/*
+ * Binds the drag menu's states to the hovered line: its "Turn Into" targets, and whether it can be removed, duplicated
+ * or unwrapped. Recomputed when the hovered line or the document structure changes. Returns a cleanup function.
  */
 export const handleDragMenuState = ({
   configPort,
   blockComponentPlacement,
-}: HandleDragMenuStateParams): HandleDragMenuStateResult => {
-  return (line) => {
-    if (!line) {
-      return;
-    }
+  editorStore,
+  getCurrentLine,
+  lineChange,
+}: HandleDragMenuStateParams) => {
+  const sources = [lineChange, editorStore.structureChange];
 
-    if (line.$$editorRole === contentLineRole) {
-      handleContentLine({
-        configPort,
+  const turnIntoAvailabilityCleanup = configPort.bindTurnIntoAvailability({
+    compute: () => {
+      const availability = computeTurnIntoAvailability({
         blockComponentPlacement,
-        contentLine: line,
+        line: getCurrentLine(),
       });
-      return;
-    }
 
-    if (line.$$editorRole === blockComponentLineRole) {
-      handleBlockComponentLine({
-        configPort,
-        blockComponentPlacement,
-        blockComponentLine: line,
-      });
-      return;
-    }
+      return availability;
+    },
+    sources,
+  });
 
-    return assertNever(line);
+  const canRemoveCleanup = configPort.bindCanRemove({
+    compute: () => getCurrentLine() !== null,
+    sources,
+  });
+
+  const canDuplicateCleanup = configPort.bindCanDuplicate({
+    compute: () => getCurrentLine() !== null,
+    sources,
+  });
+
+  const canUnwrapCleanup = configPort.bindCanUnwrap({
+    compute: () => {
+      const canUnwrap = computeCanUnwrap({ line: getCurrentLine() });
+
+      return canUnwrap;
+    },
+    sources,
+  });
+
+  return () => {
+    canUnwrapCleanup();
+    canDuplicateCleanup();
+    canRemoveCleanup();
+    turnIntoAvailabilityCleanup();
   };
 };

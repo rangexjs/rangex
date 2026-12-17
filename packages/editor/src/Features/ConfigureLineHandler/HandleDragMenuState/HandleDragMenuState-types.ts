@@ -1,10 +1,12 @@
-import type { BlockComponentLine, ContentLine, Line } from "@rangex/core";
+import type { BlockComponentLine, Line } from "@rangex/core";
 
-import type { LineHandlerConfigPort } from "#adapters/LineHandler";
+import type { LineHandlerConfigPort, TurnIntoAvailability } from "#adapters/LineHandler";
 import type { BlockComponentName } from "#constants";
+import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
+import type { DerivedStateSource } from "#utilities";
 
-import type { OnLineChangeFn } from "../HandleLineHover";
+import type { GetCurrentLineFn } from "../HandleLineHover";
 
 export interface IsAllowedAtLineParams {
   blockComponentPlacement: BlockComponentPlacement;
@@ -14,21 +16,29 @@ export interface IsAllowedAtLineParams {
 
 export type IsAllowedAtLineResult = boolean;
 
-export interface HandleContentLineParams {
-  configPort: LineHandlerConfigPort;
-  blockComponentPlacement: BlockComponentPlacement;
-  contentLine: ContentLine;
-}
-
-export interface HandleBlockComponentLineParams {
-  configPort: LineHandlerConfigPort;
-  blockComponentPlacement: BlockComponentPlacement;
+export interface GetLineBlockComponentNameParams {
   blockComponentLine: BlockComponentLine;
 }
+
+export type GetLineBlockComponentNameResult = string;
+
+export interface ComputeTurnIntoAvailabilityParams {
+  blockComponentPlacement: BlockComponentPlacement;
+  line: Line | null;
+}
+
+export type ComputeTurnIntoAvailabilityResult = TurnIntoAvailability;
+
+export interface ComputeCanUnwrapParams {
+  line: Line | null;
+}
+
+export type ComputeCanUnwrapResult = boolean;
 
 export interface HandleDragMenuStateParams {
   configPort: LineHandlerConfigPort;
   blockComponentPlacement: BlockComponentPlacement;
+  editorStore: EditorStore;
+  getCurrentLine: GetCurrentLineFn;
+  lineChange: DerivedStateSource;
 }
-
-export type HandleDragMenuStateResult = OnLineChangeFn;
