@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveLineSpacingPort } from "./_Utilities";
 
 export const LineSpacing = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const LineSpacing = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveLineSpacingPort>;
   }
 
-  const [state, setState] = createSignal(formatting.lineSpacing);
-
-  onCleanup(formatting.onLineSpacingUpdate(setState));
+  const state = createStateAccessor(formatting.lineSpacing);
 
   const port: ReactiveLineSpacingPort = {
     disabled: () => state().disabled,

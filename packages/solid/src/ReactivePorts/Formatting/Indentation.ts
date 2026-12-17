@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveIndentationPort } from "./_Utilities";
 
 export const Indentation = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const Indentation = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveIndentationPort>;
   }
 
-  const [state, setState] = createSignal(formatting.indentation);
-
-  onCleanup(formatting.onIndentationUpdate(setState));
+  const state = createStateAccessor(formatting.indentation);
 
   const port: ReactiveIndentationPort = {
     disabled: () => state().disabled,

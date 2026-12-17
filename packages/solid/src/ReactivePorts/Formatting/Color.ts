@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveColorPort } from "./_Utilities";
 
 export const Color = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const Color = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveColorPort>;
   }
 
-  const [state, setState] = createSignal(formatting.color);
-
-  onCleanup(formatting.onColorUpdate(setState));
+  const state = createStateAccessor(formatting.color);
 
   const port: ReactiveColorPort = {
     disabled: () => state().disabled,

@@ -1,4 +1,9 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import type {
   CreateFormattingAdapterParams,
@@ -29,14 +34,13 @@ import type {
   FormattingToggleButton,
   FormattingUnderlineState,
   OnFormattingChangeCallbackFn,
-  UpdateStateParams,
 } from "./FormattingAdapter-types";
 import { isRemoveLineDisabled, isRemoveTextDisabled } from "./IsRemoveFormatDisabled";
 
 export const createFormattingAdapter = (
   ...params: CreateFormattingAdapterParams
 ): CreateFormattingAdapterResult => {
-  const [{ whenMixed = "apply" }, _options] = params;
+  const [{ whenMixed = "apply" }, { scheduler }] = params;
 
   const createToggleButton = ({
     disabled,
@@ -50,204 +54,213 @@ export const createFormattingAdapter = (
   });
 
   // States
-  const backgroundColorState = createStateEmitter<FormattingBackgroundColorState>({
-    disabled: true,
-    values: new Set(),
+  const backgroundColorState = createDerivedState<FormattingBackgroundColorState>({
+    initialState: {
+      disabled: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const boldState = createStateEmitter<FormattingBoldState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const codeState = createStateEmitter<FormattingCodeState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const colorState = createStateEmitter<FormattingColorState>({
-    disabled: true,
-    values: new Set(),
+  const boldState = createDerivedState<FormattingBoldState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
   });
-  const fontFamilyState = createStateEmitter<FormattingFontFamilyState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const codeState = createDerivedState<FormattingCodeState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
   });
-  const fontSizeState = createStateEmitter<FormattingFontSizeState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const colorState = createDerivedState<FormattingColorState>({
+    initialState: {
+      disabled: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const indentationState = createStateEmitter<FormattingIndentationState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const fontFamilyState = createDerivedState<FormattingFontFamilyState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const italicState = createStateEmitter<FormattingItalicState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const letterSpacingState = createStateEmitter<FormattingLetterSpacingState>({
-    disabled: true,
-    values: new Set(),
+  const fontSizeState = createDerivedState<FormattingFontSizeState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const lineHeightState = createStateEmitter<FormattingLineHeightState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const indentationState = createDerivedState<FormattingIndentationState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const lineLocalNameState = createStateEmitter<FormattingLineLocalNameState>({
-    disabled: true,
-    values: new Set(),
+  const italicState = createDerivedState<FormattingItalicState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
   });
-  const lineSpacingState = createStateEmitter<FormattingLineSpacingState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const letterSpacingState = createDerivedState<FormattingLetterSpacingState>({
+    initialState: {
+      disabled: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const subscriptState = createStateEmitter<FormattingSubscriptState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const superscriptState = createStateEmitter<FormattingSuperscriptState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const strikethroughState = createStateEmitter<FormattingStrikethroughState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const textAlignState = createStateEmitter<FormattingTextAlignState>({
-    disabled: true,
-    hasUnset: true,
-    values: new Set(),
+  const lineHeightState = createDerivedState<FormattingLineHeightState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const underlineState = createStateEmitter<FormattingUnderlineState>(
-    createToggleButton({ disabled: true, pressed: "false" }),
-  );
-  const removeLineState = createStateEmitter<FormattingRemoveLineState>({
-    disabled: true,
+  const lineLocalNameState = createDerivedState<FormattingLineLocalNameState>({
+    initialState: {
+      disabled: true,
+      values: new Set(),
+    },
+    scheduler,
   });
-  const removeTextState = createStateEmitter<FormattingRemoveTextState>({
-    disabled: true,
+  const lineSpacingState = createDerivedState<FormattingLineSpacingState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
   });
+  const subscriptState = createDerivedState<FormattingSubscriptState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
+  });
+  const superscriptState = createDerivedState<FormattingSuperscriptState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
+  });
+  const strikethroughState = createDerivedState<FormattingStrikethroughState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
+  });
+  const textAlignState = createDerivedState<FormattingTextAlignState>({
+    initialState: {
+      disabled: true,
+      hasUnset: true,
+      values: new Set(),
+    },
+    scheduler,
+  });
+  const underlineState = createDerivedState<FormattingUnderlineState>({
+    initialState: createToggleButton({ disabled: true, pressed: "false" }),
+    scheduler,
+  });
+  const removeLineState = createDerivedState<FormattingRemoveLineState>({
+    initialState: { disabled: true },
+    scheduler,
+  });
+  const removeTextState = createDerivedState<FormattingRemoveTextState>({
+    initialState: { disabled: true },
+    scheduler,
+  });
+
+  const backgroundColor = createReadableState({ state: backgroundColorState });
+  const bold = createReadableState({ state: boldState });
+  const code = createReadableState({ state: codeState });
+  const color = createReadableState({ state: colorState });
+  const fontFamily = createReadableState({ state: fontFamilyState });
+  const fontSize = createReadableState({ state: fontSizeState });
+  const indentation = createReadableState({ state: indentationState });
+  const italic = createReadableState({ state: italicState });
+  const letterSpacing = createReadableState({ state: letterSpacingState });
+  const lineHeight = createReadableState({ state: lineHeightState });
+  const lineLocalName = createReadableState({ state: lineLocalNameState });
+  const lineSpacing = createReadableState({ state: lineSpacingState });
+  const subscript = createReadableState({ state: subscriptState });
+  const superscript = createReadableState({ state: superscriptState });
+  const strikethrough = createReadableState({ state: strikethroughState });
+  const textAlign = createReadableState({ state: textAlignState });
+  const underline = createReadableState({ state: underlineState });
+  const removeLine = createReadableState({ state: removeLineState });
+  const removeText = createReadableState({ state: removeTextState });
 
   // CommandListeners
   const formattingChangeEmitter = createEmitter<OnFormattingChangeCallbackFn>();
-
-  const updateState = ({
-    backgroundColor,
-    bold,
-    code,
-    color,
-    fontFamily,
-    fontSize,
-    indentation,
-    italic,
-    letterSpacing,
-    lineHeight,
-    lineLocalName,
-    lineSpacing,
-    subscript,
-    superscript,
-    strikethrough,
-    textAlign,
-    underline,
-  }: UpdateStateParams) => {
-    if (backgroundColor !== undefined) {
-      backgroundColorState.set(backgroundColor);
-    }
-
-    if (bold !== undefined) {
-      boldState.set(createToggleButton(bold));
-    }
-
-    if (code !== undefined) {
-      codeState.set(createToggleButton(code));
-    }
-
-    if (color !== undefined) {
-      colorState.set(color);
-    }
-
-    if (fontFamily !== undefined) {
-      fontFamilyState.set(fontFamily);
-    }
-
-    if (fontSize !== undefined) {
-      fontSizeState.set(fontSize);
-    }
-
-    if (indentation !== undefined) {
-      indentationState.set(indentation);
-    }
-
-    if (italic !== undefined) {
-      italicState.set(createToggleButton(italic));
-    }
-
-    if (letterSpacing !== undefined) {
-      letterSpacingState.set(letterSpacing);
-    }
-
-    if (lineHeight !== undefined) {
-      lineHeightState.set(lineHeight);
-    }
-
-    if (lineLocalName !== undefined) {
-      lineLocalNameState.set(lineLocalName);
-    }
-
-    if (lineSpacing !== undefined) {
-      lineSpacingState.set(lineSpacing);
-    }
-
-    if (subscript !== undefined) {
-      subscriptState.set(createToggleButton(subscript));
-    }
-
-    if (superscript !== undefined) {
-      superscriptState.set(createToggleButton(superscript));
-    }
-
-    if (strikethrough !== undefined) {
-      strikethroughState.set(createToggleButton(strikethrough));
-    }
-
-    if (textAlign !== undefined) {
-      textAlignState.set(textAlign);
-    }
-
-    if (underline !== undefined) {
-      underlineState.set(createToggleButton(underline));
-    }
-
-    const removeLineDisabled = isRemoveLineDisabled({
-      indentation: indentationState.get(),
-      lineHeight: lineHeightState.get(),
-      lineSpacing: lineSpacingState.get(),
-      textAlign: textAlignState.get(),
-    });
-
-    removeLineState.set({ disabled: removeLineDisabled });
-
-    const removeTextDisabled = isRemoveTextDisabled({
-      backgroundColor: backgroundColorState.get(),
-      bold: boldState.get(),
-      code: codeState.get(),
-      color: colorState.get(),
-      fontFamily: fontFamilyState.get(),
-      fontSize: fontSizeState.get(),
-      italic: italicState.get(),
-      letterSpacing: letterSpacingState.get(),
-      strikethrough: strikethroughState.get(),
-      subscript: subscriptState.get(),
-      superscript: superscriptState.get(),
-      underline: underlineState.get(),
-    });
-
-    removeTextState.set({ disabled: removeTextDisabled });
-  };
 
   const configPort: FormattingConfigPort = extendObjectProperties({}, {
     get whenMixed() {
       return whenMixed;
     },
 
-    updateState(params) {
-      updateState(params);
+    bindFormatting({ compute, sources }) {
+      const unbinds = [
+        backgroundColorState.bind({ compute: () => compute().backgroundColor, sources }),
+        boldState.bind({ compute: () => createToggleButton(compute().bold), sources }),
+        codeState.bind({ compute: () => createToggleButton(compute().code), sources }),
+        colorState.bind({ compute: () => compute().color, sources }),
+        fontFamilyState.bind({ compute: () => compute().fontFamily, sources }),
+        fontSizeState.bind({ compute: () => compute().fontSize, sources }),
+        indentationState.bind({ compute: () => compute().indentation, sources }),
+        italicState.bind({ compute: () => createToggleButton(compute().italic), sources }),
+        letterSpacingState.bind({ compute: () => compute().letterSpacing, sources }),
+        lineHeightState.bind({ compute: () => compute().lineHeight, sources }),
+        lineLocalNameState.bind({ compute: () => compute().lineLocalName, sources }),
+        lineSpacingState.bind({ compute: () => compute().lineSpacing, sources }),
+        subscriptState.bind({ compute: () => createToggleButton(compute().subscript), sources }),
+        superscriptState.bind({
+          compute: () => createToggleButton(compute().superscript),
+          sources,
+        }),
+        strikethroughState.bind({
+          compute: () => createToggleButton(compute().strikethrough),
+          sources,
+        }),
+        textAlignState.bind({ compute: () => compute().textAlign, sources }),
+        underlineState.bind({ compute: () => createToggleButton(compute().underline), sources }),
+        removeLineState.bind({
+          compute: () => {
+            const disabled = isRemoveLineDisabled({
+              indentation: indentationState.get(),
+              lineHeight: lineHeightState.get(),
+              lineSpacing: lineSpacingState.get(),
+              textAlign: textAlignState.get(),
+            });
+
+            return { disabled };
+          },
+          sources,
+        }),
+        removeTextState.bind({
+          compute: () => {
+            const disabled = isRemoveTextDisabled({
+              backgroundColor: backgroundColorState.get(),
+              bold: boldState.get(),
+              code: codeState.get(),
+              color: colorState.get(),
+              fontFamily: fontFamilyState.get(),
+              fontSize: fontSizeState.get(),
+              italic: italicState.get(),
+              letterSpacing: letterSpacingState.get(),
+              strikethrough: strikethroughState.get(),
+              subscript: subscriptState.get(),
+              superscript: superscriptState.get(),
+              underline: underlineState.get(),
+            });
+
+            return { disabled };
+          },
+          sources,
+        }),
+      ];
+
+      return () => {
+        for (const unbind of unbinds) {
+          unbind();
+        }
+      };
     },
 
     onFormattingChange(callback) {
@@ -257,155 +270,79 @@ export const createFormattingAdapter = (
 
   const publicPort: FormattingPublicPort = extendObjectProperties({}, {
     get backgroundColor() {
-      return backgroundColorState.get();
+      return backgroundColor;
     },
 
     get bold() {
-      return boldState.get();
+      return bold;
     },
 
     get code() {
-      return codeState.get();
+      return code;
     },
 
     get color() {
-      return colorState.get();
+      return color;
     },
 
     get fontFamily() {
-      return fontFamilyState.get();
+      return fontFamily;
     },
 
     get fontSize() {
-      return fontSizeState.get();
+      return fontSize;
     },
 
     get indentation() {
-      return indentationState.get();
+      return indentation;
     },
 
     get italic() {
-      return italicState.get();
+      return italic;
     },
 
     get letterSpacing() {
-      return letterSpacingState.get();
+      return letterSpacing;
     },
 
     get lineHeight() {
-      return lineHeightState.get();
+      return lineHeight;
     },
 
     get lineLocalName() {
-      return lineLocalNameState.get();
+      return lineLocalName;
     },
 
     get lineSpacing() {
-      return lineSpacingState.get();
+      return lineSpacing;
     },
 
     get subscript() {
-      return subscriptState.get();
+      return subscript;
     },
 
     get superscript() {
-      return superscriptState.get();
+      return superscript;
     },
 
     get strikethrough() {
-      return strikethroughState.get();
+      return strikethrough;
     },
 
     get textAlign() {
-      return textAlignState.get();
+      return textAlign;
     },
 
     get underline() {
-      return underlineState.get();
+      return underline;
     },
 
     get removeLine() {
-      return removeLineState.get();
+      return removeLine;
     },
 
     get removeText() {
-      return removeTextState.get();
-    },
-
-    onBackgroundColorUpdate(callback) {
-      return backgroundColorState.subscribe(callback);
-    },
-
-    onBoldUpdate(callback) {
-      return boldState.subscribe(callback);
-    },
-
-    onCodeUpdate(callback) {
-      return codeState.subscribe(callback);
-    },
-
-    onColorUpdate(callback) {
-      return colorState.subscribe(callback);
-    },
-
-    onFontFamilyUpdate(callback) {
-      return fontFamilyState.subscribe(callback);
-    },
-
-    onFontSizeUpdate(callback) {
-      return fontSizeState.subscribe(callback);
-    },
-
-    onIndentationUpdate(callback) {
-      return indentationState.subscribe(callback);
-    },
-
-    onItalicUpdate(callback) {
-      return italicState.subscribe(callback);
-    },
-
-    onLetterSpacingUpdate(callback) {
-      return letterSpacingState.subscribe(callback);
-    },
-
-    onLineHeightUpdate(callback) {
-      return lineHeightState.subscribe(callback);
-    },
-
-    onLineLocalNameUpdate(callback) {
-      return lineLocalNameState.subscribe(callback);
-    },
-
-    onLineSpacingUpdate(callback) {
-      return lineSpacingState.subscribe(callback);
-    },
-
-    onSubscriptUpdate(callback) {
-      return subscriptState.subscribe(callback);
-    },
-
-    onSuperscriptUpdate(callback) {
-      return superscriptState.subscribe(callback);
-    },
-
-    onStrikethroughUpdate(callback) {
-      return strikethroughState.subscribe(callback);
-    },
-
-    onTextAlignUpdate(callback) {
-      return textAlignState.subscribe(callback);
-    },
-
-    onUnderlineUpdate(callback) {
-      return underlineState.subscribe(callback);
-    },
-
-    onRemoveLineUpdate(callback) {
-      return removeLineState.subscribe(callback);
-    },
-
-    onRemoveTextUpdate(callback) {
-      return removeTextState.subscribe(callback);
+      return removeText;
     },
 
     setBackgroundColor(backgroundColor) {

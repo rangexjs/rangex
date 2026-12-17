@@ -24,6 +24,7 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
   through `AdapterOptions.editorStore` and `ConfigureFeatureParams.editorStore`:
   - `selection`: the selection's boundary points, notifies when they change.
   - `tableSelection`: notifies on every change of a table's multi-cell selection.
+  - `selectionStyles`: notifies on every change of the selection's format styles.
   - `contentChange`: notifies on every content change, text edits included.
   - `structureChange`: notifies on every structural change under the RootEditable.
   - `snapshotIndex`: notifies on every registered snapshot and on undo/redo.
@@ -189,7 +190,7 @@ placement handler), not through the configPort.
 
 ## Status
 
-Migrated: AccordionItem, Audio, BlockQuote, CharacterCount, CodeBlock, CommandMenu, Emoji, Embed, FindReplace, Image, LineHandler, Link, List, Mention, ReadOnly, Separator,
+Migrated: AccordionItem, Audio, BlockQuote, CharacterCount, CodeBlock, CommandMenu, Emoji, Embed, FindReplace, Formatting, Image, LineHandler, Link, List, Mention, ReadOnly, Separator,
 SourcePlaceholder, Table, TemplateVariable, TodoList, UndoRedo, Video. Emoji had nothing to change: it has no component. Their old shared code
 (`CurrentComponentPort`, `handleSelectionComponent`, `handleSelectionContextChange`, the old `QuickActionsPort` and
 `handleQuickActionsAppearance`) is removed. The CaretMenuPort they share is migrated too: one per Adapter, nested as
@@ -197,7 +198,7 @@ SourcePlaceholder, Table, TemplateVariable, TodoList, UndoRedo, Video. Emoji had
 while the menu is closed) and `activeIndex` and `itemCount` as `WritableState`s (bound by `handleCaretMenuNavigation`,
 which holds both values); its element is still created by the port and mounted by the consumer.
 
-Not migrated yet: Formatting, Markdown,
+Not migrated yet: Markdown,
 Shortcuts and Symbols, along with the SettingsNamespace.
 Until then, `createStateEmitter` stays, and
 [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.

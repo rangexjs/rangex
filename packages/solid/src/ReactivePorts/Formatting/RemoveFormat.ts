@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveRemoveFormatPort } from "./_Utilities";
 
 export const RemoveFormat = <T extends FormattingPublicPort | undefined>(
@@ -10,11 +10,8 @@ export const RemoveFormat = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveRemoveFormatPort>;
   }
 
-  const [removeLine, setRemoveLine] = createSignal(formatting.removeLine);
-  const [removeText, setRemoveText] = createSignal(formatting.removeText);
-
-  onCleanup(formatting.onRemoveLineUpdate(setRemoveLine));
-  onCleanup(formatting.onRemoveTextUpdate(setRemoveText));
+  const removeLine = createStateAccessor(formatting.removeLine);
+  const removeText = createStateAccessor(formatting.removeText);
 
   const port: ReactiveRemoveFormatPort = {
     disabled: () => removeLine().disabled && removeText().disabled,

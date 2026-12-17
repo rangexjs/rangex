@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveLineHeightPort } from "./_Utilities";
 
 export const LineHeight = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const LineHeight = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveLineHeightPort>;
   }
 
-  const [state, setState] = createSignal(formatting.lineHeight);
-
-  onCleanup(formatting.onLineHeightUpdate(setState));
+  const state = createStateAccessor(formatting.lineHeight);
 
   const port: ReactiveLineHeightPort = {
     disabled: () => state().disabled,

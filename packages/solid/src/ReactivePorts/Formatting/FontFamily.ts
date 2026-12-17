@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveFontFamilyPort } from "./_Utilities";
 
 export const FontFamily = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const FontFamily = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveFontFamilyPort>;
   }
 
-  const [state, setState] = createSignal(formatting.fontFamily);
-
-  onCleanup(formatting.onFontFamilyUpdate(setState));
+  const state = createStateAccessor(formatting.fontFamily);
 
   const port: ReactiveFontFamilyPort = {
     disabled: () => state().disabled,

@@ -9,6 +9,7 @@ import type {
   TextAlignValue,
   TextIndentValue,
 } from "#structured-style";
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type { CreateAdapterParams } from "../_Utilities";
 
@@ -108,26 +109,24 @@ export interface FormattingRemoveTextState {
 }
 
 export interface FormattingState {
-  backgroundColor?: FormattingBackgroundColorState;
-  bold?: FormattingToggleState;
-  code?: FormattingToggleState;
-  color?: FormattingColorState;
-  fontFamily?: FormattingFontFamilyState;
-  fontSize?: FormattingFontSizeState;
-  indentation?: FormattingIndentationState;
-  italic?: FormattingToggleState;
-  letterSpacing?: FormattingLetterSpacingState;
-  lineHeight?: FormattingLineHeightState;
-  lineLocalName?: FormattingLineLocalNameState;
-  lineSpacing?: FormattingLineSpacingState;
-  subscript?: FormattingToggleState;
-  superscript?: FormattingToggleState;
-  strikethrough?: FormattingToggleState;
-  textAlign?: FormattingTextAlignState;
-  underline?: FormattingToggleState;
+  backgroundColor: FormattingBackgroundColorState;
+  bold: FormattingToggleState;
+  code: FormattingToggleState;
+  color: FormattingColorState;
+  fontFamily: FormattingFontFamilyState;
+  fontSize: FormattingFontSizeState;
+  indentation: FormattingIndentationState;
+  italic: FormattingToggleState;
+  letterSpacing: FormattingLetterSpacingState;
+  lineHeight: FormattingLineHeightState;
+  lineLocalName: FormattingLineLocalNameState;
+  lineSpacing: FormattingLineSpacingState;
+  subscript: FormattingToggleState;
+  superscript: FormattingToggleState;
+  strikethrough: FormattingToggleState;
+  textAlign: FormattingTextAlignState;
+  underline: FormattingToggleState;
 }
-
-export interface UpdateStateParams extends FormattingState {}
 
 export interface FormattingActionState {
   backgroundColor?: BackgroundColorValue | null;
@@ -154,72 +153,32 @@ export type OnFormattingChangeCallbackFn = (params: FormattingActionState) => vo
 export interface FormattingConfigPortProps {
   readonly whenMixed: FormattingWhenMixed;
 
-  updateState(params: UpdateStateParams): void;
+  bindFormatting(params: BindDerivedStateParams<FormattingState>): () => void;
   onFormattingChange(callback: OnFormattingChangeCallbackFn): () => void;
 }
 
 export interface FormattingConfigPort extends FormattingConfigPortProps {}
 
-export type OnBackgroundColorUpdateCallbackFn = (value: FormattingBackgroundColorState) => void;
-export type OnBoldUpdateCallbackFn = (value: FormattingBoldState) => void;
-export type OnCodeUpdateCallbackFn = (value: FormattingCodeState) => void;
-export type OnColorUpdateCallbackFn = (value: FormattingColorState) => void;
-export type OnFontFamilyUpdateCallbackFn = (value: FormattingFontFamilyState) => void;
-export type OnFontSizeUpdateCallbackFn = (value: FormattingFontSizeState) => void;
-export type OnIndentationUpdateCallbackFn = (value: FormattingIndentationState) => void;
-export type OnItalicUpdateCallbackFn = (value: FormattingItalicState) => void;
-export type OnLetterSpacingUpdateCallbackFn = (value: FormattingLetterSpacingState) => void;
-export type OnLineHeightUpdateCallbackFn = (value: FormattingLineHeightState) => void;
-export type OnLineLocalNameUpdateCallbackFn = (value: FormattingLineLocalNameState) => void;
-export type OnLineSpacingUpdateCallbackFn = (value: FormattingLineSpacingState) => void;
-export type OnSubscriptUpdateCallbackFn = (value: FormattingSubscriptState) => void;
-export type OnSuperscriptUpdateCallbackFn = (value: FormattingSuperscriptState) => void;
-export type OnStrikethroughUpdateCallbackFn = (value: FormattingStrikethroughState) => void;
-export type OnTextAlignUpdateCallbackFn = (value: FormattingTextAlignState) => void;
-export type OnUnderlineUpdateCallbackFn = (value: FormattingUnderlineState) => void;
-export type OnRemoveLineUpdateCallbackFn = (value: FormattingRemoveLineState) => void;
-export type OnRemoveTextUpdateCallbackFn = (value: FormattingRemoveTextState) => void;
-
 export interface FormattingPublicPortProps {
-  readonly backgroundColor: FormattingBackgroundColorState;
-  readonly bold: FormattingBoldState;
-  readonly code: FormattingCodeState;
-  readonly color: FormattingColorState;
-  readonly fontFamily: FormattingFontFamilyState;
-  readonly fontSize: FormattingFontSizeState;
-  readonly indentation: FormattingIndentationState;
-  readonly italic: FormattingItalicState;
-  readonly letterSpacing: FormattingLetterSpacingState;
-  readonly lineHeight: FormattingLineHeightState;
-  readonly lineLocalName: FormattingLineLocalNameState;
-  readonly lineSpacing: FormattingLineSpacingState;
-  readonly subscript: FormattingSubscriptState;
-  readonly superscript: FormattingSuperscriptState;
-  readonly strikethrough: FormattingStrikethroughState;
-  readonly textAlign: FormattingTextAlignState;
-  readonly underline: FormattingUnderlineState;
-  readonly removeLine: FormattingRemoveLineState;
-  readonly removeText: FormattingRemoveTextState;
-
-  onBackgroundColorUpdate(callback: OnBackgroundColorUpdateCallbackFn): () => void;
-  onBoldUpdate(callback: OnBoldUpdateCallbackFn): () => void;
-  onCodeUpdate(callback: OnCodeUpdateCallbackFn): () => void;
-  onColorUpdate(callback: OnColorUpdateCallbackFn): () => void;
-  onFontFamilyUpdate(callback: OnFontFamilyUpdateCallbackFn): () => void;
-  onFontSizeUpdate(callback: OnFontSizeUpdateCallbackFn): () => void;
-  onIndentationUpdate(callback: OnIndentationUpdateCallbackFn): () => void;
-  onItalicUpdate(callback: OnItalicUpdateCallbackFn): () => void;
-  onLetterSpacingUpdate(callback: OnLetterSpacingUpdateCallbackFn): () => void;
-  onLineHeightUpdate(callback: OnLineHeightUpdateCallbackFn): () => void;
-  onLineLocalNameUpdate(callback: OnLineLocalNameUpdateCallbackFn): () => void;
-  onLineSpacingUpdate(callback: OnLineSpacingUpdateCallbackFn): () => void;
-  onSubscriptUpdate(callback: OnSubscriptUpdateCallbackFn): () => void;
-  onSuperscriptUpdate(callback: OnSuperscriptUpdateCallbackFn): () => void;
-  onStrikethroughUpdate(callback: OnStrikethroughUpdateCallbackFn): () => void;
-  onTextAlignUpdate(callback: OnTextAlignUpdateCallbackFn): () => void;
-  onUnderlineUpdate(callback: OnUnderlineUpdateCallbackFn): () => void;
-  onRemoveLineUpdate(callback: OnRemoveLineUpdateCallbackFn): () => void;
-  onRemoveTextUpdate(callback: OnRemoveTextUpdateCallbackFn): () => void;
+  readonly backgroundColor: ReadableState<FormattingBackgroundColorState>;
+  readonly bold: ReadableState<FormattingBoldState>;
+  readonly code: ReadableState<FormattingCodeState>;
+  readonly color: ReadableState<FormattingColorState>;
+  readonly fontFamily: ReadableState<FormattingFontFamilyState>;
+  readonly fontSize: ReadableState<FormattingFontSizeState>;
+  readonly indentation: ReadableState<FormattingIndentationState>;
+  readonly italic: ReadableState<FormattingItalicState>;
+  readonly letterSpacing: ReadableState<FormattingLetterSpacingState>;
+  readonly lineHeight: ReadableState<FormattingLineHeightState>;
+  readonly lineLocalName: ReadableState<FormattingLineLocalNameState>;
+  readonly lineSpacing: ReadableState<FormattingLineSpacingState>;
+  readonly subscript: ReadableState<FormattingSubscriptState>;
+  readonly superscript: ReadableState<FormattingSuperscriptState>;
+  readonly strikethrough: ReadableState<FormattingStrikethroughState>;
+  readonly textAlign: ReadableState<FormattingTextAlignState>;
+  readonly underline: ReadableState<FormattingUnderlineState>;
+  readonly removeLine: ReadableState<FormattingRemoveLineState>;
+  readonly removeText: ReadableState<FormattingRemoveTextState>;
 
   setBackgroundColor(backgroundColor: BackgroundColorValue | null): void;
   toggleBold(): void;
