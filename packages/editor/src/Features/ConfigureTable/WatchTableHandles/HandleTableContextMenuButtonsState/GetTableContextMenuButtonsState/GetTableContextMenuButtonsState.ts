@@ -8,7 +8,7 @@ import {
   getCommonTableCellFromSelection,
   getTableCapacity,
   isTableCellEmpty,
-} from "../../_Utilities";
+} from "../../../_Utilities";
 import type {
   CellTypeState,
   GetCellTypeButtonsStateParams,

@@ -12,7 +12,7 @@ import { getTableParts } from "#components/Table";
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
 import { assertNever } from "#utilities";
 
-import { isTableCellEmpty } from "../_Utilities";
+import { isTableCellEmpty } from "../../_Utilities";
 import type {
   AddLastParams,
   CanAddParams,

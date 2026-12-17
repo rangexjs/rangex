@@ -1,4 +1,4 @@
-import { getComponentTable } from "../_Utilities";
+import { getComponentTable } from "../../_Utilities";
 import type { HandleTableWidthModeParams } from "./HandleTableWidthMode-types";
 
 /*

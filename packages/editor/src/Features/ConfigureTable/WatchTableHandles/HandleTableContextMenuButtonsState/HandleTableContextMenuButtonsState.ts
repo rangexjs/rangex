@@ -1,6 +1,6 @@
 import { disabledTableContextMenuButtons } from "#adapters/Table";
 
-import { getComponentTable, isTableActive } from "../_Utilities";
+import { getComponentTable, isTableActive } from "../../_Utilities";
 import { getTableContextMenuButtonsState } from "./GetTableContextMenuButtonsState";
 import type { HandleTableContextMenuButtonsStateParams } from "./HandleTableContextMenuButtonsState-types";
 

@@ -4,13 +4,13 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
-import { handleTableContextMenuAppearance } from "../HandleTableContextMenuAppearance";
-import { handleTableContextMenuButtonsInteraction } from "../HandleTableContextMenuButtonsInteraction";
-import { handleTableContextMenuButtonsState } from "../HandleTableContextMenuButtonsState";
-import { handleTableEdgeHandles } from "../HandleTableEdgeHandles";
-import { handleTableGrips } from "../HandleTableGrips";
-import { handleTableWidthMode } from "../HandleTableWidthMode";
+import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
+import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
+import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
 import { handleTableContextMenuSync } from "./HandleTableContextMenuSync";
+import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
+import { handleTableGrips } from "./HandleTableGrips";
+import { handleTableWidthMode } from "./HandleTableWidthMode";
 import type {
   TrackedTable,
   WatchTableHandlesParams,

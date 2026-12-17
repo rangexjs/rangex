@@ -12,7 +12,7 @@ import {
   getComponentTable,
   getTableCapacity,
   isTableActive,
-} from "../_Utilities";
+} from "../../_Utilities";
 import type {
   HandleCellResizingParams,
   HandleCellTypeParams,
