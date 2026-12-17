@@ -1,4 +1,8 @@
-import { editorSelectionChangeEventType } from "@rangex/core";
+import {
+  editorSelectionChangeEventType,
+  snapshotIndexChangeEventType,
+  tableSelectionChangeEventType,
+} from "@rangex/core";
 
 import { createDerivedState, createEmitter, type DerivedStateSource } from "#utilities";
 
@@ -7,8 +11,10 @@ import type {
   CreateEditorStoreResult,
   CreateSelectionStateParams,
   CreateSelectionStateResult,
+  CreateSnapshotIndexParams,
   CreateStructureChangeParams,
   CreateStructureChangeResult,
+  CreateTableSelectionParams,
   SelectionBoundaryPoints,
   SelectionState,
 } from "./EditorStore-types";
@@ -102,9 +108,51 @@ const createStructureChange = ({
 };
 
 /*
+ * Creates the table selection source: it notifies whenever a table's multi-cell selection changes.
+ */
+const createTableSelection = ({ editorAPI }: CreateTableSelectionParams): DerivedStateSource => {
+  const tableSelection: DerivedStateSource = {
+    subscribe(callback) {
+      const unsubscribe = editorAPI.subscribeEditorEvent({
+        type: tableSelectionChangeEventType,
+        callback: () => {
+          callback();
+        },
+      });
+
+      return unsubscribe;
+    },
+  };
+
+  return tableSelection;
+};
+
+/*
+ * Creates the snapshot index source: it notifies whenever the snapshot index changes, on every registered snapshot and
+ * on undo/redo.
+ */
+const createSnapshotIndex = ({ editorAPI }: CreateSnapshotIndexParams): DerivedStateSource => {
+  const snapshotIndex: DerivedStateSource = {
+    subscribe(callback) {
+      const unsubscribe = editorAPI.subscribeEditorEvent({
+        type: snapshotIndexChangeEventType,
+        callback: () => {
+          callback();
+        },
+      });
+
+      return unsubscribe;
+    },
+  };
+
+  return snapshotIndex;
+};
+
+/*
  * Creates the editor's shared states, derived from the editor itself, for every Adapter and Feature to read: selection
  * holds the editor selection's boundary points and notifies when they change, structureChange notifies on every
- * structural change under the RootEditable. Returns them with a cleanup function.
+ * structural change under the RootEditable, tableSelection on every change of a table's multi-cell selection and
+ * snapshotIndex on every snapshot index change. Returns them with a cleanup function.
  */
 export const createEditorStore = ({
   editorAPI,
@@ -112,6 +160,8 @@ export const createEditorStore = ({
 }: CreateEditorStoreParams): CreateEditorStoreResult => {
   const { selection, cleanup: selectionCleanup } = createSelectionState({ editorAPI, scheduler });
   const { structureChange, cleanup: structureChangeCleanup } = createStructureChange({ editorAPI });
+  const tableSelection = createTableSelection({ editorAPI });
+  const snapshotIndex = createSnapshotIndex({ editorAPI });
 
   const editorStore: CreateEditorStoreResult = {
     get selection() {
@@ -120,6 +170,14 @@ export const createEditorStore = ({
 
     get structureChange() {
       return structureChange;
+    },
+
+    get tableSelection() {
+      return tableSelection;
+    },
+
+    get snapshotIndex() {
+      return snapshotIndex;
     },
 
     cleanup() {

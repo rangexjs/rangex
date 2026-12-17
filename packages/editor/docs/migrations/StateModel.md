@@ -52,7 +52,9 @@ Reference: `Adapters/CodeBlockAdapter/CodeBlockAdapter.ts`, `Features/ConfigureC
 
 Replace `handleSelectionContextChange` with `sources: [editorStore.selection, editorStore.structureChange]`. The
 Feature gets `editorStore` from its params. A state that only depends on the selection itself can list
-`editorStore.selection` alone.
+`editorStore.selection` alone. For changes the DOM structure doesn't show, use `editorStore.tableSelection` (a
+table's multi-cell selection) and `editorStore.snapshotIndex` (every registered snapshot and undo/redo, e.g. attribute
+or storage changes), instead of subscribing to those editor events in the Feature.
 
 Reference: `Features/ConfigureCodeBlock/HandleCodeBlockSelectionState/`.
 

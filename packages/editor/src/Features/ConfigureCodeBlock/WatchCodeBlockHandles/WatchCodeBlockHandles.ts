@@ -1,9 +1,9 @@
-import { type BlockComponent, snapshotIndexChangeEventType } from "@rangex/core";
+import type { BlockComponent } from "@rangex/core";
 
 import { codeBlockStorageFallbacks, ensureCodeBlockStorage } from "#components/CodeBlock";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
-import { createEmitter, type DerivedStateSource } from "#utilities";
+import { createEmitter } from "#utilities";
 
 import { handleQuickActionsAppearanceNext } from "../../_Utilities";
 import { handleCodeBlockCommands } from "./HandleCodeBlockCommands";
@@ -20,22 +20,10 @@ import type {
 export const watchCodeBlockHandles = ({
   configPort,
   editorAPI,
+  editorStore,
   codeHighlighter,
 }: WatchCodeBlockHandlesParams): WatchCodeBlockHandlesResult => {
   const codeBlockCleanups = new Map<BlockComponent, () => void>();
-
-  const snapshotIndexSource: DerivedStateSource = {
-    subscribe(callback) {
-      const unsubscribe = editorAPI.subscribeEditorEvent({
-        type: snapshotIndexChangeEventType,
-        callback: () => {
-          callback();
-        },
-      });
-
-      return unsubscribe;
-    },
-  };
 
   const attachCodeBlock = (component: BlockComponent) => {
     const configHandle = configPort.createHandle(component);
@@ -57,7 +45,7 @@ export const watchCodeBlockHandles = ({
 
         return storage.language;
       },
-      sources: [snapshotIndexSource, storageChangeEmitter],
+      sources: [editorStore.snapshotIndex, storageChangeEmitter],
     });
 
     const themeCleanup = configHandle.bindTheme({
@@ -66,7 +54,7 @@ export const watchCodeBlockHandles = ({
 
         return storage.theme;
       },
-      sources: [snapshotIndexSource, storageChangeEmitter],
+      sources: [editorStore.snapshotIndex, storageChangeEmitter],
     });
 
     const commandsCleanup = handleCodeBlockCommands({

@@ -73,6 +73,7 @@ export const configureCodeBlock = ({
   const codeBlockHandlesCleanup = watchCodeBlockHandles({
     configPort,
     editorAPI,
+    editorStore,
     codeHighlighter,
   });
 
