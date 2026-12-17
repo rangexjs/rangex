@@ -1,4 +1,9 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import type {
   CreateUndoRedoAdapterParams,
@@ -9,35 +14,35 @@ import type {
   UndoRedoConfigPortProps,
   UndoRedoPublicPort,
   UndoRedoPublicPortProps,
-  UpdateStateParams,
 } from "./UndoRedoAdapter-types";
 
 export const createUndoRedoAdapter = (
   ...params: CreateUndoRedoAdapterParams
 ): CreateUndoRedoAdapterResult => {
-  const [_settings, _options] = params;
+  const [_settings, { scheduler }] = params;
 
   // States
-  const canStepBackState = createStateEmitter<boolean>(false);
-  const canStepForwardState = createStateEmitter<boolean>(false);
+  const canStepBackState = createDerivedState({ initialState: false, scheduler });
+  const canStepForwardState = createDerivedState({ initialState: false, scheduler });
+
+  const canStepBack = createReadableState({ state: canStepBackState });
+  const canStepForward = createReadableState({ state: canStepForwardState });
 
   // CommandListeners
   const stepBackEmitter = createEmitter<OnStepBackCallbackFn>();
   const stepForwardEmitter = createEmitter<OnStepForwardCallbackFn>();
 
-  const updateState = ({ canStepBack, canStepForward }: UpdateStateParams) => {
-    if (canStepBack !== undefined) {
-      canStepBackState.set(canStepBack);
-    }
-
-    if (canStepForward !== undefined) {
-      canStepForwardState.set(canStepForward);
-    }
-  };
-
   const configPort: UndoRedoConfigPort = extendObjectProperties({}, {
-    updateState(params) {
-      updateState(params);
+    bindCanStepBack(params) {
+      const unbind = canStepBackState.bind(params);
+
+      return unbind;
+    },
+
+    bindCanStepForward(params) {
+      const unbind = canStepForwardState.bind(params);
+
+      return unbind;
     },
 
     onStepBack(callback) {
@@ -51,19 +56,11 @@ export const createUndoRedoAdapter = (
 
   const publicPort: UndoRedoPublicPort = extendObjectProperties({}, {
     get canStepBack() {
-      return canStepBackState.get();
+      return canStepBack;
     },
 
     get canStepForward() {
-      return canStepForwardState.get();
-    },
-
-    onCanStepBackUpdate(callback) {
-      return canStepBackState.subscribe(callback);
-    },
-
-    onCanStepForwardUpdate(callback) {
-      return canStepForwardState.subscribe(callback);
+      return canStepForward;
     },
 
     stepBack() {
