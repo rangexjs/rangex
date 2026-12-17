@@ -3,7 +3,6 @@ export * from "./CreateEmitter";
 export * from "./CreateProvider";
 export * from "./CreatePublicState";
 export * from "./CreateScheduler";
-export * from "./CreateStateEmitter";
 export * from "./ERClass";
 export * from "./ErrorHandling";
 export * from "./ExtendObjectProperties";
