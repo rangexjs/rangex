@@ -1,7 +1,9 @@
-import { createStateEmitter } from "#utilities";
+import { createDerivedState, createEmitter, createWritableState } from "#utilities";
 
 import type {
   CreateSettingsNamespaceParams,
+  ReadSpellcheckParams,
+  ReadSpellcheckResult,
   SetHostAttrParams,
   SettingsNamespace,
 } from "./SettingsNamespace-types";
@@ -16,65 +18,88 @@ const setHostAttr = ({ host, attrName, value }: SetHostAttrParams) => {
 };
 
 /*
- * Reads and changes the editor's settings, and subscribes to their updates. They aren't part of the document: a
- * snapshot doesn't store them, loading one keeps them, and changing them isn't an undo step. They're set as attributes
- * on the editor's host, which the content inherits. null leaves the attribute unset, so the content inherits it from
- * the page instead.
+ * The host's spellcheck attribute as a boolean, or null when it's unset.
+ */
+const readSpellcheck = ({ host }: ReadSpellcheckParams): ReadSpellcheckResult => {
+  const value = host.getAttribute("spellcheck");
+
+  if (value === null) {
+    return null;
+  }
+
+  const spellcheck = value === "true";
+
+  return spellcheck;
+};
+
+/*
+ * Reads and changes the editor's settings as states. They aren't part of the document: a snapshot doesn't store them,
+ * loading one keeps them, and changing them isn't an undo step. They're set as attributes on the editor's host, which
+ * the content inherits, and read back from there. null leaves the attribute unset, so the content inherits it from the
+ * page instead.
  */
 export const createSettingsNamespace = ({
   editorAPI,
   initialSettings,
+  scheduler,
 }: CreateSettingsNamespaceParams): SettingsNamespace => {
   const { host } = editorAPI;
 
+  const spellcheckChangeEmitter = createEmitter<() => void>();
+  const langChangeEmitter = createEmitter<() => void>();
+
   // States
-  const spellcheckState = createStateEmitter<boolean | null>(null);
-  const langState = createStateEmitter<string | null>(null);
+  const spellcheckState = createDerivedState<boolean | null>({ initialState: null, scheduler });
+  const langState = createDerivedState<string | null>({ initialState: null, scheduler });
+
+  spellcheckState.bind({
+    compute: () => {
+      const spellcheck = readSpellcheck({ host });
+
+      return spellcheck;
+    },
+    sources: [spellcheckChangeEmitter],
+  });
+
+  langState.bind({
+    compute: () => host.getAttribute("lang"),
+    sources: [langChangeEmitter],
+  });
+
+  const spellcheck = createWritableState({
+    state: spellcheckState,
+    set: (value) => {
+      const attrValue = value === null ? null : `${value}`;
+
+      setHostAttr({ host, attrName: "spellcheck", value: attrValue });
+
+      spellcheckChangeEmitter.emit();
+    },
+  });
+
+  const lang = createWritableState({
+    state: langState,
+    set: (value) => {
+      setHostAttr({ host, attrName: "lang", value });
+
+      langChangeEmitter.emit();
+    },
+  });
 
   const settingsNamespace: SettingsNamespace = {
     get spellcheck() {
-      const spellcheck = spellcheckState.get();
-
       return spellcheck;
     },
 
     get lang() {
-      const lang = langState.get();
-
       return lang;
-    },
-
-    onSpellcheckUpdate(callback) {
-      const unsubscribe = spellcheckState.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    onLangUpdate(callback) {
-      const unsubscribe = langState.subscribe(callback);
-
-      return unsubscribe;
-    },
-
-    setSpellcheck(spellcheck) {
-      const value = spellcheck === null ? null : `${spellcheck}`;
-
-      setHostAttr({ host, attrName: "spellcheck", value });
-
-      spellcheckState.set(spellcheck);
-    },
-
-    setLang(lang) {
-      setHostAttr({ host, attrName: "lang", value: lang });
-
-      langState.set(lang);
     },
   };
 
-  const { spellcheck = null, lang = null } = initialSettings;
+  const { spellcheck: initialSpellcheck = null, lang: initialLang = null } = initialSettings;
 
-  settingsNamespace.setSpellcheck(spellcheck);
-  settingsNamespace.setLang(lang);
+  spellcheck.set(initialSpellcheck);
+  lang.set(initialLang);
 
   return settingsNamespace;
 };

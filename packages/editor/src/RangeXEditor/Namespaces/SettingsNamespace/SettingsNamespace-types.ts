@@ -1,5 +1,7 @@
 import type { EditorAPI } from "@rangex/core";
 
+import type { Scheduler, WritableState } from "#utilities";
+
 export interface EditorSettings {
   spellcheck: boolean | null;
   lang: string | null;
@@ -7,23 +9,22 @@ export interface EditorSettings {
 
 export interface InitialEditorSettings extends Partial<EditorSettings> {}
 
-export type OnSpellcheckUpdateCallbackFn = (spellcheck: boolean | null) => void;
-
-export type OnLangUpdateCallbackFn = (lang: string | null) => void;
-
 export interface SettingsNamespace {
-  readonly spellcheck: boolean | null;
-  readonly lang: string | null;
-  onSpellcheckUpdate(callback: OnSpellcheckUpdateCallbackFn): () => void;
-  onLangUpdate(callback: OnLangUpdateCallbackFn): () => void;
-  setSpellcheck(spellcheck: boolean | null): void;
-  setLang(lang: string | null): void;
+  readonly spellcheck: WritableState<boolean | null>;
+  readonly lang: WritableState<string | null>;
 }
 
 export interface CreateSettingsNamespaceParams {
   editorAPI: EditorAPI;
   initialSettings: InitialEditorSettings;
+  scheduler: Scheduler;
 }
+
+export interface ReadSpellcheckParams {
+  host: HTMLElement;
+}
+
+export type ReadSpellcheckResult = boolean | null;
 
 export interface SetHostAttrParams {
   host: HTMLElement;

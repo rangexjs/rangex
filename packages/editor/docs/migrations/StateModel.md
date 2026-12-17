@@ -198,10 +198,14 @@ SourcePlaceholder, Table, TemplateVariable, TodoList, UndoRedo, Video. Emoji had
 while the menu is closed) and `activeIndex` and `itemCount` as `WritableState`s (bound by `handleCaretMenuNavigation`,
 which holds both values); its element is still created by the port and mounted by the consumer.
 
-Not migrated yet: Markdown,
-Shortcuts and Symbols, along with the SettingsNamespace.
-Until then, `createStateEmitter` stays, and
-[Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.
+The SettingsNamespace is migrated too: `editor.settings.spellcheck` and `editor.settings.lang` are `WritableState`s,
+read back from the host's attributes. The Scheduler is created by `createEditor`, so the namespaces can use it.
+rich-text-editor's `RichTextEditor` instance keeps its own API (`spellcheck`, `setSpellcheck`, `onSpellcheckUpdate`…)
+on top of these states.
+
+Not migrated yet: Markdown, Shortcuts and Symbols. They have no state, so nothing changes in them.
+`createStateEmitter` has no user left, and [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is
+migrated.
 
 ## Known differences
 

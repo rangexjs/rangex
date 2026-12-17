@@ -2,8 +2,6 @@ import type {
   FocusParams,
   InitialEditorSettings,
   OnContentChangeCallbackFn,
-  OnLangUpdateCallbackFn,
-  OnSpellcheckUpdateCallbackFn,
   ResolvePlaceholderFn,
 } from "@rangex/editor";
 import type {
@@ -20,6 +18,10 @@ import type { Extension } from "#extensions";
 export type OnThemeUpdateCallbackFn = (theme: ThemeValue) => void;
 
 export type OnLockedUpdateCallbackFn = (locked: boolean) => void;
+
+export type OnSpellcheckUpdateCallbackFn = (spellcheck: boolean | null) => void;
+
+export type OnLangUpdateCallbackFn = (lang: string | null) => void;
 
 export interface RichTextEditor {
   readonly editorHost: HTMLDivElement;

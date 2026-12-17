@@ -1,3 +1,5 @@
+import { createScheduler } from "#utilities";
+
 import { createCore } from "./CreateCore";
 import { createEditorContainer } from "./CreateEditorContainer";
 import { createRangeXEditor } from "./CreateRangeXEditor";
@@ -27,10 +29,13 @@ export const createEditor = ({
 
   const cleanupList = new Set<() => void>();
 
+  const scheduler = createScheduler();
+
   const editor = createRangeXEditor({
     editorAPI,
     snapshotSchema,
     settings,
+    scheduler,
     cleanupList,
   });
 
@@ -40,6 +45,7 @@ export const createEditor = ({
     floatingContainer,
     editor,
     editorAPI,
+    scheduler,
   });
 
   cleanupList.add(adaptersCleanup);

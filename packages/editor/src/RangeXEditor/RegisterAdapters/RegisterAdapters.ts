@@ -1,6 +1,5 @@
 import { ComponentsStore } from "#components-store";
 import { createEditorStore } from "#editor-store";
-import { createScheduler } from "#utilities";
 
 import type { ConfigureAdapterResult, RegisterAdapterResult } from "../AdapterFactories";
 import type { RegisterAdaptersParams, RegisterAdaptersResult } from "./RegisterAdapters-types";
@@ -16,9 +15,9 @@ export const registerAdapters = ({
   floatingContainer,
   editor,
   editorAPI,
+  scheduler,
 }: RegisterAdaptersParams): RegisterAdaptersResult => {
   const componentsStore = new ComponentsStore({ components });
-  const scheduler = createScheduler();
   const editorStore = createEditorStore({ editorAPI, scheduler });
   const editorHost = editorAPI.shadowRoot.host;
 
