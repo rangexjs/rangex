@@ -23,9 +23,9 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
 - **The EditorStore** (`EditorStore/`): states derived from the editor itself, shared by every Adapter and Feature
   through `AdapterOptions.editorStore` and `ConfigureFeatureParams.editorStore`:
   - `selection`: the selection's boundary points, notifies when they change.
-  - `structureChange`: notifies on every structural change under the RootEditable.
-  - `contentChange`: notifies on every content change, text edits included.
   - `tableSelection`: notifies on every change of a table's multi-cell selection.
+  - `contentChange`: notifies on every content change, text edits included.
+  - `structureChange`: notifies on every structural change under the RootEditable.
   - `snapshotIndex`: notifies on every registered snapshot and on undo/redo.
 
   States owned by an Adapter (for example, whether a menu is open) stay on that Adapter's ports.
