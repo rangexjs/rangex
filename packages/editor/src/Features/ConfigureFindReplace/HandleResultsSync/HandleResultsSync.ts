@@ -1,28 +1,48 @@
+import type { DerivedStateSource } from "#utilities";
+
 import type { HandleResultsSyncParams } from "./HandleResultsSync-types";
 
 /*
- * Keeps the popover's result counters in sync with the engine on index or match changes.
+ * Binds the current match index and the match results to the engine's find-replace, recomputed on index or match
+ * changes. Returns a cleanup function.
  */
 export const handleResultsSync = ({ configPort, editorAPI }: HandleResultsSyncParams) => {
   const findReplace = editorAPI.getFindReplace();
 
-  const unsubscribeIndexChange = findReplace.onIndexChange(() => {
-    configPort.updateState({ currentIndex: findReplace.currentIndex });
+  const indexChange: DerivedStateSource = {
+    subscribe: (callback) => {
+      const unsubscribe = findReplace.onIndexChange(callback);
+
+      return unsubscribe;
+    },
+  };
+
+  const matchesChange: DerivedStateSource = {
+    subscribe: (callback) => {
+      const unsubscribe = findReplace.onMatchesChange(callback);
+
+      return unsubscribe;
+    },
+  };
+
+  const currentIndexCleanup = configPort.bindCurrentIndex({
+    compute: () => findReplace.currentIndex,
+    sources: [indexChange, matchesChange],
   });
 
-  const unsubscribeMatchesChange = findReplace.onMatchesChange(() => {
-    const results = findReplace.matchedRanges.map(({ segmentText, matchStart, matchEnd }) => {
-      return { segmentText, matchStart, matchEnd };
-    });
+  const resultsCleanup = configPort.bindResults({
+    compute: () => {
+      const results = findReplace.matchedRanges.map(({ segmentText, matchStart, matchEnd }) => {
+        return { segmentText, matchStart, matchEnd };
+      });
 
-    configPort.updateState({
-      currentIndex: findReplace.currentIndex,
-      results,
-    });
+      return results;
+    },
+    sources: [matchesChange],
   });
 
   return () => {
-    unsubscribeIndexChange();
-    unsubscribeMatchesChange();
+    resultsCleanup();
+    currentIndexCleanup();
   };
 };
