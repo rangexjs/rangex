@@ -187,13 +187,13 @@ placement handler), not through the configPort.
 
 ## Status
 
-Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, Embed, Image, Link, List, Mention, SourcePlaceholder, Table,
-TodoList, Video. Their old shared code (`CurrentComponentPort`, `handleSelectionComponent`, the old `QuickActionsPort` and
+Migrated: AccordionItem, Audio, BlockQuote, CodeBlock, Emoji, Embed, Image, Link, List, Mention, SourcePlaceholder,
+Table, TodoList, Video. Their old shared code (`CurrentComponentPort`, `handleSelectionComponent`, the old `QuickActionsPort` and
 `handleQuickActionsAppearance`) is removed.
 
-Not migrated yet: CharacterCount, CommandMenu, Emoji, FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
+Not migrated yet: CharacterCount, CommandMenu, FindReplace, Formatting, LineHandler, Markdown, ReadOnly,
 Separator, Shortcuts, Symbols, TemplateVariable and UndoRedo, along with the CaretMenuPort and the SettingsNamespace.
-Mention's caret menu still uses the old CaretMenuPort.
+Emoji's and Mention's caret menus still use the old CaretMenuPort.
 Until then, `createStateEmitter` and `handleSelectionContextChange` stay, and
 [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is migrated.
 

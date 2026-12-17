@@ -1,4 +1,4 @@
-import { createEmitter, createProvider } from "#utilities";
+import { createEmitter, createProvider, extendObjectProperties } from "#utilities";
 
 import { createCaretMenuPort, createElementRegistry } from "../_Utilities";
 import { createMentionHandle } from "./CreateMentionHandle";
@@ -33,7 +33,7 @@ export const createMentionAdapter = (
     container: floatingContainer,
   });
 
-  const configPort: MentionConfigPort = {
+  const configPort: MentionConfigPort = extendObjectProperties({}, {
     get caretMenu() {
       return caretMenuPort.configPort;
     },
@@ -51,9 +51,9 @@ export const createMentionAdapter = (
 
       return configHandle;
     },
-  } satisfies MentionConfigPortProps;
+  } satisfies MentionConfigPortProps);
 
-  const publicPort: MentionPublicPort = {
+  const publicPort: MentionPublicPort = extendObjectProperties({}, {
     get caretMenu() {
       return caretMenuPort.publicPort;
     },
@@ -71,7 +71,7 @@ export const createMentionAdapter = (
     registerQuickActionsElement(callback) {
       quickActionsRegistry.register(callback);
     },
-  } satisfies MentionPublicPortProps;
+  } satisfies MentionPublicPortProps);
 
   return { configPort, publicPort };
 };
