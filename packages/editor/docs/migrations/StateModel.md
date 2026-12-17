@@ -6,7 +6,7 @@ per component). Migrate one Adapter at a time.
 
 The main references are the CodeBlock (a handle with states and commands of its own), the AccordionItem (a handle
 built only from shared ports) and the Table (several element kinds per handle). When a step below is unclear, read how
-they do it. Until every Adapter is migrated, [Adapters.md](../architecture/Adapters.md) still describes the old model.
+they do it. [Adapters.md](../architecture/Adapters.md) describes the resulting model.
 
 Paths are relative to `packages/editor/src/` unless noted otherwise.
 
@@ -15,7 +15,8 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
 - **Values are read synchronously, notifications are queued.** A state's `get()` computes its value from the editor on
   every call, so it is always current. Its subscribers are notified later, in a microtask, and only when the value
   changed (`isDeepEqual`). `get()` can be ahead of the last notification.
-- **One scheduler per editor.** `registerAdapters` creates it and passes it to every Adapter through `AdapterOptions`.
+- **One scheduler per editor.** `createEditor` creates it and passes it to the namespaces and, through `AdapterOptions`,
+  to every Adapter.
   It runs the queued notifications in one microtask, including the ones queued while it runs.
 - **Derived states** (`_Utilities/CreateDerivedState`): `createDerivedState({ initialState, scheduler })` creates the
   state in the Adapter. The Feature binds it in `configure*` with `bind({ compute, sources })`. `sources` lists what
@@ -204,8 +205,7 @@ rich-text-editor's `RichTextEditor` instance keeps its own API (`spellcheck`, `s
 on top of these states.
 
 Not migrated yet: Markdown, Shortcuts and Symbols. They have no state, so nothing changes in them.
-`createStateEmitter` has no user left, and [Adapters.md](../architecture/Adapters.md) is updated once every Adapter is
-migrated.
+`createStateEmitter` is deleted and [Adapters.md](../architecture/Adapters.md) describes the new model.
 
 ## Known differences
 

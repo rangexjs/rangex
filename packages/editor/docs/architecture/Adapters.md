@@ -1,58 +1,65 @@
 # Adapters
 
-Adapter architecture: state emitters and internals, `configPort` (Features-only) vs `publicPort` (external), composition via
-`extendObjectProperties`, shared ports, the shared options, and how to wire a new Adapter in.
+Adapter architecture: derived states and public state objects, `configPort` (Features-only) vs `publicPort` (external),
+one handle per component, composition via `extendObjectProperties`, shared ports, the shared options, and how to wire a
+new Adapter in.
 
 Paths are relative to `src/Adapters/` unless noted otherwise.
 
 ## What an Adapter is
 
-Owns one feature's real state, exposed through two ports:
+Owns one feature's state and commands, exposed through two ports:
 
-- **`configPort`** — internal, used only by this package's `Features/ConfigureXxx/`
-  wiring. Registers callbacks for UI→Engine intent, receives Engine→state pushes via
-  `updateState(params)`.
-- **`publicPort`** — the only surface anything outside this package sees. Read-only
-  state, `onXxxUpdate` subscriptions, and command methods.
+- **`configPort`** — internal, used only by this package's `Features/ConfigureXxx/` wiring. Binds the Adapter's states
+  (`bindXxx`), registers callbacks for UI→Engine intent (`onXxx`, `onSetXxx`) and providers (`registerXxx`), and
+  creates handles (`createHandle(component)`).
+- **`publicPort`** — the only surface anything outside this package sees: state objects, command methods and element
+  registrations.
 
-Neither port exposes the other's members; nothing outside the Adapter sees its state
-emitters or `internals` directly.
+Neither port exposes the other's members; nothing outside the Adapter sees its derived states, emitters or `internals`
+directly.
+
+An Adapter holds what exists before or outside any component: insertion (`canInsert`, `insert`), the toolbar's view of
+the selection (`selectionActive`, `unwrap`, List's `localName`), and values that don't depend on a component
+(`validateDOMAttrs`, `canSwap`, Table's `limits`). Everything a component's own elements show or do belongs to that
+component's handle (see [Handles](#handles)).
 
 ## Adapter construction
 
-Every Adapter is a plain factory returning `{ configPort, publicPort }`, built once at
-construction and returned as-is (not getters recomputed on access).
+Every Adapter is a plain factory returning `{ configPort, publicPort }`, built once at construction and returned as-is
+(not getters recomputed on access).
 
-Anything that flows through `updateState` and has an `onXxxUpdate` listener is a state
-emitter, one named `xxxState` per field under `// States`. Everything else (providers,
-settings, values fixed at construction, state with no listener) lives in `internals`,
-grouped by its own comment (`// Providers`, `// Settings`, `// Rest`), and is exempt from
-`*Update`. An Adapter with nothing left for `internals` has neither `internals` nor an
+States are derived states, one named `xxxState` per state under `// States`, each wrapped once in the public state
+object it is exposed as. Providers are `createProvider` slots under `// Providers`. Everything else (settings, values
+fixed at construction) lives in `internals`. An Adapter with nothing for `internals` has neither `internals` nor an
 `XxxInternals` type.
 
 ```ts
 export const createXxxAdapter = (
 	...params: CreateXxxAdapterParams
 ): CreateXxxAdapterResult => {
-	const [settingsOrDestructured, optionsOrDestructured] = params;
+	const [settingsOrDestructured, { floatingContainer, scheduler }] = params;
 	// or, when unused: const [_settings, _options] = params;
 
 	const internals: XxxInternals = {
-		// Providers
-		xxxProvider: null,
+		// Settings
+		items: settings.items,
 	};
 
+	// Providers
+	const validateXxxProvider = createProvider<ValidateXxxProviderFn>("ValidateXxx");
+
 	// States
-	const canInsertState = createStateEmitter<boolean>(false);
+	const canInsertState = createDerivedState({ initialState: false, scheduler });
+
+	const canInsert = createReadableState({ state: canInsertState });
 
 	// CommandListeners
 	const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-	const updateState = ({ canInsert }: UpdateStateParams) => {
-		if (canInsert !== undefined) {
-			canInsertState.set(canInsert);
-		}
-	};
+	const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+		container: floatingContainer,
+	});
 
 	const configPort: XxxConfigPort = extendObjectProperties(
 		{}, // or a composed SharedPort's .configPort — see Composition below
@@ -68,183 +75,185 @@ export const createXxxAdapter = (
 };
 ```
 
-No raw listener `Set`s anywhere; two emitter kinds replace manual
-`Set.add`/`Set.delete`/`for...of`:
+No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
 
-- **State** — `createStateEmitter<StateType>(initialState)`
-  (`_Utilities/CreateStateEmitter`) holds the current state: `xxxState.get()` backs the
-  `readonly xxx` getter, `xxxState.set(value)` in `updateState` stores it and notifies only
-  when it differs (`isDeepEqual`, `#utilities`), and
-  `onXxxUpdate(callback) { return xxxState.subscribe(callback); }`. Subscribing doesn't
-  replay the current state. Always pass the state type explicitly.
-- **Command** (everything under `// CommandListeners`) — `createEmitter<CallbackFn>()`
-  (`_Utilities/CreateEmitter`), no stored value:
+- **Derived state** — `createDerivedState({ initialState, scheduler })` (`_Utilities/CreateDerivedState`). Its `get()`
+  runs `compute` on every call (or returns `initialState` until bound), so it is always current. The Feature binds it
+  with `bind({ compute, sources })`: each change of a source queues a recompute on the Scheduler, and subscribers are
+  notified in a microtask, only when the value changed (`isDeepEqual`). Subscribing doesn't replay the current value.
+  Reading something in `compute` doesn't make it a source.
+- **Public state** — `createReadableState({ state })` (`get`, `subscribe`) or `createWritableState({ state, set })`
+  (adds `set`) (`_Utilities/CreatePublicState`). A public port exposes these objects, never the derived state itself.
+- **Command emitter** — `createEmitter<CallbackFn>()` (`_Utilities/CreateEmitter`), no stored value:
   `onXxx(callback) { return xxxEmitter.subscribe(callback); }` and `xxxEmitter.emit(value)`.
+- **Provider** — `createProvider<Fn>(name)` (`_Utilities/CreateProvider`): `register` in the configPort's
+  `registerXxx`, `call` in the public method. `call` throws while nothing is registered.
+- **Element registry** — `createElementRegistry<Context>({ container })` (`_Utilities/CreateElementRegistry`): creates
+  an element per handle in `container` and runs the consumer's registered callback with `(element, context)`.
 
 ## Member shapes
 
-- **State** — Engine pushes via `configPort.updateState(params)`; Adapter calls
-  `xxxState.set(value)`, which notifies listeners only if the value changed —
-  `onXxxUpdate` means "changed", not "a push arrived". Plain data (primitives, plain
-  objects, arrays, Sets) compares structurally; anything else (DOM Nodes such as
-  `CurrentComponentPort`'s components, class instances) by identity. `publicPort`
-  always gets `readonly xxx` + `onXxxUpdate`. `configPort` gets the same listener too,
-  only if something inside this package actually needs to react — same `xxxState`
-  instance, exposed on whichever port(s) need it.
-- **Command** — a `publicPort` method (`insert()`, `changeLanguage()`) that notifies a
-  `configPort` listener and returns nothing; the Engine acts async and, if state
-  changed, pushes it back through the State path. The `configPort` listener name
-  mirrors the command: bare when the verb already reads as one (`insert` → `onInsert`,
-  `wrap` → `onWrap`), `onChangeXxx` when the command is `changeXxx`-shaped. A
-  toggle-shaped command forwards the current state (`xxxState.get()`), not a flipped value — the Adapter
-  doesn't decide what "toggled" resolves to. An Adapter with many commands
-  (`FormattingAdapter`) may funnel them through one listener (`onFormattingChange`)
-  instead of one per field, when a per-field listener count would be unwieldy.
-- **Provider** — for a capability only one side can supply (DOM/`editorAPI` access only
-  `EngineLinks` has, or a render capability only the outside consumer has): the
-  supplying side gets `registerXxx(provider): void` (single slot, no `Set`, no
-  unsubscribe — shares the Adapter's lifetime), the consuming side pulls through it.
-  Name the pull `getXxx()` only if it throws on missing registration (a real invariant,
-  not a soft path); if the pull can legitimately happen before registration, don't
-  throw — treat "unregistered" as transient and have `registerXxx` backfill.
+- **State** — a `bindXxx(params: BindDerivedStateParams<T>)` on the configPort, and a `readonly xxx: ReadableState<T>`
+  (or `WritableState<T>`) on the publicPort. The Feature decides what the value is (`compute`) and when it can change
+  (`sources`); `compute` reads the editor and never writes to it. A state that only exists while a Feature holds it
+  (CaretMenu's `activeIndex`) lives in a Feature variable that `compute` returns, with a local emitter as its source.
+  Name states without an `is` prefix (`selectionActive`, `quickActionsOpen`): the property is an object, not a boolean.
+  A state object is always truthy, so never test it directly (`if (port.canInsert)`).
+- **Writable state** — `set` emits to a `setXxxEmitter`; the Feature listens with the configPort's (or handle's)
+  `onSetXxx(callback)`, typed `OnSetXxxCallbackFn`, and decides whether the value is applied. The state recomputes
+  from the editor, so a rejected value never shows.
+- **Command** — a `publicPort` method (`insert()`, `remove()`) that notifies a `configPort` listener and returns
+  nothing; the Engine acts and, if a state changed, its sources make it recompute. The listener name mirrors the
+  command (`insert` → `onInsert`, `wrap` → `onWrap`). A toggle-shaped command forwards the current state
+  (`xxxState.get()`), not a flipped value — the Adapter doesn't decide what "toggled" resolves to. An Adapter with many
+  commands (`FormattingAdapter`) may funnel them through one listener (`onFormattingChange`). A command that only reads
+  the editor (`getPlainText`) stays a method, not a state.
+- **Provider** — for a capability only one side can supply (`editorAPI` access only the Features have, or validation the
+  consumer supplies): `registerXxx(provider): void` on the supplying side (single slot, shares the Adapter's lifetime),
+  the public method calls it through `createProvider`.
+
+Restrict what a consumer can do by giving it a different object, never by giving the same object a narrower type.
+
+## Handles
+
+Every component gets a handle, built by `configPort.createHandle(component)` when the Feature's `watchComponents`
+attaches the component, and dropped on detach. The factory lives in `Create<Xxx>Handle/` next to the Adapter.
+
+- **Config handle** — what `createHandle` returns. It holds the component, the handle's `bindXxx` methods, `onSetXxx`
+  listeners and provider registrations, and the element methods (`createQuickActionsElement()`/
+  `removeQuickActionsElement()`).
+- **Public handle** — never exposes the component. It reaches the consumer only through an element registry: the
+  callback gets `(element, { handle })`. A component without state of its own has nothing else on it.
+
+Each kind of element gets a named context type in `-types.ts`, exported from the feature's subpath
+(`export type QuickActionsElementContext = HandleElementContext<XxxPublicHandle>;`), one registry and one public
+`registerXxxElement(callback)` on the Adapter. Element kinds with more context extend it (Table's `AxisElementContext`,
+`{ handle, axis }`). A component whose own UI already covers it (SourcePlaceholder's slotted element) gets a handle
+but no quick actions element.
+
+Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
+`DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and
+`SwapToSourcePlaceholderPort`. The Feature side (attach order, `handleQuickActionsAppearance`, `handleDOMAttrs`) is in
+the [state model migration guide](../migrations/StateModel.md#5-every-component-gets-a-handle).
 
 ## Naming rules
 
-- **Callback type mirrors its method name exactly**, `Update` included:
-  `onCanInsertUpdate` → `OnCanInsertUpdateCallbackFn`.
-- **Prefix stripping** — non-port types in an Adapter's own file drop the feature name
-  (`OnInsertCallbackFn`, not `OnAccordionItemInsertCallbackFn`); only `XxxState`,
-  `XxxInternals`, `XxxConfigPort(Props)`, `XxxPublicPort(Props)`, `XxxAdapter`,
-  `XxxSettings` keep it. Exception: keep the prefix where the bare name is ambiguous or
-  stutters (`CodeBlockLanguage`, `TemplateVariableFields`).
+- **Callback type mirrors its method name exactly**: `onInsert` → `OnInsertCallbackFn`, `onSetLanguage` →
+  `OnSetLanguageCallbackFn`.
+- **Prefix stripping** — non-port types in an Adapter's own file drop the feature name (`OnInsertCallbackFn`,
+  `QuickActionsElementContext`, not `OnAccordionItemInsertCallbackFn`); only `XxxInternals`,
+  `XxxConfigPort(Props)`, `XxxPublicPort(Props)`, `XxxConfigHandle`, `XxxPublicHandle`, `XxxAdapter` and
+  `XxxSettings` keep it. Exception: keep the prefix where the bare name is ambiguous or stutters
+  (`CodeBlockTheme`, `TemplateVariableFields`).
 
 ## `-types.ts` order
 
-1. Value/union types unique to the Adapter (`CodeBlockLanguage`, `CodeBlockTheme`).
-2. `XxxState`.
-3. `OnXxxUpdateCallbackFn` types (state listeners), one per `XxxState` field.
-4. Command param/callback types (`OnInsertCallbackFn`, `OnChangeLanguageCallbackFn`, ...).
-5. `XxxProviderFn` types.
-6. `UpdateStateParams extends XxxState {}`.
-7. `XxxConfigPortProps` + `XxxConfigPort`.
-8. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
-9. `XxxPublicPortProps` + `XxxPublicPort`.
-10. `XxxInternals` (only if the Adapter has `internals`).
-11. `XxxAdapter`.
-12. `XxxSettings`.
-13. `CreateXxxAdapterParams`.
-14. `CreateXxxAdapterResult`.
+1. Value/union types unique to the Adapter (`CodeBlockTheme`, `CodeBlockPlacementOption`).
+2. Command param/callback types (`OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
+3. `XxxProviderFn` types and their result types.
+4. Element context and register callback types (`QuickActionsElementContext`,
+   `RegisterQuickActionsElementCallbackFn`).
+5. `XxxConfigPortProps` + `XxxConfigPort`.
+6. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
+7. `XxxPublicPortProps` + `XxxPublicPort`.
+8. `XxxInternals` (only if the Adapter has `internals`).
+9. `XxxAdapter`.
+10. `XxxSettings`.
+11. `CreateXxxAdapterParams`.
+12. `CreateXxxAdapterResult`.
 
-`CodeBlockAdapter-types.ts` is the reference layout.
+The handle's own types live in `Create<Xxx>Handle/Create<Xxx>Handle-types.ts`. `CodeBlockAdapter-types.ts` is the
+reference layout.
 
 ## Composition
 
-`extendObjectProperties(obj, props1, props2, ...)` (`#utilities`) merges each source
-object's own property descriptors onto `obj` and returns it typed as their
-intersection. **Always call it, even with nothing to compose** — an Adapter with no
-`SharedPorts` needs still builds its ports as
-`extendObjectProperties({}, { ... } satisfies XxxConfigPortProps)` rather than a bare
-object literal, so no Adapter's construction path reads as a special case. `{}` is safe
-here: a fresh literal on every call, never shared/mutated across instances. It throws on
-a duplicate property name across sources.
+`extendObjectProperties(obj, props1, props2, ...)` (`#utilities`) merges each source object's own property
+descriptors onto `obj` and returns it typed as their intersection. **Always call it, even with nothing to compose** —
+an Adapter with no `SharedPorts` needs still builds its ports as
+`extendObjectProperties({}, { ... } satisfies XxxConfigPortProps)` rather than a bare object literal, so no Adapter's
+construction path reads as a special case. `{}` is safe here: a fresh literal on every call, never shared/mutated
+across instances. It throws on a duplicate property name across sources.
 
-Behavior shared across Adapters (`Remove`, `Unwrap`, `Caption`, `BlockAlign`,
-`CurrentComponent`, `QuickActions`, `SelectionMenu`, ...) lives in
-`_Utilities/SharedPorts/Xxx/` as its own `createXxxPort()` factory — see SharedPorts
-below for how one is composed in and named.
+Behavior shared across Adapters or handles lives in `_Utilities/SharedPorts/Xxx/` as its own `createXxxPort()`
+factory — see SharedPorts below.
 
 ## SharedPorts
 
-Each `_Utilities/SharedPorts/Xxx/` is its own `createXxxPort()` factory returning
-`{ configPort, publicPort }`, the same shape as an Adapter. Composed into an Adapter's
-ports one of two ways:
+Each `_Utilities/SharedPorts/Xxx/` is its own `createXxxPort()` factory returning `{ configPort, publicPort }`, the
+same shape as an Adapter. Ports with states take the `scheduler` (`createBlockAlignPort({ scheduler })`). Composed into
+an Adapter's ports or a handle one of two ways:
 
-- **Flat-merge** — `extendObjectProperties(xxxPort.configPort, ..., { own props })`;
-  the port's members land directly on the Adapter's port. For a singleton capability an
-  Adapter can only ever have one of (`Remove`, `Unwrap`, `CommitSnapshot`, `Duplicate`,
-  `InsertRootLine`, `BlockAlign`, `Caption`, `SwapToSourcePlaceholder`) — no collision risk, by
-  construction. `BlockAlignPort` is the reference.
-- **Nest** — `{ xxx: xxxPort.configPort, ...own props }`, reached as `adapterPort.xxx`.
-  For a port that's one instance of a reusable widget/concept that could need more than
-  one differently-named copy on the same Adapter — the smell to watch for is member
-  names needing a baked-in disambiguating prefix to avoid colliding once merged flat
-  (`caretMenuOpen`/`quickActionsOpen`/`selectionMenuOpen` were the same concept three
-  times over before nesting). `SelectionMenuPort` and `QuickActionsPort` are the
-  reference.
+- **Flat-merge** — `extendObjectProperties(xxxPort.configPort, ..., { own props })`; the port's members land directly
+  on the port or handle. For a singleton capability it can only ever have one of (`Remove`, `Unwrap`, `Duplicate`,
+  `InsertRootLine`, `ValidateDOMAttrs` on an Adapter; `QuickActions`, `DOMAttrs`, `BlockAlign`, `Caption`,
+  `SwapToSourcePlaceholder` on a handle) — no collision risk, by construction. `BlockAlignPort` is the reference.
+- **Nest** — `{ xxx: xxxPort.configPort, ...own props }`, reached as `adapterPort.xxx`. For a port that's one instance
+  of a reusable widget that could need more than one differently-named copy on the same Adapter — the smell to watch
+  for is member names needing a baked-in prefix to avoid colliding once merged flat. `CaretMenuPort` (`caretMenu`) and
+  `SelectionMenuPort` (`selectionMenu`) are the reference.
 
-Naming inside a SharedPort follows the same State/Command/Provider rules as an Adapter
-(Member shapes above), plus two cases specific to SharedPorts:
+Naming inside a SharedPort follows the same rules as an Adapter (Member shapes above), plus:
 
-- **Update method** — if the port holds real pushed state, expose its internal
-  `updateState` directly as `update<PortName>(params: UpdateStateParams)` on
-  `configPort` (`updateBlockAlign({ align })`), not a per-field positional setter.
-  `UpdateStateParams` stays flat — the state's own fields directly, never wrapped in a
-  key that repeats the port's name.
-- **Notify pair (no backing state)** — a parameterless "something happened" pair with
-  no matching `readonly` field (`notifyToggle()` / `onToggle`): the trigger takes a
-  `notify` prefix, not `emit`; the listener stays bare, no `Update` suffix — nothing is
-  being pushed, the listener re-reads the derived value itself. Goes under
-  `// CommandListeners` as a `createEmitter()`, not a state emitter under `// States`, even
-  though nothing UI-triggered it.
+- **Notify pair (no backing state)** — a parameterless "something happened" pair (`notifyToggle()` / `onToggle`):
+  the trigger takes a `notify` prefix, not `emit`; the listener stays bare. Goes under `// CommandListeners` as a
+  `createEmitter()`.
 
-`DOMAttrsPort` is the flat-merged port for a component's attributes (`domAttrs`, `onDOMAttrsUpdate`,
-`validateDOMAttrs`, `changeDOMAttrs`). It only holds the state and the two provider slots; the logic is in
-`handleDOMAttrs` — see [DOMAttrs](DOMAttrs.md#domattrsport-and-handledomattrs).
+Once nested, interior members drop the port-name prefix — the key already gives that context: `caretMenu.open`, not
+`caretMenu.caretMenuOpen`. Rename any field that would otherwise collide with the port's own composed key.
 
-Once nested, interior members drop the port-name prefix — the key already gives that
-context: `selectionMenu.isOpen`, not `selectionMenu.selectionMenuOpen`; `open()`/
-`close()`, not `openSelectionMenu()`/`closeSelectionMenu()`. Rename any field that would
-otherwise collide with the port's own composed key (`SelectionMenuPort`'s DOM-element
-field became `element`, since the composed key is already `selectionMenu`).
+`DOMAttrsPort` holds a handle's `domAttrs` state and its change slot; `ValidateDOMAttrsPort` holds the Adapter's
+validation slot. The logic is in `handleDOMAttrs` and `handleValidateDOMAttrs` — see [DOMAttrs](DOMAttrs.md).
 
 ## Shared options and the two phases
 
-Every Adapter receives `AdapterOptions`: the editor's `floatingContainer` and its ComponentsStore
-(`options.componentsStore`, see [Components](Components.md#componentsstore)). Adapters hold no
-references to each other and don't register anywhere.
+Every Adapter receives `AdapterOptions`:
 
-Which components the editor has, and their settings (attribute validators, the Table's limits), are in
-the ComponentsStore, which `createEditor` fills from the `SnapshotSchema` before any Adapter is created,
-so an Adapter can read its own during creation. `componentsStore.get(name)` throws for a component that
-isn't in the schema's `components`, which is how its Adapter fails, and `componentsStore.has(name)`
-answers whether a component can be offered: SourcePlaceholder's `supportedSourceTypes`,
-`SwapToSourcePlaceholderPort.canSwap`, Markdown's links, and every `BlockComponentPlacement` `can*`
-check (which the CommandMenu's items use too).
+- `componentsStore` — which components the editor has and their settings (see
+  [Components](Components.md#componentsstore));
+- `floatingContainer` — where floating elements (quick actions, menus) are created;
+- `editorHost` — the editor's host, for slotted elements;
+- `scheduler` — the editor's one Scheduler, which every derived state queues its notifications on;
+- `editorStore` — the editor's shared sources (`selection`, `tableSelection`, `selectionStyles`, `contentChange`,
+  `structureChange`, `snapshotIndex`), also passed to every Feature as `ConfigureFeatureParams.editorStore`.
 
-Adapters don't send each other events: a feature that places another component does it itself, with the
-component's `insert<C>` (see [Components](Components.md#placing-a-component)): SourcePlaceholder inserts the
-resolved source, a source component's swap inserts a SourcePlaceholder. What isn't a component isn't checked: the CommandMenu
-offers a line format wherever the line's tag is allowed, and the UI applies it through the Formatting
-port if the editor has one.
+Adapters hold no references to each other and don't register anywhere.
 
-`createEditor` builds the editor in two phases:
+The ComponentsStore is filled from the `SnapshotSchema` before any Adapter is created, so an Adapter can read its own
+component's settings during creation. `componentsStore.get(name)` throws for a component that isn't in the schema's
+`components`, which is how its Adapter fails, and `componentsStore.has(name)` answers whether a component can be
+offered: SourcePlaceholder's `supportedSourceTypes`, `SwapToSourcePlaceholderPort.canSwap`, Markdown's links, and
+every `BlockComponentPlacement` `can*` check (which the CommandMenu's items use too).
 
-1. **Create** — every `AdapterFactory` creates its Adapter and exposes its `publicPort` on
-   `editor`. No `editorAPI` is available here.
-2. **Configure** — once every Adapter exists, each factory's `configure({ editorAPI })`
-   runs its `configureXxx` and returns the cleanup. Configure steps run in array order.
+Adapters don't send each other events: a feature that places another component does it itself, with the component's
+`insert<C>` (see [Components](Components.md#placing-a-component)): SourcePlaceholder inserts the resolved source, a
+source component's swap inserts a SourcePlaceholder. What isn't a component isn't checked: the CommandMenu offers a
+line format wherever the line's tag is allowed, and the UI applies it through the Formatting port if the editor has
+one.
+
+`createEditor` creates the Scheduler (the editor's namespaces use it too), then builds the Adapters in two phases:
+
+1. **Create** — every `AdapterFactory` creates its Adapter and exposes its `publicPort` on `editor`. No `editorAPI` is
+   available here.
+2. **Configure** — once every Adapter exists, each factory's `configure({ editorAPI })` runs its `configureXxx`, which
+   binds the states, wires the commands and starts watching components, and returns the cleanup. Configure steps run
+   in array order.
 
 ## Wiring a new Adapter in
 
 1. Build it per everything above.
-2. Add it to `_Utilities/Utilities-types.ts`'s `AdapterMap`
-   (`xxx: XxxAdapter`). `AdapterName`, the `Adapter` union and `AdapterPublicPorts` are all
-   derived from it, and the `RangeXEditor` type is generated off `AdapterPublicPorts` —
-   skipping this means the feature is unreachable from `createEditor`, even fully built.
-3. Nothing to touch in `package.json` — `#adapters/*` is a single wildcard
-   (`"./src/Adapters/*Adapter/index.ts"`) that already resolves any new `XxxAdapter`
-   folder automatically.
-4. If it needs `Features` wiring (`src/Features/ConfigureXxx/`) and an
-   `AdapterFactory` (`src/RangeXEditor/AdapterFactories/Xxx/`), build those too — an Adapter
-   alone isn't reachable from `createEditor`'s `adapters` array without a matching
-   `AdapterFactory`. The factory creates the Adapter and assigns `editor.xxx`, then returns
-   `{ configure({ editorAPI }) { ... } }` that runs `configureXxx` and returns the cleanup
-   (see the two phases above).
-5. If `@rangex/solid` needs to wrap it reactively, add a matching
-   `packages/solid/src/ReactivePorts/Xxx/` — only state goes in: every `readonly xxx` +
-   `onXxxUpdate` pair becomes a `createSignal`. Nothing else is exposed — a `readonly xxx`
-   with no `onXxxUpdate` (static, configured once), a notify pair (`isOpen`/`onToggle`), and
-   commands are read from the raw `publicPort` instead. A nested SharedPort with state
-   (`caretMenu`) is mirrored at the same path via a reactive shared port
-   (`ReactivePorts/_Utilities/SharedPorts/`), e.g. `$mention.caretMenu.query()`; one without
-   state (`quickActions`, `selectionMenu`) is left off entirely.
+2. Add it to `_Utilities/Utilities-types.ts`'s `AdapterMap` (`xxx: XxxAdapter`). `AdapterName`, the `Adapter` union
+   and `AdapterPublicPorts` are all derived from it, and the `RangeXEditor` type is generated off
+   `AdapterPublicPorts` — skipping this means the feature is unreachable from `createEditor`, even fully built.
+3. Nothing to touch in `package.json` — `#adapters/*` is a single wildcard (`"./src/Adapters/*Adapter/index.ts"`) that
+   already resolves any new `XxxAdapter` folder automatically.
+4. If it needs `Features` wiring (`src/Features/ConfigureXxx/`) and an `AdapterFactory`
+   (`src/RangeXEditor/AdapterFactories/Xxx/`), build those too — an Adapter alone isn't reachable from `createEditor`'s
+   `adapters` array without a matching `AdapterFactory`. The factory creates the Adapter and assigns `editor.xxx`,
+   then returns `{ configure({ editorAPI }) { ... } }` that runs `configureXxx` and returns the cleanup (see the two
+   phases above).
+5. Export its factory, settings type and public types (public handle, element contexts, register callback types) from
+   `src/Exports/<feature>/index.ts`.
+6. If `@rangex/solid` needs to wrap it reactively, add a matching `packages/solid/src/ReactivePorts/Xxx/`: each state
+   becomes an accessor with `createStateAccessor(port.xxx)`, and each handle gets its own wrapper, `XxxHandle(handle)`.
+   Commands are read from the raw `publicPort` instead. A nested SharedPort with states (`caretMenu`) is mirrored at
+   the same path (`$mention.caretMenu.query()`).

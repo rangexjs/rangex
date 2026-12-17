@@ -189,20 +189,24 @@ value is validated as it is.
 
 ## DOMAttrsPort and handleDOMAttrs
 
-The Adapter side and the Features side are split as everywhere else (see [Adapters](Adapters.md)):
+The Adapter side and the Features side are split as everywhere else (see [Adapters](Adapters.md)). Attributes belong to
+a component, so they live on its handle; validation doesn't need a component, so it stays on the Adapter:
 
-- **`DOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/DOMAttrsPort/`) holds the current component's attributes and
-  nothing else. `configPort`: `domAttrs`, `updateDOMAttrs`, `registerValidateDOMAttrs`, `registerChangeDOMAttrs`.
-  `publicPort`: `domAttrs`, `onDOMAttrsUpdate`, `validateDOMAttrs`, `changeDOMAttrs`. Both commands throw until their
-  provider is registered.
-- **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`) holds the logic. It keeps `domAttrs` in sync with the
-  current component, through a `MutationObserver` on its subtree (`childList`, plus the shape's attributes as
-  `attributeFilter`), and on each of its elements outside it (e.g. the `line`, attributes only), so undo/redo updates
-  it too. It registers both providers:
-  - `validateDOMAttrs(patch)` — normalizes, then validates only the given attributes (`validateComponentAttrsPatch`).
-  - `changeDOMAttrs(patch)` — merges the patch into the current `domAttrs`, normalizes, validates, writes the valid
-    attributes, reads them back right away (the observer only updates later), and registers a snapshot boundary.
-    Returns the mismatch, or `null`.
+- **`DOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/DOMAttrsPort/`), merged into each handle. `configPort`:
+  `bindDOMAttrs`, `registerChangeDOMAttrs`. `publicPort`: `domAttrs` (a `ReadableState`, `null` while unbound and while
+  the component is out of the editor) and `changeDOMAttrs`, which throws until its provider is registered.
+- **`ValidateDOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/ValidateDOMAttrsPort/`), merged into the Adapter.
+  `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
+  registered.
+- **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
+  the component: read on every `get`, and recomputed through a `MutationObserver` on its subtree (`childList`, plus
+  the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes
+  only), so undo/redo updates it too. It registers `changeDOMAttrs(patch)`: it merges the patch into the current
+  attributes, normalizes, validates, writes the valid attributes and registers a snapshot boundary. Returns the
+  mismatch, or `null`.
+- **`handleValidateDOMAttrs`** (`src/Features/_Utilities/HandleValidateDOMAttrs/`), called once in `configure*`. It
+  registers `validateDOMAttrs(patch)`: normalizes, then validates only the given attributes
+  (`validateComponentAttrsPatch`).
 
 `resolveElements` tells `handleDOMAttrs` which `EditorElement` each element name is; a component provides it through
 its `getXParts` (`src/Components/X/GetXParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.
