@@ -69,7 +69,7 @@ export const TextAlignToolbarButton = () => {
     formatting.setTextAlign(textAlignValue === "start" ? null : textAlignValue);
   };
 
-  const disabled = createMemo(() => $textAlign.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $textAlign.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

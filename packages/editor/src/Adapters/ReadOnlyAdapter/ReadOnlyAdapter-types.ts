@@ -1,40 +1,21 @@
+import type { BindDerivedStateParams, WritableState } from "#utilities";
+
 import type { CreateAdapterParams } from "../_Utilities";
 
-export interface ReadOnlyState {
-  isEnabled?: boolean;
-}
-
-export type OnIsEnabledUpdateCallbackFn = (isEnabled: boolean) => void;
-
-export interface OnToggleCallbackParams {
-  isEnabled: boolean;
-  force: boolean | undefined;
-}
-
-export type OnToggleCallbackFn = (params: OnToggleCallbackParams) => void;
-
-export interface UpdateStateParams extends ReadOnlyState {}
-
-export interface ToggleParams {
-  force?: boolean;
-}
+export type OnSetEnabledCallbackFn = (enabled: boolean) => void;
 
 export interface ReadOnlyConfigPortProps {
   readonly initialEnabled: boolean;
 
-  updateState(params: UpdateStateParams): void;
+  bindEnabled(params: BindDerivedStateParams<boolean>): () => void;
 
-  onToggle(callback: OnToggleCallbackFn): () => void;
+  onSetEnabled(callback: OnSetEnabledCallbackFn): () => void;
 }
 
 export interface ReadOnlyConfigPort extends ReadOnlyConfigPortProps {}
 
 export interface ReadOnlyPublicPortProps {
-  readonly isEnabled: boolean;
-
-  onIsEnabledUpdate(callback: OnIsEnabledUpdateCallbackFn): () => void;
-
-  toggle(params: ToggleParams): void;
+  readonly enabled: WritableState<boolean>;
 }
 
 export interface ReadOnlyPublicPort extends ReadOnlyPublicPortProps {}

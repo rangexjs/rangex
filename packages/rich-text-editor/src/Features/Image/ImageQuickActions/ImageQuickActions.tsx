@@ -163,7 +163,7 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
     <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
       <BlockAlign
         value={$handle.align()}
-        disabled={$readOnly?.isEnabled()}
+        disabled={$readOnly?.enabled()}
         onChange={(value) => props.handle.align.set(value)}
         popoverRef={(el) => {
           blockAlignPopover = el;
@@ -174,7 +174,7 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
         type="button"
         class="btn-menu-trigger flex items-center justify-center rounded p-1"
         aria-label="Swap image"
-        disabled={!canSwap || $readOnly?.isEnabled()}
+        disabled={!canSwap || $readOnly?.enabled()}
         onClick={onSwapClick}
       >
         <Icon name="Swap" class="size-4" />
@@ -195,7 +195,7 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
           command="toggle-popover"
           class="btn-menu-trigger flex items-center justify-center rounded p-1"
           aria-label="Image options"
-          disabled={$readOnly?.isEnabled()}
+          disabled={$readOnly?.enabled()}
         >
           <Icon name="DotsThreeHorizontal" class="size-4" />
         </button>

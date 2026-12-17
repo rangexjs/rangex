@@ -153,7 +153,7 @@ export const FontFamilyToolbarButton = () => {
     return [defaultItem, ...fontFamilyItems];
   });
 
-  const disabled = createMemo(() => $fontFamily.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $fontFamily.disabled() || !!$readOnly?.enabled());
 
   const anchorName = "--font-family-anchor";
 

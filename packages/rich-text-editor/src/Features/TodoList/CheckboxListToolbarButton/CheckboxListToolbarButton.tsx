@@ -18,7 +18,7 @@ export const CheckboxListToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($todoList.selectionActive() || $todoList.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($todoList.selectionActive() || $todoList.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {

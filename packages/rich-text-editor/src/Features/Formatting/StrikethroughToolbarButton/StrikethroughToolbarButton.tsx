@@ -17,7 +17,7 @@ export const StrikethroughToolbarButton = () => {
   const $strikethrough = Strikethrough(formatting);
   const $readOnly = ReadOnly(readOnly);
 
-  const disabled = createMemo(() => $strikethrough.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $strikethrough.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
     formatting.toggleStrikethrough();

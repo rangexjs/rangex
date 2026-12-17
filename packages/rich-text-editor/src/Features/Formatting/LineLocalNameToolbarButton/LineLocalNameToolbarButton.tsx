@@ -74,7 +74,7 @@ export const LineLocalNameToolbarButton = () => {
     });
   });
 
-  const disabled = createMemo(() => $lineLocalName.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $lineLocalName.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

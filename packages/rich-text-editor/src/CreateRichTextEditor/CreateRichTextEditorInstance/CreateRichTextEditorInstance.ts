@@ -20,7 +20,7 @@ export const createRichTextEditorInstance = ({
 }: CreateRichTextEditorInstanceParams): RichTextEditor => {
   const internals: RichTextEditorInternals = {
     isDestroyed: false,
-    isEnabledBeforeLock: false,
+    enabledBeforeLock: false,
   };
 
   const richTextEditor: RichTextEditor = {
@@ -66,11 +66,11 @@ export const createRichTextEditorInstance = ({
       }
 
       if (locked) {
-        internals.isEnabledBeforeLock = readOnly.isEnabled;
+        internals.enabledBeforeLock = readOnly.enabled.get();
 
-        readOnly.toggle({ force: true });
+        readOnly.enabled.set(true);
       } else {
-        readOnly.toggle({ force: internals.isEnabledBeforeLock });
+        readOnly.enabled.set(internals.enabledBeforeLock);
       }
 
       stateEmitters.locked.set(locked);

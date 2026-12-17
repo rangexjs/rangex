@@ -122,7 +122,7 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
         command="toggle-popover"
         class="btn-menu-trigger flex items-center justify-center rounded p-1"
         aria-label="Code block options"
-        disabled={props.readOnly?.isEnabled()}
+        disabled={props.readOnly?.enabled()}
       >
         <Icon name="DotsThreeHorizontal" class="size-4" />
       </button>

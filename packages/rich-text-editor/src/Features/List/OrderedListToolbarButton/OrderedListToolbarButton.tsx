@@ -18,7 +18,7 @@ export const OrderedListToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($list.selectionActive() || $list.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($list.selectionActive() || $list.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {

@@ -23,7 +23,7 @@ export const CustomComponentToolbarButton = () => {
         $accordionItem?.selectionActive() ||
         $accordionItem?.canInsert() ||
         $separator?.canInsert()
-      ) || !!$readOnly?.isEnabled(),
+      ) || !!$readOnly?.enabled(),
   );
 
   const popoverId = createUniqueId();

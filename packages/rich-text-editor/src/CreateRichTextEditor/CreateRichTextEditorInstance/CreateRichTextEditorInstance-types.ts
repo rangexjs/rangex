@@ -12,5 +12,5 @@ export interface CreateRichTextEditorInstanceParams {
 
 export interface RichTextEditorInternals {
   isDestroyed: boolean;
-  isEnabledBeforeLock: boolean;
+  enabledBeforeLock: boolean;
 }

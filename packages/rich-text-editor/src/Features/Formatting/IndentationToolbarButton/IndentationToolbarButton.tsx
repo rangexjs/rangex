@@ -102,7 +102,7 @@ export const IndentationToolbarButton = () => {
     return [defaultItem, ...indentationItems];
   });
 
-  const disabled = createMemo(() => $indentation.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $indentation.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

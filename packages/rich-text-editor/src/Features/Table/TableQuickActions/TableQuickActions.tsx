@@ -22,7 +22,7 @@ export const TableQuickActions = (props: TableQuickActionsProps) => {
       <ToggleButton
         checked={isFullWidth()}
         label="Full width"
-        disabled={$readOnly?.isEnabled()}
+        disabled={$readOnly?.enabled()}
         onClick={onFullWidthToggle}
       />
     </label>

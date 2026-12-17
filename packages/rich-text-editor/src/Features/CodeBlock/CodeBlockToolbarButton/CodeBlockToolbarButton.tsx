@@ -27,7 +27,7 @@ export const CodeBlockToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($codeBlock.selectionActive() || $codeBlock.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($codeBlock.selectionActive() || $codeBlock.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {

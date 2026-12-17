@@ -158,7 +158,7 @@ export const TableToolbarButton = () => {
     nextCell?.focus();
   };
 
-  const disabled = createMemo(() => !$table.canInsert() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => !$table.canInsert() || !!$readOnly?.enabled());
 
   return (
     <span>

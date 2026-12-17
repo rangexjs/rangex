@@ -30,7 +30,7 @@ export const CodeBlockQuickActions = (props: CodeBlockQuickActionsProps) => {
         type="button"
         class="btn-menu-trigger flex items-center justify-center rounded p-1"
         aria-label="Copy code"
-        disabled={$readOnly?.isEnabled()}
+        disabled={$readOnly?.enabled()}
         onClick={onCopyClick}
       >
         <Icon name={copied() ? "Check" : "CopySimple"} class="size-4" />

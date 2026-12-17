@@ -98,7 +98,7 @@ export const LineHeightToolbarButton = () => {
     return [defaultItem, ...lineHeightItems];
   });
 
-  const disabled = createMemo(() => $lineHeight.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $lineHeight.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

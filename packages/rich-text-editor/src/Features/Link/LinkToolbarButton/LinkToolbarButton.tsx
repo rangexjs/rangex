@@ -37,7 +37,7 @@ export const LinkToolbarButton = () => {
     };
   });
 
-  const disabled = createMemo(() => !$link.canInsert() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => !$link.canInsert() || !!$readOnly?.enabled());
 
   const onClick = () => {
     if (link.selectionMenu.isOpen) {

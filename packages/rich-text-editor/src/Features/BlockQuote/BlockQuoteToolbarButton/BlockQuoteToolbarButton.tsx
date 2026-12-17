@@ -18,7 +18,7 @@ export const BlockQuoteToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($blockQuote.selectionActive() || $blockQuote.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($blockQuote.selectionActive() || $blockQuote.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {

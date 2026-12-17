@@ -94,7 +94,7 @@ export const LetterSpacingToolbarButton = () => {
     });
   });
 
-  const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

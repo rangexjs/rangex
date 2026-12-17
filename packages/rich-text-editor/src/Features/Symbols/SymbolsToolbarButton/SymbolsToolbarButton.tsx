@@ -28,7 +28,7 @@ export const SymbolsToolbarButton = () => {
     symbols.insert(data);
   };
 
-  const disabled = createMemo(() => !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => !!$readOnly?.enabled());
 
   return (
     <span>

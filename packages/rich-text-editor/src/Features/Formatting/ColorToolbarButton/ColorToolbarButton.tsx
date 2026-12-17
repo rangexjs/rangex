@@ -109,7 +109,7 @@ export const ColorToolbarButton = () => {
     }
   };
 
-  const disabled = createMemo(() => $color.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $color.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>
