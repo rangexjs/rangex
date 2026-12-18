@@ -12,7 +12,7 @@ touches it.
 | [Root.md](Root.md) | `#root` — the RootEditable's definitions, attributes, storage and `createRoot`, DOM-free |
 | [Constants.md](Constants.md) | `#constants` — component, attribute and part names shared across the package, DOM-free |
 | [EngineLinks.md](EngineLinks.md) | The layer bridging adapters to the raw engine (`@rangex/core`) |
-| [Features.md](Features.md) | Feature wiring inside adapters — `configure*`/`handle*` conventions |
+| [Features.md](Features.md) | Feature wiring inside adapters — `configure*`/`handle*` conventions, component handle watchers |
 | [DOMAttrs.md](DOMAttrs.md) | Component attributes — shapes, validators, the live vs. snapshot path, `DOMAttrsPort`/`handleDOMAttrs`, adding a component |
 | [Sanitizer.md](Sanitizer.md) | XSS protection — `basePolicy`, `configureSanitizer`, where it's applied |
 | [Snapshot.md](Snapshot.md) | `StoredSnapshot` -> `SnapshotView` -> HTML output pipeline |

@@ -1,54 +1,69 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
+import { createElementRegistry } from "../_Utilities";
+import { createSeparatorHandle } from "./CreateSeparatorHandle";
 import type {
   CreateSeparatorAdapterParams,
   CreateSeparatorAdapterResult,
   OnInsertCallbackFn,
+  QuickActionsElementContext,
   SeparatorConfigPort,
   SeparatorConfigPortProps,
   SeparatorPublicPort,
   SeparatorPublicPortProps,
-  UpdateStateParams,
 } from "./SeparatorAdapter-types";
 
 export const createSeparatorAdapter = (
   ...params: CreateSeparatorAdapterParams
 ): CreateSeparatorAdapterResult => {
-  const [_settings, _options] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+
+  const canInsert = createReadableState({ state: canInsertState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-  const updateState = ({ canInsert }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
-  };
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+    container: floatingContainer,
+  });
 
   const configPort: SeparatorConfigPort = extendObjectProperties({}, {
-    updateState(params) {
-      updateState(params);
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
+
+      return unbind;
     },
 
     onInsert(callback) {
       return insertEmitter.subscribe(callback);
     },
+
+    createHandle(component) {
+      const configHandle = createSeparatorHandle({ component, scheduler, quickActionsRegistry });
+
+      return configHandle;
+    },
   } satisfies SeparatorConfigPortProps);
 
   const publicPort: SeparatorPublicPort = extendObjectProperties({}, {
     get canInsert() {
-      return canInsertState.get();
-    },
-
-    onCanInsertUpdate(callback) {
-      return canInsertState.subscribe(callback);
+      return canInsert;
     },
 
     insert() {
       insertEmitter.emit();
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
     },
   } satisfies SeparatorPublicPortProps);
 

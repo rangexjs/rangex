@@ -1,8 +1,9 @@
 import type { BlockComponent, EditorAPI } from "@rangex/core";
 
-import type { BlockAlignConfigPort, CurrentComponentConfigPort } from "#adapters";
+import type { BlockAlignConfigPort } from "#adapters";
 
 export interface HandleBlockAlignStateParams {
-  port: BlockAlignConfigPort & CurrentComponentConfigPort<BlockComponent>;
+  configPort: BlockAlignConfigPort;
+  component: BlockComponent;
   editorAPI: EditorAPI;
 }

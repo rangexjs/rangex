@@ -1,18 +1,14 @@
 import type { CaretMenuPublicPort } from "@rangex/editor";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../../../_Utilities";
 import type { ReactiveCaretMenuPort } from "./CaretMenu-types";
 
 export const CaretMenu = (publicPort: CaretMenuPublicPort): ReactiveCaretMenuPort => {
-  const [query, setQuery] = createSignal(publicPort.query);
-  const [activeIndex, setActiveIndex] = createSignal(publicPort.activeIndex);
-
-  onCleanup(publicPort.onQueryUpdate(setQuery));
-  onCleanup(publicPort.onActiveIndexUpdate(setActiveIndex));
-
   const port: ReactiveCaretMenuPort = {
-    query,
-    activeIndex,
+    open: createStateAccessor(publicPort.open),
+    query: createStateAccessor(publicPort.query),
+    activeIndex: createStateAccessor(publicPort.activeIndex),
+    itemCount: createStateAccessor(publicPort.itemCount),
   };
 
   return port;

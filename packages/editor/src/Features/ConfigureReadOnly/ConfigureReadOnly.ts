@@ -1,24 +1,35 @@
+import { createEmitter } from "#utilities";
+
 import type { ConfigureReadOnlyParams } from "./ConfigureReadOnly-types";
 
 /*
- * Makes the editor read-only if it starts so, syncs the read-only state with the editor's editability and wires up
- * toggling it, returning a cleanup function.
+ * Makes the editor read-only if it starts so, binds the enabled state to the editor's editability and applies its set.
+ * Returns a cleanup function.
  */
 export const configureReadOnly = ({ configPort, editorAPI }: ConfigureReadOnlyParams) => {
   if (configPort.initialEnabled) {
     editorAPI.setIsTextAreaEditable(false);
   }
 
-  configPort.updateState({ isEnabled: !editorAPI.getIsTextAreaEditable() });
+  const editableChangeEmitter = createEmitter<() => void>();
 
-  const unsubscribe = configPort.onToggle(({ isEnabled, force }) => {
-    const nextIsEnabled = force ?? !isEnabled;
+  const enabledCleanup = configPort.bindEnabled({
+    compute: () => {
+      const enabled = !editorAPI.getIsTextAreaEditable();
 
-    editorAPI.setIsTextAreaEditable(!nextIsEnabled);
-    configPort.updateState({ isEnabled: nextIsEnabled });
+      return enabled;
+    },
+    sources: [editableChangeEmitter],
+  });
+
+  const unsubscribeSetEnabled = configPort.onSetEnabled((enabled) => {
+    editorAPI.setIsTextAreaEditable(!enabled);
+
+    editableChangeEmitter.emit();
   });
 
   return () => {
-    unsubscribe();
+    unsubscribeSetEnabled();
+    enabledCleanup();
   };
 };

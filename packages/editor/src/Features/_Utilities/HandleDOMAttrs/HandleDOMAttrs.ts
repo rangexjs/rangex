@@ -1,21 +1,15 @@
 import type { Component } from "@rangex/core";
 
 import {
-  type ComponentAttrs,
   type ComponentAttrsShape,
   mergeComponentAttrs,
   readComponentAttrs,
   validateComponentAttrs,
-  validateComponentAttrsPatch,
   writeComponentAttrs,
 } from "#dom-attrs";
+import { createEmitter } from "#utilities";
 
-import type {
-  CreateDOMAttrsObserverParams,
-  CreateDOMAttrsObserverResult,
-  DOMAttrsObserverInternals,
-  HandleDOMAttrsParams,
-} from "./HandleDOMAttrs-types";
+import type { HandleDOMAttrsParams } from "./HandleDOMAttrs-types";
 
 const getAttrNames = (componentAttrsShape: ComponentAttrsShape) => {
   const attrNames = new Set<string>();
@@ -30,139 +24,74 @@ const getAttrNames = (componentAttrsShape: ComponentAttrsShape) => {
 };
 
 /*
- * Observes one component at a time and updates the port's domAttrs from it: when it starts being observed, and
- * whenever its structure or one of the shape's attributes changes (e.g. by undo/redo). An element outside the
- * component (e.g. its BlockComponentLine) is observed too, for its attributes only.
- */
-const createDOMAttrsObserver = <TComponent extends Component, TShape extends ComponentAttrsShape>({
-  domAttrsPort,
-  componentAttrsShape,
-  readDOMAttrs,
-  resolveElements,
-}: CreateDOMAttrsObserverParams<TComponent, TShape>): CreateDOMAttrsObserverResult<TComponent> => {
-  const internals: DOMAttrsObserverInternals<TComponent> = {
-    observedComponent: null,
-  };
-
-  const attributeFilter = getAttrNames(componentAttrsShape);
-
-  const observer = new MutationObserver(() => {
-    const { observedComponent } = internals;
-
-    if (!observedComponent?.$$rootEditable) {
-      return;
-    }
-
-    const domAttrs = readDOMAttrs(observedComponent);
-
-    domAttrsPort.updateDOMAttrs(domAttrs);
-  });
-
-  return {
-    get observedComponent() {
-      return internals.observedComponent;
-    },
-
-    observe(component) {
-      observer.disconnect();
-
-      internals.observedComponent = component;
-
-      if (!component) {
-        domAttrsPort.updateDOMAttrs(null);
-        return;
-      }
-
-      const domAttrs = readDOMAttrs(component);
-
-      domAttrsPort.updateDOMAttrs(domAttrs);
-
-      // The structure too, as an element with attributes can be added, removed or replaced
-      observer.observe(component, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter,
-      });
-
-      const componentElements = resolveElements(component);
-
-      for (const element of Object.values(componentElements)) {
-        if (component.contains(element)) {
-          continue;
-        }
-
-        observer.observe(element, { attributes: true, attributeFilter });
-      }
-    },
-
-    disconnect() {
-      observer.disconnect();
-    },
-  };
-};
-
-/*
- * Keeps the port's domAttrs in sync with the current component: they're read when the current component changes, and
- * again whenever its structure or one of the shape's attributes changes (e.g. by undo/redo). Registers the port's
- * validateDOMAttrs and changeDOMAttrs: both normalize the attributes first. validateDOMAttrs checks only the given
- * attributes; changeDOMAttrs checks all of them once merged, writes the valid ones, then registers a snapshot boundary.
- * Returns a cleanup function.
+ * Binds a handle's domAttrs to its component: recomputed whenever the component's
+ * structure or one of the shape's attributes changes (e.g. by undo/redo). They're null while the component isn't in the
+ * editor. An element outside the component (e.g. its BlockComponentLine) is observed too, for its attributes only.
+ * Registers the handle's changeDOMAttrs: it merges the attributes, normalizes and checks all of them, writes the valid
+ * ones, then registers a snapshot boundary. Returns a cleanup function.
  */
 export const handleDOMAttrs = <TComponent extends Component, TShape extends ComponentAttrsShape>({
-  currentComponentPort,
-  domAttrsPort,
+  configPort,
+  component,
   editorAPI,
   componentAttrsShape,
   componentAttrValidators,
   normalizeDOMAttrs = (domAttrs) => domAttrs,
   resolveElements,
 }: HandleDOMAttrsParams<TComponent, TShape>) => {
-  const readDOMAttrs = (component: TComponent) => {
+  const readDOMAttrs = () => {
     const componentElements = resolveElements(component);
 
-    return readComponentAttrs({ componentElements, componentAttrsShape });
+    const domAttrs = readComponentAttrs({ componentElements, componentAttrsShape });
+
+    return domAttrs;
   };
 
-  const validateNormalizedDOMAttrs = (domAttrs: ComponentAttrs<TShape>) =>
-    validateComponentAttrs({
-      componentAttrs: domAttrs,
-      componentAttrsShape,
-      componentAttrValidators,
-    });
+  const attrsChangeEmitter = createEmitter<() => void>();
 
-  const domAttrsObserver = createDOMAttrsObserver({
-    domAttrsPort,
-    componentAttrsShape,
-    readDOMAttrs,
-    resolveElements,
+  const attributeFilter = getAttrNames(componentAttrsShape);
+
+  const observer = new MutationObserver(() => {
+    attrsChangeEmitter.emit();
   });
 
-  domAttrsObserver.observe(currentComponentPort.currentComponent);
-
-  const unsubscribeCurrentComponentUpdate = currentComponentPort.onCurrentComponentUpdate(
-    (currentComponent) => {
-      domAttrsObserver.observe(currentComponent);
-    },
-  );
-
-  domAttrsPort.registerValidateDOMAttrs((patch) => {
-    const normalizedPatch = normalizeDOMAttrs(patch);
-
-    return validateComponentAttrsPatch({
-      componentAttrsPatch: normalizedPatch,
-      componentAttrsShape,
-      componentAttrValidators,
-    });
+  // The structure too, as an element with attributes can be added, removed or replaced
+  observer.observe(component, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter,
   });
 
-  domAttrsPort.registerChangeDOMAttrs((patch) => {
-    const { observedComponent } = domAttrsObserver;
-    const { domAttrs } = domAttrsPort;
+  const componentElements = resolveElements(component);
 
-    if (!(observedComponent && domAttrs)) {
-      throw new Error("No component is currently open.");
+  for (const element of Object.values(componentElements)) {
+    if (component.contains(element)) {
+      continue;
     }
+
+    observer.observe(element, { attributes: true, attributeFilter });
+  }
+
+  const domAttrsCleanup = configPort.bindDOMAttrs({
+    compute: () => {
+      if (!component.$$rootEditable) {
+        return null;
+      }
+
+      const domAttrs = readDOMAttrs();
+
+      return domAttrs;
+    },
+    sources: [attrsChangeEmitter],
+  });
+
+  configPort.registerChangeDOMAttrs((patch) => {
+    if (!component.$$rootEditable) {
+      throw new Error("The component isn't in the editor.");
+    }
+
+    const domAttrs = readDOMAttrs();
 
     const mergedDOMAttrs = mergeComponentAttrs({
       componentAttrs: domAttrs,
@@ -171,23 +100,22 @@ export const handleDOMAttrs = <TComponent extends Component, TShape extends Comp
 
     const normalizedDOMAttrs = normalizeDOMAttrs(mergedDOMAttrs);
 
-    const mismatch = validateNormalizedDOMAttrs(normalizedDOMAttrs);
+    const mismatch = validateComponentAttrs({
+      componentAttrs: normalizedDOMAttrs,
+      componentAttrsShape,
+      componentAttrValidators,
+    });
 
     if (mismatch) {
       return mismatch;
     }
 
-    const componentElements = resolveElements(observedComponent);
+    const componentElements = resolveElements(component);
 
     writeComponentAttrs({
       componentElements,
       componentAttrs: normalizedDOMAttrs,
     });
-
-    // Read back right away: the Sanitizer can reject an attribute, and the observer only updates the domAttrs later
-    const writtenDOMAttrs = readDOMAttrs(observedComponent);
-
-    domAttrsPort.updateDOMAttrs(writtenDOMAttrs);
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
@@ -197,7 +125,7 @@ export const handleDOMAttrs = <TComponent extends Component, TShape extends Comp
   });
 
   return () => {
-    unsubscribeCurrentComponentUpdate();
-    domAttrsObserver.disconnect();
+    domAttrsCleanup();
+    observer.disconnect();
   };
 };

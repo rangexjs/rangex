@@ -2,6 +2,7 @@ import type { BlockContentLineLocalName, EditorAPI } from "@rangex/core";
 
 import type { CommandMenuConfigPort, CommandMenuItemValue } from "#adapters/CommandMenu";
 import type { BlockComponentName } from "#constants";
+import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export type BlockComponentItemValue = Exclude<CommandMenuItemValue, BlockContentLineLocalName>;
@@ -19,5 +20,6 @@ export type IsItemAvailableResult = boolean;
 export interface HandleCommandMenuAvailableItemsParams {
   configPort: CommandMenuConfigPort;
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
   blockComponentPlacement: BlockComponentPlacement;
 }

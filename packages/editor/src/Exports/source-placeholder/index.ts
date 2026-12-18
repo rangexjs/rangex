@@ -1,8 +1,8 @@
 export type { SourceResolveDetail } from "#adapters";
 export type {
-  OnCanInsertUpdateCallbackFn,
   RegisterSlottedElementCallbackFn,
-  ResolveOption,
+  SlottedElementContext,
+  SourcePlaceholderPublicHandle,
   SourcePlaceholderPublicPort,
   SourcePlaceholderSettings,
 } from "#adapters/SourcePlaceholder";

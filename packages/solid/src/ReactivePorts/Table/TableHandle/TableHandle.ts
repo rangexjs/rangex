@@ -1,0 +1,22 @@
+import type { TablePublicHandle } from "@rangex/editor/table";
+
+import { createStateAccessor } from "../../../_Utilities";
+import type { ReactiveTableHandle } from "./TableHandle-types";
+
+export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandle => {
+  const handle: ReactiveTableHandle = {
+    widthMode: createStateAccessor(publicHandle.widthMode),
+    quickActionsOpen: createStateAccessor(publicHandle.quickActionsOpen),
+    contextMenuOpen: createStateAccessor(publicHandle.contextMenuOpen),
+    gripsOpen: createStateAccessor(publicHandle.gripsOpen),
+    sectionType: createStateAccessor(publicHandle.sectionType),
+    mergeSplit: createStateAccessor(publicHandle.mergeSplit),
+    insertDelete: createStateAccessor(publicHandle.insertDelete),
+    cellType: createStateAccessor(publicHandle.cellType),
+    verticalAlignment: createStateAccessor(publicHandle.verticalAlignment),
+    cellResizing: createStateAccessor(publicHandle.cellResizing),
+    clearContents: createStateAccessor(publicHandle.clearContents),
+  };
+
+  return handle;
+};

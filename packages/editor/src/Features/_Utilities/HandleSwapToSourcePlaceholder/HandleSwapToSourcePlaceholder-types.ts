@@ -1,10 +1,13 @@
 import type { BlockComponent, EditorAPI } from "@rangex/core";
 
-import type { CurrentComponentConfigPort, SwapToSourcePlaceholderConfigPort } from "#adapters";
+import type { SwapToSourcePlaceholderConfigPort } from "#adapters";
+import type { ComponentsStore } from "#components-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface HandleSwapToSourcePlaceholderParams {
-  port: SwapToSourcePlaceholderConfigPort & CurrentComponentConfigPort<BlockComponent>;
+  configPort: SwapToSourcePlaceholderConfigPort;
+  component: BlockComponent;
   editorAPI: EditorAPI;
+  componentsStore: ComponentsStore;
   blockComponentPlacement: BlockComponentPlacement;
 }

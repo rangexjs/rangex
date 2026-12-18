@@ -1,4 +1,4 @@
-import type { EditorAPI, InlineComponent } from "@rangex/core";
+import type { EditorAPI } from "@rangex/core";
 
 import type { LinkConfigPort, LinkDisplayText } from "#adapters/Link";
 
@@ -8,11 +8,6 @@ export interface HandleDisplayTextRegistrationParams {
 }
 
 export type GetDisplayTextInfoResult = LinkDisplayText;
-
-export interface GetDisplayTextFromLinkParams {
-  editorAPI: EditorAPI;
-  link: InlineComponent;
-}
 
 export interface GetDisplayTextFromSelectionParams {
   editorAPI: EditorAPI;

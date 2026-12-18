@@ -17,7 +17,7 @@ export const HistoryBackToolbarButton = () => {
   const $undoRedo = UndoRedo(undoRedo);
   const $readOnly = ReadOnly(readOnly);
 
-  const disabled = createMemo(() => !$undoRedo.canStepBack() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => !$undoRedo.canStepBack() || !!$readOnly?.enabled());
 
   return (
     <span>

@@ -1,49 +1,49 @@
 import type { BlockComponent } from "@rangex/core";
 
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type {
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
+  HandleElementContext,
+  RegisterElementCallbackFn,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
-
-export interface TodoListState {
-  canInsert?: boolean;
-  canWrap?: boolean;
-}
-
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
-export type OnCanWrapUpdateCallbackFn = (canWrap: boolean) => void;
+import type { TodoListConfigHandle, TodoListPublicHandle } from "./CreateTodoListHandle";
 
 export type OnInsertCallbackFn = () => void;
 export type OnWrapCallbackFn = () => void;
 
-export interface UpdateStateParams extends TodoListState {}
+export type QuickActionsElementContext = HandleElementContext<TodoListPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface TodoListConfigPortProps {
-  updateState(params: UpdateStateParams): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanWrap(params: BindDerivedStateParams<boolean>): () => void;
+  bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
+
+  createHandle(component: BlockComponent): TodoListConfigHandle;
 }
 
-export interface TodoListConfigPort
-  extends TodoListConfigPortProps, UnwrapConfigPort, CurrentComponentConfigPort<BlockComponent> {}
+export interface TodoListConfigPort extends TodoListConfigPortProps, UnwrapConfigPort {}
 
 export interface TodoListPublicPortProps {
-  readonly canInsert: boolean;
-  readonly canWrap: boolean;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onCanWrapUpdate(callback: OnCanWrapUpdateCallbackFn): () => void;
+  readonly canInsert: ReadableState<boolean>;
+  readonly canWrap: ReadableState<boolean>;
+  readonly selectionActive: ReadableState<boolean>;
 
   insert(): void;
   wrap(): void;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
-export interface TodoListPublicPort
-  extends TodoListPublicPortProps, UnwrapPublicPort, CurrentComponentPublicPort {}
+export interface TodoListPublicPort extends TodoListPublicPortProps, UnwrapPublicPort {}
 
 export interface TodoListAdapter {
   configPort: TodoListConfigPort;

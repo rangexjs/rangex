@@ -3,4 +3,64 @@
 Feature wiring inside adapters — the `configure*`/`handle*` conventions, cleanup collection, and how features compose
 into an adapter's `configPort`.
 
-*Stub — content pending.*
+*Stub — the general conventions are pending. The sections below cover component handles.*
+
+## Component handles
+
+The Adapter side of a handle (config and public handle, element registries, shared handle ports) is in
+[Adapters.md](Adapters.md#handles). This section is the Feature side.
+
+### The watcher
+
+Each component with a handle has a watcher, `Features/Configure<X>/Watch<X>Handles/`. `watchComponents` calls its
+attach and detach for every component of that kind. On attach, in this order:
+
+1. create the handle (`configPort.createHandle(component)`);
+2. bind its states, with the component's own MutationObserver as source where the state is read from the DOM
+   (`handleDOMAttrs` for the DOM attributes; `handleBlockAlignState` and `handleCaptionState` for source components);
+3. wire its commands, including `remove` with `handleLineRemove` on the component's own line, and
+   `handleSwapToSourcePlaceholder` for source components;
+4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates the
+   element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover trigger. It
+   takes block and inline components; an inline one passes its own `anchorStyle` (Mention anchors below the mention).
+
+On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
+
+`validateDOMAttrs` doesn't need a component, so it stays on the Adapter, registered with `handleValidateDOMAttrs` in
+`configure*`.
+
+Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own states and commands,
+`Features/ConfigureCodeBlock/WatchCodeBlockHandles/`.
+
+### Variants
+
+- **Not floating** — the same registry with another container. SourcePlaceholder's slotted element is created with
+  `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the component's
+  DetachedContext by its Feature: `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
+- **Several kinds of elements** — one registry per kind. Elements that come in pairs share one registry and get the
+  axis in their context: Table's edge handles and grips use `AxisElementContext` (`{ handle, axis }`).
+- **Shown for one component at a time** — Table's context menu is per table, though only the table holding the
+  selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the table
+  doesn't hold the selection), its commands act only while the table holds the selection, and the watcher's shared
+  subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
+- **Not shown on hover** — its own appearance Feature. Link's menu opens on click, on selection-in or after insertion:
+  one shared click listener and one selection subscription find the link's handle and open or close its popover, and
+  an insertion marks the new link to open its menu once the watcher attaches it (`afterInsertionLink` in the Feature's
+  internals), so content inserted by other means doesn't open it: `Features/ConfigureLink/WatchLinkHandles/`,
+  `Features/ConfigureLink/HandleLinkMenuTriggers/`.
+
+### State on both the handle and the Adapter
+
+Commands that act on the selected component look it up when they run, with `componentLookup.closestBySelection`.
+A per-component state the toolbar also needs for the selected component exists twice: on the handle for that
+component, and on the Adapter for the component under the selection, derived with `closestBySelection` and set on that
+component. Both `set` paths share one Feature helper. Reference: List's `localName`
+(`Features/ConfigureList/HandleListSelectionState/`, `Features/ConfigureList/WatchListHandles/`).
+
+### Known behavior
+
+- With one hover trigger per component, a component whose UI holds focus (for example an open options popover) stays
+  open while another component is hovered, so two can be open at once.
+- Every component has a quick actions element, so hovering one without a registered UI shows an empty element.
+- The default anchor (`handleQuickActionsAppearance`'s top-right) can cover part of the component, for example the
+  AccordionItem's collapse chevron. Pass `anchorStyle` when adding a UI for such a component.

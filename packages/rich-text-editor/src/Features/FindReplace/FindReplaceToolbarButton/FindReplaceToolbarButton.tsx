@@ -107,7 +107,7 @@ export const FindReplaceToolbarButton = () => {
     },
   );
 
-  const replaceDisabled = createMemo(() => replaceButtonDisabled() || !!$readOnly?.isEnabled());
+  const replaceDisabled = createMemo(() => replaceButtonDisabled() || !!$readOnly?.enabled());
 
   const findInputAnchorName = "--find-input-anchor-name";
 

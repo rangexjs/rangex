@@ -34,37 +34,37 @@ export const buildCommandMenuActions = ({
     actions.set("p", {
       label: "Text",
       icon: "Paragraph",
-      onSelect: () => formatting.setLineLocalName("p"),
+      onSelect: () => formatting.lineLocalName.set("p"),
     });
     actions.set("h1", {
       label: "Heading 1",
       icon: "TextHOne",
-      onSelect: () => formatting.setLineLocalName("h1"),
+      onSelect: () => formatting.lineLocalName.set("h1"),
     });
     actions.set("h2", {
       label: "Heading 2",
       icon: "TextHTwo",
-      onSelect: () => formatting.setLineLocalName("h2"),
+      onSelect: () => formatting.lineLocalName.set("h2"),
     });
     actions.set("h3", {
       label: "Heading 3",
       icon: "TextHThree",
-      onSelect: () => formatting.setLineLocalName("h3"),
+      onSelect: () => formatting.lineLocalName.set("h3"),
     });
     actions.set("h4", {
       label: "Heading 4",
       icon: "TextHFour",
-      onSelect: () => formatting.setLineLocalName("h4"),
+      onSelect: () => formatting.lineLocalName.set("h4"),
     });
     actions.set("h5", {
       label: "Heading 5",
       icon: "TextHFive",
-      onSelect: () => formatting.setLineLocalName("h5"),
+      onSelect: () => formatting.lineLocalName.set("h5"),
     });
     actions.set("h6", {
       label: "Heading 6",
       icon: "TextHSix",
-      onSelect: () => formatting.setLineLocalName("h6"),
+      onSelect: () => formatting.lineLocalName.set("h6"),
     });
   }
 

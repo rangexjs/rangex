@@ -17,16 +17,18 @@ export const ReadOnlyToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const onClick = () => {
-    readOnly.toggle({});
+    const enabled = readOnly.enabled.get();
+
+    readOnly.enabled.set(!enabled);
   };
 
   return (
     <span>
       <ToolbarButton
-        checked={$readOnly.isEnabled()}
+        checked={$readOnly.enabled()}
         disabled={appState.locked()}
         onClick={onClick}
-        aria-pressed={`${$readOnly.isEnabled()}`}
+        aria-pressed={`${$readOnly.enabled()}`}
       >
         <Icon name="LockSimple" title="Read only" class="size-4" />
       </ToolbarButton>

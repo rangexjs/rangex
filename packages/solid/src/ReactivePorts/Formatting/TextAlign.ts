@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveTextAlignPort } from "./_Utilities";
 
 export const TextAlign = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const TextAlign = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveTextAlignPort>;
   }
 
-  const [state, setState] = createSignal(formatting.textAlign);
-
-  onCleanup(formatting.onTextAlignUpdate(setState));
+  const state = createStateAccessor(formatting.textAlign);
 
   const port: ReactiveTextAlignPort = {
     disabled: () => state().disabled,

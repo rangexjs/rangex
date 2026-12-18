@@ -1,9 +1,8 @@
 import type { CaptionPosition } from "@rangex/editor";
 import type { ImageAttrsPatch } from "@rangex/editor/image";
-import { FloatingPortal, Image, ReadOnly } from "@rangex/solid";
+import { ImageHandle, ReadOnly } from "@rangex/solid";
 import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
 
-import { useEditorContext } from "#context";
 import {
   createTextFieldController,
   Icon,
@@ -29,6 +28,7 @@ import {
   type OptionDropdownOption,
   SourceUrl,
 } from "../../_Utilities";
+import type { ImageQuickActionsProps } from "./ImageQuickActions-types";
 
 const objectFitOptions: OptionDropdownOption<ObjectFitValue>[] = [
   { label: "Cover", value: "cover" },
@@ -48,18 +48,13 @@ const captionPositionControls: SegmentedControlControls<CaptionPosition> = [
   { id: "below", node: "Below" },
 ];
 
-export const ImageQuickActions = () => {
-  const editor = useEditorContext();
-  const { image, readOnly } = editor;
+export const ImageQuickActions = (props: ImageQuickActionsProps) => {
+  const $handle = ImageHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
-  if (!image) {
-    throw new Error("Image can't be undefined.");
-  }
+  const canSwap = props.editor.image?.canSwap ?? false;
 
-  const $image = Image(image);
-  const $readOnly = ReadOnly(readOnly);
-
-  const imgAttrs = () => $image.domAttrs()?.img ?? null;
+  const imgAttrs = () => $handle.domAttrs()?.img ?? null;
 
   const objectFit = (): ObjectFitValue => {
     const value = imgAttrs()?.[objectFitAttrName] ?? null;
@@ -91,11 +86,11 @@ export const ImageQuickActions = () => {
   );
 
   const changeImgAttrs = (imgAttrsPatch: ImageAttrsPatch["img"]) => {
-    if (!image.domAttrs) {
+    if (!props.handle.domAttrs.get()) {
       return;
     }
 
-    const changeFailed = image.changeDOMAttrs({ img: imgAttrsPatch });
+    const changeFailed = props.handle.changeDOMAttrs({ img: imgAttrsPatch });
 
     if (changeFailed) {
       console.warn("Image's attributes were rejected.", changeFailed);
@@ -127,11 +122,11 @@ export const ImageQuickActions = () => {
   };
 
   const onSwapClick = () => {
-    image.swap();
+    props.handle.swap();
   };
 
   const onCaptionToggle = () => {
-    image.changeCaptionEnabled(!$image.captionEnabled());
+    props.handle.captionEnabled.set(!$handle.captionEnabled());
   };
 
   let blockAlignPopover: HTMLDivElement | undefined;
@@ -152,133 +147,131 @@ export const ImageQuickActions = () => {
     }
   };
 
-  const unsubscribeIsOpen = image.quickActions.onToggle(() => {
-    if (!image.quickActions.isOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (
-    <FloatingPortal mount={image.quickActions.element}>
-      <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
-        <BlockAlign
-          value={$image.align()}
-          disabled={$readOnly?.isEnabled()}
-          onChange={(value) => image.changeAlign(value)}
-          popoverRef={(el) => {
-            blockAlignPopover = el;
-          }}
-        />
+    <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
+      <BlockAlign
+        value={$handle.align()}
+        disabled={$readOnly?.enabled()}
+        onChange={(value) => props.handle.align.set(value)}
+        popoverRef={(el) => {
+          blockAlignPopover = el;
+        }}
+      />
 
+      <button
+        type="button"
+        class="btn-menu-trigger flex items-center justify-center rounded p-1"
+        aria-label="Swap image"
+        disabled={!canSwap || $readOnly?.enabled()}
+        onClick={onSwapClick}
+      >
+        <Icon name="Swap" class="size-4" />
+      </button>
+
+      <SourceUrl
+        src={$handle.domAttrs()?.img.src ?? null}
+        label="Image source"
+        popoverRef={(el) => {
+          sourceUrlPopover = el;
+        }}
+      />
+
+      <span>
         <button
           type="button"
+          commandfor={optionsPopoverId}
+          command="toggle-popover"
           class="btn-menu-trigger flex items-center justify-center rounded p-1"
-          aria-label="Swap image"
-          disabled={!image.canSwap || $readOnly?.isEnabled()}
-          onClick={onSwapClick}
+          aria-label="Image options"
+          disabled={$readOnly?.enabled()}
         >
-          <Icon name="Swap" class="size-4" />
+          <Icon name="DotsThreeHorizontal" class="size-4" />
         </button>
 
-        <SourceUrl
-          src={$image.domAttrs()?.img.src ?? null}
-          label="Image source"
-          popoverRef={(el) => {
-            sourceUrlPopover = el;
+        <div
+          ref={(el) => {
+            optionsPopover = el;
           }}
-        />
+          id={optionsPopoverId}
+          popover="auto"
+          class="w-44 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          <OptionDropdown
+            label="Object fit"
+            value={objectFit()}
+            options={objectFitOptions}
+            onSelect={onObjectFitSelect}
+          />
 
-        <span>
-          <button
-            type="button"
-            commandfor={optionsPopoverId}
-            command="toggle-popover"
-            class="btn-menu-trigger flex items-center justify-center rounded p-1"
-            aria-label="Image options"
-            disabled={$readOnly?.isEnabled()}
-          >
-            <Icon name="DotsThreeHorizontal" class="size-4" />
-          </button>
+          <OptionDropdown
+            label="Aspect ratio"
+            value={aspectRatio()}
+            options={aspectRatioOptions}
+            notFoundLabel="Custom"
+            onSelect={onAspectRatioSelect}
+          />
 
-          <div
-            ref={(el) => {
-              optionsPopover = el;
-            }}
-            id={optionsPopoverId}
-            popover="auto"
-            class="w-44 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
-          >
-            <OptionDropdown
-              label="Object fit"
-              value={objectFit()}
-              options={objectFitOptions}
-              onSelect={onObjectFitSelect}
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Caption</span>
+            <ToggleButton
+              checked={$handle.captionEnabled()}
+              label="Caption"
+              onClick={onCaptionToggle}
             />
-
-            <OptionDropdown
-              label="Aspect ratio"
-              value={aspectRatio()}
-              options={aspectRatioOptions}
-              notFoundLabel="Custom"
-              onSelect={onAspectRatioSelect}
-            />
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Caption
-              </span>
-              <ToggleButton
-                checked={$image.captionEnabled()}
-                label="Caption"
-                onClick={onCaptionToggle}
-              />
-            </div>
-
-            <div hidden={!$image.captionEnabled()}>
-              <SegmentedControl
-                id={$image.captionPosition()}
-                controls={captionPositionControls}
-                label="Caption position"
-                onChange={(value) => image.changeCaptionPosition(value)}
-                appearance="primary-outline"
-                class="rounded-sm"
-                commonButtonClass="rounded-sm py-1 font-medium text-xs"
-              />
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between">
-                <label
-                  for={altHandle.id}
-                  class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                >
-                  Alt text
-                </label>
-                <span
-                  class="text-xs text-neutral-500 dark:text-neutral-400"
-                  hidden={!isAltTextDirty()}
-                >
-                  Enter to save
-                </span>
-              </div>
-              <TextFieldWrapper appearance="neutral-filled-underline" size="small">
-                <InputTextField
-                  type="text"
-                  placeholder="Describe the image"
-                  spellcheck={false}
-                  {...altControls}
-                  onBlur={onAltTextCommit}
-                  onKeyDown={onAltTextKeyDown}
-                />
-              </TextFieldWrapper>
-            </div>
           </div>
-        </span>
-      </div>
-    </FloatingPortal>
+
+          <div hidden={!$handle.captionEnabled()}>
+            <SegmentedControl
+              id={$handle.captionPosition()}
+              controls={captionPositionControls}
+              label="Caption position"
+              onChange={(value) => props.handle.captionPosition.set(value)}
+              appearance="primary-outline"
+              class="rounded-sm"
+              commonButtonClass="rounded-sm py-1 font-medium text-xs"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label
+                for={altHandle.id}
+                class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
+              >
+                Alt text
+              </label>
+              <span
+                class="text-xs text-neutral-500 dark:text-neutral-400"
+                hidden={!isAltTextDirty()}
+              >
+                Enter to save
+              </span>
+            </div>
+            <TextFieldWrapper appearance="neutral-filled-underline" size="small">
+              <InputTextField
+                type="text"
+                placeholder="Describe the image"
+                spellcheck={false}
+                {...altControls}
+                onBlur={onAltTextCommit}
+                onKeyDown={onAltTextKeyDown}
+              />
+            </TextFieldWrapper>
+          </div>
+        </div>
+      </span>
+    </div>
   );
 };

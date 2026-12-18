@@ -1,57 +1,44 @@
-import type { CreateAdapterParams, SourceResolveDetail, SourceType } from "../_Utilities";
+import type { BlockComponent } from "@rangex/core";
 
-export interface ResolveOption {
-  element: HTMLDivElement;
-  detail: SourceResolveDetail;
-}
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
-export interface SourcePlaceholderState {
-  canInsert?: boolean;
-}
-
-export type OnCanInsertUpdateCallbackFn = (canInsert: boolean) => void;
+import type {
+  CreateAdapterParams,
+  HandleElementContext,
+  RegisterElementCallbackFn,
+  SourceType,
+} from "../_Utilities";
+import type {
+  SourcePlaceholderConfigHandle,
+  SourcePlaceholderPublicHandle,
+} from "./CreateSourcePlaceholderHandle";
 
 export type OnInsertCallbackFn = () => void;
 
-export type OnResolveCallbackFn = (params: ResolveOption) => void;
+export type SlottedElementContext = HandleElementContext<SourcePlaceholderPublicHandle>;
 
-export type CreateSlottedElementFn = () => HTMLDivElement;
-
-export type RemoveSlottedElementFn = (container: HTMLDivElement) => void;
-
-export interface UpdateStateParams extends SourcePlaceholderState {}
+export type RegisterSlottedElementCallbackFn = RegisterElementCallbackFn<SlottedElementContext>;
 
 export interface SourcePlaceholderConfigPortProps {
-  updateState(params: UpdateStateParams): void;
-
-  createSlottedElement: CreateSlottedElementFn;
-  removeSlottedElement: RemoveSlottedElementFn;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
-  onResolve(callback: OnResolveCallbackFn): () => void;
+
+  createHandle(component: BlockComponent): SourcePlaceholderConfigHandle;
 }
 
 export interface SourcePlaceholderConfigPort extends SourcePlaceholderConfigPortProps {}
 
-export type RegisterSlottedElementCallbackFn = (container: HTMLDivElement) => () => void;
-
 export interface SourcePlaceholderPublicPortProps {
-  readonly canInsert: boolean;
+  readonly canInsert: ReadableState<boolean>;
   readonly supportedSourceTypes: SourceType[];
 
-  registerSlottedElement(callback: RegisterSlottedElementCallbackFn): void;
-
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-
   insert(): void;
-  resolve(params: ResolveOption): void;
+
+  registerSlottedElement(callback: RegisterSlottedElementCallbackFn): void;
 }
 
 export interface SourcePlaceholderPublicPort extends SourcePlaceholderPublicPortProps {}
-
-export interface SourcePlaceholderInternals {
-  registerSlottedElement: RegisterSlottedElementCallbackFn | null;
-}
 
 export interface SourcePlaceholderAdapter {
   configPort: SourcePlaceholderConfigPort;

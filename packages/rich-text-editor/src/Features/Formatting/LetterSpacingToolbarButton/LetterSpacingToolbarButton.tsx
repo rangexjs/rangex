@@ -86,7 +86,7 @@ export const LetterSpacingToolbarButton = () => {
         text: `${spacing.value}`,
         button: {
           onClick: () => {
-            formatting.setLetterSpacing(spacing);
+            formatting.letterSpacing.set(spacing);
           },
           class: "justify-center",
         },
@@ -94,7 +94,7 @@ export const LetterSpacingToolbarButton = () => {
     });
   });
 
-  const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

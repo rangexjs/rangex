@@ -13,6 +13,7 @@ export const Emoji: AdapterFactoryFn<EmojiSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureEmoji({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

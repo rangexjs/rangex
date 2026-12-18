@@ -1,9 +1,8 @@
 import type { CaptionPosition } from "@rangex/editor";
 import type { AudioAttrsPatch } from "@rangex/editor/audio";
-import { Audio, FloatingPortal, ReadOnly } from "@rangex/solid";
+import { AudioHandle, ReadOnly } from "@rangex/solid";
 import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
 
-import { useEditorContext } from "#context";
 import {
   createTextFieldController,
   Icon,
@@ -16,24 +15,20 @@ import {
 import { hidePopoverIfOpen } from "#utilities";
 
 import { BlockAlign, SourceUrl } from "../../_Utilities";
+import type { AudioQuickActionsProps } from "./AudioQuickActions-types";
 
 const captionPositionControls: SegmentedControlControls<CaptionPosition> = [
   { id: "above", node: "Above" },
   { id: "below", node: "Below" },
 ];
 
-export const AudioQuickActions = () => {
-  const editor = useEditorContext();
-  const { audio, readOnly } = editor;
+export const AudioQuickActions = (props: AudioQuickActionsProps) => {
+  const $handle = AudioHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
-  if (!audio) {
-    throw new Error("Audio can't be undefined.");
-  }
+  const canSwap = props.editor.audio?.canSwap ?? false;
 
-  const $audio = Audio(audio);
-  const $readOnly = ReadOnly(readOnly);
-
-  const audioAttrs = () => $audio.domAttrs()?.audio ?? null;
+  const audioAttrs = () => $handle.domAttrs()?.audio ?? null;
 
   const hasAudioAttr = (attrName: "autoplay" | "loop" | "muted") => {
     const value = audioAttrs()?.[attrName] ?? null;
@@ -62,11 +57,11 @@ export const AudioQuickActions = () => {
   );
 
   const changeAudioAttrs = (audioAttrsPatch: AudioAttrsPatch["audio"]) => {
-    if (!audio.domAttrs) {
+    if (!props.handle.domAttrs.get()) {
       return;
     }
 
-    const changeFailed = audio.changeDOMAttrs({ audio: audioAttrsPatch });
+    const changeFailed = props.handle.changeDOMAttrs({ audio: audioAttrsPatch });
 
     if (changeFailed) {
       console.warn("Audio's attributes were rejected.", changeFailed);
@@ -111,11 +106,11 @@ export const AudioQuickActions = () => {
   };
 
   const onSwapClick = () => {
-    audio.swap();
+    props.handle.swap();
   };
 
   const onCaptionToggle = () => {
-    audio.changeCaptionEnabled(!$audio.captionEnabled());
+    props.handle.captionEnabled.set(!$handle.captionEnabled());
   };
 
   let blockAlignPopover: HTMLDivElement | undefined;
@@ -136,135 +131,128 @@ export const AudioQuickActions = () => {
     }
   };
 
-  const unsubscribeIsOpen = audio.quickActions.onToggle(() => {
-    if (!audio.quickActions.isOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (
-    <FloatingPortal mount={audio.quickActions.element}>
-      <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
-        <BlockAlign
-          value={$audio.align()}
-          disabled={$readOnly?.isEnabled()}
-          onChange={(value) => audio.changeAlign(value)}
-          popoverRef={(el) => {
-            blockAlignPopover = el;
-          }}
-        />
+    <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
+      <BlockAlign
+        value={$handle.align()}
+        disabled={$readOnly?.enabled()}
+        onChange={(value) => props.handle.align.set(value)}
+        popoverRef={(el) => {
+          blockAlignPopover = el;
+        }}
+      />
 
+      <button
+        type="button"
+        class="btn-menu-trigger flex items-center justify-center rounded p-1"
+        aria-label="Swap audio"
+        disabled={!canSwap || $readOnly?.enabled()}
+        onClick={onSwapClick}
+      >
+        <Icon name="Swap" class="size-4" />
+      </button>
+
+      <SourceUrl
+        src={$handle.domAttrs()?.audio.src ?? null}
+        label="Audio source"
+        popoverRef={(el) => {
+          sourceUrlPopover = el;
+        }}
+      />
+
+      <span>
         <button
           type="button"
+          commandfor={optionsPopoverId}
+          command="toggle-popover"
           class="btn-menu-trigger flex items-center justify-center rounded p-1"
-          aria-label="Swap audio"
-          disabled={!audio.canSwap || $readOnly?.isEnabled()}
-          onClick={onSwapClick}
+          aria-label="Audio options"
+          disabled={$readOnly?.enabled()}
         >
-          <Icon name="Swap" class="size-4" />
+          <Icon name="DotsThreeHorizontal" class="size-4" />
         </button>
 
-        <SourceUrl
-          src={$audio.domAttrs()?.audio.src ?? null}
-          label="Audio source"
-          popoverRef={(el) => {
-            sourceUrlPopover = el;
+        <div
+          ref={(el) => {
+            optionsPopover = el;
           }}
-        />
-
-        <span>
-          <button
-            type="button"
-            commandfor={optionsPopoverId}
-            command="toggle-popover"
-            class="btn-menu-trigger flex items-center justify-center rounded p-1"
-            aria-label="Audio options"
-            disabled={$readOnly?.isEnabled()}
-          >
-            <Icon name="DotsThreeHorizontal" class="size-4" />
-          </button>
-
-          <div
-            ref={(el) => {
-              optionsPopover = el;
-            }}
-            id={optionsPopoverId}
-            popover="auto"
-            class="w-52 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Autoplay
-              </span>
-              <ToggleButton checked={autoplay()} label="Autoplay" onClick={onAutoplayToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Loop</span>
-              <ToggleButton checked={loop()} label="Loop" onClick={onLoopToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Muted</span>
-              <ToggleButton checked={muted()} label="Muted" onClick={onMutedToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Caption
-              </span>
-              <ToggleButton
-                checked={$audio.captionEnabled()}
-                label="Caption"
-                onClick={onCaptionToggle}
-              />
-            </div>
-
-            <div hidden={!$audio.captionEnabled()}>
-              <SegmentedControl
-                id={$audio.captionPosition()}
-                controls={captionPositionControls}
-                label="Caption position"
-                onChange={(value) => audio.changeCaptionPosition(value)}
-                appearance="primary-outline"
-                class="rounded-sm"
-                commonButtonClass="rounded-sm py-1 font-medium text-xs"
-              />
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between">
-                <label
-                  for={titleHandle.id}
-                  class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                >
-                  Title
-                </label>
-                <span
-                  class="text-xs text-neutral-500 dark:text-neutral-400"
-                  hidden={!isTitleDirty()}
-                >
-                  Enter to save
-                </span>
-              </div>
-              <TextFieldWrapper appearance="neutral-filled-underline" size="small">
-                <InputTextField
-                  type="text"
-                  placeholder="Describe the audio"
-                  spellcheck={false}
-                  {...titleControls}
-                  onBlur={onTitleCommit}
-                  onKeyDown={onTitleKeyDown}
-                />
-              </TextFieldWrapper>
-            </div>
+          id={optionsPopoverId}
+          popover="auto"
+          class="w-52 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Autoplay</span>
+            <ToggleButton checked={autoplay()} label="Autoplay" onClick={onAutoplayToggle} />
           </div>
-        </span>
-      </div>
-    </FloatingPortal>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Loop</span>
+            <ToggleButton checked={loop()} label="Loop" onClick={onLoopToggle} />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Muted</span>
+            <ToggleButton checked={muted()} label="Muted" onClick={onMutedToggle} />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Caption</span>
+            <ToggleButton
+              checked={$handle.captionEnabled()}
+              label="Caption"
+              onClick={onCaptionToggle}
+            />
+          </div>
+
+          <div hidden={!$handle.captionEnabled()}>
+            <SegmentedControl
+              id={$handle.captionPosition()}
+              controls={captionPositionControls}
+              label="Caption position"
+              onChange={(value) => props.handle.captionPosition.set(value)}
+              appearance="primary-outline"
+              class="rounded-sm"
+              commonButtonClass="rounded-sm py-1 font-medium text-xs"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label
+                for={titleHandle.id}
+                class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
+              >
+                Title
+              </label>
+              <span class="text-xs text-neutral-500 dark:text-neutral-400" hidden={!isTitleDirty()}>
+                Enter to save
+              </span>
+            </div>
+            <TextFieldWrapper appearance="neutral-filled-underline" size="small">
+              <InputTextField
+                type="text"
+                placeholder="Describe the audio"
+                spellcheck={false}
+                {...titleControls}
+                onBlur={onTitleCommit}
+                onKeyDown={onTitleKeyDown}
+              />
+            </TextFieldWrapper>
+          </div>
+        </div>
+      </span>
+    </div>
   );
 };

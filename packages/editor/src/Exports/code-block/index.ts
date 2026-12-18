@@ -1,4 +1,5 @@
 export type {
+  CodeBlockPublicHandle,
   CodeBlockPublicPort,
   CodeBlockSettings,
   CodeBlockTheme,
@@ -7,10 +8,8 @@ export type {
   HighlightCodeFn,
   HighlightInfo,
   InsertParams,
-  OnCanInsertUpdateCallbackFn,
-  OnCanWrapUpdateCallbackFn,
-  OnLanguageUpdateCallbackFn,
-  OnThemeUpdateCallbackFn,
+  QuickActionsElementContext,
+  RegisterQuickActionsElementCallbackFn,
   ThemedCodeLine,
   ThemedCodeLines,
   ValidateLanguageResult,

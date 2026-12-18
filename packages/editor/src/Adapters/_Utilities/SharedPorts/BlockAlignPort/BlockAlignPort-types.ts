@@ -1,30 +1,26 @@
+import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
+
 export type BlockAlignValue = "left" | "center" | "right";
 
-export interface UpdateStateParams {
-  align?: BlockAlignValue;
-}
-
-export type OnChangeAlignCallbackFn = (align: BlockAlignValue) => void;
+export type OnSetAlignCallbackFn = (align: BlockAlignValue) => void;
 
 export interface BlockAlignConfigPort {
-  updateBlockAlign(params: UpdateStateParams): void;
+  bindAlign(params: BindDerivedStateParams<BlockAlignValue>): () => void;
 
-  onChangeAlign(callback: OnChangeAlignCallbackFn): () => void;
+  onSetAlign(callback: OnSetAlignCallbackFn): () => void;
 }
 
-export type OnAlignUpdateCallbackFn = (value: BlockAlignValue) => void;
-
 export interface BlockAlignPublicPort {
-  readonly align: BlockAlignValue;
-
-  onAlignUpdate(callback: OnAlignUpdateCallbackFn): () => void;
-
-  changeAlign(align: BlockAlignValue): void;
+  readonly align: WritableState<BlockAlignValue>;
 }
 
 export interface BlockAlignPort {
   configPort: BlockAlignConfigPort;
   publicPort: BlockAlignPublicPort;
+}
+
+export interface CreateBlockAlignPortParams {
+  scheduler: Scheduler;
 }
 
 export interface CreateBlockAlignPortResult extends BlockAlignPort {}

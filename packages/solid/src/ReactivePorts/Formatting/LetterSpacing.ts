@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveLetterSpacingPort } from "./_Utilities";
 
 export const LetterSpacing = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const LetterSpacing = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveLetterSpacingPort>;
   }
 
-  const [state, setState] = createSignal(formatting.letterSpacing);
-
-  onCleanup(formatting.onLetterSpacingUpdate(setState));
+  const state = createStateAccessor(formatting.letterSpacing);
 
   const port: ReactiveLetterSpacingPort = {
     disabled: () => state().disabled,

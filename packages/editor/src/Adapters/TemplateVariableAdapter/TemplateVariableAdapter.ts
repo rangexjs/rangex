@@ -1,27 +1,37 @@
 import type { TemplateVariableFields } from "#storage";
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createProvider,
+  createReadableState,
+  createWritableState,
+  extendObjectProperties,
+} from "#utilities";
 
-import { createCaretMenuPort, createUnwrapPort } from "../_Utilities";
+import { createCaretMenuPort, createElementRegistry } from "../_Utilities";
+import { createTemplateVariableHandle } from "./CreateTemplateVariableHandle";
 import type {
   CreateTemplateVariableAdapterParams,
   CreateTemplateVariableAdapterResult,
   InsertParams,
-  OnChangeFieldsCallbackFn,
   OnInsertCallbackFn,
   OnSelectCallbackFn,
+  OnSetFieldsCallbackFn,
+  QuickActionsElementContext,
   TemplateVariableConfigPort,
   TemplateVariableConfigPortProps,
   TemplateVariableInternals,
   TemplateVariableItem,
   TemplateVariablePublicPort,
   TemplateVariablePublicPortProps,
-  UpdateStateParams,
+  ValidateFieldNameProviderFn,
+  ValidateFieldValueProviderFn,
 } from "./TemplateVariableAdapter-types";
 
 export const createTemplateVariableAdapter = (
   ...params: CreateTemplateVariableAdapterParams
 ): CreateTemplateVariableAdapterResult => {
-  const [settings, { floatingContainer }] = params;
+  const [settings, { floatingContainer, scheduler }] = params;
 
   const internals: TemplateVariableInternals = {
     // Settings
@@ -30,35 +40,38 @@ export const createTemplateVariableAdapter = (
     items: Object.keys(settings.fieldsConfig).map((fieldName) => ({
       fieldName,
     })),
-    // Providers
-    validateFieldNameProvider: null,
-    validateFieldValueProvider: null,
   };
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
-  const fieldsState = createStateEmitter<TemplateVariableFields>({});
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const fieldsState = createDerivedState<TemplateVariableFields>({ initialState: {}, scheduler });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
-  const changeFieldsEmitter = createEmitter<OnChangeFieldsCallbackFn>();
+  const setFieldsEmitter = createEmitter<OnSetFieldsCallbackFn>();
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer });
+  // Providers
+  const validateFieldNameProvider =
+    createProvider<ValidateFieldNameProviderFn>("ValidateFieldName");
+  const validateFieldValueProvider =
+    createProvider<ValidateFieldValueProviderFn>("ValidateFieldValue");
 
-  const updateState = ({ canInsert, fields }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
+  const canInsert = createReadableState({ state: canInsertState });
+  const fields = createWritableState({
+    state: fieldsState,
+    set: (value) => {
+      setFieldsEmitter.emit(value);
+    },
+  });
 
-    if (fields !== undefined) {
-      fieldsState.set(fields);
-    }
-  };
+  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
-  const unwrapPort = createUnwrapPort();
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+    container: floatingContainer,
+  });
 
-  const configPort: TemplateVariableConfigPort = extendObjectProperties(unwrapPort.configPort, {
+  const configPort: TemplateVariableConfigPort = extendObjectProperties({}, {
     get caretMenu() {
       return caretMenuPort.configPort;
     },
@@ -67,16 +80,24 @@ export const createTemplateVariableAdapter = (
       return internals.fieldsConfig;
     },
 
-    updateState(params) {
-      updateState(params);
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
+
+      return unbind;
+    },
+
+    bindFields(params) {
+      const unbind = fieldsState.bind(params);
+
+      return unbind;
     },
 
     onInsert(callback) {
       return insertEmitter.subscribe(callback);
     },
 
-    onChangeFields(callback) {
-      return changeFieldsEmitter.subscribe(callback);
+    onSetFields(callback) {
+      return setFieldsEmitter.subscribe(callback);
     },
 
     onSelect(callback) {
@@ -84,25 +105,35 @@ export const createTemplateVariableAdapter = (
     },
 
     registerValidateFieldName(provider) {
-      internals.validateFieldNameProvider = provider;
+      validateFieldNameProvider.register(provider);
     },
 
     registerValidateFieldValue(provider) {
-      internals.validateFieldValueProvider = provider;
+      validateFieldValueProvider.register(provider);
+    },
+
+    createHandle(component) {
+      const configHandle = createTemplateVariableHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
+
+      return configHandle;
     },
   } satisfies TemplateVariableConfigPortProps);
 
-  const publicPort: TemplateVariablePublicPort = extendObjectProperties(unwrapPort.publicPort, {
+  const publicPort: TemplateVariablePublicPort = extendObjectProperties({}, {
     get caretMenu() {
       return caretMenuPort.publicPort;
     },
 
     get canInsert() {
-      return canInsertState.get();
+      return canInsert;
     },
 
     get fields() {
-      return fieldsState.get();
+      return fields;
     },
 
     get fieldsConfig() {
@@ -113,20 +144,8 @@ export const createTemplateVariableAdapter = (
       return internals.items;
     },
 
-    onCanInsertUpdate(callback) {
-      return canInsertState.subscribe(callback);
-    },
-
-    onFieldsUpdate(callback) {
-      return fieldsState.subscribe(callback);
-    },
-
     insert(params: InsertParams) {
       insertEmitter.emit(params);
-    },
-
-    changeFields(fields) {
-      changeFieldsEmitter.emit(fields);
     },
 
     select(item: TemplateVariableItem) {
@@ -134,19 +153,19 @@ export const createTemplateVariableAdapter = (
     },
 
     validateFieldName(fieldName) {
-      if (!internals.validateFieldNameProvider) {
-        throw new Error("ValidateFieldName provider wasn't registered.");
-      }
+      const result = validateFieldNameProvider.call(fieldName);
 
-      return internals.validateFieldNameProvider(fieldName);
+      return result;
     },
 
     validateFieldValue(value) {
-      if (!internals.validateFieldValueProvider) {
-        throw new Error("ValidateFieldValue provider wasn't registered.");
-      }
+      const result = validateFieldValueProvider.call(value);
 
-      return internals.validateFieldValueProvider(value);
+      return result;
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
     },
   } satisfies TemplateVariablePublicPortProps);
 

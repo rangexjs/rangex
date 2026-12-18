@@ -95,11 +95,11 @@ export const ColorToolbarButton = () => {
     }
 
     if (type === "remove") {
-      formatting.setColor(null);
+      formatting.color.set(null);
     }
 
     if (type === "apply") {
-      formatting.setColor({
+      formatting.color.set({
         light: {
           type: "solid",
           value: ColorFormat.hsl(lightHsl()).hex().hex,
@@ -109,7 +109,7 @@ export const ColorToolbarButton = () => {
     }
   };
 
-  const disabled = createMemo(() => $color.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $color.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

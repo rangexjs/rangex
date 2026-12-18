@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveFontSizePort } from "./_Utilities";
 
 export const FontSize = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const FontSize = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveFontSizePort>;
   }
 
-  const [state, setState] = createSignal(formatting.fontSize);
-
-  onCleanup(formatting.onFontSizeUpdate(setState));
+  const state = createStateAccessor(formatting.fontSize);
 
   const port: ReactiveFontSizePort = {
     disabled: () => state().disabled,

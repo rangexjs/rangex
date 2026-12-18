@@ -1,4 +1,5 @@
 import { createBlockComponentPlacement } from "#engine-links";
+import { createEmitter } from "#utilities";
 
 import { handleBlockLineDuplication, handleInsertRootLine, handleLineRemove } from "../_Utilities";
 import type { ConfigureLineHandlerParams } from "./ConfigureLineHandler-types";
@@ -17,21 +18,29 @@ export const configureLineHandler = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureLineHandlerParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  const onLineChange = handleDragMenuState({
-    configPort,
-    blockComponentPlacement,
-  });
+  const lineChangeEmitter = createEmitter<() => void>();
 
   const { getCurrentLine, cleanup: hoverCleanup } = handleLineHover({
     configPort,
     editorAPI,
-    onLineChange,
+    onLineChange: () => {
+      lineChangeEmitter.emit();
+    },
+  });
+
+  const dragMenuStateCleanup = handleDragMenuState({
+    configPort,
+    blockComponentPlacement,
+    editorStore,
+    getCurrentLine,
+    lineChange: lineChangeEmitter,
   });
 
   const insertRootLineCleanup = handleInsertRootLine({
@@ -73,6 +82,7 @@ export const configureLineHandler = ({
   });
 
   return () => {
+    dragMenuStateCleanup();
     hoverCleanup();
     insertRootLineCleanup();
     dragStartCleanup();

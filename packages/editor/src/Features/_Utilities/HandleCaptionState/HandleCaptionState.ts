@@ -4,62 +4,71 @@ import {
   setSourceCaptionEnabled,
   setSourceCaptionPosition,
 } from "#components/_Utilities";
+import { createEmitter } from "#utilities";
 
 import type { HandleCaptionStateParams } from "./HandleCaptionState-types";
 
 /*
- * Keeps the port's caption state in sync with the current source component and applies caption toggle
- * and position changes to its figure, registering a snapshot boundary after each change.
- * The source element is found by its localName (e.g. `img`).
+ * Binds a handle's caption state to its source component's figure: recomputed whenever the
+ * figure's children change (e.g. by undo/redo). Applies the caption toggle and position set on the handle to the figure,
+ * registering a snapshot boundary after each change. The source element is found by its localName (e.g. `img`).
+ * Returns a cleanup function.
  */
-export const handleCaptionState = ({ port, editorAPI, localName }: HandleCaptionStateParams) => {
-  const unsubscribeCurrentComponentUpdate = port.onCurrentComponentUpdate((currentComponent) => {
-    if (!currentComponent) {
-      return;
-    }
-
-    const { figure, sourceElement } = getSourceComponentParts({
-      blockComponent: currentComponent,
-      localName,
-    });
-
-    port.updateCaption(getSourceCaption({ figure, sourceElement }));
+export const handleCaptionState = ({
+  configPort,
+  component,
+  editorAPI,
+  localName,
+}: HandleCaptionStateParams) => {
+  const { figure, sourceElement } = getSourceComponentParts({
+    blockComponent: component,
+    localName,
   });
 
-  const unsubscribeCaptionEnabledChange = port.onChangeCaptionEnabled((enabled) => {
-    const { currentComponent } = port;
+  const getCaption = () => {
+    const caption = getSourceCaption({ figure, sourceElement });
 
-    if (!currentComponent) {
-      return;
-    }
+    return caption;
+  };
 
-    const { figure, sourceElement } = getSourceComponentParts({
-      blockComponent: currentComponent,
-      localName,
-    });
+  const captionChangeEmitter = createEmitter<() => void>();
 
-    setSourceCaptionEnabled({ figure, enabled, position: port.captionPosition });
-    port.updateCaption(getSourceCaption({ figure, sourceElement }));
+  const observer = new MutationObserver(() => {
+    captionChangeEmitter.emit();
+  });
+
+  observer.observe(figure, { childList: true });
+
+  const captionEnabledCleanup = configPort.bindCaptionEnabled({
+    compute: () => {
+      const { captionEnabled } = getCaption();
+
+      return captionEnabled;
+    },
+    sources: [captionChangeEmitter],
+  });
+
+  const captionPositionCleanup = configPort.bindCaptionPosition({
+    compute: () => {
+      const { captionPosition } = getCaption();
+
+      return captionPosition;
+    },
+    sources: [captionChangeEmitter],
+  });
+
+  const unsubscribeSetCaptionEnabled = configPort.onSetCaptionEnabled((enabled) => {
+    const { captionPosition } = getCaption();
+
+    setSourceCaptionEnabled({ figure, enabled, position: captionPosition });
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
   });
 
-  const unsubscribeCaptionPositionChange = port.onChangeCaptionPosition((position) => {
-    const { currentComponent } = port;
-
-    if (!currentComponent) {
-      return;
-    }
-
-    const { figure, sourceElement } = getSourceComponentParts({
-      blockComponent: currentComponent,
-      localName,
-    });
-
+  const unsubscribeSetCaptionPosition = configPort.onSetCaptionPosition((position) => {
     setSourceCaptionPosition({ figure, sourceElement, position });
-    port.updateCaption(getSourceCaption({ figure, sourceElement }));
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
@@ -67,8 +76,10 @@ export const handleCaptionState = ({ port, editorAPI, localName }: HandleCaption
   });
 
   return () => {
-    unsubscribeCurrentComponentUpdate();
-    unsubscribeCaptionEnabledChange();
-    unsubscribeCaptionPositionChange();
+    unsubscribeSetCaptionEnabled();
+    unsubscribeSetCaptionPosition();
+    captionEnabledCleanup();
+    captionPositionCleanup();
+    observer.disconnect();
   };
 };

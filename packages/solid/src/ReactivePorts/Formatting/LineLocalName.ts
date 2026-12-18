@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveLineLocalNamePort } from "./_Utilities";
 
 export const LineLocalName = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const LineLocalName = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveLineLocalNamePort>;
   }
 
-  const [state, setState] = createSignal(formatting.lineLocalName);
-
-  onCleanup(formatting.onLineLocalNameUpdate(setState));
+  const state = createStateAccessor(formatting.lineLocalName);
 
   const port: ReactiveLineLocalNamePort = {
     disabled: () => state().disabled,

@@ -1,5 +1,7 @@
 export type {
-  OnCanInsertUpdateCallbackFn,
+  QuickActionsElementContext,
+  RegisterQuickActionsElementCallbackFn,
+  SeparatorPublicHandle,
   SeparatorPublicPort,
   SeparatorSettings,
 } from "#adapters/Separator";

@@ -1,29 +1,27 @@
-export type OnOpenCallbackFn = () => void;
-export type OnCloseCallbackFn = () => void;
+import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
+
+export type OnShowCallbackFn = () => void;
+export type OnHideCallbackFn = () => void;
 export type OnAddExemptNodeCallbackFn = (node: HTMLElement) => void;
 export type OnRemoveExemptNodeCallbackFn = (node: HTMLElement) => void;
 
 export interface SelectionMenuConfigPort {
   readonly element: HTMLDivElement;
 
-  notifyToggle(): void;
+  bindOpen(params: BindDerivedStateParams<boolean>): () => void;
 
-  onOpen(callback: OnOpenCallbackFn): () => void;
-  onClose(callback: OnCloseCallbackFn): () => void;
+  onShow(callback: OnShowCallbackFn): () => void;
+  onHide(callback: OnHideCallbackFn): () => void;
   onAddExemptNode(callback: OnAddExemptNodeCallbackFn): () => void;
   onRemoveExemptNode(callback: OnRemoveExemptNodeCallbackFn): () => void;
 }
 
-export type OnSelectionMenuToggleCallbackFn = () => void;
-
 export interface SelectionMenuPublicPort {
   readonly element: HTMLDivElement;
-  readonly isOpen: boolean;
+  readonly open: ReadableState<boolean>;
 
-  onToggle(callback: OnSelectionMenuToggleCallbackFn): () => void;
-
-  open(): void;
-  close(): void;
+  show(): void;
+  hide(): void;
   addExemptNode(node: HTMLElement): void;
   removeExemptNode(node: HTMLElement): void;
 }
@@ -35,6 +33,7 @@ export interface SelectionMenuPort {
 
 export interface CreateSelectionMenuPortParams {
   floatingContainer: HTMLDivElement;
+  scheduler: Scheduler;
 }
 
 export interface CreateSelectionMenuPortResult extends SelectionMenuPort {}

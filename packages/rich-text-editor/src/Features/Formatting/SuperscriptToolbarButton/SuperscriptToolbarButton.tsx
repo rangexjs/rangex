@@ -17,10 +17,10 @@ export const SuperscriptToolbarButton = () => {
   const $superscript = Superscript(formatting);
   const $readOnly = ReadOnly(readOnly);
 
-  const disabled = createMemo(() => $superscript.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $superscript.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleSuperscript();
+    formatting.superscript.toggle();
   };
 
   return (

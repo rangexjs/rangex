@@ -1,30 +1,42 @@
 import { componentsName } from "#constants";
 
-import { handleSelectionContextChange } from "../../_Utilities";
 import type { HandleCodeBlockPlacementStateParams } from "./HandleCodeBlockPlacementState-types";
 
 /*
- * Keeps the code block toolbar button's insert/wrap availability in sync with
- * the current selection and the editor content. Returns a cleanup function.
+ * Binds the code block's insert/wrap availability to the current selection and the editor content. Returns a cleanup
+ * function.
  */
 export const handleCodeBlockPlacementState = ({
   configPort,
-  editorAPI,
+  editorStore,
   blockComponentPlacement,
 }: HandleCodeBlockPlacementStateParams) => {
-  return handleSelectionContextChange({
-    editorAPI,
-    onChange: () => {
+  const canInsertCleanup = configPort.bindCanInsert({
+    compute: () => {
       const canInsert = blockComponentPlacement.canInsertBySelection({
         scope: "nearest-multi-line",
         allowedComponents: [componentsName.codeBlock],
       });
+
+      return canInsert;
+    },
+    sources: [editorStore.selection, editorStore.structureChange],
+  });
+
+  const canWrapCleanup = configPort.bindCanWrap({
+    compute: () => {
       const canWrap = blockComponentPlacement.canWrapBySelection({
         scope: "nearest-multi-line",
         allowedComponents: [componentsName.codeBlock],
       });
 
-      configPort.updateState({ canInsert, canWrap });
+      return canWrap;
     },
+    sources: [editorStore.selection, editorStore.structureChange],
   });
+
+  return () => {
+    canInsertCleanup();
+    canWrapCleanup();
+  };
 };

@@ -1,57 +1,67 @@
-import { createEmitter } from "#utilities";
+import { createDerivedState, createReadableState } from "#utilities";
 
 import type {
   CreateQuickActionsPortParams,
   CreateQuickActionsPortResult,
-  OnQuickActionsToggleCallbackFn,
   QuickActionsConfigPort,
-  QuickActionsInternals,
+  QuickActionsPortInternals,
   QuickActionsPublicPort,
-  UpdateStateParams,
 } from "./QuickActionsPort-types";
 
-export const createQuickActionsPort = ({
-  floatingContainer,
-}: CreateQuickActionsPortParams): CreateQuickActionsPortResult => {
-  const element = document.createElement("div");
-  floatingContainer.append(element);
-
-  const internals: QuickActionsInternals = {
-    isOpen: false,
+/*
+ * Holds one component's quick actions element for its handle: creates it in the registry with the handle's public side
+ * as context, removes it, and exposes whether it's open. The open state is bound by the configure phase (see
+ * handleQuickActionsAppearance).
+ */
+export const createQuickActionsPort = <Context>({
+  scheduler,
+  quickActionsRegistry,
+  getContext,
+}: CreateQuickActionsPortParams<Context>): CreateQuickActionsPortResult => {
+  const internals: QuickActionsPortInternals = {
+    quickActionsElement: null,
   };
 
-  // CommandListeners
-  const toggleEmitter = createEmitter<OnQuickActionsToggleCallbackFn>();
+  // States
+  const quickActionsOpenState = createDerivedState({ initialState: false, scheduler });
 
-  const updateState = ({ isOpen }: UpdateStateParams) => {
-    if (isOpen !== undefined) {
-      internals.isOpen = isOpen;
-
-      toggleEmitter.emit();
-    }
-  };
+  const quickActionsOpen = createReadableState({ state: quickActionsOpenState });
 
   const configPort: QuickActionsConfigPort = {
-    get element() {
+    bindQuickActionsOpen(params) {
+      const unbind = quickActionsOpenState.bind(params);
+
+      return unbind;
+    },
+
+    createQuickActionsElement() {
+      if (internals.quickActionsElement) {
+        throw new Error("QuickActions element was already created.");
+      }
+
+      const context = getContext();
+
+      const element = quickActionsRegistry.create(context);
+
+      internals.quickActionsElement = element;
+
       return element;
     },
 
-    updateQuickActions(params) {
-      updateState(params);
+    removeQuickActionsElement() {
+      if (!internals.quickActionsElement) {
+        throw new Error("QuickActions element wasn't created.");
+      }
+
+      quickActionsRegistry.remove(internals.quickActionsElement);
+
+      internals.quickActionsElement = null;
     },
   };
 
   const publicPort: QuickActionsPublicPort = {
-    get element() {
-      return element;
-    },
-
-    get isOpen() {
-      return internals.isOpen;
-    },
-
-    onToggle(callback) {
-      return toggleEmitter.subscribe(callback);
+    get quickActionsOpen() {
+      return quickActionsOpen;
     },
   };
 

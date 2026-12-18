@@ -1,20 +1,13 @@
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type { CreateAdapterParams } from "../_Utilities";
-
-export interface UndoRedoState {
-  canStepBack?: boolean;
-  canStepForward?: boolean;
-}
-
-export type OnCanStepBackUpdateCallbackFn = (canStepBack: boolean) => void;
-export type OnCanStepForwardUpdateCallbackFn = (canStepForward: boolean) => void;
 
 export type OnStepBackCallbackFn = () => void;
 export type OnStepForwardCallbackFn = () => void;
 
-export interface UpdateStateParams extends UndoRedoState {}
-
 export interface UndoRedoConfigPortProps {
-  updateState(params: UpdateStateParams): void;
+  bindCanStepBack(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanStepForward(params: BindDerivedStateParams<boolean>): () => void;
 
   onStepBack(callback: OnStepBackCallbackFn): () => void;
   onStepForward(callback: OnStepForwardCallbackFn): () => void;
@@ -23,11 +16,8 @@ export interface UndoRedoConfigPortProps {
 export interface UndoRedoConfigPort extends UndoRedoConfigPortProps {}
 
 export interface UndoRedoPublicPortProps {
-  readonly canStepBack: boolean;
-  readonly canStepForward: boolean;
-
-  onCanStepBackUpdate(callback: OnCanStepBackUpdateCallbackFn): () => void;
-  onCanStepForwardUpdate(callback: OnCanStepForwardUpdateCallbackFn): () => void;
+  readonly canStepBack: ReadableState<boolean>;
+  readonly canStepForward: ReadableState<boolean>;
 
   stepBack(): void;
   stepForward(): void;

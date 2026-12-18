@@ -1,26 +1,24 @@
 import { validateCodeBlockLanguage, validateCodeBlockTheme } from "#components/CodeBlock";
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import {
-  handleComponentUnwrap,
-  handleQuickActionsAppearance,
-  handleSelectionComponent,
-} from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import { CodeHighlighter } from "./CodeHighlighter";
 import type { ConfigureCodeBlockParams } from "./ConfigureCodeBlock-types";
 import { handleCodeBlockPlacement } from "./HandleCodeBlockPlacement";
 import { handleCodeBlockPlacementState } from "./HandleCodeBlockPlacementState";
-import { handleCodeBlockState } from "./HandleCodeBlockState";
+import { handleCodeBlockSelectionState } from "./HandleCodeBlockSelectionState";
 import { handleLineNumbers } from "./HandleLineNumbers";
+import { watchCodeBlockHandles } from "./WatchCodeBlockHandles";
 
 /*
  * Wires up the code block component: the language's and theme's validators, toolbar button state,
- * insert/wrap placement, line numbers, syntax highlighting, and the quick actions overlay. Returns
- * a cleanup function.
+ * insert/wrap placement, line numbers, syntax highlighting, and each code block's handle with its quick
+ * actions. Returns a cleanup function.
  */
 export const configureCodeBlock = ({
   componentsStore,
+  editorStore,
   configPort,
   editorAPI,
 }: ConfigureCodeBlockParams) => {
@@ -32,28 +30,36 @@ export const configureCodeBlock = ({
     editorAPI,
     componentsStore,
   });
+  const componentLookup = createComponentLookup({ editorAPI });
+  const { attrValidators } = componentsStore.get(componentsName.codeBlock);
   const codeHighlighter = new CodeHighlighter({
     editorAPI,
     getHighlightInfo: configPort.getHighlightInfo,
-    attrValidators: configPort.attrValidators,
+    attrValidators,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.codeBlock,
+  const selectionStateCleanup = handleCodeBlockSelectionState({
+    configPort,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleCodeBlockPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const codeBlock = componentLookup.closestBySelection({
+        components: [componentsName.codeBlock],
+      });
+
+      return codeBlock;
+    },
   });
 
   const placementCleanup = handleCodeBlockPlacement({
@@ -64,27 +70,20 @@ export const configureCodeBlock = ({
 
   const lineNumbersCleanup = handleLineNumbers({ editorAPI });
 
-  const quickActionsCleanup = handleQuickActionsAppearance({
-    port: configPort,
-    quickActionsPort: configPort.quickActions,
-    editorAPI,
-    componentName: componentsName.codeBlock,
-  });
-
-  const codeBlockStateCleanup = handleCodeBlockState({
+  const codeBlockHandlesCleanup = watchCodeBlockHandles({
     configPort,
     editorAPI,
+    editorStore,
     codeHighlighter,
   });
 
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     placementCleanup();
     lineNumbersCleanup();
-    codeBlockStateCleanup();
-    quickActionsCleanup();
+    codeBlockHandlesCleanup();
     codeHighlighter.cleanup();
   };
 };

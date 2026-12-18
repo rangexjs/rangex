@@ -18,11 +18,11 @@ export const BlockQuoteToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($blockQuote.isSelectionActive() || $blockQuote.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($blockQuote.selectionActive() || $blockQuote.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {
-    if ($blockQuote.isSelectionActive()) {
+    if ($blockQuote.selectionActive()) {
       blockQuote.unwrap();
       return;
     }
@@ -33,10 +33,10 @@ export const BlockQuoteToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
-        checked={$blockQuote.isSelectionActive()}
+        checked={$blockQuote.selectionActive()}
         disabled={disabled()}
         onClick={onClick}
-        aria-pressed={`${$blockQuote.isSelectionActive()}`}
+        aria-pressed={`${$blockQuote.selectionActive()}`}
       >
         <Icon name="BlockQuote" title="Block quote" class="size-4" />
       </ToolbarButton>

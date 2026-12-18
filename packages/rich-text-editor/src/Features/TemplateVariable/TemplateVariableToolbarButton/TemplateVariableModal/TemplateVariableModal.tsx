@@ -43,7 +43,9 @@ export const TemplateVariableModal = (props: TemplateVariableModalProps) => {
       return;
     }
 
-    const { fields, fieldsConfig } = props.templateVariable;
+    const { fields: fieldsState, fieldsConfig } = props.templateVariable;
+
+    const fields = fieldsState.get();
 
     // Declared fields without a stored value (e.g. an empty placeholder) are passed as empty strings
     const completeFields: TemplateVariableFields = { ...fields };
@@ -87,7 +89,7 @@ export const TemplateVariableModal = (props: TemplateVariableModalProps) => {
       fields[name] = value;
     }
 
-    props.templateVariable.changeFields(fields);
+    props.templateVariable.fields.set(fields);
   };
 
   let updateButtonRef: HTMLButtonElement | undefined;

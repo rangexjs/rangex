@@ -1,6 +1,7 @@
 import { editorSelectionChangeEventType } from "@rangex/core";
 
 import { createPopoverOverlayController } from "#engine-links";
+import { createEmitter } from "#utilities";
 
 import type {
   HandleSelectionMenuInteractionParams,
@@ -9,7 +10,7 @@ import type {
 
 /*
  * Wires a selection menu popover to the engine, hiding it whenever the selection changes and
- * toggling selection highlighting as the popover opens and closes.
+ * toggling selection highlighting as the popover opens and closes. Binds its open state.
  */
 export const handleSelectionMenuInteraction = ({
   configPort,
@@ -18,13 +19,15 @@ export const handleSelectionMenuInteraction = ({
 }: HandleSelectionMenuInteractionParams): HandleSelectionMenuInteractionResult => {
   const selection = editorAPI.getEditorSelection();
 
+  const toggleEmitter = createEmitter<() => void>();
+
   const selectionMenuPopoverController = createPopoverOverlayController({
     element: configPort.element,
     options: {
       lightDismiss: true,
       closeOnEscape: true,
       onToggle: (open) => {
-        configPort.notifyToggle();
+        toggleEmitter.emit();
 
         if (!preventHighlight) {
           selection.highlight = open;
@@ -36,6 +39,11 @@ export const handleSelectionMenuInteraction = ({
     },
   });
 
+  const openCleanup = configPort.bindOpen({
+    compute: () => selectionMenuPopoverController.isOpen,
+    sources: [toggleEmitter],
+  });
+
   const unsubscribeSelectionChange = editorAPI.subscribeEditorEvent({
     type: editorSelectionChangeEventType,
     callback: () => {
@@ -43,7 +51,7 @@ export const handleSelectionMenuInteraction = ({
     },
   });
 
-  const unsubscribeCloseSelectionMenu = configPort.onClose(() => {
+  const unsubscribeHideSelectionMenu = configPort.onHide(() => {
     selectionMenuPopoverController.hide({});
   });
 
@@ -60,7 +68,8 @@ export const handleSelectionMenuInteraction = ({
     cleanup() {
       selectionMenuPopoverController.cleanup();
       unsubscribeSelectionChange();
-      unsubscribeCloseSelectionMenu();
+      unsubscribeHideSelectionMenu();
+      openCleanup();
       unsubscribeAddExemptNode();
       unsubscribeRemoveExemptNode();
     },

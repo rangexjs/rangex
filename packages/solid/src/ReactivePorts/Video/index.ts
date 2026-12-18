@@ -1,2 +1,1 @@
-export * from "./Video";
-export * from "./Video-types";
+export * from "./VideoHandle";

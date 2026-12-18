@@ -1,22 +1,18 @@
-import type { BlockComponent } from "@rangex/core";
-
 import type { VideoAttrsShape } from "#components/Video";
 import { componentsName } from "#constants";
 import { extendObjectProperties } from "#utilities";
 
 import {
-  createBlockAlignPort,
   createBlockResize,
-  createCaptionPort,
-  createCurrentComponentPort,
-  createDOMAttrsPort,
-  createQuickActionsPort,
-  createSwapToSourcePlaceholderPort,
+  createElementRegistry,
+  createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
+import { createVideoHandle } from "./CreateVideoHandle";
 import type {
   CreateVideoAdapterParams,
   CreateVideoAdapterResult,
+  QuickActionsElementContext,
   VideoConfigPort,
   VideoConfigPortProps,
   VideoPublicPort,
@@ -28,59 +24,46 @@ export const createVideoAdapter = (
 ): CreateVideoAdapterResult => {
   const [
     { captionPlaceholder = defaultCaptionPlaceholder },
-    { componentsStore, floatingContainer },
+    { componentsStore, floatingContainer, scheduler },
   ] = params;
-
-  const { attrValidators: videoAttrValidators } = componentsStore.get(componentsName.video);
 
   const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
 
-  const captionPort = createCaptionPort();
-  const blockAlignPort = createBlockAlignPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const domAttrsPort = createDOMAttrsPort<VideoAttrsShape>();
-  const swapToSourcePlaceholderPort = createSwapToSourcePlaceholderPort({
-    componentsStore,
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
+
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+    container: floatingContainer,
   });
-  const quickActionsPort = createQuickActionsPort({ floatingContainer });
 
-  const configPort: VideoConfigPort = extendObjectProperties(
-    captionPort.configPort,
-    blockAlignPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
-    swapToSourcePlaceholderPort.configPort,
-    {
-      get blockResize() {
-        return blockResize;
-      },
+  const configPort: VideoConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+    get blockResize() {
+      return blockResize;
+    },
 
-      get captionPlaceholder() {
-        return captionPlaceholder;
-      },
+    get captionPlaceholder() {
+      return captionPlaceholder;
+    },
 
-      get attrValidators() {
-        return videoAttrValidators;
-      },
+    createHandle(component) {
+      const configHandle = createVideoHandle({
+        component,
+        scheduler,
+        quickActionsRegistry,
+      });
 
-      get quickActions() {
-        return quickActionsPort.configPort;
-      },
-    } satisfies VideoConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies VideoConfigPortProps);
 
-  const publicPort: VideoPublicPort = extendObjectProperties(
-    captionPort.publicPort,
-    blockAlignPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
-    swapToSourcePlaceholderPort.publicPort,
-    {
-      get quickActions() {
-        return quickActionsPort.publicPort;
-      },
-    } satisfies VideoPublicPortProps,
-  );
+  const publicPort: VideoPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get canSwap() {
+      return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    registerQuickActionsElement(callback) {
+      quickActionsRegistry.register(callback);
+    },
+  } satisfies VideoPublicPortProps);
 
   return { configPort, publicPort };
 };

@@ -1,22 +1,25 @@
-import { handleSelectionContextChange } from "../../_Utilities";
 import { getLinkPlacementMode } from "../_Utilities";
 import type { HandleLinkPlacementStateParams } from "./HandleLinkPlacementState-types";
 
 /*
- * Keeps the link toolbar button's insert availability in sync with the current selection and the editor
- * content. Returns a cleanup function.
+ * Binds the link's insert availability to the current selection and the editor content. Returns a cleanup function.
  */
 export const handleLinkPlacementState = ({
   configPort,
   editorAPI,
+  editorStore,
 }: HandleLinkPlacementStateParams) => {
-  return handleSelectionContextChange({
-    editorAPI,
-    onChange: () => {
+  const canInsertCleanup = configPort.bindCanInsert({
+    compute: () => {
       const mode = getLinkPlacementMode({ editorAPI });
       const canInsert = mode !== null;
 
-      configPort.updateState({ canInsert });
+      return canInsert;
     },
+    sources: [editorStore.selection, editorStore.structureChange],
   });
+
+  return () => {
+    canInsertCleanup();
+  };
 };

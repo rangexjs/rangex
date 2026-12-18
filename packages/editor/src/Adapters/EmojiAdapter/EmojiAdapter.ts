@@ -17,7 +17,7 @@ import type {
 export const createEmojiAdapter = (
   ...params: CreateEmojiAdapterParams
 ): CreateEmojiAdapterResult => {
-  const [{ items = defaultEmojiItems }, { floatingContainer }] = params;
+  const [{ items = defaultEmojiItems }, { floatingContainer, scheduler }] = params;
 
   const internals: EmojiInternals = {
     // Rest
@@ -27,7 +27,7 @@ export const createEmojiAdapter = (
   // CommandListeners
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer });
+  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
   const configPort: EmojiConfigPort = extendObjectProperties({}, {
     get caretMenu() {

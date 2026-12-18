@@ -5,9 +5,8 @@ import { assertNever } from "#utilities";
 import type { GetDisplayTextFieldResult } from "./GetDisplayTextField-types";
 
 /*
- * Maps the link's display text state to the display text field: empty for an insert, the
- * current text for a single wrap or an edit, disabled when the selection wraps into several
- * links.
+ * Maps the selection's link display text to the display text field: empty for an insert, the
+ * selected text for a single wrap, disabled when the selection wraps into several links.
  */
 export const getDisplayTextField = (displayText: LinkDisplayText): GetDisplayTextFieldResult => {
   if (!displayText) {
@@ -19,7 +18,7 @@ export const getDisplayTextField = (displayText: LinkDisplayText): GetDisplayTex
     return { value: "", disabled: false, placeholder: "Example" };
   }
 
-  if (displayText.type === "single-wrap" || displayText.type === "edit") {
+  if (displayText.type === "single-wrap") {
     return {
       value: displayText.value,
       disabled: false,

@@ -110,7 +110,6 @@ export interface UIOptions {
   codeBlock?: CodeBlockUIOptions;
   formatting?: FormattingUIOptions;
   mention?: MentionUIOptions;
-  table?: TableUIOptions;
   templateVariable?: TemplateVariableUIOptions;
 }
 

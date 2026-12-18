@@ -1,7 +1,2 @@
-export { createSwapToSourcePlaceholderPort } from "./SwapToSourcePlaceholderPort";
-export type {
-  CreateSwapToSourcePlaceholderPortParams,
-  SwapToSourcePlaceholderConfigPort,
-  SwapToSourcePlaceholderPort,
-  SwapToSourcePlaceholderPublicPort,
-} from "./SwapToSourcePlaceholderPort-types";
+export * from "./SwapToSourcePlaceholderPort";
+export * from "./SwapToSourcePlaceholderPort-types";

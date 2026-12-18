@@ -1,15 +1,12 @@
-import type { BlockComponent } from "@rangex/core";
-
 import type { AccordionItemAttrsShape } from "#components/AccordionItem";
-import { componentsName } from "#constants";
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
-
 import {
-  createCurrentComponentPort,
-  createDOMAttrsPort,
-  createRemovePort,
-  createUnwrapPort,
-} from "../_Utilities";
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
+
+import { createElementRegistry, createUnwrapPort, createValidateDOMAttrsPort } from "../_Utilities";
 import type {
   AccordionItemConfigPort,
   AccordionItemConfigPortProps,
@@ -20,54 +17,56 @@ import type {
   InsertParams,
   OnInsertCallbackFn,
   OnWrapCallbackFn,
-  UpdateStateParams,
+  QuickActionsElementContext,
   WrapParams,
 } from "./AccordionItemAdapter-types";
+import { createAccordionItemHandle } from "./CreateAccordionItemHandle";
 
 export const createAccordionItemAdapter = (
   ...params: CreateAccordionItemAdapterParams
 ): CreateAccordionItemAdapterResult => {
-  const [_settings, { componentsStore }] = params;
-
-  const { attrValidators: accordionItemAttrValidators } = componentsStore.get(
-    componentsName.accordionItem,
-  );
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
-  const canWrapState = createStateEmitter<boolean>(false);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const canWrapState = createDerivedState({ initialState: false, scheduler });
+  const selectionActiveState = createDerivedState({ initialState: false, scheduler });
+
+  const canInsert = createReadableState({ state: canInsertState });
+  const canWrap = createReadableState({ state: canWrapState });
+  const selectionActive = createReadableState({ state: selectionActiveState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
   const wrapEmitter = createEmitter<OnWrapCallbackFn>();
 
-  const removePort = createRemovePort();
   const unwrapPort = createUnwrapPort();
-  const currentComponentPort = createCurrentComponentPort<BlockComponent>();
-  const domAttrsPort = createDOMAttrsPort<AccordionItemAttrsShape>();
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<AccordionItemAttrsShape>();
 
-  const updateState = ({ canInsert, canWrap }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
-
-    if (canWrap !== undefined) {
-      canWrapState.set(canWrap);
-    }
-  };
+  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+    container: floatingContainer,
+  });
 
   const configPort: AccordionItemConfigPort = extendObjectProperties(
-    removePort.configPort,
     unwrapPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
+    validateDOMAttrsPort.configPort,
     {
-      get attrValidators() {
-        return accordionItemAttrValidators;
+      bindCanInsert(params) {
+        const unbind = canInsertState.bind(params);
+
+        return unbind;
       },
 
-      updateState(params) {
-        updateState(params);
+      bindCanWrap(params) {
+        const unbind = canWrapState.bind(params);
+
+        return unbind;
+      },
+
+      bindSelectionActive(params) {
+        const unbind = selectionActiveState.bind(params);
+
+        return unbind;
       },
 
       onInsert(callback) {
@@ -77,29 +76,33 @@ export const createAccordionItemAdapter = (
       onWrap(callback) {
         return wrapEmitter.subscribe(callback);
       },
+
+      createHandle(component) {
+        const configHandle = createAccordionItemHandle({
+          component,
+          scheduler,
+          quickActionsRegistry,
+        });
+
+        return configHandle;
+      },
     } satisfies AccordionItemConfigPortProps,
   );
 
   const publicPort: AccordionItemPublicPort = extendObjectProperties(
-    removePort.publicPort,
     unwrapPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
+    validateDOMAttrsPort.publicPort,
     {
       get canInsert() {
-        return canInsertState.get();
+        return canInsert;
       },
 
       get canWrap() {
-        return canWrapState.get();
+        return canWrap;
       },
 
-      onCanInsertUpdate(callback) {
-        return canInsertState.subscribe(callback);
-      },
-
-      onCanWrapUpdate(callback) {
-        return canWrapState.subscribe(callback);
+      get selectionActive() {
+        return selectionActive;
       },
 
       insert(params: InsertParams) {
@@ -108,6 +111,10 @@ export const createAccordionItemAdapter = (
 
       wrap(params: WrapParams) {
         wrapEmitter.emit(params);
+      },
+
+      registerQuickActionsElement(callback) {
+        quickActionsRegistry.register(callback);
       },
     } satisfies AccordionItemPublicPortProps,
   );

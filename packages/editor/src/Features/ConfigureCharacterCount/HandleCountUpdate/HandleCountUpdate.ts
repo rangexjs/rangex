@@ -1,33 +1,40 @@
-import { contentChangeEventType } from "@rangex/core";
-
 import { getRootPlainText } from "#engine-links";
 
 import type { HandleCountUpdateParams } from "./HandleCountUpdate-types";
 
 /*
- * Counts the editor's characters and words once on setup, as the initial content doesn't fire a content change, then
- * again after every content change.
+ * Binds the character and word counts to the editor's plain text, recomputed after every content change. Returns a
+ * cleanup function.
  */
-export const handleCountUpdate = ({ configPort, editorAPI }: HandleCountUpdateParams) => {
-  const updateCount = () => {
-    const text = getRootPlainText({ editorAPI });
+export const handleCountUpdate = ({
+  configPort,
+  editorAPI,
+  editorStore,
+}: HandleCountUpdateParams) => {
+  const charactersCleanup = configPort.bindCharacters({
+    compute: () => {
+      const text = getRootPlainText({ editorAPI });
 
-    const characters = configPort.countCharacters(text);
-    const words = configPort.countWords(text);
+      const characters = configPort.countCharacters(text);
 
-    configPort.updateState({ characters, words });
-  };
-
-  updateCount();
-
-  const unsubscribe = editorAPI.subscribeEditorEvent({
-    type: contentChangeEventType,
-    callback: () => {
-      updateCount();
+      return characters;
     },
+    sources: [editorStore.contentChange],
+  });
+
+  const wordsCleanup = configPort.bindWords({
+    compute: () => {
+      const text = getRootPlainText({ editorAPI });
+
+      const words = configPort.countWords(text);
+
+      return words;
+    },
+    sources: [editorStore.contentChange],
   });
 
   return () => {
-    unsubscribe();
+    wordsCleanup();
+    charactersCleanup();
   };
 };

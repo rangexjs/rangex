@@ -1,19 +1,21 @@
 import { validateMentionDisplayText } from "#components/Mention";
 
-import {
-  handleCaretMenuAppearance,
-  handleCaretMenuNavigation,
-  handleComponentUnwrap,
-} from "../_Utilities";
+import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
 import { getMentionQuery } from "./_Utilities";
 import type { ConfigureMentionParams } from "./ConfigureMention-types";
 import { handleMentionSelect } from "./HandleMentionSelect";
+import { watchMentionHandles } from "./WatchMentionHandles";
 
 /*
- * Wires up the mention feature: handles mention selection and unwrapping, registers the displayText's validator, and
- * manages the caret menu's appearance while typing an @-query. Returns a cleanup function.
+ * Wires up the mention feature: handles mention selection, registers the displayText's validator, manages the caret
+ * menu's appearance while typing an @-query, and gives every mention a handle with its states, unwrap and quick actions.
+ * Returns a cleanup function.
  */
-export const configureMention = ({ configPort, editorAPI }: ConfigureMentionParams) => {
+export const configureMention = ({
+  configPort,
+  editorAPI,
+  editorStore,
+}: ConfigureMentionParams) => {
   configPort.registerValidateDisplayText((displayText) =>
     validateMentionDisplayText({ displayText }),
   );
@@ -23,16 +25,10 @@ export const configureMention = ({ configPort, editorAPI }: ConfigureMentionPara
     editorAPI,
   });
 
-  const unwrapCleanup = handleComponentUnwrap({
-    port: configPort,
-    editorAPI,
-    // TODO: resolve the component once mention unwrapping is wired up
-    getComponent: () => null,
-  });
-
   const caretMenuCleanup = handleCaretMenuAppearance({
     port: configPort.caretMenu,
     editorAPI,
+    editorStore,
     getQuery: getMentionQuery,
   });
 
@@ -41,10 +37,12 @@ export const configureMention = ({ configPort, editorAPI }: ConfigureMentionPara
     editorAPI,
   });
 
+  const handlesCleanup = watchMentionHandles({ configPort, editorAPI, editorStore });
+
   return () => {
     selectCleanup();
-    unwrapCleanup();
     caretMenuCleanup();
     caretMenuNavigationCleanup();
+    handlesCleanup();
   };
 };

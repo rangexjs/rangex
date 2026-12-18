@@ -20,7 +20,7 @@ export const createRichTextEditorInstance = ({
 }: CreateRichTextEditorInstanceParams): RichTextEditor => {
   const internals: RichTextEditorInternals = {
     isDestroyed: false,
-    isEnabledBeforeLock: false,
+    enabledBeforeLock: false,
   };
 
   const richTextEditor: RichTextEditor = {
@@ -66,34 +66,34 @@ export const createRichTextEditorInstance = ({
       }
 
       if (locked) {
-        internals.isEnabledBeforeLock = readOnly.isEnabled;
+        internals.enabledBeforeLock = readOnly.enabled.get();
 
-        readOnly.toggle({ force: true });
+        readOnly.enabled.set(true);
       } else {
-        readOnly.toggle({ force: internals.isEnabledBeforeLock });
+        readOnly.enabled.set(internals.enabledBeforeLock);
       }
 
       stateEmitters.locked.set(locked);
     },
 
     get spellcheck() {
-      const { spellcheck } = editor.settings;
+      const spellcheck = editor.settings.spellcheck.get();
 
       return spellcheck;
     },
 
     setSpellcheck(spellcheck) {
-      editor.settings.setSpellcheck(spellcheck);
+      editor.settings.spellcheck.set(spellcheck);
     },
 
     get lang() {
-      const { lang } = editor.settings;
+      const lang = editor.settings.lang.get();
 
       return lang;
     },
 
     setLang(lang) {
-      editor.settings.setLang(lang);
+      editor.settings.lang.set(lang);
     },
 
     createStoredSnapshot() {
@@ -121,13 +121,13 @@ export const createRichTextEditorInstance = ({
     },
 
     onSpellcheckUpdate(callback) {
-      const unsubscribe = editor.settings.onSpellcheckUpdate(callback);
+      const unsubscribe = editor.settings.spellcheck.subscribe(callback);
 
       return unsubscribe;
     },
 
     onLangUpdate(callback) {
-      const unsubscribe = editor.settings.onLangUpdate(callback);
+      const unsubscribe = editor.settings.lang.subscribe(callback);
 
       return unsubscribe;
     },

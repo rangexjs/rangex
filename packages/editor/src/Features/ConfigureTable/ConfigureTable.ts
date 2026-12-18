@@ -1,77 +1,52 @@
 import { componentsName } from "#constants";
-import { createAnchoredOverlayController, createBlockComponentPlacement } from "#engine-links";
-import { addERClass } from "#utilities";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import {
-  handleComponentUnwrap,
-  // handleQuickActionsAppearance,
-  handleSelectionComponent,
-} from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import type { ConfigureTableParams } from "./ConfigureTable-types";
-import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
-import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
-import { handleTableContextMenuVisibility } from "./HandleTableContextMenuVisibility";
-import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
-import { handleTableGrips } from "./HandleTableGrips";
 import { handleTableInsertion } from "./HandleTableInsertion";
 import { handleTablePlacementState } from "./HandleTablePlacementState";
-import { handleTableWidthMode } from "./HandleTableWidthMode";
+import { handleTableSelectionState } from "./HandleTableSelectionState";
+import { watchTableHandles } from "./WatchTableHandles";
 
 /*
- * Wires up all table feature handlers and returns their combined cleanup.
+ * Wires up the table: toolbar button state, insertion, unwrap and a handle per table with its elements. Returns a
+ * cleanup function.
  */
 export const configureTable = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureTableParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  addERClass(configPort.contextMenuEl, "table-context-menu");
+  const componentLookup = createComponentLookup({ editorAPI });
 
-  const anchorController = createAnchoredOverlayController({
-    element: configPort.contextMenuEl,
-    options: {
-      lightDismiss: false,
-      closeOnEscape: false,
-      onToggle: (open) => configPort.setContextMenu({ open }),
-    },
-  });
-
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.table,
+  const selectionStateCleanup = handleTableSelectionState({
+    configPort,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleTablePlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
-  });
+    getComponent: () => {
+      const table = componentLookup.closestBySelection({
+        components: [componentsName.table],
+      });
 
-  const contextMenuVisibilityCleanup = handleTableContextMenuVisibility({
-    editorAPI,
-    anchorController,
-  });
-
-  const contextMenuStateCleanup = handleTableContextMenuButtonsState({
-    configPort,
-    editorAPI,
-  });
-
-  const contextMenuInteractionCleanup = handleTableContextMenuButtonsInteraction({
-    configPort,
-    editorAPI,
+      return table;
+    },
   });
 
   const tableInsertionCleanup = handleTableInsertion({
@@ -80,45 +55,13 @@ export const configureTable = ({
     blockComponentPlacement,
   });
 
-  // TODO: the table's quick actions and widthMode are temporarily disabled; fix comes later.
-  // const quickActionsCleanup = handleQuickActionsAppearance({
-  //   port: configPort,
-  //   quickActionsPort: configPort.quickActions,
-  //   editorAPI,
-  //   componentName: componentsName.table,
-  //   anchorStyle: {
-  //     bottom: "calc(anchor(top) + 4px)",
-  //     "justify-self": "anchor-center",
-  //   },
-  // });
-
-  const widthModeCleanup = handleTableWidthMode({
-    configPort,
-    editorAPI,
-  });
-
-  const edgeHandlesCleanup = handleTableEdgeHandles({
-    configPort,
-    editorAPI,
-  });
-
-  const gripsCleanup = handleTableGrips({
-    configPort,
-    editorAPI,
-  });
+  const handlesCleanup = watchTableHandles({ configPort, editorAPI, editorStore });
 
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
-    contextMenuVisibilityCleanup();
-    contextMenuStateCleanup();
-    contextMenuInteractionCleanup();
     tableInsertionCleanup();
-    // quickActionsCleanup();
-    widthModeCleanup();
-    edgeHandlesCleanup();
-    gripsCleanup();
-    anchorController.cleanup();
+    handlesCleanup();
   };
 };

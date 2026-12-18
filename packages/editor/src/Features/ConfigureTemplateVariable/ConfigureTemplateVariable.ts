@@ -2,28 +2,28 @@ import {
   validateTemplateVariableFieldName,
   validateTemplateVariableFieldValue,
 } from "#components/TemplateVariable";
+import { createEmitter } from "#utilities";
 
-import {
-  handleCaretMenuAppearance,
-  handleCaretMenuNavigation,
-  handleComponentUnwrap,
-} from "../_Utilities";
+import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
 import { getTemplateVariableQuery } from "./_Utilities";
 import type { ConfigureTemplateVariableParams } from "./ConfigureTemplateVariable-types";
+import { handleTemplateVariableFieldsState } from "./HandleTemplateVariableFieldsState";
 import { handleTemplateVariableInitialization } from "./HandleTemplateVariableInitialization";
 import { handleTemplateVariableInsertion } from "./HandleTemplateVariableInsertion";
 import { handleTemplateVariablePlacementState } from "./HandleTemplateVariablePlacementState";
 import { handleTemplateVariableSelect } from "./HandleTemplateVariableSelect";
 import { handleTemplateVariableUpdate } from "./HandleTemplateVariableUpdate";
+import { watchTemplateVariableHandles } from "./WatchTemplateVariableHandles";
 
 /*
- * Wires up the template variable feature: the field validators, initial values, toolbar button state, insertion, value
- * updates, caret-menu selection, unwrapping, and the caret menu's appearance while typing a {{query.
- * Returns a cleanup function.
+ * Wires up the template variable feature: the field validators, initial values, the fields and placement states,
+ * insertion, value updates, caret-menu selection, the caret menu's appearance while typing a {{query, and a handle for
+ * every template variable with its states, unwrap and quick actions. Returns a cleanup function.
  */
 export const configureTemplateVariable = ({
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureTemplateVariableParams) => {
   configPort.registerValidateFieldName((fieldName) =>
     validateTemplateVariableFieldName({ fieldName }),
@@ -31,11 +31,27 @@ export const configureTemplateVariable = ({
 
   configPort.registerValidateFieldValue((value) => validateTemplateVariableFieldValue({ value }));
 
-  handleTemplateVariableInitialization({ configPort, editorAPI });
+  const fieldsChangeEmitter = createEmitter<() => void>();
+
+  const fieldsStateCleanup = handleTemplateVariableFieldsState({
+    configPort,
+    editorAPI,
+    editorStore,
+    fieldsChangeEmitter,
+  });
+
+  handleTemplateVariableInitialization({
+    configPort,
+    editorAPI,
+    onFieldsChange: () => {
+      fieldsChangeEmitter.emit();
+    },
+  });
 
   const placementStateCleanup = handleTemplateVariablePlacementState({
     configPort,
     editorAPI,
+    editorStore,
   });
 
   const insertionCleanup = handleTemplateVariableInsertion({
@@ -46,6 +62,9 @@ export const configureTemplateVariable = ({
   const updateCleanup = handleTemplateVariableUpdate({
     configPort,
     editorAPI,
+    onFieldsChange: () => {
+      fieldsChangeEmitter.emit();
+    },
   });
 
   const selectCleanup = handleTemplateVariableSelect({
@@ -53,16 +72,10 @@ export const configureTemplateVariable = ({
     editorAPI,
   });
 
-  const unwrapCleanup = handleComponentUnwrap({
-    port: configPort,
-    editorAPI,
-    // TODO: resolve the component once template variable unwrapping is wired up
-    getComponent: () => null,
-  });
-
   const caretMenuCleanup = handleCaretMenuAppearance({
     port: configPort.caretMenu,
     editorAPI,
+    editorStore,
     getQuery: getTemplateVariableQuery,
   });
 
@@ -71,13 +84,16 @@ export const configureTemplateVariable = ({
     editorAPI,
   });
 
+  const handlesCleanup = watchTemplateVariableHandles({ configPort, editorAPI, editorStore });
+
   return () => {
+    fieldsStateCleanup();
     placementStateCleanup();
     insertionCleanup();
     updateCleanup();
     selectCleanup();
-    unwrapCleanup();
     caretMenuCleanup();
     caretMenuNavigationCleanup();
+    handlesCleanup();
   };
 };

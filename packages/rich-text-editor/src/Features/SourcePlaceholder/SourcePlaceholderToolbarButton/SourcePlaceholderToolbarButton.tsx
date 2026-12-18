@@ -17,7 +17,7 @@ export const SourcePlaceholderToolbarButton = () => {
   const $sourcePlaceholder = SourcePlaceholder(sourcePlaceholder);
   const $readOnly = ReadOnly(readOnly);
 
-  const disabled = createMemo(() => !$sourcePlaceholder.canInsert() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => !$sourcePlaceholder.canInsert() || !!$readOnly?.enabled());
 
   const onClick = () => {
     sourcePlaceholder.insert();

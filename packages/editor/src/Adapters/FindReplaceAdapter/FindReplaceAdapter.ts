@@ -1,4 +1,9 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import type {
   CreateFindReplaceAdapterParams,
@@ -16,17 +21,22 @@ import type {
   OnSearchCallbackFn,
   OnStepBackCallbackFn,
   OnStepForwardCallbackFn,
-  UpdateStateParams,
 } from "./FindReplaceAdapter-types";
 
 export const createFindReplaceAdapter = (
   ...params: CreateFindReplaceAdapterParams
 ): CreateFindReplaceAdapterResult => {
-  const [_settings, _options] = params;
+  const [_settings, { scheduler }] = params;
 
   // States
-  const currentIndexState = createStateEmitter<number>(0);
-  const resultsState = createStateEmitter<FindReplaceSearchResult[]>([]);
+  const currentIndexState = createDerivedState({ initialState: 0, scheduler });
+  const resultsState = createDerivedState<FindReplaceSearchResult[]>({
+    initialState: [],
+    scheduler,
+  });
+
+  const currentIndex = createReadableState({ state: currentIndexState });
+  const results = createReadableState({ state: resultsState });
 
   // CommandListeners
   const openEmitter = createEmitter<OnOpenCallbackFn>();
@@ -38,19 +48,17 @@ export const createFindReplaceAdapter = (
   const replaceEmitter = createEmitter<OnReplaceCallbackFn>();
   const replaceAllEmitter = createEmitter<OnReplaceAllCallbackFn>();
 
-  const updateState = ({ currentIndex, results }: UpdateStateParams) => {
-    if (currentIndex !== undefined) {
-      currentIndexState.set(currentIndex);
-    }
-
-    if (results !== undefined) {
-      resultsState.set(results);
-    }
-  };
-
   const configPort: FindReplaceConfigPort = extendObjectProperties({}, {
-    updateState(params) {
-      updateState(params);
+    bindCurrentIndex(params) {
+      const unbind = currentIndexState.bind(params);
+
+      return unbind;
+    },
+
+    bindResults(params) {
+      const unbind = resultsState.bind(params);
+
+      return unbind;
     },
 
     onOpen(callback) {
@@ -88,19 +96,11 @@ export const createFindReplaceAdapter = (
 
   const publicPort: FindReplacePublicPort = extendObjectProperties({}, {
     get currentIndex() {
-      return currentIndexState.get();
+      return currentIndex;
     },
 
     get results() {
-      return resultsState.get();
-    },
-
-    onCurrentIndexUpdate(callback) {
-      return currentIndexState.subscribe(callback);
-    },
-
-    onResultsUpdate(callback) {
-      return resultsState.subscribe(callback);
+      return results;
     },
 
     open(criteria) {

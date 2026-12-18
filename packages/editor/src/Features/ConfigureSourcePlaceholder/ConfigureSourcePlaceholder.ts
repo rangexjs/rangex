@@ -3,16 +3,17 @@ import { createBlockComponentPlacement } from "#engine-links";
 import type { ConfigureSourcePlaceholderParams } from "./ConfigureSourcePlaceholder-types";
 import { handleSourcePlaceholderInsertion } from "./HandleSourcePlaceholderInsertion";
 import { handleSourcePlaceholderPlacementState } from "./HandleSourcePlaceholderPlacementState";
-import { watchSourcePlaceholder } from "./WatchSourcePlaceholder";
+import { watchSourcePlaceholderHandles } from "./WatchSourcePlaceholderHandles";
 
 /*
- * Wires up the source placeholder placeholder component: toolbar button state, insertion, and
- * watching placed blocks to resolve their final source. Returns a cleanup function.
+ * Wires up the source placeholder component: its insert availability, insertion, and a handle for every placeholder
+ * that resolves it to its final source. Returns a cleanup function.
  */
 export const configureSourcePlaceholder = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureSourcePlaceholderParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
@@ -21,7 +22,7 @@ export const configureSourcePlaceholder = ({
 
   const placementStateCleanup = handleSourcePlaceholderPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
@@ -31,7 +32,7 @@ export const configureSourcePlaceholder = ({
     blockComponentPlacement,
   });
 
-  const watchCleanup = watchSourcePlaceholder({
+  const watchCleanup = watchSourcePlaceholderHandles({
     componentsStore,
     configPort,
     editorAPI,

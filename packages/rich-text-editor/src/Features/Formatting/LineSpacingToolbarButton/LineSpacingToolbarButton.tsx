@@ -72,7 +72,7 @@ export const LineSpacingToolbarButton = () => {
       checked: $lineSpacing.hasUnset(),
       text: "Default",
       button: {
-        onClick: () => formatting.setLineSpacing(null),
+        onClick: () => formatting.lineSpacing.set(null),
         class: "justify-center",
       },
     };
@@ -83,7 +83,7 @@ export const LineSpacingToolbarButton = () => {
         text: `${lineSpacingItem.value}`,
         button: {
           onClick: () => {
-            formatting.setLineSpacing(lineSpacingItem);
+            formatting.lineSpacing.set(lineSpacingItem);
           },
           class: "justify-center",
         },
@@ -93,7 +93,7 @@ export const LineSpacingToolbarButton = () => {
     return [defaultItem, ...lineSpacingItems];
   });
 
-  const disabled = createMemo(() => $lineSpacing.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $lineSpacing.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

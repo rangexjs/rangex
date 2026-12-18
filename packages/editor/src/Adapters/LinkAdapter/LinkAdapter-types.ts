@@ -1,18 +1,18 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { LinkAttrs, LinkAttrsShape, LinkAttrValidators } from "#components/Link";
+import type { LinkAttrs, LinkAttrsShape } from "#components/Link";
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
+  HandleElementContext,
+  RegisterElementCallbackFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
-  UnwrapConfigPort,
-  UnwrapPublicPort,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
+import type { LinkConfigHandle, LinkPublicHandle } from "./CreateLinkHandle";
 
 export type LinkMenuOpenTrigger = "click" | "selection-in" | "after-insertion";
 
@@ -33,16 +33,10 @@ interface MultipleWrapDisplayText {
   type: "multiple-wrap";
 }
 
-interface EditDisplayText {
-  type: "edit";
-  value: string;
-}
-
 export type LinkDisplayText =
   | InsertDisplayText
   | SingleWrapDisplayText
   | MultipleWrapDisplayText
-  | EditDisplayText
   | null;
 
 export interface InsertParams {
@@ -50,76 +44,44 @@ export interface InsertParams {
   attrs: LinkAttrs;
 }
 
-export interface ChangeDisplayTextParams {
-  displayText: string;
-}
-
-export interface LinkState {
-  canInsert?: boolean;
-}
-
-export type OnCanInsertUpdateCallbackFn = (value: boolean) => void;
-
 export type OnInsertCallbackFn = (params: InsertParams) => void;
-export type OnChangeDisplayTextCallbackFn = (params: ChangeDisplayTextParams) => void;
-export type OnLinkClickCallbackFn = () => void;
-export type OnLinkSelectionInCallbackFn = () => void;
-export type OnLinkMenuToggleCallbackFn = () => void;
 export type DisplayTextProviderFn = () => LinkDisplayText;
 
-export interface UpdateStateParams extends LinkState {}
+export type LinkMenuElementContext = HandleElementContext<LinkPublicHandle>;
+
+export type RegisterLinkMenuElementCallbackFn = RegisterElementCallbackFn<LinkMenuElementContext>;
 
 export interface LinkConfigPortProps {
-  readonly linkMenuEl: HTMLDivElement;
   readonly linkMenuSettings: LinkMenuSettings;
-  readonly attrValidators: LinkAttrValidators;
   readonly selectionMenu: SelectionMenuConfigPort;
 
-  updateState(params: UpdateStateParams): void;
-  notifyLinkClick(): void;
-  notifyLinkSelectionIn(): void;
-  notifyLinkMenuToggle(): void;
+  bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
+  bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
 
   onInsert(callback: OnInsertCallbackFn): () => void;
-  onChangeDisplayText(callback: OnChangeDisplayTextCallbackFn): () => void;
 
   registerDisplayText(provider: DisplayTextProviderFn): void;
+
+  createHandle(component: InlineComponent): LinkConfigHandle;
 }
 
 export interface LinkConfigPort
-  extends
-    LinkConfigPortProps,
-    UnwrapConfigPort,
-    CurrentComponentConfigPort<InlineComponent>,
-    DOMAttrsConfigPort<LinkAttrsShape> {}
+  extends LinkConfigPortProps, ValidateDOMAttrsConfigPort<LinkAttrsShape> {}
 
 export interface LinkPublicPortProps {
-  readonly linkMenuEl: HTMLDivElement;
-  readonly canInsert: boolean;
-  readonly linkMenuOpen: boolean;
+  readonly canInsert: ReadableState<boolean>;
+  readonly selectionActive: ReadableState<boolean>;
   readonly selectionMenu: SelectionMenuPublicPort;
 
-  onCanInsertUpdate(callback: OnCanInsertUpdateCallbackFn): () => void;
-  onLinkClick(callback: OnLinkClickCallbackFn): () => void;
-  onLinkSelectionIn(callback: OnLinkSelectionInCallbackFn): () => void;
-  onLinkMenuToggle(callback: OnLinkMenuToggleCallbackFn): () => void;
-
   insert(params: InsertParams): void;
-  changeDisplayText(params: ChangeDisplayTextParams): void;
 
   getDisplayText(): LinkDisplayText;
+
+  registerLinkMenuElement(callback: RegisterLinkMenuElementCallbackFn): void;
 }
 
 export interface LinkPublicPort
-  extends
-    LinkPublicPortProps,
-    UnwrapPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<LinkAttrsShape> {}
-
-export interface LinkInternals {
-  displayTextProvider: DisplayTextProviderFn | null;
-}
+  extends LinkPublicPortProps, ValidateDOMAttrsPublicPort<LinkAttrsShape> {}
 
 export interface LinkAdapter {
   configPort: LinkConfigPort;

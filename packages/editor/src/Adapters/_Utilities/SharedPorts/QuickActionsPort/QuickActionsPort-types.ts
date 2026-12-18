@@ -1,28 +1,16 @@
-export interface QuickActionsState {
-  open: boolean;
-}
+import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
-export interface UpdateStateParams {
-  isOpen?: boolean;
-}
-
-export interface QuickActionsInternals {
-  isOpen: boolean;
-}
+import type { ElementRegistry } from "../../CreateElementRegistry";
 
 export interface QuickActionsConfigPort {
-  readonly element: HTMLDivElement;
+  bindQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
-  updateQuickActions(params: UpdateStateParams): void;
+  createQuickActionsElement(): HTMLDivElement;
+  removeQuickActionsElement(): void;
 }
 
-export type OnQuickActionsToggleCallbackFn = () => void;
-
 export interface QuickActionsPublicPort {
-  readonly element: HTMLDivElement;
-  readonly isOpen: boolean;
-
-  onToggle(callback: OnQuickActionsToggleCallbackFn): () => void;
+  readonly quickActionsOpen: ReadableState<boolean>;
 }
 
 export interface QuickActionsPort {
@@ -30,8 +18,16 @@ export interface QuickActionsPort {
   publicPort: QuickActionsPublicPort;
 }
 
-export interface CreateQuickActionsPortParams {
-  floatingContainer: HTMLDivElement;
+export interface QuickActionsPortInternals {
+  quickActionsElement: HTMLDivElement | null;
+}
+
+export type GetQuickActionsContextFn<Context> = () => Context;
+
+export interface CreateQuickActionsPortParams<Context> {
+  scheduler: Scheduler;
+  quickActionsRegistry: ElementRegistry<Context>;
+  getContext: GetQuickActionsContextFn<Context>;
 }
 
 export interface CreateQuickActionsPortResult extends QuickActionsPort {}

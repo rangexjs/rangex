@@ -7,11 +7,12 @@ import type { HandleTemplateVariableInitializationParams } from "./HandleTemplat
  * Seeds root storage with the initialValue (or placeholder) of every declared field that is unset, i.e. has no stored
  * value or still holds its placeholder (e.g. a loaded template snapshot). A field the storage can't hold (see
  * validateTemplateVariableField) is ignored with a warning. Then refreshes every template variable node's display text,
- * and resets the snapshot timeline so the seeded state becomes the initial one.
+ * reports the change by onFieldsChange, and resets the snapshot timeline so the seeded state becomes the initial one.
  */
 export const handleTemplateVariableInitialization = ({
   configPort,
   editorAPI,
+  onFieldsChange,
 }: HandleTemplateVariableInitializationParams) => {
   const { rootEditable } = editorAPI;
 
@@ -54,7 +55,7 @@ export const handleTemplateVariableInitialization = ({
     fieldsConfig: configPort.fieldsConfig,
   });
 
-  configPort.updateState({ fields: { ...storage } });
+  onFieldsChange();
 
   editorAPI.flushEditorEvents();
 

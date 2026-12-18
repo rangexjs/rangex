@@ -4,16 +4,17 @@ import { updateAllTemplateVariableNodes, validateTemplateVariableField } from ".
 import type { HandleTemplateVariableUpdateParams } from "./HandleTemplateVariableUpdate-types";
 
 /*
- * Subscribes to value changes, persists them into root storage, refreshes every template variable node's display text
- * to match, and registers a snapshot boundary. Undeclared fields and the ones the storage can't hold (see
+ * Subscribes to the fields' set, persists the values into root storage, reports the change by onFieldsChange,
+ * refreshes every template variable node's display text to match, and registers a snapshot boundary. Undeclared fields and the ones the storage can't hold (see
  * validateTemplateVariableField) are skipped with a warning; if nothing changed, nothing is updated. Returns a cleanup
  * function.
  */
 export const handleTemplateVariableUpdate = ({
   configPort,
   editorAPI,
+  onFieldsChange,
 }: HandleTemplateVariableUpdateParams) => {
-  const unsubscribe = configPort.onChangeFields((fields) => {
+  const unsubscribe = configPort.onSetFields((fields) => {
     const { rootEditable } = editorAPI;
 
     const rootStorage = getRootStorage({ rootEditable });
@@ -50,7 +51,7 @@ export const handleTemplateVariableUpdate = ({
       return;
     }
 
-    configPort.updateState({ fields: { ...storage } });
+    onFieldsChange();
 
     updateAllTemplateVariableNodes({
       rootEditable,

@@ -1,9 +1,8 @@
 import type { CaptionPosition } from "@rangex/editor";
 import type { VideoAttrsPatch } from "@rangex/editor/video";
-import { FloatingPortal, ReadOnly, Video } from "@rangex/solid";
+import { ReadOnly, VideoHandle } from "@rangex/solid";
 import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
 
-import { useEditorContext } from "#context";
 import {
   createTextFieldController,
   Icon,
@@ -27,6 +26,7 @@ import {
   type OptionDropdownOption,
   SourceUrl,
 } from "../../_Utilities";
+import type { VideoQuickActionsProps } from "./VideoQuickActions-types";
 
 const objectFitOptions: OptionDropdownOption<ObjectFitValue>[] = [
   { label: "Cover", value: "cover" },
@@ -46,18 +46,13 @@ const captionPositionControls: SegmentedControlControls<CaptionPosition> = [
   { id: "below", node: "Below" },
 ];
 
-export const VideoQuickActions = () => {
-  const editor = useEditorContext();
-  const { video, readOnly } = editor;
+export const VideoQuickActions = (props: VideoQuickActionsProps) => {
+  const $handle = VideoHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
-  if (!video) {
-    throw new Error("Video can't be undefined.");
-  }
+  const canSwap = props.editor.video?.canSwap ?? false;
 
-  const $video = Video(video);
-  const $readOnly = ReadOnly(readOnly);
-
-  const videoAttrs = () => $video.domAttrs()?.video ?? null;
+  const videoAttrs = () => $handle.domAttrs()?.video ?? null;
 
   const objectFit = (): ObjectFitValue => {
     const value = videoAttrs()?.[objectFitAttrName] ?? null;
@@ -116,11 +111,11 @@ export const VideoQuickActions = () => {
   );
 
   const changeVideoAttrs = (videoAttrsPatch: VideoAttrsPatch["video"]) => {
-    if (!video.domAttrs) {
+    if (!props.handle.domAttrs.get()) {
       return;
     }
 
-    const changeFailed = video.changeDOMAttrs({ video: videoAttrsPatch });
+    const changeFailed = props.handle.changeDOMAttrs({ video: videoAttrsPatch });
 
     if (changeFailed) {
       console.warn("Video's attributes were rejected.", changeFailed);
@@ -196,11 +191,11 @@ export const VideoQuickActions = () => {
   };
 
   const onSwapClick = () => {
-    video.swap();
+    props.handle.swap();
   };
 
   const onCaptionToggle = () => {
-    video.changeCaptionEnabled(!$video.captionEnabled());
+    props.handle.captionEnabled.set(!$handle.captionEnabled());
   };
 
   let blockAlignPopover: HTMLDivElement | undefined;
@@ -221,184 +216,175 @@ export const VideoQuickActions = () => {
     }
   };
 
-  const unsubscribeIsOpen = video.quickActions.onToggle(() => {
-    if (!video.quickActions.isOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (
-    <FloatingPortal mount={video.quickActions.element}>
-      <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
-        <BlockAlign
-          value={$video.align()}
-          disabled={$readOnly?.isEnabled()}
-          onChange={(value) => video.changeAlign(value)}
-          popoverRef={(el) => {
-            blockAlignPopover = el;
-          }}
-        />
+    <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
+      <BlockAlign
+        value={$handle.align()}
+        disabled={$readOnly?.enabled()}
+        onChange={(value) => props.handle.align.set(value)}
+        popoverRef={(el) => {
+          blockAlignPopover = el;
+        }}
+      />
 
+      <button
+        type="button"
+        class="btn-menu-trigger flex items-center justify-center rounded p-1"
+        aria-label="Swap video"
+        disabled={!canSwap || $readOnly?.enabled()}
+        onClick={onSwapClick}
+      >
+        <Icon name="Swap" class="size-4" />
+      </button>
+
+      <SourceUrl
+        src={$handle.domAttrs()?.video.src ?? null}
+        label="Video source"
+        popoverRef={(el) => {
+          sourceUrlPopover = el;
+        }}
+      />
+
+      <span>
         <button
           type="button"
+          commandfor={optionsPopoverId}
+          command="toggle-popover"
           class="btn-menu-trigger flex items-center justify-center rounded p-1"
-          aria-label="Swap video"
-          disabled={!video.canSwap || $readOnly?.isEnabled()}
-          onClick={onSwapClick}
+          aria-label="Video options"
+          disabled={$readOnly?.enabled()}
         >
-          <Icon name="Swap" class="size-4" />
+          <Icon name="DotsThreeHorizontal" class="size-4" />
         </button>
 
-        <SourceUrl
-          src={$video.domAttrs()?.video.src ?? null}
-          label="Video source"
-          popoverRef={(el) => {
-            sourceUrlPopover = el;
+        <div
+          ref={(el) => {
+            optionsPopover = el;
           }}
-        />
+          id={optionsPopoverId}
+          popover="auto"
+          class="w-52 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          <OptionDropdown
+            label="Object fit"
+            value={objectFit()}
+            options={objectFitOptions}
+            onSelect={onObjectFitSelect}
+          />
 
-        <span>
-          <button
-            type="button"
-            commandfor={optionsPopoverId}
-            command="toggle-popover"
-            class="btn-menu-trigger flex items-center justify-center rounded p-1"
-            aria-label="Video options"
-            disabled={$readOnly?.isEnabled()}
-          >
-            <Icon name="DotsThreeHorizontal" class="size-4" />
-          </button>
+          <OptionDropdown
+            label="Aspect ratio"
+            value={aspectRatio()}
+            options={aspectRatioOptions}
+            notFoundLabel="Custom"
+            onSelect={onAspectRatioSelect}
+          />
 
-          <div
-            ref={(el) => {
-              optionsPopover = el;
-            }}
-            id={optionsPopoverId}
-            popover="auto"
-            class="w-52 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
-          >
-            <OptionDropdown
-              label="Object fit"
-              value={objectFit()}
-              options={objectFitOptions}
-              onSelect={onObjectFitSelect}
-            />
-
-            <OptionDropdown
-              label="Aspect ratio"
-              value={aspectRatio()}
-              options={aspectRatioOptions}
-              notFoundLabel="Custom"
-              onSelect={onAspectRatioSelect}
-            />
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Controls
-              </span>
-              <ToggleButton checked={controls()} label="Controls" onClick={onControlsToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Autoplay
-              </span>
-              <ToggleButton checked={autoplay()} label="Autoplay" onClick={onAutoplayToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Loop</span>
-              <ToggleButton checked={loop()} label="Loop" onClick={onLoopToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Muted</span>
-              <ToggleButton checked={muted()} label="Muted" onClick={onMutedToggle} />
-            </div>
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Caption
-              </span>
-              <ToggleButton
-                checked={$video.captionEnabled()}
-                label="Caption"
-                onClick={onCaptionToggle}
-              />
-            </div>
-
-            <div hidden={!$video.captionEnabled()}>
-              <SegmentedControl
-                id={$video.captionPosition()}
-                controls={captionPositionControls}
-                label="Caption position"
-                onChange={(value) => video.changeCaptionPosition(value)}
-                appearance="primary-outline"
-                class="rounded-sm"
-                commonButtonClass="rounded-sm py-1 font-medium text-xs"
-              />
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between">
-                <label
-                  for={posterHandle.id}
-                  class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                >
-                  Poster
-                </label>
-                <span
-                  class="text-xs text-neutral-500 dark:text-neutral-400"
-                  hidden={!isPosterDirty()}
-                >
-                  Enter to save
-                </span>
-              </div>
-              <TextFieldWrapper appearance="neutral-filled-underline" size="small">
-                <InputTextField
-                  type="text"
-                  placeholder="https://example.com/poster.png"
-                  spellcheck={false}
-                  {...posterControls}
-                  onBlur={onPosterCommit}
-                  onKeyDown={onPosterKeyDown}
-                />
-              </TextFieldWrapper>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between">
-                <label
-                  for={titleHandle.id}
-                  class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                >
-                  Title
-                </label>
-                <span
-                  class="text-xs text-neutral-500 dark:text-neutral-400"
-                  hidden={!isTitleDirty()}
-                >
-                  Enter to save
-                </span>
-              </div>
-              <TextFieldWrapper appearance="neutral-filled-underline" size="small">
-                <InputTextField
-                  type="text"
-                  placeholder="Describe the video"
-                  spellcheck={false}
-                  {...titleControls}
-                  onBlur={onTitleCommit}
-                  onKeyDown={onTitleKeyDown}
-                />
-              </TextFieldWrapper>
-            </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Controls</span>
+            <ToggleButton checked={controls()} label="Controls" onClick={onControlsToggle} />
           </div>
-        </span>
-      </div>
-    </FloatingPortal>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Autoplay</span>
+            <ToggleButton checked={autoplay()} label="Autoplay" onClick={onAutoplayToggle} />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Loop</span>
+            <ToggleButton checked={loop()} label="Loop" onClick={onLoopToggle} />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Muted</span>
+            <ToggleButton checked={muted()} label="Muted" onClick={onMutedToggle} />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Caption</span>
+            <ToggleButton
+              checked={$handle.captionEnabled()}
+              label="Caption"
+              onClick={onCaptionToggle}
+            />
+          </div>
+
+          <div hidden={!$handle.captionEnabled()}>
+            <SegmentedControl
+              id={$handle.captionPosition()}
+              controls={captionPositionControls}
+              label="Caption position"
+              onChange={(value) => props.handle.captionPosition.set(value)}
+              appearance="primary-outline"
+              class="rounded-sm"
+              commonButtonClass="rounded-sm py-1 font-medium text-xs"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label
+                for={posterHandle.id}
+                class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
+              >
+                Poster
+              </label>
+              <span
+                class="text-xs text-neutral-500 dark:text-neutral-400"
+                hidden={!isPosterDirty()}
+              >
+                Enter to save
+              </span>
+            </div>
+            <TextFieldWrapper appearance="neutral-filled-underline" size="small">
+              <InputTextField
+                type="text"
+                placeholder="https://example.com/poster.png"
+                spellcheck={false}
+                {...posterControls}
+                onBlur={onPosterCommit}
+                onKeyDown={onPosterKeyDown}
+              />
+            </TextFieldWrapper>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label
+                for={titleHandle.id}
+                class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
+              >
+                Title
+              </label>
+              <span class="text-xs text-neutral-500 dark:text-neutral-400" hidden={!isTitleDirty()}>
+                Enter to save
+              </span>
+            </div>
+            <TextFieldWrapper appearance="neutral-filled-underline" size="small">
+              <InputTextField
+                type="text"
+                placeholder="Describe the video"
+                spellcheck={false}
+                {...titleControls}
+                onBlur={onTitleCommit}
+                onKeyDown={onTitleKeyDown}
+              />
+            </TextFieldWrapper>
+          </div>
+        </div>
+      </span>
+    </div>
   );
 };

@@ -17,6 +17,7 @@ export const createRangeXEditor = ({
   editorAPI,
   snapshotSchema,
   settings: initialSettings,
+  scheduler,
   cleanupList,
 }: CreateRangeXEditorParams): RangeXEditor => {
   const content = createContentNamespace({ editorAPI });
@@ -25,7 +26,7 @@ export const createRangeXEditor = ({
 
   const snapshot = createSnapshotNamespace({ editorAPI, snapshotSchema });
 
-  const settings = createSettingsNamespace({ editorAPI, initialSettings });
+  const settings = createSettingsNamespace({ editorAPI, initialSettings, scheduler });
 
   const internals: RangeXEditorInternals = {
     isDestroyed: false,

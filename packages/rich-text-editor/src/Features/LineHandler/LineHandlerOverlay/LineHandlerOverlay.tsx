@@ -23,7 +23,7 @@ export const LineHandlerOverlay = () => {
     lineHandler.insertRootLine(position);
   };
 
-  const visible = createMemo(() => !$readOnly?.isEnabled());
+  const visible = createMemo(() => !$readOnly?.enabled());
 
   return (
     <FloatingPortal

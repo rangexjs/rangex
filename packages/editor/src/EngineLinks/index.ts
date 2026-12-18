@@ -6,3 +6,4 @@ export * from "./NodeQuery";
 export * from "./ObserveEditorNodeAttachment";
 export * from "./PlainText";
 export * from "./SelectionStyle";
+export * from "./WatchComponents";

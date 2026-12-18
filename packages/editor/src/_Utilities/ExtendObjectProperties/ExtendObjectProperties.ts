@@ -24,6 +24,8 @@ export const extendObjectProperties = <Obj extends object, T1, T2, T3, T4, T5, T
     props10,
   ];
 
+  const extendedObj = Object.defineProperties({}, Object.getOwnPropertyDescriptors(obj));
+
   const knownKeys = new Set<string>(Object.getOwnPropertyNames(obj));
 
   for (const propsItem of propsList) {
@@ -41,8 +43,8 @@ export const extendObjectProperties = <Obj extends object, T1, T2, T3, T4, T5, T
       knownKeys.add(key);
     }
 
-    Object.defineProperties(obj, descriptors);
+    Object.defineProperties(extendedObj, descriptors);
   }
 
-  return obj as Obj & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10;
+  return extendedObj as Obj & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10;
 };

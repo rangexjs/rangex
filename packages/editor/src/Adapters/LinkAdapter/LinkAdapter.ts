@@ -1,173 +1,118 @@
-import type { InlineComponent } from "@rangex/core";
-
 import type { LinkAttrsShape } from "#components/Link";
-import { componentsName } from "#constants";
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createProvider,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import {
-  createCurrentComponentPort,
-  createDOMAttrsPort,
+  createElementRegistry,
   createSelectionMenuPort,
-  createUnwrapPort,
+  createValidateDOMAttrsPort,
 } from "../_Utilities";
+import { createLinkHandle } from "./CreateLinkHandle";
 import { defaultLinkMenuSettings } from "./LinkAdapter-default";
 import type {
-  ChangeDisplayTextParams,
   CreateLinkAdapterParams,
   CreateLinkAdapterResult,
+  DisplayTextProviderFn,
   InsertParams,
   LinkConfigPort,
   LinkConfigPortProps,
-  LinkInternals,
+  LinkMenuElementContext,
   LinkPublicPort,
   LinkPublicPortProps,
-  OnChangeDisplayTextCallbackFn,
   OnInsertCallbackFn,
-  OnLinkClickCallbackFn,
-  OnLinkMenuToggleCallbackFn,
-  OnLinkSelectionInCallbackFn,
-  UpdateStateParams,
 } from "./LinkAdapter-types";
 
 export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLinkAdapterResult => {
-  const [{ linkMenu = defaultLinkMenuSettings }, { componentsStore, floatingContainer }] = params;
-
-  const { attrValidators: linkAttrValidators } = componentsStore.get(componentsName.link);
-
-  const linkMenuEl = document.createElement("div");
-  floatingContainer.append(linkMenuEl);
-
-  const internals: LinkInternals = {
-    // Providers
-    displayTextProvider: null,
-  };
+  const [{ linkMenu = defaultLinkMenuSettings }, { floatingContainer, scheduler }] = params;
 
   // States
-  const canInsertState = createStateEmitter<boolean>(false);
+  const canInsertState = createDerivedState({ initialState: false, scheduler });
+  const selectionActiveState = createDerivedState({ initialState: false, scheduler });
+
+  const canInsert = createReadableState({ state: canInsertState });
+  const selectionActive = createReadableState({ state: selectionActiveState });
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
-  const changeDisplayTextEmitter = createEmitter<OnChangeDisplayTextCallbackFn>();
-  const linkClickEmitter = createEmitter<OnLinkClickCallbackFn>();
-  const linkSelectionInEmitter = createEmitter<OnLinkSelectionInCallbackFn>();
-  const linkMenuToggleEmitter = createEmitter<OnLinkMenuToggleCallbackFn>();
 
-  const unwrapPort = createUnwrapPort();
-  const currentComponentPort = createCurrentComponentPort<InlineComponent>();
-  const domAttrsPort = createDOMAttrsPort<LinkAttrsShape>();
-  const selectionMenuPort = createSelectionMenuPort({ floatingContainer });
+  // Providers
+  const displayTextProvider = createProvider<DisplayTextProviderFn>("DisplayText");
 
-  const updateState = ({ canInsert }: UpdateStateParams) => {
-    if (canInsert !== undefined) {
-      canInsertState.set(canInsert);
-    }
-  };
+  const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
+  const selectionMenuPort = createSelectionMenuPort({ floatingContainer, scheduler });
 
-  const configPort: LinkConfigPort = extendObjectProperties(
-    unwrapPort.configPort,
-    currentComponentPort.configPort,
-    domAttrsPort.configPort,
-    {
-      get linkMenuEl() {
-        return linkMenuEl;
-      },
+  const linkMenuRegistry = createElementRegistry<LinkMenuElementContext>({
+    container: floatingContainer,
+  });
 
-      get linkMenuSettings() {
-        return linkMenu;
-      },
+  const configPort: LinkConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+    get linkMenuSettings() {
+      return linkMenu;
+    },
 
-      get attrValidators() {
-        return linkAttrValidators;
-      },
+    get selectionMenu() {
+      return selectionMenuPort.configPort;
+    },
 
-      get selectionMenu() {
-        return selectionMenuPort.configPort;
-      },
+    bindCanInsert(params) {
+      const unbind = canInsertState.bind(params);
 
-      updateState(params) {
-        updateState(params);
-      },
+      return unbind;
+    },
 
-      notifyLinkClick() {
-        linkClickEmitter.emit();
-      },
+    bindSelectionActive(params) {
+      const unbind = selectionActiveState.bind(params);
 
-      notifyLinkSelectionIn() {
-        linkSelectionInEmitter.emit();
-      },
+      return unbind;
+    },
 
-      notifyLinkMenuToggle() {
-        linkMenuToggleEmitter.emit();
-      },
+    onInsert(callback) {
+      return insertEmitter.subscribe(callback);
+    },
 
-      onInsert(callback) {
-        return insertEmitter.subscribe(callback);
-      },
+    registerDisplayText(provider) {
+      displayTextProvider.register(provider);
+    },
 
-      onChangeDisplayText(callback) {
-        return changeDisplayTextEmitter.subscribe(callback);
-      },
+    createHandle(component) {
+      const configHandle = createLinkHandle({ component, scheduler, linkMenuRegistry });
 
-      registerDisplayText(provider) {
-        internals.displayTextProvider = provider;
-      },
-    } satisfies LinkConfigPortProps,
-  );
+      return configHandle;
+    },
+  } satisfies LinkConfigPortProps);
 
-  const publicPort: LinkPublicPort = extendObjectProperties(
-    unwrapPort.publicPort,
-    currentComponentPort.publicPort,
-    domAttrsPort.publicPort,
-    {
-      get linkMenuEl() {
-        return linkMenuEl;
-      },
+  const publicPort: LinkPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get canInsert() {
+      return canInsert;
+    },
 
-      get canInsert() {
-        return canInsertState.get();
-      },
+    get selectionActive() {
+      return selectionActive;
+    },
 
-      get linkMenuOpen() {
-        return linkMenuEl.matches(":popover-open");
-      },
+    get selectionMenu() {
+      return selectionMenuPort.publicPort;
+    },
 
-      get selectionMenu() {
-        return selectionMenuPort.publicPort;
-      },
+    insert(params: InsertParams) {
+      insertEmitter.emit(params);
+    },
 
-      onCanInsertUpdate(callback) {
-        return canInsertState.subscribe(callback);
-      },
+    getDisplayText() {
+      const displayText = displayTextProvider.call();
 
-      onLinkClick(callback) {
-        return linkClickEmitter.subscribe(callback);
-      },
+      return displayText;
+    },
 
-      onLinkSelectionIn(callback) {
-        return linkSelectionInEmitter.subscribe(callback);
-      },
-
-      onLinkMenuToggle(callback) {
-        return linkMenuToggleEmitter.subscribe(callback);
-      },
-
-      insert(params: InsertParams) {
-        insertEmitter.emit(params);
-      },
-
-      changeDisplayText(params: ChangeDisplayTextParams) {
-        changeDisplayTextEmitter.emit(params);
-      },
-
-      getDisplayText() {
-        if (!internals.displayTextProvider) {
-          throw new Error("DisplayText provider wasn't registered.");
-        }
-
-        return internals.displayTextProvider();
-      },
-    } satisfies LinkPublicPortProps,
-  );
+    registerLinkMenuElement(callback) {
+      linkMenuRegistry.register(callback);
+    },
+  } satisfies LinkPublicPortProps);
 
   return { configPort, publicPort };
 };

@@ -1,6 +1,7 @@
 import type { EditorAPI, EditorText } from "@rangex/core";
 
 import type { CaretMenuConfigPort } from "#adapters";
+import type { EditorStore } from "#editor-store";
 
 export interface GetCaretMenuQueryParams {
   editorAPI: EditorAPI;
@@ -19,5 +20,6 @@ export type GetCaretMenuQueryFn = (params: GetCaretMenuQueryParams) => GetCaretM
 export interface HandleCaretMenuAppearanceParams {
   port: CaretMenuConfigPort;
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
   getQuery: GetCaretMenuQueryFn;
 }

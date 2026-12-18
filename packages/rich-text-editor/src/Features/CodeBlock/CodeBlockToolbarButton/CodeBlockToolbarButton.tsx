@@ -27,11 +27,11 @@ export const CodeBlockToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($codeBlock.isSelectionActive() || $codeBlock.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($codeBlock.selectionActive() || $codeBlock.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {
-    if ($codeBlock.isSelectionActive()) {
+    if ($codeBlock.selectionActive()) {
       codeBlock.unwrap();
       return;
     }
@@ -44,10 +44,10 @@ export const CodeBlockToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
-        checked={$codeBlock.isSelectionActive()}
+        checked={$codeBlock.selectionActive()}
         disabled={disabled()}
         onClick={onClick}
-        aria-pressed={`${$codeBlock.isSelectionActive()}`}
+        aria-pressed={`${$codeBlock.selectionActive()}`}
       >
         <Icon name="CodeBlock" title="Code block" class="size-4" />
       </ToolbarButton>

@@ -3,8 +3,6 @@ export type {
   FocusParams,
   FocusPosition,
   OnContentChangeCallbackFn,
-  OnLangUpdateCallbackFn,
-  OnSpellcheckUpdateCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,
@@ -25,7 +23,9 @@ export type { Extension } from "#extensions";
 export type {
   CreateRichTextEditorParams,
   CreateRichTextEditorResult,
+  OnLangUpdateCallbackFn,
   OnLockedUpdateCallbackFn,
+  OnSpellcheckUpdateCallbackFn,
   OnThemeUpdateCallbackFn,
   RichTextEditor,
 } from "../CreateRichTextEditor";

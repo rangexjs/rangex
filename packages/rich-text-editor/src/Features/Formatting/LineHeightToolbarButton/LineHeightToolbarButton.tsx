@@ -77,7 +77,7 @@ export const LineHeightToolbarButton = () => {
       checked: $lineHeight.hasUnset(),
       text: "Default",
       button: {
-        onClick: () => formatting.setLineHeight(null),
+        onClick: () => formatting.lineHeight.set(null),
         class: "justify-center",
       },
     };
@@ -88,7 +88,7 @@ export const LineHeightToolbarButton = () => {
         text: `${lineHeightItem.value}`,
         button: {
           onClick: () => {
-            formatting.setLineHeight(lineHeightItem);
+            formatting.lineHeight.set(lineHeightItem);
           },
           class: "justify-center",
         },
@@ -98,7 +98,7 @@ export const LineHeightToolbarButton = () => {
     return [defaultItem, ...lineHeightItems];
   });
 
-  const disabled = createMemo(() => $lineHeight.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $lineHeight.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

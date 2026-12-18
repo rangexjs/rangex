@@ -1,7 +1,6 @@
 import type { UndoRedoPublicPort } from "@rangex/editor/undo-redo";
-import { createSignal, onCleanup } from "solid-js";
 
-import type { PreserveUndefined } from "../../_Utilities";
+import { createStateAccessor, type PreserveUndefined } from "../../_Utilities";
 import type { ReactiveUndoRedoPort } from "./UndoRedo-types";
 
 export const UndoRedo = <T extends UndoRedoPublicPort | undefined>(
@@ -11,15 +10,9 @@ export const UndoRedo = <T extends UndoRedoPublicPort | undefined>(
     return undefined as PreserveUndefined<T, ReactiveUndoRedoPort>;
   }
 
-  const [canStepBack, setCanStepBack] = createSignal(publicPort.canStepBack);
-  const [canStepForward, setCanStepForward] = createSignal(publicPort.canStepForward);
-
-  onCleanup(publicPort.onCanStepBackUpdate(setCanStepBack));
-  onCleanup(publicPort.onCanStepForwardUpdate(setCanStepForward));
-
   const port: ReactiveUndoRedoPort = {
-    canStepBack,
-    canStepForward,
+    canStepBack: createStateAccessor(publicPort.canStepBack),
+    canStepForward: createStateAccessor(publicPort.canStepForward),
   };
 
   return port as PreserveUndefined<T, ReactiveUndoRedoPort>;

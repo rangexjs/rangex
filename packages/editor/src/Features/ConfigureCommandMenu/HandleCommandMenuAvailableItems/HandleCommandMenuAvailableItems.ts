@@ -4,7 +4,6 @@ import { type CommandMenuItemValue, commandMenuItemValues } from "#adapters/Comm
 import { componentsName } from "#constants";
 import { getClosestScopedEditable } from "#engine-links";
 
-import { handleSelectionContextChange } from "../../_Utilities";
 import type {
   BlockComponentItems,
   HandleCommandMenuAvailableItemsParams,
@@ -80,17 +79,16 @@ const isItemAvailable = ({
 };
 
 /*
- * Keeps the command menu's available items in sync with the selection and the editor content. Returns a cleanup
- * function.
+ * Binds the command menu's available items to the current selection and the editor content. Returns a cleanup function.
  */
 export const handleCommandMenuAvailableItems = ({
   configPort,
   editorAPI,
+  editorStore,
   blockComponentPlacement,
 }: HandleCommandMenuAvailableItemsParams) => {
-  return handleSelectionContextChange({
-    editorAPI,
-    onChange: () => {
+  const availableItemsCleanup = configPort.bindAvailableItems({
+    compute: () => {
       const availableItems = commandMenuItemValues.filter((value) =>
         isItemAvailable({
           value,
@@ -99,7 +97,12 @@ export const handleCommandMenuAvailableItems = ({
         }),
       );
 
-      configPort.updateState({ availableItems });
+      return availableItems;
     },
+    sources: [editorStore.selection, editorStore.structureChange],
   });
+
+  return () => {
+    availableItemsCleanup();
+  };
 };

@@ -1,3 +1,5 @@
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type { CreateAdapterParams } from "../_Utilities";
 
 export interface FindReplacePattern {
@@ -16,14 +18,6 @@ export interface FindReplaceCriteria {
   includeNonEditableContent: boolean;
 }
 
-export interface FindReplaceState {
-  currentIndex?: number;
-  results?: FindReplaceSearchResult[];
-}
-
-export type OnCurrentIndexUpdateCallbackFn = (currentIndex: number) => void;
-export type OnResultsUpdateCallbackFn = (results: FindReplaceSearchResult[]) => void;
-
 export interface NavigateToIndexParams {
   index: number;
 }
@@ -41,10 +35,9 @@ export type OnNavigateToIndexCallbackFn = (params: NavigateToIndexParams) => voi
 export type OnReplaceCallbackFn = (params: ReplaceParams) => void;
 export type OnReplaceAllCallbackFn = (params: ReplaceParams) => void;
 
-export interface UpdateStateParams extends FindReplaceState {}
-
 export interface FindReplaceConfigPortProps {
-  updateState(params: UpdateStateParams): void;
+  bindCurrentIndex(params: BindDerivedStateParams<number>): () => void;
+  bindResults(params: BindDerivedStateParams<FindReplaceSearchResult[]>): () => void;
 
   onOpen(callback: OnOpenCallbackFn): () => void;
   onClose(callback: OnCloseCallbackFn): () => void;
@@ -59,11 +52,8 @@ export interface FindReplaceConfigPortProps {
 export interface FindReplaceConfigPort extends FindReplaceConfigPortProps {}
 
 export interface FindReplacePublicPortProps {
-  readonly currentIndex: number;
-  readonly results: FindReplaceSearchResult[];
-
-  onCurrentIndexUpdate(callback: OnCurrentIndexUpdateCallbackFn): () => void;
-  onResultsUpdate(callback: OnResultsUpdateCallbackFn): () => void;
+  readonly currentIndex: ReadableState<number>;
+  readonly results: ReadableState<FindReplaceSearchResult[]>;
 
   open(criteria: FindReplaceCriteria): void;
   close(): void;

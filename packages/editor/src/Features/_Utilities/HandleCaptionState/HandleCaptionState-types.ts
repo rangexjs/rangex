@@ -1,9 +1,10 @@
 import type { BlockComponent, EditorAPI } from "@rangex/core";
 
-import type { CaptionConfigPort, CurrentComponentConfigPort } from "#adapters";
+import type { CaptionConfigPort } from "#adapters";
 
 export interface HandleCaptionStateParams {
-  port: CaptionConfigPort & CurrentComponentConfigPort<BlockComponent>;
+  configPort: CaptionConfigPort;
+  component: BlockComponent;
   editorAPI: EditorAPI;
   localName: string;
 }

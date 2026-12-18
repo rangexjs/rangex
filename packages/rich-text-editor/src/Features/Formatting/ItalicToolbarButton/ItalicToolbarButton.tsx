@@ -17,10 +17,10 @@ export const ItalicToolbarButton = () => {
   const $italic = Italic(formatting);
   const $readOnly = ReadOnly(readOnly);
 
-  const disabled = createMemo(() => $italic.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $italic.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleItalic();
+    formatting.italic.toggle();
   };
 
   return (

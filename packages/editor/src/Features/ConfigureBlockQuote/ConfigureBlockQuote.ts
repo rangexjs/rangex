@@ -1,40 +1,52 @@
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap, handleSelectionComponent } from "../_Utilities";
+import { handleComponentUnwrap } from "../_Utilities";
 import type { ConfigureBlockQuoteParams } from "./ConfigureBlockQuote-types";
 import { handleBlockQuotePlacement } from "./HandleBlockQuotePlacement";
 import { handleBlockQuotePlacementState } from "./HandleBlockQuotePlacementState";
+import { handleBlockQuoteSelectionState } from "./HandleBlockQuoteSelectionState";
+import { watchBlockQuoteHandles } from "./WatchBlockQuoteHandles";
 
 /*
- * Wires up block quote toolbar button state and placement handling, returning a cleanup function.
+ * Wires up the block quote: toolbar button state, insert/wrap placement, unwrap and a handle per block quote. Returns a
+ * cleanup function.
  */
 export const configureBlockQuote = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureBlockQuoteParams) => {
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.blockQuote,
+  const componentLookup = createComponentLookup({ editorAPI });
+
+  const selectionStateCleanup = handleBlockQuoteSelectionState({
+    configPort,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleBlockQuotePlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const blockQuote = componentLookup.closestBySelection({
+        components: [componentsName.blockQuote],
+      });
+
+      return blockQuote;
+    },
   });
 
   const placementCleanup = handleBlockQuotePlacement({
@@ -43,10 +55,13 @@ export const configureBlockQuote = ({
     blockComponentPlacement,
   });
 
+  const handlesCleanup = watchBlockQuoteHandles({ configPort, editorAPI });
+
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     placementCleanup();
+    handlesCleanup();
   };
 };

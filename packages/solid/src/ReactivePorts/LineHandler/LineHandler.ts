@@ -1,7 +1,6 @@
 import type { LineHandlerPublicPort } from "@rangex/editor/line-handler";
-import { createSignal, onCleanup } from "solid-js";
 
-import type { PreserveUndefined } from "../../_Utilities";
+import { createStateAccessor, type PreserveUndefined } from "../../_Utilities";
 import type { ReactiveLineHandlerPort } from "./LineHandler-types";
 
 export const LineHandler = <T extends LineHandlerPublicPort | undefined>(
@@ -11,23 +10,11 @@ export const LineHandler = <T extends LineHandlerPublicPort | undefined>(
     return undefined as PreserveUndefined<T, ReactiveLineHandlerPort>;
   }
 
-  const [turnIntoAvailability, setTurnIntoAvailability] = createSignal(
-    publicPort.turnIntoAvailability,
-  );
-  const [canRemove, setCanRemove] = createSignal(publicPort.canRemove);
-  const [canDuplicate, setCanDuplicate] = createSignal(publicPort.canDuplicate);
-  const [canUnwrap, setCanUnwrap] = createSignal(publicPort.canUnwrap);
-
-  onCleanup(publicPort.onTurnIntoAvailabilityUpdate(setTurnIntoAvailability));
-  onCleanup(publicPort.onCanRemoveUpdate(setCanRemove));
-  onCleanup(publicPort.onCanDuplicateUpdate(setCanDuplicate));
-  onCleanup(publicPort.onCanUnwrapUpdate(setCanUnwrap));
-
   const port: ReactiveLineHandlerPort = {
-    turnIntoAvailability,
-    canRemove,
-    canDuplicate,
-    canUnwrap,
+    turnIntoAvailability: createStateAccessor(publicPort.turnIntoAvailability),
+    canRemove: createStateAccessor(publicPort.canRemove),
+    canDuplicate: createStateAccessor(publicPort.canDuplicate),
+    canUnwrap: createStateAccessor(publicPort.canUnwrap),
   };
 
   return port as PreserveUndefined<T, ReactiveLineHandlerPort>;

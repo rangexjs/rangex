@@ -1,8 +1,9 @@
 export type {
+  BlockQuotePublicHandle,
   BlockQuotePublicPort,
   BlockQuoteSettings,
-  OnCanInsertUpdateCallbackFn,
-  OnCanWrapUpdateCallbackFn,
+  QuickActionsElementContext,
+  RegisterQuickActionsElementCallbackFn,
 } from "#adapters/BlockQuote";
 export { BlockQuote } from "#rangex-editor";
 export type { BlockQuoteSchema } from "#components/BlockQuote";

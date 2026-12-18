@@ -1,58 +1,57 @@
-import { createEmitter, createStateEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createWritableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import type {
   CreateReadOnlyAdapterParams,
   CreateReadOnlyAdapterResult,
-  OnToggleCallbackFn,
+  OnSetEnabledCallbackFn,
   ReadOnlyConfigPort,
   ReadOnlyConfigPortProps,
   ReadOnlyPublicPort,
   ReadOnlyPublicPortProps,
-  UpdateStateParams,
 } from "./ReadOnlyAdapter-types";
 
 export const createReadOnlyAdapter = (
   ...params: CreateReadOnlyAdapterParams
 ): CreateReadOnlyAdapterResult => {
-  const [{ initialEnabled = false }, _options] = params;
+  const [{ initialEnabled = false }, { scheduler }] = params;
 
   // States
-  const isEnabledState = createStateEmitter<boolean>(false);
+  const enabledState = createDerivedState({ initialState: false, scheduler });
 
   // CommandListeners
-  const toggleEmitter = createEmitter<OnToggleCallbackFn>();
+  const setEnabledEmitter = createEmitter<OnSetEnabledCallbackFn>();
 
-  const updateState = ({ isEnabled }: UpdateStateParams) => {
-    if (isEnabled !== undefined) {
-      isEnabledState.set(isEnabled);
-    }
-  };
+  const enabled = createWritableState({
+    state: enabledState,
+    set: (value) => {
+      setEnabledEmitter.emit(value);
+    },
+  });
 
   const configPort: ReadOnlyConfigPort = extendObjectProperties({}, {
     get initialEnabled() {
       return initialEnabled;
     },
 
-    updateState(params) {
-      updateState(params);
+    bindEnabled(params) {
+      const unbind = enabledState.bind(params);
+
+      return unbind;
     },
 
-    onToggle(callback) {
-      return toggleEmitter.subscribe(callback);
+    onSetEnabled(callback) {
+      return setEnabledEmitter.subscribe(callback);
     },
   } satisfies ReadOnlyConfigPortProps);
 
   const publicPort: ReadOnlyPublicPort = extendObjectProperties({}, {
-    get isEnabled() {
-      return isEnabledState.get();
-    },
-
-    onIsEnabledUpdate(callback) {
-      return isEnabledState.subscribe(callback);
-    },
-
-    toggle({ force }) {
-      toggleEmitter.emit({ isEnabled: isEnabledState.get(), force });
+    get enabled() {
+      return enabled;
     },
   } satisfies ReadOnlyPublicPortProps);
 

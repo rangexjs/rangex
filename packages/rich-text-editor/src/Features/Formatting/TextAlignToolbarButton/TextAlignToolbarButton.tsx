@@ -66,10 +66,10 @@ export const TextAlignToolbarButton = () => {
 
   // "start" is ContentLine.css's default, so it's stored as unset.
   const onTextAlignClick = (textAlignValue: TextAlignValue) => {
-    formatting.setTextAlign(textAlignValue === "start" ? null : textAlignValue);
+    formatting.textAlign.set(textAlignValue === "start" ? null : textAlignValue);
   };
 
-  const disabled = createMemo(() => $textAlign.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $textAlign.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

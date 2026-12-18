@@ -1,31 +1,29 @@
-import { editorSelectionChangeEventType } from "@rangex/core";
-
 import { componentsName } from "#constants";
 
 import type { HandleSeparatorPlacementStateParams } from "./HandleSeparatorPlacementState-types";
 
 /*
- * Updates the separator toolbar button's enabled state on every selection change, based on
- * whether a separator can be inserted at the current selection.
+ * Binds the separator's insert availability to the current selection and the editor content. Returns a cleanup
+ * function.
  */
 export const handleSeparatorPlacementState = ({
   configPort,
-  editorAPI,
+  editorStore,
   blockComponentPlacement,
 }: HandleSeparatorPlacementStateParams) => {
-  const unsubscribe = editorAPI.subscribeEditorEvent({
-    type: editorSelectionChangeEventType,
-    callback: () => {
+  const canInsertCleanup = configPort.bindCanInsert({
+    compute: () => {
       const canInsert = blockComponentPlacement.canInsertBySelection({
         scope: "nearest-multi-line",
         allowedComponents: [componentsName.separator],
       });
 
-      configPort.updateState({ canInsert });
+      return canInsert;
     },
+    sources: [editorStore.selection, editorStore.structureChange],
   });
 
   return () => {
-    unsubscribe();
+    canInsertCleanup();
   };
 };

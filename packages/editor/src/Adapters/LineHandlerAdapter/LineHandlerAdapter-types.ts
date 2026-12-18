@@ -1,4 +1,5 @@
 import type { BlockComponentName } from "#constants";
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
@@ -36,29 +37,16 @@ export type TurnIntoPlacementOption = {
   } & TurnIntoPlacementOptions[Name];
 }[TurnableComponentName];
 
-export interface LineHandlerState {
-  turnIntoAvailability?: TurnIntoAvailability;
-  canRemove?: boolean;
-  canDuplicate?: boolean;
-  canUnwrap?: boolean;
-}
-
-export type OnTurnIntoAvailabilityUpdateCallbackFn = (
-  turnIntoAvailability: TurnIntoAvailability,
-) => void;
-export type OnCanRemoveUpdateCallbackFn = (canRemove: boolean) => void;
-export type OnCanDuplicateUpdateCallbackFn = (canDuplicate: boolean) => void;
-export type OnCanUnwrapUpdateCallbackFn = (canUnwrap: boolean) => void;
-
 export type OnDragStartCallbackFn = (dragEvent: DragEvent) => void;
 export type OnTurnIntoCallbackFn = (params: TurnIntoPlacementOption) => void;
-
-export interface UpdateStateParams extends LineHandlerState {}
 
 export interface LineHandlerConfigPortProps {
   readonly element: HTMLDivElement;
 
-  updateState(params: UpdateStateParams): void;
+  bindTurnIntoAvailability(params: BindDerivedStateParams<TurnIntoAvailability>): () => void;
+  bindCanRemove(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanDuplicate(params: BindDerivedStateParams<boolean>): () => void;
+  bindCanUnwrap(params: BindDerivedStateParams<boolean>): () => void;
 
   onDragStart(callback: OnDragStartCallbackFn): () => void;
   onTurnInto(callback: OnTurnIntoCallbackFn): () => void;
@@ -75,15 +63,10 @@ export interface LineHandlerConfigPort
 export interface LineHandlerPublicPortProps {
   readonly element: HTMLDivElement;
 
-  readonly turnIntoAvailability: TurnIntoAvailability;
-  readonly canRemove: boolean;
-  readonly canDuplicate: boolean;
-  readonly canUnwrap: boolean;
-
-  onTurnIntoAvailabilityUpdate(callback: OnTurnIntoAvailabilityUpdateCallbackFn): () => void;
-  onCanRemoveUpdate(callback: OnCanRemoveUpdateCallbackFn): () => void;
-  onCanDuplicateUpdate(callback: OnCanDuplicateUpdateCallbackFn): () => void;
-  onCanUnwrapUpdate(callback: OnCanUnwrapUpdateCallbackFn): () => void;
+  readonly turnIntoAvailability: ReadableState<TurnIntoAvailability>;
+  readonly canRemove: ReadableState<boolean>;
+  readonly canDuplicate: ReadableState<boolean>;
+  readonly canUnwrap: ReadableState<boolean>;
 
   dragStart(dragEvent: DragEvent): void;
   turnInto(params: TurnIntoPlacementOption): void;

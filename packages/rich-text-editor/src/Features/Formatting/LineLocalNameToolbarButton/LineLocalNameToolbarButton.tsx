@@ -66,7 +66,7 @@ export const LineLocalNameToolbarButton = () => {
         checked: activeValues.has(localName),
         button: {
           onClick: () => {
-            formatting.setLineLocalName(localName);
+            formatting.lineLocalName.set(localName);
           },
           class: "justify-center",
         },
@@ -74,7 +74,7 @@ export const LineLocalNameToolbarButton = () => {
     });
   });
 
-  const disabled = createMemo(() => $lineLocalName.disabled() || !!$readOnly?.isEnabled());
+  const disabled = createMemo(() => $lineLocalName.disabled() || !!$readOnly?.enabled());
 
   return (
     <span>

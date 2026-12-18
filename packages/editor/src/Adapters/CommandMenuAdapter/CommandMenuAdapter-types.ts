@@ -1,3 +1,5 @@
+import type { BindDerivedStateParams, ReadableState } from "#utilities";
+
 import type { CaretMenuConfigPort, CaretMenuPublicPort, CreateAdapterParams } from "../_Utilities";
 
 export type CommandMenuItemValue =
@@ -20,20 +22,13 @@ export type CommandMenuItemValue =
 
 export type CommandMenuAvailableItems = CommandMenuItemValue[];
 
-export interface CommandMenuState {
-  availableItems?: CommandMenuAvailableItems;
-}
-
 export type OnBeforeSelectCallbackFn = () => void;
-
-export type OnAvailableItemsUpdateCallbackFn = (availableItems: CommandMenuAvailableItems) => void;
-
-export interface UpdateStateParams extends CommandMenuState {}
 
 export interface CommandMenuConfigPortProps {
   readonly caretMenu: CaretMenuConfigPort;
 
-  updateState(params: UpdateStateParams): void;
+  bindAvailableItems(params: BindDerivedStateParams<CommandMenuAvailableItems>): () => void;
+
   onBeforeSelect(callback: OnBeforeSelectCallbackFn): () => void;
 }
 
@@ -41,9 +36,8 @@ export interface CommandMenuConfigPort extends CommandMenuConfigPortProps {}
 
 export interface CommandMenuPublicPortProps {
   readonly caretMenu: CaretMenuPublicPort;
-  readonly availableItems: CommandMenuAvailableItems;
+  readonly availableItems: ReadableState<CommandMenuAvailableItems>;
 
-  onAvailableItemsUpdate(callback: OnAvailableItemsUpdateCallbackFn): () => void;
   beforeSelect(): void;
 }
 

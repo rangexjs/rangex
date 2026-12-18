@@ -1,4 +1,10 @@
-import { addERClass, createEmitter, createStateEmitter } from "#utilities";
+import {
+  addERClass,
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  createWritableState,
+} from "#utilities";
 
 import type {
   CaretMenuConfigPort,
@@ -6,37 +12,48 @@ import type {
   CaretMenuQuery,
   CreateCaretMenuPortParams,
   CreateCaretMenuPortResult,
-  OnChangeActiveIndexCallbackFn,
-  OnChangeItemCountCallbackFn,
   OnCommitCallbackFn,
-  UpdateStateParams,
+  OnSetActiveIndexCallbackFn,
+  OnSetItemCountCallbackFn,
 } from "./CaretMenuPort-types";
 
+/*
+ * Holds an Adapter's caret menu: its element, appended to the floating container, and its states. The states are bound
+ * by the configure phase (see handleCaretMenuAppearance and handleCaretMenuNavigation).
+ */
 export const createCaretMenuPort = ({
   floatingContainer,
+  scheduler,
 }: CreateCaretMenuPortParams): CreateCaretMenuPortResult => {
   const element = document.createElement("div");
   addERClass(element, "caret-menu");
   floatingContainer.append(element);
 
   // States
-  const queryState = createStateEmitter<CaretMenuQuery>(null);
-  const activeIndexState = createStateEmitter<number>(0);
+  const openState = createDerivedState({ initialState: false, scheduler });
+  const queryState = createDerivedState<CaretMenuQuery>({ initialState: null, scheduler });
+  const activeIndexState = createDerivedState({ initialState: 0, scheduler });
+  const itemCountState = createDerivedState({ initialState: 0, scheduler });
 
   // CommandListeners
-  const changeActiveIndexEmitter = createEmitter<OnChangeActiveIndexCallbackFn>();
-  const changeItemCountEmitter = createEmitter<OnChangeItemCountCallbackFn>();
+  const setActiveIndexEmitter = createEmitter<OnSetActiveIndexCallbackFn>();
+  const setItemCountEmitter = createEmitter<OnSetItemCountCallbackFn>();
   const commitEmitter = createEmitter<OnCommitCallbackFn>();
 
-  const updateState = ({ query, activeIndex }: UpdateStateParams) => {
-    if (query !== undefined) {
-      queryState.set(query);
-    }
-
-    if (activeIndex !== undefined) {
-      activeIndexState.set(activeIndex);
-    }
-  };
+  const open = createReadableState({ state: openState });
+  const query = createReadableState({ state: queryState });
+  const activeIndex = createWritableState({
+    state: activeIndexState,
+    set: (value) => {
+      setActiveIndexEmitter.emit(value);
+    },
+  });
+  const itemCount = createWritableState({
+    state: itemCountState,
+    set: (value) => {
+      setItemCountEmitter.emit(value);
+    },
+  });
 
   const configPort: CaretMenuConfigPort = {
     get element() {
@@ -44,27 +61,39 @@ export const createCaretMenuPort = ({
     },
 
     get query() {
-      return queryState.get();
+      return query;
     },
 
-    get activeIndex() {
-      return activeIndexState.get();
+    bindOpen(params) {
+      const unbind = openState.bind(params);
+
+      return unbind;
     },
 
-    updateCaretMenu(params) {
-      updateState(params);
+    bindQuery(params) {
+      const unbind = queryState.bind(params);
+
+      return unbind;
     },
 
-    onQueryUpdate(callback) {
-      return queryState.subscribe(callback);
+    bindActiveIndex(params) {
+      const unbind = activeIndexState.bind(params);
+
+      return unbind;
     },
 
-    onChangeActiveIndex(callback) {
-      return changeActiveIndexEmitter.subscribe(callback);
+    bindItemCount(params) {
+      const unbind = itemCountState.bind(params);
+
+      return unbind;
     },
 
-    onChangeItemCount(callback) {
-      return changeItemCountEmitter.subscribe(callback);
+    onSetActiveIndex(callback) {
+      return setActiveIndexEmitter.subscribe(callback);
+    },
+
+    onSetItemCount(callback) {
+      return setItemCountEmitter.subscribe(callback);
     },
 
     notifyCommit() {
@@ -77,28 +106,20 @@ export const createCaretMenuPort = ({
       return element;
     },
 
+    get open() {
+      return open;
+    },
+
     get query() {
-      return queryState.get();
+      return query;
     },
 
     get activeIndex() {
-      return activeIndexState.get();
+      return activeIndex;
     },
 
-    onQueryUpdate(callback) {
-      return queryState.subscribe(callback);
-    },
-
-    onActiveIndexUpdate(callback) {
-      return activeIndexState.subscribe(callback);
-    },
-
-    changeActiveIndex(activeIndex) {
-      changeActiveIndexEmitter.emit(activeIndex);
-    },
-
-    changeItemCount(itemCount) {
-      changeItemCountEmitter.emit(itemCount);
+    get itemCount() {
+      return itemCount;
     },
 
     onCommit(callback) {

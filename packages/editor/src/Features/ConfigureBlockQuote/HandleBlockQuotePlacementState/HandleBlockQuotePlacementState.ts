@@ -1,30 +1,42 @@
 import { componentsName } from "#constants";
 
-import { handleSelectionContextChange } from "../../_Utilities";
 import type { HandleBlockQuotePlacementStateParams } from "./HandleBlockQuotePlacementState-types";
 
 /*
- * Keeps the block quote toolbar button's insert/wrap availability in sync with the current selection and the editor
- * content. Returns a cleanup function.
+ * Binds the block quote's insert/wrap availability to the current selection and the editor content. Returns a cleanup
+ * function.
  */
 export const handleBlockQuotePlacementState = ({
   configPort,
-  editorAPI,
+  editorStore,
   blockComponentPlacement,
 }: HandleBlockQuotePlacementStateParams) => {
-  return handleSelectionContextChange({
-    editorAPI,
-    onChange: () => {
+  const canInsertCleanup = configPort.bindCanInsert({
+    compute: () => {
       const canInsert = blockComponentPlacement.canInsertBySelection({
         scope: "nearest-multi-line",
         allowedComponents: [componentsName.blockQuote],
       });
+
+      return canInsert;
+    },
+    sources: [editorStore.selection, editorStore.structureChange],
+  });
+
+  const canWrapCleanup = configPort.bindCanWrap({
+    compute: () => {
       const canWrap = blockComponentPlacement.canWrapBySelection({
         scope: "nearest-multi-line",
         allowedComponents: [componentsName.blockQuote],
       });
 
-      configPort.updateState({ canInsert, canWrap });
+      return canWrap;
     },
+    sources: [editorStore.selection, editorStore.structureChange],
   });
+
+  return () => {
+    canInsertCleanup();
+    canWrapCleanup();
+  };
 };

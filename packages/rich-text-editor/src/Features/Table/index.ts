@@ -1,3 +1,4 @@
+export * from "./RegisterTableElements";
 export * from "./TableContextMenu";
 export * from "./TableEdgeHandles";
 export * from "./TableGrips";

@@ -18,11 +18,11 @@ export const CheckboxListToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const disabled = createMemo(
-    () => !($todoList.isSelectionActive() || $todoList.canWrap()) || !!$readOnly?.isEnabled(),
+    () => !($todoList.selectionActive() || $todoList.canWrap()) || !!$readOnly?.enabled(),
   );
 
   const onClick = () => {
-    if ($todoList.isSelectionActive()) {
+    if ($todoList.selectionActive()) {
       todoList.unwrap();
       return;
     }
@@ -33,10 +33,10 @@ export const CheckboxListToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
-        checked={$todoList.isSelectionActive()}
+        checked={$todoList.selectionActive()}
         disabled={disabled()}
         onClick={onClick}
-        aria-pressed={`${$todoList.isSelectionActive()}`}
+        aria-pressed={`${$todoList.selectionActive()}`}
       >
         <Icon name="ListChecks" title="Checklist" class="size-4" />
       </ToolbarButton>

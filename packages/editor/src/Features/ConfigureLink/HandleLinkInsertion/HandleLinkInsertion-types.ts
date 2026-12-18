@@ -6,13 +6,17 @@ import type {
 } from "@rangex/core";
 
 import type { LinkConfigPort } from "#adapters/Link";
-import type { LinkAttrs } from "#components/Link";
-import type { PopoverOverlayController } from "#engine-links";
+import type { LinkAttrs, LinkAttrValidators } from "#components/Link";
+import type { ComponentLookup } from "#engine-links";
+
+import type { ConfigureLinkInternals } from "../ConfigureLink-types";
 
 export interface HandleLinkInsertionParams {
   configPort: LinkConfigPort;
   editorAPI: EditorAPI;
-  linkMenuPopoverController: PopoverOverlayController;
+  componentLookup: ComponentLookup;
+  attrValidators: LinkAttrValidators;
+  internals: ConfigureLinkInternals;
 }
 
 export interface SetSelectionToLinkEndParams {
@@ -20,17 +24,12 @@ export interface SetSelectionToLinkEndParams {
   selection: EditorSelection;
 }
 
-export interface AnchorToLinkParams {
-  link: InlineComponent;
-  linkMenuPopoverController: PopoverOverlayController;
-}
-
 export interface InsertAtCaretParams {
   configPort: LinkConfigPort;
   editorAPI: EditorAPI;
   text: string;
   attrs: LinkAttrs;
-  linkMenuPopoverController: PopoverOverlayController;
+  internals: ConfigureLinkInternals;
 }
 
 export interface WrapWithLinkParams {
@@ -38,5 +37,5 @@ export interface WrapWithLinkParams {
   editorAPI: EditorAPI;
   segments: GetInlineWrappableSegmentsResult;
   attrs: LinkAttrs;
-  linkMenuPopoverController: PopoverOverlayController;
+  internals: ConfigureLinkInternals;
 }

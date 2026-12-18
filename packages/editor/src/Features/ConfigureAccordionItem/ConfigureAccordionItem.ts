@@ -1,68 +1,85 @@
-import { accordionItemAttrsShape, getAccordionItemParts } from "#components/AccordionItem";
+import { accordionItemAttrsShape } from "#components/AccordionItem";
 import { componentsName } from "#constants";
-import { createBlockComponentPlacement } from "#engine-links";
+import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
-import { handleComponentUnwrap, handleDOMAttrs, handleSelectionComponent } from "../_Utilities";
+import { handleComponentUnwrap, handleValidateDOMAttrs } from "../_Utilities";
 import type { ConfigureAccordionItemParams } from "./ConfigureAccordionItem-types";
 import { handleAccordionItemPlacement } from "./HandleAccordionItemPlacement";
 import { handleAccordionItemPlacementState } from "./HandleAccordionItemPlacementState";
+import { handleAccordionItemSelectionState } from "./HandleAccordionItemSelectionState";
 import { handleAccordionItemSummaryToggle } from "./HandleAccordionItemSummaryToggle";
+import { watchAccordionItemHandles } from "./WatchAccordionItemHandles";
 
 /*
- * Wires up the accordion item block component: toolbar button state, insert/wrap placement,
- * and summary toggle handling. Returns a cleanup function that tears down all of it.
+ * Wires up the accordion item block component: toolbar button state, insert/wrap placement, summary toggle handling
+ * and a handle per accordion item. Returns a cleanup function that tears down all of it.
  */
 export const configureAccordionItem = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureAccordionItemParams) => {
+  const { attrValidators } = componentsStore.get(componentsName.accordionItem);
+
+  handleValidateDOMAttrs({
+    configPort,
+    componentAttrsShape: accordionItemAttrsShape,
+    componentAttrValidators: attrValidators,
+  });
+
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,
   });
 
-  const selectionComponentCleanup = handleSelectionComponent({
-    port: configPort,
-    editorAPI,
-    componentName: componentsName.accordionItem,
+  const componentLookup = createComponentLookup({ editorAPI });
+
+  const selectionStateCleanup = handleAccordionItemSelectionState({
+    configPort,
+    editorStore,
+    componentLookup,
   });
 
   const placementStateCleanup = handleAccordionItemPlacementState({
     configPort,
-    editorAPI,
+    editorStore,
     blockComponentPlacement,
   });
 
   const unwrapCleanup = handleComponentUnwrap({
     port: configPort,
     editorAPI,
-    getComponent: () => configPort.currentComponent,
+    getComponent: () => {
+      const accordionItem = componentLookup.closestBySelection({
+        components: [componentsName.accordionItem],
+      });
+
+      return accordionItem;
+    },
   });
 
   const insertionCleanup = handleAccordionItemPlacement({
     configPort,
     editorAPI,
     blockComponentPlacement,
-  });
-
-  const domAttrsCleanup = handleDOMAttrs({
-    currentComponentPort: configPort,
-    domAttrsPort: configPort,
-    editorAPI,
-    componentAttrsShape: accordionItemAttrsShape,
-    componentAttrValidators: configPort.attrValidators,
-    resolveElements: (accordionItem) => getAccordionItemParts({ blockComponent: accordionItem }),
+    attrValidators,
   });
 
   const summaryToggleCleanup = handleAccordionItemSummaryToggle({ editorAPI });
 
+  const handlesCleanup = watchAccordionItemHandles({
+    configPort,
+    editorAPI,
+    attrValidators,
+  });
+
   return () => {
-    selectionComponentCleanup();
+    selectionStateCleanup();
     placementStateCleanup();
     unwrapCleanup();
     insertionCleanup();
-    domAttrsCleanup();
     summaryToggleCleanup();
+    handlesCleanup();
   };
 };

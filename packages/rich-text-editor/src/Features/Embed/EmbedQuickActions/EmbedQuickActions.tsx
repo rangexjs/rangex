@@ -1,9 +1,8 @@
 import type { CaptionPosition } from "@rangex/editor";
 import type { EmbedAttrsPatch } from "@rangex/editor/embed";
-import { Embed, FloatingPortal, ReadOnly } from "@rangex/solid";
+import { EmbedHandle, ReadOnly } from "@rangex/solid";
 import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
 
-import { useEditorContext } from "#context";
 import {
   createTextFieldController,
   Icon,
@@ -24,6 +23,7 @@ import {
   type OptionDropdownOption,
   SourceUrl,
 } from "../../_Utilities";
+import type { EmbedQuickActionsProps } from "./EmbedQuickActions-types";
 
 const aspectRatioOptions: OptionDropdownOption<AspectRatioValue | null>[] = [
   { label: "Auto", value: null },
@@ -37,18 +37,13 @@ const captionPositionControls: SegmentedControlControls<CaptionPosition> = [
   { id: "below", node: "Below" },
 ];
 
-export const EmbedQuickActions = () => {
-  const editor = useEditorContext();
-  const { embed, readOnly } = editor;
+export const EmbedQuickActions = (props: EmbedQuickActionsProps) => {
+  const $handle = EmbedHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
-  if (!embed) {
-    throw new Error("Embed can't be undefined.");
-  }
+  const canSwap = props.editor.embed?.canSwap ?? false;
 
-  const $embed = Embed(embed);
-  const $readOnly = ReadOnly(readOnly);
-
-  const iframeAttrs = () => $embed.domAttrs()?.iframe ?? null;
+  const iframeAttrs = () => $handle.domAttrs()?.iframe ?? null;
 
   // An invalid aspect ratio (e.g. from an old snapshot) is shown as "Auto"
   const aspectRatio = (): AspectRatioValue | null => {
@@ -74,11 +69,11 @@ export const EmbedQuickActions = () => {
   );
 
   const changeEmbedAttrs = (iframeAttrsPatch: EmbedAttrsPatch["iframe"]) => {
-    if (!embed.domAttrs) {
+    if (!props.handle.domAttrs.get()) {
       return;
     }
 
-    const changeFailed = embed.changeDOMAttrs({ iframe: iframeAttrsPatch });
+    const changeFailed = props.handle.changeDOMAttrs({ iframe: iframeAttrsPatch });
 
     if (changeFailed) {
       console.warn("Embed's attributes were rejected.", changeFailed);
@@ -106,11 +101,11 @@ export const EmbedQuickActions = () => {
   };
 
   const onSwapClick = () => {
-    embed.swap();
+    props.handle.swap();
   };
 
   const onCaptionToggle = () => {
-    embed.changeCaptionEnabled(!$embed.captionEnabled());
+    props.handle.captionEnabled.set(!$handle.captionEnabled());
   };
 
   let blockAlignPopover: HTMLDivElement | undefined;
@@ -131,126 +126,121 @@ export const EmbedQuickActions = () => {
     }
   };
 
-  const unsubscribeIsOpen = embed.quickActions.onToggle(() => {
-    if (!embed.quickActions.isOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (
-    <FloatingPortal mount={embed.quickActions.element}>
-      <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
-        <BlockAlign
-          value={$embed.align()}
-          disabled={$readOnly?.isEnabled()}
-          onChange={(value) => embed.changeAlign(value)}
-          popoverRef={(el) => {
-            blockAlignPopover = el;
-          }}
-        />
+    <div class="z-20 flex items-center gap-1 rounded-md border border-neutral-200 bg-white p-0.5 shadow-xs dark:border-neutral-700 dark:bg-neutral-900">
+      <BlockAlign
+        value={$handle.align()}
+        disabled={$readOnly?.enabled()}
+        onChange={(value) => props.handle.align.set(value)}
+        popoverRef={(el) => {
+          blockAlignPopover = el;
+        }}
+      />
 
+      <button
+        type="button"
+        class="btn-menu-trigger flex items-center justify-center rounded p-1"
+        aria-label="Swap embed"
+        disabled={!canSwap || $readOnly?.enabled()}
+        onClick={onSwapClick}
+      >
+        <Icon name="Swap" class="size-4" />
+      </button>
+
+      <SourceUrl
+        src={$handle.domAttrs()?.iframe.src ?? null}
+        label="Embed source"
+        popoverRef={(el) => {
+          sourceUrlPopover = el;
+        }}
+      />
+
+      <span>
         <button
           type="button"
+          commandfor={optionsPopoverId}
+          command="toggle-popover"
           class="btn-menu-trigger flex items-center justify-center rounded p-1"
-          aria-label="Swap embed"
-          disabled={!embed.canSwap || $readOnly?.isEnabled()}
-          onClick={onSwapClick}
+          aria-label="Embed options"
+          disabled={$readOnly?.enabled()}
         >
-          <Icon name="Swap" class="size-4" />
+          <Icon name="DotsThreeHorizontal" class="size-4" />
         </button>
 
-        <SourceUrl
-          src={$embed.domAttrs()?.iframe.src ?? null}
-          label="Embed source"
-          popoverRef={(el) => {
-            sourceUrlPopover = el;
+        <div
+          ref={(el) => {
+            optionsPopover = el;
           }}
-        />
+          id={optionsPopoverId}
+          popover="auto"
+          class="w-44 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        >
+          <OptionDropdown
+            label="Aspect ratio"
+            value={aspectRatio()}
+            options={aspectRatioOptions}
+            notFoundLabel="Custom"
+            onSelect={onAspectRatioSelect}
+          />
 
-        <span>
-          <button
-            type="button"
-            commandfor={optionsPopoverId}
-            command="toggle-popover"
-            class="btn-menu-trigger flex items-center justify-center rounded p-1"
-            aria-label="Embed options"
-            disabled={$readOnly?.isEnabled()}
-          >
-            <Icon name="DotsThreeHorizontal" class="size-4" />
-          </button>
-
-          <div
-            ref={(el) => {
-              optionsPopover = el;
-            }}
-            id={optionsPopoverId}
-            popover="auto"
-            class="w-44 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
-          >
-            <OptionDropdown
-              label="Aspect ratio"
-              value={aspectRatio()}
-              options={aspectRatioOptions}
-              notFoundLabel="Custom"
-              onSelect={onAspectRatioSelect}
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">Caption</span>
+            <ToggleButton
+              checked={$handle.captionEnabled()}
+              label="Caption"
+              onClick={onCaptionToggle}
             />
-
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-                Caption
-              </span>
-              <ToggleButton
-                checked={$embed.captionEnabled()}
-                label="Caption"
-                onClick={onCaptionToggle}
-              />
-            </div>
-
-            <div hidden={!$embed.captionEnabled()}>
-              <SegmentedControl
-                id={$embed.captionPosition()}
-                controls={captionPositionControls}
-                label="Caption position"
-                onChange={(value) => embed.changeCaptionPosition(value)}
-                appearance="primary-outline"
-                class="rounded-sm"
-                commonButtonClass="rounded-sm py-1 font-medium text-xs"
-              />
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between">
-                <label
-                  for={titleHandle.id}
-                  class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                >
-                  Title
-                </label>
-                <span
-                  class="text-xs text-neutral-500 dark:text-neutral-400"
-                  hidden={!isTitleDirty()}
-                >
-                  Enter to save
-                </span>
-              </div>
-              <TextFieldWrapper appearance="neutral-filled-underline" size="small">
-                <InputTextField
-                  type="text"
-                  placeholder="Describe this embed for screen readers"
-                  spellcheck={false}
-                  {...titleControls}
-                  onBlur={onTitleCommit}
-                  onKeyDown={onTitleKeyDown}
-                />
-              </TextFieldWrapper>
-            </div>
           </div>
-        </span>
-      </div>
-    </FloatingPortal>
+
+          <div hidden={!$handle.captionEnabled()}>
+            <SegmentedControl
+              id={$handle.captionPosition()}
+              controls={captionPositionControls}
+              label="Caption position"
+              onChange={(value) => props.handle.captionPosition.set(value)}
+              appearance="primary-outline"
+              class="rounded-sm"
+              commonButtonClass="rounded-sm py-1 font-medium text-xs"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label
+                for={titleHandle.id}
+                class="text-xs font-medium text-neutral-600 dark:text-neutral-300"
+              >
+                Title
+              </label>
+              <span class="text-xs text-neutral-500 dark:text-neutral-400" hidden={!isTitleDirty()}>
+                Enter to save
+              </span>
+            </div>
+            <TextFieldWrapper appearance="neutral-filled-underline" size="small">
+              <InputTextField
+                type="text"
+                placeholder="Describe this embed for screen readers"
+                spellcheck={false}
+                {...titleControls}
+                onBlur={onTitleCommit}
+                onKeyDown={onTitleKeyDown}
+              />
+            </TextFieldWrapper>
+          </div>
+        </div>
+      </span>
+    </div>
   );
 };

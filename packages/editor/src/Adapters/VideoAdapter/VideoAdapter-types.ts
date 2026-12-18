@@ -1,52 +1,40 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { VideoAttrsShape, VideoAttrValidators } from "#components/Video";
+import type { VideoAttrsShape } from "#components/Video";
 
 import type {
-  BlockAlignConfigPort,
-  BlockAlignPublicPort,
   BlockResize,
-  CaptionConfigPort,
-  CaptionPublicPort,
   CreateAdapterParams,
-  CurrentComponentConfigPort,
-  CurrentComponentPublicPort,
-  DOMAttrsConfigPort,
-  DOMAttrsPublicPort,
-  QuickActionsConfigPort,
-  QuickActionsPublicPort,
-  SwapToSourcePlaceholderConfigPort,
-  SwapToSourcePlaceholderPublicPort,
+  HandleElementContext,
+  RegisterElementCallbackFn,
+  ValidateDOMAttrsConfigPort,
+  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
+import type { VideoConfigHandle, VideoPublicHandle } from "./CreateVideoHandle";
+
+export type QuickActionsElementContext = HandleElementContext<VideoPublicHandle>;
+
+export type RegisterQuickActionsElementCallbackFn =
+  RegisterElementCallbackFn<QuickActionsElementContext>;
 
 export interface VideoConfigPortProps {
   readonly blockResize: BlockResize;
   readonly captionPlaceholder: string;
-  readonly attrValidators: VideoAttrValidators;
-  readonly quickActions: QuickActionsConfigPort;
+
+  createHandle(component: BlockComponent): VideoConfigHandle;
 }
 
 export interface VideoConfigPort
-  extends
-    VideoConfigPortProps,
-    CaptionConfigPort,
-    BlockAlignConfigPort,
-    CurrentComponentConfigPort<BlockComponent>,
-    DOMAttrsConfigPort<VideoAttrsShape>,
-    SwapToSourcePlaceholderConfigPort {}
+  extends VideoConfigPortProps, ValidateDOMAttrsConfigPort<VideoAttrsShape> {}
 
 export interface VideoPublicPortProps {
-  readonly quickActions: QuickActionsPublicPort;
+  readonly canSwap: boolean;
+
+  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
 }
 
 export interface VideoPublicPort
-  extends
-    VideoPublicPortProps,
-    CaptionPublicPort,
-    BlockAlignPublicPort,
-    CurrentComponentPublicPort,
-    DOMAttrsPublicPort<VideoAttrsShape>,
-    SwapToSourcePlaceholderPublicPort {}
+  extends VideoPublicPortProps, ValidateDOMAttrsPublicPort<VideoAttrsShape> {}
 
 export interface VideoAdapter {
   configPort: VideoConfigPort;

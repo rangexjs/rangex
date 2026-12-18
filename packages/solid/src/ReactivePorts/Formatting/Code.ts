@@ -1,6 +1,6 @@
 import type { FormattingPublicPort } from "@rangex/editor/formatting";
-import { createSignal, onCleanup } from "solid-js";
 
+import { createStateAccessor } from "../../_Utilities";
 import type { FromFormattingToReactivePort, ReactiveFormattingToggleButton } from "./_Utilities";
 
 export const Code = <T extends FormattingPublicPort | undefined>(
@@ -10,9 +10,7 @@ export const Code = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveFormattingToggleButton>;
   }
 
-  const [state, setState] = createSignal(formatting.code);
-
-  onCleanup(formatting.onCodeUpdate(setState));
+  const state = createStateAccessor(formatting.code);
 
   const port: ReactiveFormattingToggleButton = {
     checked: () => state().checked,

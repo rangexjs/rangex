@@ -13,6 +13,7 @@ export const List: AdapterFactoryFn<ListSettings> = (settings) => {
       configure({ editorAPI }) {
         const cleanup = configureList({
           componentsStore: options.componentsStore,
+          editorStore: options.editorStore,
           configPort: adapter.configPort,
           editorAPI,
         });

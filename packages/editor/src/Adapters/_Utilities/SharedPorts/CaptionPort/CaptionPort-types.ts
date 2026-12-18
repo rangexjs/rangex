@@ -1,40 +1,29 @@
 import type { CaptionPosition } from "#components/_Utilities";
+import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
 
-export type OnCaptionEnabledUpdateCallbackFn = (captionEnabled: boolean) => void;
-export type OnCaptionPositionUpdateCallbackFn = (captionPosition: CaptionPosition) => void;
-
-export type OnChangeCaptionEnabledCallbackFn = (enabled: boolean) => void;
-export type OnChangeCaptionPositionCallbackFn = (position: CaptionPosition) => void;
-
-export interface UpdateStateParams {
-  captionEnabled?: boolean;
-  captionPosition?: CaptionPosition;
-}
+export type OnSetCaptionEnabledCallbackFn = (captionEnabled: boolean) => void;
+export type OnSetCaptionPositionCallbackFn = (captionPosition: CaptionPosition) => void;
 
 export interface CaptionConfigPort {
-  readonly captionEnabled: boolean;
-  readonly captionPosition: CaptionPosition;
+  bindCaptionEnabled(params: BindDerivedStateParams<boolean>): () => void;
+  bindCaptionPosition(params: BindDerivedStateParams<CaptionPosition>): () => void;
 
-  updateCaption(params: UpdateStateParams): void;
-
-  onChangeCaptionEnabled(callback: OnChangeCaptionEnabledCallbackFn): () => void;
-  onChangeCaptionPosition(callback: OnChangeCaptionPositionCallbackFn): () => void;
+  onSetCaptionEnabled(callback: OnSetCaptionEnabledCallbackFn): () => void;
+  onSetCaptionPosition(callback: OnSetCaptionPositionCallbackFn): () => void;
 }
 
 export interface CaptionPublicPort {
-  readonly captionEnabled: boolean;
-  readonly captionPosition: CaptionPosition;
-
-  onCaptionEnabledUpdate(callback: OnCaptionEnabledUpdateCallbackFn): () => void;
-  onCaptionPositionUpdate(callback: OnCaptionPositionUpdateCallbackFn): () => void;
-
-  changeCaptionEnabled(enabled: boolean): void;
-  changeCaptionPosition(position: CaptionPosition): void;
+  readonly captionEnabled: WritableState<boolean>;
+  readonly captionPosition: WritableState<CaptionPosition>;
 }
 
 export interface CaptionPort {
   configPort: CaptionConfigPort;
   publicPort: CaptionPublicPort;
+}
+
+export interface CreateCaptionPortParams {
+  scheduler: Scheduler;
 }
 
 export interface CreateCaptionPortResult extends CaptionPort {}

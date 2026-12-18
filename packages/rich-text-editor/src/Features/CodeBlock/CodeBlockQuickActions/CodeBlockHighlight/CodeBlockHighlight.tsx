@@ -1,5 +1,5 @@
-import type { CodeBlockPublicPort } from "@rangex/editor/code-block";
-import type { ReactiveCodeBlockPort, ReactiveReadOnlyPort } from "@rangex/solid";
+import type { CodeBlockPublicHandle } from "@rangex/editor/code-block";
+import type { ReactiveCodeBlockHandle, ReactiveReadOnlyPort } from "@rangex/solid";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createUniqueId, onCleanup } from "solid-js";
 
@@ -10,8 +10,8 @@ import { hidePopoverIfOpen } from "#utilities";
 import { OptionDropdown } from "../../../_Utilities";
 
 interface LanguageDropdownProps {
-  codeBlock: CodeBlockPublicPort;
-  $codeBlock: ReactiveCodeBlockPort;
+  handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   options: CodeBlockUIOptions;
   class?: JSX.ClassValue;
 }
@@ -19,16 +19,14 @@ interface LanguageDropdownProps {
 const LanguageDropdown = (props: LanguageDropdownProps) => {
   const languages = createMemo(() => props.options.languages ?? []);
 
-  const languageValue = createMemo(() => props.$codeBlock.language());
-
   const onSelect = (selected: string | null) => {
-    props.codeBlock.changeLanguage(selected);
+    props.handle.language.set(selected);
   };
 
   return (
     <OptionDropdown<string | null>
       label="Language"
-      value={languageValue()}
+      value={props.$handle.language()}
       notFoundLabel="Unknown"
       options={languages()}
       onSelect={onSelect}
@@ -38,8 +36,8 @@ const LanguageDropdown = (props: LanguageDropdownProps) => {
 };
 
 interface ThemeDropdownProps {
-  codeBlock: CodeBlockPublicPort;
-  $codeBlock: ReactiveCodeBlockPort;
+  handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   options: CodeBlockUIOptions;
   theme: "light" | "dark";
   class?: JSX.ClassValue;
@@ -48,24 +46,24 @@ interface ThemeDropdownProps {
 const ThemeDropdown = (props: ThemeDropdownProps) => {
   const themes = createMemo(() => props.options.themes ?? []);
 
-  const themeValue = createMemo(() => props.$codeBlock.theme()?.[props.theme] ?? null);
+  const themeValue = createMemo(() => props.$handle.theme()?.[props.theme] ?? null);
 
   const label = { light: "☀ Light", dark: "☾ Dark" }[props.theme];
 
   const onSelect = (selected: string | null) => {
     if (selected === null) {
-      props.codeBlock.changeTheme(null);
+      props.handle.theme.set(null);
       return;
     }
 
-    const currentTheme = props.$codeBlock.theme();
+    const currentTheme = props.handle.theme.get();
     const currentLight = currentTheme?.light ?? selected;
     const currentDark = currentTheme?.dark ?? selected;
 
     const light = props.theme === "light" ? selected : currentLight;
     const dark = props.theme === "dark" ? selected : currentDark;
 
-    props.codeBlock.changeTheme({ light, dark });
+    props.handle.theme.set({ light, dark });
   };
 
   return (
@@ -81,8 +79,8 @@ const ThemeDropdown = (props: ThemeDropdownProps) => {
 };
 
 export interface CodeBlockHighlightProps {
-  codeBlock: CodeBlockPublicPort;
-  $codeBlock: ReactiveCodeBlockPort;
+  handle: CodeBlockPublicHandle;
+  $handle: ReactiveCodeBlockHandle;
   readOnly: ReactiveReadOnlyPort | undefined;
   options: CodeBlockUIOptions;
 }
@@ -104,14 +102,16 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
     hidePopoverIfOpen(optionsPopover, { instant: true });
   };
 
-  const unsubscribeIsOpen = props.codeBlock.quickActions.onToggle(() => {
-    if (!props.codeBlock.quickActions.isOpen) {
-      closeNestedPopovers();
-    }
-  });
+  const unsubscribeQuickActionsOpen = props.handle.quickActionsOpen.subscribe(
+    (quickActionsOpen) => {
+      if (!quickActionsOpen) {
+        closeNestedPopovers();
+      }
+    },
+  );
 
   onCleanup(() => {
-    unsubscribeIsOpen();
+    unsubscribeQuickActionsOpen();
   });
 
   return (
@@ -122,7 +122,7 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
         command="toggle-popover"
         class="btn-menu-trigger flex items-center justify-center rounded p-1"
         aria-label="Code block options"
-        disabled={props.readOnly?.isEnabled()}
+        disabled={props.readOnly?.enabled()}
       >
         <Icon name="DotsThreeHorizontal" class="size-4" />
       </button>
@@ -136,21 +136,21 @@ export const CodeBlockHighlight = (props: CodeBlockHighlightProps) => {
         class="w-32 space-y-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-sm [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
       >
         <LanguageDropdown
-          codeBlock={props.codeBlock}
-          $codeBlock={props.$codeBlock}
+          handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           class={[{ hidden: !hasLanguages() }]}
         />
         <ThemeDropdown
-          codeBlock={props.codeBlock}
-          $codeBlock={props.$codeBlock}
+          handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           theme="light"
           class={[{ hidden: !hasThemes() }]}
         />
         <ThemeDropdown
-          codeBlock={props.codeBlock}
-          $codeBlock={props.$codeBlock}
+          handle={props.handle}
+          $handle={props.$handle}
           options={props.options}
           theme="dark"
           class={[{ hidden: !hasThemes() }]}
