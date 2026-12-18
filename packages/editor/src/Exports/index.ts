@@ -13,7 +13,6 @@ export type {
   InsertRootLinePosition,
   MediaType,
   OnCommitCallbackFn,
-  OnSelectionMenuToggleCallbackFn,
   QuickActionsPublicPort,
   SelectionMenuPublicPort,
   SourceType,

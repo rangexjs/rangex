@@ -1,27 +1,31 @@
-import { createEmitter } from "#utilities";
+import { createDerivedState, createEmitter, createReadableState } from "#utilities";
 
 import type {
   CreateSelectionMenuPortParams,
   CreateSelectionMenuPortResult,
   OnAddExemptNodeCallbackFn,
-  OnCloseCallbackFn,
-  OnOpenCallbackFn,
+  OnHideCallbackFn,
   OnRemoveExemptNodeCallbackFn,
-  OnSelectionMenuToggleCallbackFn,
+  OnShowCallbackFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
 } from "./SelectionMenuPort-types";
 
 export const createSelectionMenuPort = ({
   floatingContainer,
+  scheduler,
 }: CreateSelectionMenuPortParams): CreateSelectionMenuPortResult => {
   const element = document.createElement("div");
   floatingContainer.append(element);
 
+  // States
+  const openState = createDerivedState({ initialState: false, scheduler });
+
+  const open = createReadableState({ state: openState });
+
   // CommandListeners
-  const toggleEmitter = createEmitter<OnSelectionMenuToggleCallbackFn>();
-  const openEmitter = createEmitter<OnOpenCallbackFn>();
-  const closeEmitter = createEmitter<OnCloseCallbackFn>();
+  const showEmitter = createEmitter<OnShowCallbackFn>();
+  const hideEmitter = createEmitter<OnHideCallbackFn>();
   const addExemptNodeEmitter = createEmitter<OnAddExemptNodeCallbackFn>();
   const removeExemptNodeEmitter = createEmitter<OnRemoveExemptNodeCallbackFn>();
 
@@ -30,16 +34,18 @@ export const createSelectionMenuPort = ({
       return element;
     },
 
-    notifyToggle() {
-      toggleEmitter.emit();
+    bindOpen(params) {
+      const unbind = openState.bind(params);
+
+      return unbind;
     },
 
-    onOpen(callback) {
-      return openEmitter.subscribe(callback);
+    onShow(callback) {
+      return showEmitter.subscribe(callback);
     },
 
-    onClose(callback) {
-      return closeEmitter.subscribe(callback);
+    onHide(callback) {
+      return hideEmitter.subscribe(callback);
     },
 
     onAddExemptNode(callback) {
@@ -56,20 +62,16 @@ export const createSelectionMenuPort = ({
       return element;
     },
 
-    get isOpen() {
-      return element.matches(":popover-open");
+    get open() {
+      return open;
     },
 
-    onToggle(callback) {
-      return toggleEmitter.subscribe(callback);
+    show() {
+      showEmitter.emit();
     },
 
-    open() {
-      openEmitter.emit();
-    },
-
-    close() {
-      closeEmitter.emit();
+    hide() {
+      hideEmitter.emit();
     },
 
     addExemptNode(node) {

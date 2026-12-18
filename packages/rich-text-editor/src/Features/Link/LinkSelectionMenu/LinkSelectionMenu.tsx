@@ -60,8 +60,8 @@ export const LinkSelectionMenu = () => {
     input.focus();
   };
 
-  const selectionMenuOpenUpdateCleanup = link.selectionMenu.onToggle(() => {
-    if (!link.selectionMenu.isOpen) {
+  const selectionMenuOpenUpdateCleanup = link.selectionMenu.open.subscribe((open) => {
+    if (!open) {
       return;
     }
 
@@ -91,7 +91,7 @@ export const LinkSelectionMenu = () => {
       },
     });
 
-    link.selectionMenu.close();
+    link.selectionMenu.hide();
   };
 
   const onNewTabChange = () => {
@@ -99,7 +99,7 @@ export const LinkSelectionMenu = () => {
   };
 
   const onCancel = () => {
-    link.selectionMenu.close();
+    link.selectionMenu.hide();
   };
 
   return (

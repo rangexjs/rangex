@@ -44,7 +44,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
   const displayTextProvider = createProvider<DisplayTextProviderFn>("DisplayText");
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
-  const selectionMenuPort = createSelectionMenuPort({ floatingContainer });
+  const selectionMenuPort = createSelectionMenuPort({ floatingContainer, scheduler });
 
   const linkMenuRegistry = createElementRegistry<LinkMenuElementContext>({
     container: floatingContainer,

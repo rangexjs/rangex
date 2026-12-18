@@ -13,6 +13,7 @@ export const Link = <T extends LinkPublicPort | undefined>(
   const port: ReactiveLinkPort = {
     canInsert: createStateAccessor(publicPort.canInsert),
     selectionActive: createStateAccessor(publicPort.selectionActive),
+    selectionMenuOpen: createStateAccessor(publicPort.selectionMenu.open),
   };
 
   return port as PreserveUndefined<T, ReactiveLinkPort>;

@@ -1,5 +1,5 @@
 import { Link, ReadOnly } from "@rangex/solid";
-import { createMemo, createSignal, onCleanup, onSettled } from "solid-js";
+import { createMemo, onSettled } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
@@ -17,16 +17,6 @@ export const LinkToolbarButton = () => {
   const $link = Link(link);
   const $readOnly = ReadOnly(readOnly);
 
-  const [selectionMenuIsOpen, setSelectionMenuIsOpen] = createSignal(link.selectionMenu.isOpen);
-
-  const cleanupToggle = link.selectionMenu.onToggle(() => {
-    setSelectionMenuIsOpen(link.selectionMenu.isOpen);
-  });
-
-  onCleanup(() => {
-    cleanupToggle();
-  });
-
   let containerRef: HTMLSpanElement;
 
   onSettled(() => {
@@ -40,20 +30,20 @@ export const LinkToolbarButton = () => {
   const disabled = createMemo(() => !$link.canInsert() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    if (link.selectionMenu.isOpen) {
-      link.selectionMenu.close();
+    if (link.selectionMenu.open.get()) {
+      link.selectionMenu.hide();
     } else {
-      link.selectionMenu.open();
+      link.selectionMenu.show();
     }
   };
 
   return (
     <span ref={(el) => (containerRef = el)}>
       <ToolbarButton
-        checked={selectionMenuIsOpen()}
+        checked={$link.selectionMenuOpen()}
         disabled={disabled()}
         onClick={onClick}
-        aria-expanded={`${selectionMenuIsOpen()}`}
+        aria-expanded={`${$link.selectionMenuOpen()}`}
       >
         <Icon name="SimpleLink" title="Link" class="size-4" />
       </ToolbarButton>

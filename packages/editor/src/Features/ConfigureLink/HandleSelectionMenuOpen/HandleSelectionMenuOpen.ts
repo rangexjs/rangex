@@ -40,7 +40,7 @@ export const handleSelectionMenuOpen = ({
   editorAPI,
   selectionMenuPopoverController,
 }: HandleSelectionMenuOpenParams) => {
-  const unsubscribe = configPort.onOpen(() => {
+  const unsubscribe = configPort.onShow(() => {
     const mode = getLinkPlacementMode({ editorAPI });
 
     if (!mode) {
