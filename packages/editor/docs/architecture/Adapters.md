@@ -138,7 +138,7 @@ but no quick actions element.
 Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
 `DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and
 `SwapToSourcePlaceholderPort`. The Feature side (attach order, `handleQuickActionsAppearance`, `handleDOMAttrs`) is in
-the [state model migration guide](../migrations/StateModel.md#5-every-component-gets-a-handle).
+[Features.md](Features.md#component-handles).
 
 ## Naming rules
 
