@@ -3,6 +3,7 @@ import type {
   ComputeStateFn,
   CreateDerivedStateParams,
   DerivedState,
+  GetStateParams,
   OnDerivedStateUpdateCallbackFn,
 } from "./CreateDerivedState-types";
 
@@ -11,7 +12,8 @@ import type {
  * scheduler: it computes the state, stores it and, only when it differs (isDeepEqual) from the stored one, notifies the
  * subscribers. Binding queues it once. get returns the stored state, so it only changes when the subscribers are
  * notified; get({ fresh: true }) runs compute instead, without storing the result. compute gets the same params, so a
- * state derived from another one passes them on to its get. Subscribing doesn't replay the current state.
+ * state derived from another one passes them on to its get. refresh computes it with fresh params right away, stores it
+ * and notifies the subscribers synchronously when it changed. Subscribing doesn't replay the current state.
  */
 export const createDerivedState = <State>({
   initialState,
@@ -22,12 +24,12 @@ export const createDerivedState = <State>({
   let compute: ComputeStateFn<State> | null = null;
   let notifiedState = initialState;
 
-  const notifyIfChanged = () => {
+  const notifyIfChanged = (params: GetStateParams) => {
     if (!compute) {
       return;
     }
 
-    const state = compute({ fresh: false });
+    const state = compute(params);
 
     if (isDeepEqual(notifiedState, state)) {
       return;
@@ -40,6 +42,10 @@ export const createDerivedState = <State>({
     }
   };
 
+  const notifyQueued = () => {
+    notifyIfChanged({ fresh: false });
+  };
+
   const derivedState: DerivedState<State> = {
     get(params) {
       if (!compute || !params?.fresh) {
@@ -49,6 +55,10 @@ export const createDerivedState = <State>({
       const state = compute(params);
 
       return state;
+    },
+
+    refresh() {
+      notifyIfChanged({ fresh: true });
     },
 
     subscribe(callback) {
@@ -65,11 +75,11 @@ export const createDerivedState = <State>({
 
       const unsubscribes = sources.map((source) =>
         source.subscribe(() => {
-          scheduler.queue(notifyIfChanged);
+          scheduler.queue(notifyQueued);
         }),
       );
 
-      scheduler.queue(notifyIfChanged);
+      scheduler.queue(notifyQueued);
 
       return () => {
         for (const unsubscribe of unsubscribes) {

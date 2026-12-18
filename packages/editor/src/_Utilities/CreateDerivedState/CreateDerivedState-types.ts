@@ -24,6 +24,7 @@ export interface BindDerivedStateParams<State> {
 
 export interface DerivedState<State> extends DerivedStateSource {
   get(params?: GetStateParams): State;
+  refresh(): void;
   subscribe(callback: OnDerivedStateUpdateCallbackFn<State>): () => void;
   bind(params: BindDerivedStateParams<State>): () => void;
 }
