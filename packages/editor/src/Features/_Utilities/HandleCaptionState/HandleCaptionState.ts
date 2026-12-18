@@ -9,7 +9,7 @@ import { createEmitter } from "#utilities";
 import type { HandleCaptionStateParams } from "./HandleCaptionState-types";
 
 /*
- * Binds a handle's caption state to its source component's figure: it's read on every get, and recomputed whenever the
+ * Binds a handle's caption state to its source component's figure: recomputed whenever the
  * figure's children change (e.g. by undo/redo). Applies the caption toggle and position set on the handle to the figure,
  * registering a snapshot boundary after each change. The source element is found by its localName (e.g. `img`).
  * Returns a cleanup function.

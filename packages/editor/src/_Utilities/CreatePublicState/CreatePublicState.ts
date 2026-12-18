@@ -13,8 +13,8 @@ export const createReadableState = <State>({
   state,
 }: CreateReadableStateParams<State>): ReadableState<State> => {
   const readableState: ReadableState<State> = {
-    get() {
-      const value = state.get();
+    get(params) {
+      const value = state.get(params);
 
       return value;
     },

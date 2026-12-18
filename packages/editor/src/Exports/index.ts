@@ -69,4 +69,10 @@ export type {
   InitialEditorSettings,
 } from "#rangex-editor";
 export { createEditor } from "#rangex-editor";
-export type { OnStateUpdateCallbackFn, ReadableState, SetStateFn, WritableState } from "#utilities";
+export type {
+  GetStateParams,
+  OnStateUpdateCallbackFn,
+  ReadableState,
+  SetStateFn,
+  WritableState,
+} from "#utilities";

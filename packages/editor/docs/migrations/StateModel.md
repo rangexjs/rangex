@@ -12,9 +12,11 @@ Paths are relative to `packages/editor/src/` unless noted otherwise.
 
 ## The model
 
-- **Values are read synchronously, notifications are queued.** A state's `get()` computes its value from the editor on
-  every call, so it is always current. Its subscribers are notified later, in a microtask, and only when the value
-  changed (`isDeepEqual`). `get()` can be ahead of the last notification.
+- **Values are computed when a source changes, notifications are queued.** Each change of a source queues a recompute
+  on the scheduler, which runs in a microtask: it stores the value and notifies the subscribers, only when the value
+  changed (`isDeepEqual`). `get()` returns the stored value, so it matches the last notification and costs nothing;
+  `get({ fresh: true })` computes the current value synchronously instead (for example right after a programmatic
+  change), without storing it.
 - **One scheduler per editor.** `createEditor` creates it and passes it to the namespaces and, through `AdapterOptions`,
   to every Adapter.
   It runs the queued notifications in one microtask, including the ones queued while it runs.

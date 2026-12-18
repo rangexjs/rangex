@@ -199,7 +199,7 @@ a component, so they live on its handle; validation doesn't need a component, so
   `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
   registered.
 - **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
-  the component: read on every `get`, and recomputed through a `MutationObserver` on its subtree (`childList`, plus
+  the component: recomputed through a `MutationObserver` on its subtree (`childList`, plus
   the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes
   only), so undo/redo updates it too. It registers `changeDOMAttrs(patch)`: it merges the patch into the current
   attributes, normalizes, validates, writes the valid attributes and registers a snapshot boundary. Returns the

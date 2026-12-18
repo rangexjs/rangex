@@ -77,11 +77,15 @@ export const createXxxAdapter = (
 
 No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
 
-- **Derived state** — `createDerivedState({ initialState, scheduler })` (`_Utilities/CreateDerivedState`). Its `get()`
-  runs `compute` on every call (or returns `initialState` until bound), so it is always current. The Feature binds it
-  with `bind({ compute, sources })`: each change of a source queues a recompute on the Scheduler, and subscribers are
-  notified in a microtask, only when the value changed (`isDeepEqual`). Subscribing doesn't replay the current value.
-  Reading something in `compute` doesn't make it a source.
+- **Derived state** — `createDerivedState({ initialState, scheduler })` (`_Utilities/CreateDerivedState`). The Feature
+  binds it with `bind({ compute, sources })`: each change of a source queues a recompute on the Scheduler, which runs
+  in a microtask, stores the value and notifies the subscribers, only when the value changed (`isDeepEqual`). `get()`
+  returns the stored value (`initialState` until the first recompute), so reading it is free and matches the last
+  notification; `get({ fresh: true })` runs `compute` synchronously without storing the result. Subscribing
+  doesn't replay the current value. Reading something in `compute` doesn't make it a source, so `sources` must cover
+  everything the value depends on. A state derived from another state lists it as its source and reads its `get()`,
+  passing on the params its own `compute` receives, so `get({ fresh: true })` reaches the parent too (Formatting's
+  groups, Table's context menu groups): the expensive `compute` runs once per change.
 - **Public state** — `createReadableState({ state })` (`get`, `subscribe`) or `createWritableState({ state, set })`
   (adds `set`) (`_Utilities/CreatePublicState`). A public port exposes these objects, never the derived state itself.
 - **Command emitter** — `createEmitter<CallbackFn>()` (`_Utilities/CreateEmitter`), no stored value:

@@ -1,6 +1,6 @@
 import type { EditorAPI, EditorText } from "@rangex/core";
 
-import type { DerivedStateSource, Scheduler } from "#utilities";
+import type { DerivedStateSource, GetStateParams, Scheduler } from "#utilities";
 
 export interface SelectionBoundaryPoints {
   fromText: EditorText;
@@ -10,7 +10,7 @@ export interface SelectionBoundaryPoints {
 }
 
 export interface SelectionState extends DerivedStateSource {
-  get(): SelectionBoundaryPoints;
+  get(params?: GetStateParams): SelectionBoundaryPoints;
 }
 
 export interface EditorStore {

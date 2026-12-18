@@ -5,7 +5,7 @@ import { getBlockAlign, setBlockAlign } from "../BlockAlign";
 import type { HandleBlockAlignStateParams } from "./HandleBlockAlignState-types";
 
 /*
- * Binds a handle's alignment to its block's line: it's read on every get, and recomputed whenever the line's alignment
+ * Binds a handle's alignment to its block's line: recomputed whenever the line's alignment
  * attribute changes (e.g. by undo/redo). Applies the alignment set on the handle to the line, then registers a snapshot
  * boundary. Returns a cleanup function.
  */

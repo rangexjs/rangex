@@ -24,7 +24,7 @@ const getAttrNames = (componentAttrsShape: ComponentAttrsShape) => {
 };
 
 /*
- * Binds a handle's domAttrs to its component: they're read on every get, and recomputed whenever the component's
+ * Binds a handle's domAttrs to its component: recomputed whenever the component's
  * structure or one of the shape's attributes changes (e.g. by undo/redo). They're null while the component isn't in the
  * editor. An element outside the component (e.g. its BlockComponentLine) is observed too, for its attributes only.
  * Registers the handle's changeDOMAttrs: it merges the attributes, normalizes and checks all of them, writes the valid

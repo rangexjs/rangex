@@ -7,10 +7,11 @@ import type {
 } from "./CreateDerivedState-types";
 
 /*
- * Creates a state that is computed on every read: get runs compute synchronously, or returns the initial state until
- * bind gives it one. Once bound, each change of a source queues notifyIfChanged on the scheduler: it computes the state and,
- * only when it differs (isDeepEqual) from the last notified one, notifies the subscribers. Binding queues it once.
- * Subscribing doesn't replay the current state.
+ * Creates a state computed by the compute function bind gives it. Each change of a source queues notifyIfChanged on the
+ * scheduler: it computes the state, stores it and, only when it differs (isDeepEqual) from the stored one, notifies the
+ * subscribers. Binding queues it once. get returns the stored state, so it only changes when the subscribers are
+ * notified; get({ fresh: true }) runs compute instead, without storing the result. compute gets the same params, so a
+ * state derived from another one passes them on to its get. Subscribing doesn't replay the current state.
  */
 export const createDerivedState = <State>({
   initialState,
@@ -26,7 +27,7 @@ export const createDerivedState = <State>({
       return;
     }
 
-    const state = compute();
+    const state = compute({ fresh: false });
 
     if (isDeepEqual(notifiedState, state)) {
       return;
@@ -40,12 +41,12 @@ export const createDerivedState = <State>({
   };
 
   const derivedState: DerivedState<State> = {
-    get() {
-      if (!compute) {
-        return initialState;
+    get(params) {
+      if (!compute || !params?.fresh) {
+        return notifiedState;
       }
 
-      const state = compute();
+      const state = compute(params);
 
       return state;
     },

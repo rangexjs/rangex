@@ -1,11 +1,11 @@
-import type { DerivedState } from "../CreateDerivedState";
+import type { DerivedState, GetStateParams } from "../CreateDerivedState";
 
 export type OnStateUpdateCallbackFn<State> = (state: State) => void;
 
 export type SetStateFn<State> = (state: State) => void;
 
 export interface ReadableState<State> {
-  get(): State;
+  get(params?: GetStateParams): State;
   subscribe(callback: OnStateUpdateCallbackFn<State>): () => void;
 }
 

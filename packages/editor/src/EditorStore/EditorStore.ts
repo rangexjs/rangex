@@ -66,8 +66,8 @@ const createSelectionState = ({
   });
 
   const selection: SelectionState = {
-    get() {
-      const selectionBoundaryPoints = selectionState.get();
+    get(params) {
+      const selectionBoundaryPoints = selectionState.get(params);
 
       return selectionBoundaryPoints;
     },
