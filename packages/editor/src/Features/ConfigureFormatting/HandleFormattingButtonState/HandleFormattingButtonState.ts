@@ -26,7 +26,7 @@ export const handleFormattingButtonState = ({
   editorAPI,
   editorStore,
 }: HandleFormattingButtonStateParams) => {
-  const formattingCleanup = configPort.bindFormatting({
+  const formattingCleanup = configPort.bindSelectionStyles({
     compute: () => {
       const formattingState = getFormattingState({ editorAPI });
 

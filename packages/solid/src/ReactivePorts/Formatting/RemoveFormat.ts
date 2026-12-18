@@ -10,11 +10,11 @@ export const RemoveFormat = <T extends FormattingPublicPort | undefined>(
     return undefined as FromFormattingToReactivePort<T, ReactiveRemoveFormatPort>;
   }
 
-  const removeLine = createStateAccessor(formatting.removeLine);
-  const removeText = createStateAccessor(formatting.removeText);
+  const lineFormat = createStateAccessor(formatting.lineFormat);
+  const textFormat = createStateAccessor(formatting.textFormat);
 
   const port: ReactiveRemoveFormatPort = {
-    disabled: () => removeLine().disabled && removeText().disabled,
+    disabled: () => lineFormat().disabled && textFormat().disabled,
   };
 
   return port as FromFormattingToReactivePort<T, ReactiveRemoveFormatPort>;

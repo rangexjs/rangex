@@ -9,7 +9,7 @@ import type {
   TextAlignValue,
   TextIndentValue,
 } from "#structured-style";
-import type { BindDerivedStateParams, ReadableState } from "#utilities";
+import type { BindDerivedStateParams, OnStateUpdateCallbackFn } from "#utilities";
 
 import type { CreateAdapterParams } from "../_Utilities";
 
@@ -25,8 +25,6 @@ export interface FormattingToggleState {
 export interface FormattingToggleButton extends FormattingToggleState {
   checked: boolean;
 }
-
-export interface CreateToggleButtonParams extends FormattingToggleState {}
 
 export type FormattingLineLocalNameValue = "p" | `h${1 | 2 | 3 | 4 | 5 | 6}`;
 
@@ -100,11 +98,11 @@ export interface FormattingTextAlignState {
 
 export interface FormattingUnderlineState extends FormattingToggleButton {}
 
-export interface FormattingRemoveLineState {
+export interface FormattingLineFormatState {
   disabled: boolean;
 }
 
-export interface FormattingRemoveTextState {
+export interface FormattingTextFormatState {
   disabled: boolean;
 }
 
@@ -127,6 +125,54 @@ export interface FormattingState {
   textAlign: FormattingTextAlignState;
   underline: FormattingToggleState;
 }
+
+export interface FormattingSelectionStyles {
+  backgroundColor: FormattingBackgroundColorState;
+  bold: FormattingBoldState;
+  code: FormattingCodeState;
+  color: FormattingColorState;
+  fontFamily: FormattingFontFamilyState;
+  fontSize: FormattingFontSizeState;
+  indentation: FormattingIndentationState;
+  italic: FormattingItalicState;
+  letterSpacing: FormattingLetterSpacingState;
+  lineHeight: FormattingLineHeightState;
+  lineLocalName: FormattingLineLocalNameState;
+  lineSpacing: FormattingLineSpacingState;
+  subscript: FormattingSubscriptState;
+  superscript: FormattingSuperscriptState;
+  strikethrough: FormattingStrikethroughState;
+  textAlign: FormattingTextAlignState;
+  underline: FormattingUnderlineState;
+  lineFormat: FormattingLineFormatState;
+  textFormat: FormattingTextFormatState;
+}
+
+export interface FormattingField<State> {
+  get(): State;
+  subscribe(callback: OnStateUpdateCallbackFn<State>): () => void;
+}
+
+export interface FormattingToggleField<State> extends FormattingField<State> {
+  toggle(force?: boolean): void;
+}
+
+export interface FormattingValueField<State, Value> extends FormattingField<State> {
+  set(value: Value): void;
+}
+
+export interface FormattingRemovableField<State> extends FormattingField<State> {
+  remove(): void;
+}
+
+export type FormattingToggleKey =
+  | "bold"
+  | "code"
+  | "italic"
+  | "subscript"
+  | "superscript"
+  | "strikethrough"
+  | "underline";
 
 export interface FormattingActionState {
   backgroundColor?: BackgroundColorValue | null;
@@ -153,52 +199,43 @@ export type OnFormattingChangeCallbackFn = (params: FormattingActionState) => vo
 export interface FormattingConfigPortProps {
   readonly whenMixed: FormattingWhenMixed;
 
-  bindFormatting(params: BindDerivedStateParams<FormattingState>): () => void;
+  bindSelectionStyles(params: BindDerivedStateParams<FormattingState>): () => void;
   onFormattingChange(callback: OnFormattingChangeCallbackFn): () => void;
 }
 
 export interface FormattingConfigPort extends FormattingConfigPortProps {}
 
 export interface FormattingPublicPortProps {
-  readonly backgroundColor: ReadableState<FormattingBackgroundColorState>;
-  readonly bold: ReadableState<FormattingBoldState>;
-  readonly code: ReadableState<FormattingCodeState>;
-  readonly color: ReadableState<FormattingColorState>;
-  readonly fontFamily: ReadableState<FormattingFontFamilyState>;
-  readonly fontSize: ReadableState<FormattingFontSizeState>;
-  readonly indentation: ReadableState<FormattingIndentationState>;
-  readonly italic: ReadableState<FormattingItalicState>;
-  readonly letterSpacing: ReadableState<FormattingLetterSpacingState>;
-  readonly lineHeight: ReadableState<FormattingLineHeightState>;
-  readonly lineLocalName: ReadableState<FormattingLineLocalNameState>;
-  readonly lineSpacing: ReadableState<FormattingLineSpacingState>;
-  readonly subscript: ReadableState<FormattingSubscriptState>;
-  readonly superscript: ReadableState<FormattingSuperscriptState>;
-  readonly strikethrough: ReadableState<FormattingStrikethroughState>;
-  readonly textAlign: ReadableState<FormattingTextAlignState>;
-  readonly underline: ReadableState<FormattingUnderlineState>;
-  readonly removeLine: ReadableState<FormattingRemoveLineState>;
-  readonly removeText: ReadableState<FormattingRemoveTextState>;
+  readonly backgroundColor: FormattingValueField<
+    FormattingBackgroundColorState,
+    BackgroundColorValue | null
+  >;
+  readonly bold: FormattingToggleField<FormattingBoldState>;
+  readonly code: FormattingToggleField<FormattingCodeState>;
+  readonly color: FormattingValueField<FormattingColorState, ColorValue | null>;
+  readonly fontFamily: FormattingValueField<FormattingFontFamilyState, FontFamilyValue | null>;
+  readonly fontSize: FormattingValueField<FormattingFontSizeState, FontSizeValue | null>;
+  readonly indentation: FormattingValueField<FormattingIndentationState, TextIndentValue | null>;
+  readonly italic: FormattingToggleField<FormattingItalicState>;
+  readonly letterSpacing: FormattingValueField<
+    FormattingLetterSpacingState,
+    LetterSpacingValue | null
+  >;
+  readonly lineHeight: FormattingValueField<FormattingLineHeightState, LineHeightValue | null>;
+  readonly lineLocalName: FormattingValueField<
+    FormattingLineLocalNameState,
+    FormattingLineLocalNameValue
+  >;
+  readonly lineSpacing: FormattingValueField<FormattingLineSpacingState, PaddingBlockValue | null>;
+  readonly subscript: FormattingToggleField<FormattingSubscriptState>;
+  readonly superscript: FormattingToggleField<FormattingSuperscriptState>;
+  readonly strikethrough: FormattingToggleField<FormattingStrikethroughState>;
+  readonly textAlign: FormattingValueField<FormattingTextAlignState, TextAlignValue | null>;
+  readonly underline: FormattingToggleField<FormattingUnderlineState>;
+  readonly lineFormat: FormattingRemovableField<FormattingLineFormatState>;
+  readonly textFormat: FormattingRemovableField<FormattingTextFormatState>;
 
-  setBackgroundColor(backgroundColor: BackgroundColorValue | null): void;
-  toggleBold(): void;
-  toggleCode(): void;
-  setColor(color: ColorValue | null): void;
-  setFontFamily(fontFamily: FontFamilyValue | null): void;
-  setFontSize(fontSize: FontSizeValue | null): void;
-  setIndentation(indentation: TextIndentValue | null): void;
-  toggleItalic(): void;
-  setLetterSpacing(letterSpacing: LetterSpacingValue | null): void;
-  setLineHeight(lineHeight: LineHeightValue | null): void;
-  setLineLocalName(lineLocalName: FormattingLineLocalNameValue): void;
-  setLineSpacing(lineSpacing: PaddingBlockValue | null): void;
-  toggleSubscript(): void;
-  toggleSuperscript(): void;
-  toggleStrikethrough(): void;
-  setTextAlign(textAlign: TextAlignValue | null): void;
-  toggleUnderline(): void;
-  removeLineFormat(): void;
-  removeTextFormat(): void;
+  refresh(): void;
 }
 
 export interface FormattingPublicPort extends FormattingPublicPortProps {}

@@ -20,7 +20,7 @@ export const CodeToolbarButton = () => {
   const disabled = createMemo(() => $code.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleCode();
+    formatting.code.toggle();
   };
 
   return (

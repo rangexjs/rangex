@@ -20,7 +20,7 @@ export const SubscriptToolbarButton = () => {
   const disabled = createMemo(() => $subscript.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleSubscript();
+    formatting.subscript.toggle();
   };
 
   return (

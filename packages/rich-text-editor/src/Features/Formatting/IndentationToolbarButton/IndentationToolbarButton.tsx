@@ -81,7 +81,7 @@ export const IndentationToolbarButton = () => {
       checked: $indentation.hasUnset(),
       text: "Default",
       button: {
-        onClick: () => formatting.setIndentation(null),
+        onClick: () => formatting.indentation.set(null),
         class: "justify-center",
       },
     };
@@ -92,7 +92,7 @@ export const IndentationToolbarButton = () => {
         text: `${indentationItem.value}`,
         button: {
           onClick: () => {
-            formatting.setIndentation(indentationItem);
+            formatting.indentation.set(indentationItem);
           },
           class: "justify-center",
         },

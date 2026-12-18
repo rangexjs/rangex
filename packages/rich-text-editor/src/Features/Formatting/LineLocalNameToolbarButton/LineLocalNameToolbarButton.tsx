@@ -66,7 +66,7 @@ export const LineLocalNameToolbarButton = () => {
         checked: activeValues.has(localName),
         button: {
           onClick: () => {
-            formatting.setLineLocalName(localName);
+            formatting.lineLocalName.set(localName);
           },
           class: "justify-center",
         },

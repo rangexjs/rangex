@@ -1,20 +1,14 @@
 import type {
   FormattingBackgroundColorState,
-  FormattingBoldState,
-  FormattingCodeState,
   FormattingColorState,
   FormattingFontFamilyState,
   FormattingFontSizeState,
   FormattingIndentationState,
-  FormattingItalicState,
   FormattingLetterSpacingState,
   FormattingLineHeightState,
   FormattingLineSpacingState,
-  FormattingStrikethroughState,
-  FormattingSubscriptState,
-  FormattingSuperscriptState,
   FormattingTextAlignState,
-  FormattingUnderlineState,
+  FormattingToggleState,
 } from "../FormattingAdapter-types";
 
 export interface IsRemoveLineDisabledParams {
@@ -26,15 +20,15 @@ export interface IsRemoveLineDisabledParams {
 
 export interface IsRemoveTextDisabledParams {
   backgroundColor: FormattingBackgroundColorState;
-  bold: FormattingBoldState;
-  code: FormattingCodeState;
+  bold: FormattingToggleState;
+  code: FormattingToggleState;
   color: FormattingColorState;
   fontFamily: FormattingFontFamilyState;
   fontSize: FormattingFontSizeState;
-  italic: FormattingItalicState;
+  italic: FormattingToggleState;
   letterSpacing: FormattingLetterSpacingState;
-  strikethrough: FormattingStrikethroughState;
-  subscript: FormattingSubscriptState;
-  superscript: FormattingSuperscriptState;
-  underline: FormattingUnderlineState;
+  strikethrough: FormattingToggleState;
+  subscript: FormattingToggleState;
+  superscript: FormattingToggleState;
+  underline: FormattingToggleState;
 }

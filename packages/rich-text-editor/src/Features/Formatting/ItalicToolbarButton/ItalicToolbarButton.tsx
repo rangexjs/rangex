@@ -20,7 +20,7 @@ export const ItalicToolbarButton = () => {
   const disabled = createMemo(() => $italic.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleItalic();
+    formatting.italic.toggle();
   };
 
   return (

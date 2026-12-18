@@ -90,7 +90,7 @@ export const FontSizeToolbarButton = () => {
     const { value } = currentTarget;
 
     if (!value) {
-      formatting.setFontSize(null);
+      formatting.fontSize.set(null);
       return;
     }
 
@@ -98,7 +98,7 @@ export const FontSizeToolbarButton = () => {
       return;
     }
 
-    formatting.setFontSize({ type: "px", value: +value });
+    formatting.fontSize.set({ type: "px", value: +value });
   };
 
   const handleBlur = (event: FocusEvent) => {
@@ -117,7 +117,7 @@ export const FontSizeToolbarButton = () => {
       return;
     }
 
-    formatting.setFontSize({ type: "px", value: +value });
+    formatting.fontSize.set({ type: "px", value: +value });
   };
 
   const sortedFontSizes = createMemo(
@@ -156,7 +156,7 @@ export const FontSizeToolbarButton = () => {
       checked: $fontSize.hasUnset(),
       text: "Default",
       button: {
-        onClick: () => formatting.setFontSize(null),
+        onClick: () => formatting.fontSize.set(null),
         class: "justify-center",
       },
     };
@@ -166,7 +166,7 @@ export const FontSizeToolbarButton = () => {
         checked: contains(fontSizeItem),
         text: `${fontSizeItem.value}`,
         button: {
-          onClick: () => formatting.setFontSize(fontSizeItem),
+          onClick: () => formatting.fontSize.set(fontSizeItem),
           class: "justify-center",
         },
       };

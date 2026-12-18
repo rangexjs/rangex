@@ -20,7 +20,7 @@ export const SuperscriptToolbarButton = () => {
   const disabled = createMemo(() => $superscript.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleSuperscript();
+    formatting.superscript.toggle();
   };
 
   return (

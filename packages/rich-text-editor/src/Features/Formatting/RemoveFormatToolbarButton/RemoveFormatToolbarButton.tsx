@@ -20,8 +20,8 @@ export const RemoveFormatToolbarButton = () => {
   const disabled = createMemo(() => $removeFormat.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.removeLineFormat();
-    formatting.removeTextFormat();
+    formatting.lineFormat.remove();
+    formatting.textFormat.remove();
   };
 
   return (

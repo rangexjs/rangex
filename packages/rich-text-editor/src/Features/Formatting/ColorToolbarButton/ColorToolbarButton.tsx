@@ -95,11 +95,11 @@ export const ColorToolbarButton = () => {
     }
 
     if (type === "remove") {
-      formatting.setColor(null);
+      formatting.color.set(null);
     }
 
     if (type === "apply") {
-      formatting.setColor({
+      formatting.color.set({
         light: {
           type: "solid",
           value: ColorFormat.hsl(lightHsl()).hex().hex,

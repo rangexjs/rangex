@@ -20,7 +20,7 @@ export const UnderlineToolbarButton = () => {
   const disabled = createMemo(() => $underline.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleUnderline();
+    formatting.underline.toggle();
   };
 
   return (

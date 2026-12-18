@@ -79,7 +79,7 @@ export const FontFamilyToolbarButton = () => {
     const { value } = currentTarget;
 
     if (!value) {
-      formatting.setFontFamily(null);
+      formatting.fontFamily.set(null);
       return;
     }
 
@@ -92,7 +92,7 @@ export const FontFamilyToolbarButton = () => {
     }
 
     fontFamilyHandle.setValue(normalizedValue);
-    formatting.setFontFamily(normalizedValue);
+    formatting.fontFamily.set(normalizedValue);
   };
 
   const handleBlur = (event: FocusEvent) => {
@@ -116,7 +116,7 @@ export const FontFamilyToolbarButton = () => {
     }
 
     fontFamilyHandle.setValue(normalizedValue);
-    formatting.setFontFamily(normalizedValue);
+    formatting.fontFamily.set(normalizedValue);
   };
 
   const list = createMemo<ToolbarDropdownList>(() => {
@@ -136,7 +136,7 @@ export const FontFamilyToolbarButton = () => {
       checked: $fontFamily.hasUnset(),
       text: "Default",
       button: {
-        onClick: () => formatting.setFontFamily(null),
+        onClick: () => formatting.fontFamily.set(null),
       },
     };
 
@@ -145,7 +145,7 @@ export const FontFamilyToolbarButton = () => {
         checked: activeValues.has(fontFamilyItem),
         text: getText(fontFamilyItem),
         button: {
-          onClick: () => formatting.setFontFamily(fontFamilyItem),
+          onClick: () => formatting.fontFamily.set(fontFamilyItem),
         },
       };
     });

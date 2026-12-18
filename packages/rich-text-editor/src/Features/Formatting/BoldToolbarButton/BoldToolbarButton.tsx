@@ -20,7 +20,7 @@ export const BoldToolbarButton = () => {
   const disabled = createMemo(() => $bold.disabled() || !!$readOnly?.enabled());
 
   const onClick = () => {
-    formatting.toggleBold();
+    formatting.bold.toggle();
   };
 
   return (
