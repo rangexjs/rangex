@@ -47,11 +47,11 @@ export const handleQuickActionsAppearance = ({
       element === component,
     overlays: [quickActionsElement],
     onShow() {
-      quickActionsController.show(component, {
-        clear: true,
-        position: "absolute",
+      quickActionsController.show({ component }, (anchorNames) => ({
         ...anchorStyle,
-      });
+        "position-anchor": anchorNames.component,
+        position: "absolute",
+      }));
     },
     onClose() {
       quickActionsController.hide({});

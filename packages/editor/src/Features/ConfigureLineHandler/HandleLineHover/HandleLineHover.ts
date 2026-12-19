@@ -160,11 +160,12 @@ export const handleLineHover = ({
 
     hideNestedPopovers();
 
-    overlayController.show(line, {
+    overlayController.show({ line }, (anchorNames) => ({
+      "position-anchor": anchorNames.line,
       position: "absolute",
       top: "anchor(top)",
       right: "calc(anchor(left) + 8px)",
-    });
+    }));
   };
 
   const updateLineAtPoint = (clientX: number, clientY: number) => {

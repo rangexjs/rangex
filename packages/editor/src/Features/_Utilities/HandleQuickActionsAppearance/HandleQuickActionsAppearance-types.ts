@@ -7,5 +7,5 @@ export interface HandleQuickActionsAppearanceParams {
   configPort: QuickActionsConfigPort;
   component: BlockComponent | InlineComponent;
   editorAPI: EditorAPI;
-  anchorStyle?: Omit<AnchorPositionStyle, "position">;
+  anchorStyle?: Omit<AnchorPositionStyle, "position-anchor" | "position">;
 }

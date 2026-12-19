@@ -49,16 +49,19 @@ export const positionToSelection = ({
       throw new Error("CaretAnchor can't be null.");
     }
 
-    controller.show(caretAnchor, {
-      clear: true,
+    controller.show({ caretAnchor }, (anchorNames) => ({
+      "position-anchor": anchorNames.caretAnchor,
       position: "fixed",
       margin: `${topMargin}px 0px 0px 0px`,
       "position-area": "center bottom",
-    });
+    }));
     return;
   }
 
-  controller.show(rootEditable, { clear: true, position: "fixed" });
+  controller.show({ rootEditable }, (anchorNames) => ({
+    "position-anchor": anchorNames.rootEditable,
+    position: "fixed",
+  }));
 
   const rootEditableRect = rootEditable.getBoundingClientRect();
   const rangeRect = range.getBoundingClientRect();
@@ -72,8 +75,10 @@ export const positionToSelection = ({
     rangeRect.width / 2 -
     controller.element.offsetWidth / 2;
 
-  controller.show(rootEditable, {
+  controller.show({ rootEditable }, (anchorNames) => ({
+    "position-anchor": anchorNames.rootEditable,
+    position: "fixed",
     top: `calc(anchor(top) + ${topDistance}px)`,
     left: `calc(anchor(left) + ${leftDistance}px)`,
-  });
+  }));
 };

@@ -30,21 +30,23 @@ export type AnchorPositionField = (typeof anchorPositionFields)[number];
 
 export type AnchorPositionStyle = Partial<Record<AnchorPositionField, string>>;
 
-export type AnchorStyleOptions = AnchorPositionStyle & {
-  clear?: boolean;
-};
+export type Anchors<Keys extends string> = Record<Keys, HTMLElement>;
+
+export type AnchorNames<Keys extends string> = Record<Keys, string>;
+
+export type GetAnchorStyleFn<Keys extends string> = (
+  anchorNames: AnchorNames<Keys>,
+) => AnchorPositionStyle;
 
 export interface ApplyAnchorPositionParams {
   element: HTMLElement;
-  positionAnchor: string;
-  styleOptions: AnchorStyleOptions;
+  style: AnchorPositionStyle;
 }
 
 export interface OverlayController {
   readonly element: HTMLElement;
   readonly isOpen: boolean;
-  readonly anchorElement: HTMLElement | null;
-  show(anchorElement: HTMLElement, styleOptions: AnchorStyleOptions): void;
+  show<Keys extends string>(anchors: Anchors<Keys>, getStyle: GetAnchorStyleFn<Keys>): void;
   hide: HideFn;
   addExemptNode(node: HTMLElement): void;
   removeExemptNode(node: HTMLElement): void;

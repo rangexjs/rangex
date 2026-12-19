@@ -412,29 +412,27 @@ export const handleTableEdgeHandles = ({
   });
 
   const showHandles = (blockComponent: BlockComponent) => {
-    const { table } = getTableParts({ blockComponent });
-
-    const { $$anchorName: tableAnchorName } = table;
+    const { block, table } = getTableParts({ blockComponent });
 
     // The row handle sits on the table's bottom edge, above its scrollbar when it overflows; the UI sets its gap. It's as
     // wide as the table, but stays within the block's edges when the table overflows it
-    rowAnchorController.show(blockComponent, {
-      clear: true,
+    rowAnchorController.show({ block, table }, (anchorNames) => ({
+      "position-anchor": anchorNames.block,
       position: "absolute",
-      top: `anchor(${tableAnchorName} bottom)`,
-      left: `max(anchor(${tableAnchorName} left), anchor(left))`,
-      right: `max(anchor(${tableAnchorName} right), anchor(right))`,
-    });
+      top: `anchor(${anchorNames.table} bottom)`,
+      left: `max(anchor(${anchorNames.table} left), anchor(${anchorNames.block} left))`,
+      right: `max(anchor(${anchorNames.table} right), anchor(${anchorNames.block} right))`,
+    }));
 
     // The column handle sits on the table's right edge, but stays at the block's edge when the table overflows it; the UI
     // sets its gap
-    colAnchorController.show(blockComponent, {
-      clear: true,
+    colAnchorController.show({ block, table }, (anchorNames) => ({
+      "position-anchor": anchorNames.block,
       position: "absolute",
-      top: `anchor(${tableAnchorName} top)`,
-      bottom: `anchor(${tableAnchorName} bottom)`,
-      left: `min(anchor(${tableAnchorName} right), anchor(right))`,
-    });
+      top: `anchor(${anchorNames.table} top)`,
+      bottom: `anchor(${anchorNames.table} bottom)`,
+      left: `min(anchor(${anchorNames.table} right), anchor(${anchorNames.block} right))`,
+    }));
   };
 
   const hideHandles = () => {

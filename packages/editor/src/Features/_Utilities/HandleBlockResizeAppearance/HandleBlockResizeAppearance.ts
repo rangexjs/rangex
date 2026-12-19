@@ -122,13 +122,13 @@ export const handleBlockResizeAppearance = ({
 
         currentBlock = currentTarget;
 
-        anchorController.show(currentTarget, {
-          clear: true,
+        anchorController.show({ block: currentTarget }, (anchorNames) => ({
+          "position-anchor": anchorNames.block,
           position: "absolute",
           "position-area": "center",
           width: "anchor-size(width)",
           height: "anchor-size(height)",
-        });
+        }));
       },
     },
   });

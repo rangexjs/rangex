@@ -192,32 +192,39 @@ export const handleTableGrips = ({
     const rowEdgeCells = getRowGripEdgeCells({ table, tableCell });
     const colEdgeCells = getColGripEdgeCells({ table, tableCell });
 
-    const { $$anchorName: rowFirstAnchorName } = rowEdgeCells.firstCell;
-    const { $$anchorName: rowLastAnchorName } = rowEdgeCells.lastCell;
-    const { $$anchorName: colFirstAnchorName } = colEdgeCells.firstCell;
-    const { $$anchorName: colLastAnchorName } = colEdgeCells.lastCell;
+    const rowAnchors = {
+      block: component,
+      firstCell: rowEdgeCells.firstCell,
+      lastCell: rowEdgeCells.lastCell,
+    };
+
+    const colAnchors = {
+      block: component,
+      firstCell: colEdgeCells.firstCell,
+      lastCell: colEdgeCells.lastCell,
+    };
 
     // The row grip sits left of the rows, centered on them, but stays at the block's left edge when the table overflows
     // it; the UI sets its gap
-    rowAnchorController.show(component, {
-      clear: true,
+    rowAnchorController.show(rowAnchors, (anchorNames) => ({
+      "position-anchor": anchorNames.block,
       position: "absolute",
-      top: `anchor(${rowFirstAnchorName} top)`,
-      bottom: `anchor(${rowLastAnchorName} bottom)`,
-      right: `min(anchor(${rowFirstAnchorName} left), anchor(left))`,
+      top: `anchor(${anchorNames.firstCell} top)`,
+      bottom: `anchor(${anchorNames.lastCell} bottom)`,
+      right: `min(anchor(${anchorNames.firstCell} left), anchor(${anchorNames.block} left))`,
       "align-self": "center",
-    });
+    }));
 
     // The column grip sits above the columns, centered on them, but stays within the block's edges when the table
     // overflows it; the UI sets its gap
-    colAnchorController.show(component, {
-      clear: true,
+    colAnchorController.show(colAnchors, (anchorNames) => ({
+      "position-anchor": anchorNames.block,
       position: "absolute",
-      top: `anchor(${colFirstAnchorName} top)`,
-      left: `max(anchor(${colFirstAnchorName} left), anchor(left))`,
-      right: `max(anchor(${colLastAnchorName} right), anchor(right))`,
+      top: `anchor(${anchorNames.firstCell} top)`,
+      left: `max(anchor(${anchorNames.firstCell} left), anchor(${anchorNames.block} left))`,
+      right: `max(anchor(${anchorNames.lastCell} right), anchor(${anchorNames.block} right))`,
       "justify-self": "center",
-    });
+    }));
   };
 
   const hideGrips = () => {

@@ -6,6 +6,8 @@ import { addERClass, finishTransitions, removeERClass } from "#utilities";
 
 import type {
   AnchoredOverlayController,
+  AnchorNames,
+  Anchors,
   ApplyAnchorPositionParams,
   CreateAnchoredOverlayControllerParams,
   CreateCloseWatcherParams,
@@ -21,6 +23,7 @@ const anchoredOverlayClass = "anchored-overlay";
 const popoverOverlayClass = "popover-overlay";
 
 export const anchorPositionFields = [
+  "position-anchor",
   "position",
   "position-area",
   "top",
@@ -37,33 +40,56 @@ export const anchorPositionFields = [
 const toAnchorPositionAttr = (property: string) => `data-er-${property}`;
 
 /*
- * Writes the positioning values as `data-er-*` attributes, which the host stylesheet maps onto the matching
- * CSS properties via `attr()`. `clear` drops every previously set field first; otherwise unpassed fields persist.
+ * Reads every anchor's anchor name.
  */
-const applyAnchorPosition = ({
-  element,
-  positionAnchor,
-  styleOptions,
-}: ApplyAnchorPositionParams) => {
-  const { clear, ...style } = styleOptions;
+const readAnchorNames = <Keys extends string>(anchors: Anchors<Keys>) => {
+  // Filled below with one entry for each anchor
+  const anchorNames = {} as AnchorNames<Keys>;
 
-  if (clear) {
-    for (const field of anchorPositionFields) {
-      const attrName = toAnchorPositionAttr(field);
+  for (const key in anchors) {
+    const anchorName = anchors[key].getAttribute(dataAnchorName);
 
-      element.removeAttribute(attrName);
+    if (anchorName === null) {
+      throw new Error(`Anchor "${key}" is missing the "${dataAnchorName}" attribute.`);
     }
+
+    anchorNames[key] = anchorName;
   }
 
-  for (const [property, value] of Object.entries(style)) {
-    const attrName = toAnchorPositionAttr(property);
+  return anchorNames;
+};
+
+/*
+ * Writes the positioning values as `data-er-*` attributes, which the host stylesheet maps onto the matching
+ * CSS properties via `attr()`. Drops every previously set field first.
+ */
+const applyAnchorPosition = ({ element, style }: ApplyAnchorPositionParams) => {
+  for (const field of anchorPositionFields) {
+    const attrName = toAnchorPositionAttr(field);
+
+    element.removeAttribute(attrName);
+  }
+
+  for (const field of anchorPositionFields) {
+    const value = style[field];
+
+    if (value === undefined) {
+      continue;
+    }
+
+    const attrName = toAnchorPositionAttr(field);
 
     element.setAttribute(attrName, value);
   }
+};
 
-  const attrName = toAnchorPositionAttr("position-anchor");
+/*
+ * Whether any of the anchors left the DOM.
+ */
+const isAnyAnchorDetached = (anchorElements: HTMLElement[]) => {
+  const anyDetached = anchorElements.some((anchorElement) => !anchorElement.isConnected);
 
-  element.setAttribute(attrName, positionAnchor);
+  return anyDetached;
 };
 
 /*
@@ -133,7 +159,7 @@ export const createAnchoredOverlayController = ({
 
   let isOpen = false;
   let closeWatcher: CloseWatcher | null = null;
-  let anchorElement: HTMLElement | null = null;
+  let anchorElements: HTMLElement[] = [];
 
   const hide = ({ instant = false }: HideParams) => {
     addERClass(element, hideAnchoredClass);
@@ -143,9 +169,9 @@ export const createAnchoredOverlayController = ({
     onToggle?.(isOpen);
 
     // A detached anchor leaves nothing to transition from, so skip the animation.
-    const anchorDetached = anchorElement !== null && !anchorElement.isConnected;
+    const anchorDetached = isAnyAnchorDetached(anchorElements);
 
-    anchorElement = null;
+    anchorElements = [];
 
     if (instant || anchorDetached) {
       finishTransitions(element);
@@ -172,24 +198,14 @@ export const createAnchoredOverlayController = ({
       return isOpen;
     },
 
-    get anchorElement() {
-      return anchorElement;
-    },
+    show(anchors, getStyle) {
+      const anchorNames = readAnchorNames(anchors);
 
-    show(anchor, styleOptions) {
-      anchorElement = anchor;
+      const style = getStyle(anchorNames);
 
-      const anchorName = anchor.getAttribute(dataAnchorName);
+      anchorElements = Object.values(anchors);
 
-      if (anchorName === null) {
-        throw new Error(`Anchor element is missing the "${dataAnchorName}" attribute.`);
-      }
-
-      applyAnchorPosition({
-        element,
-        positionAnchor: anchorName,
-        styleOptions,
-      });
+      applyAnchorPosition({ element, style });
 
       removeERClass(element, hideAnchoredClass);
 
@@ -244,7 +260,7 @@ export const createPopoverOverlayController = ({
 
   let isOpen = false;
   let closeWatcher: CloseWatcher | null = null;
-  let anchorElement: HTMLElement | null = null;
+  let anchorElements: HTMLElement[] = [];
 
   const hide = ({ instant = false }: HideParams) => {
     if (!isOpen) {
@@ -258,9 +274,9 @@ export const createPopoverOverlayController = ({
     onToggle?.(isOpen);
 
     // A detached anchor leaves nothing to transition from, so skip the animation.
-    const anchorDetached = anchorElement !== null && !anchorElement.isConnected;
+    const anchorDetached = isAnyAnchorDetached(anchorElements);
 
-    anchorElement = null;
+    anchorElements = [];
 
     if (instant || anchorDetached) {
       finishTransitions(element);
@@ -287,25 +303,21 @@ export const createPopoverOverlayController = ({
       return isOpen;
     },
 
-    get anchorElement() {
-      return anchorElement;
-    },
+    show(anchors, getStyle) {
+      const anchorNames = readAnchorNames(anchors);
 
-    show(anchor, styleOptions) {
-      anchorElement = anchor;
+      const style = getStyle(anchorNames);
 
-      applyAnchorPosition({
-        element,
-        positionAnchor: "auto",
-        styleOptions,
-      });
+      anchorElements = Object.values(anchors);
+
+      applyAnchorPosition({ element, style });
 
       // We must hide it before showing it again
       if (isOpen) {
         element.hidePopover();
       }
 
-      element.showPopover({ source: anchor });
+      element.showPopover();
 
       if (closeOnEscape) {
         closeWatcher?.destroy();

@@ -9,8 +9,8 @@ import {
 import { getLinkParts, linkAttrsShape, normalizeLinkAttrs } from "#components/Link";
 import { componentsName } from "#constants";
 import {
-  type AnchorStyleOptions,
   createPopoverOverlayController,
+  type GetAnchorStyleFn,
   watchComponents,
 } from "#engine-links";
 import { createEmitter } from "#utilities";
@@ -24,12 +24,12 @@ import type {
   WatchLinkHandlesResult,
 } from "./WatchLinkHandles-types";
 
-const linkMenuAnchorStyle: AnchorStyleOptions = {
-  clear: true,
+const getLinkMenuAnchorStyle: GetAnchorStyleFn<"link"> = (anchorNames) => ({
+  "position-anchor": anchorNames.link,
   position: "fixed",
   margin: "8px 0px 0px 0px",
   "position-area": "center bottom",
-};
+});
 
 const getLinkContentLine = (link: InlineComponent) => {
   const contentLine = link.$$querySelector(contentLineRoleSelector);
@@ -150,7 +150,7 @@ export const watchLinkHandles = ({
 
     closeLinkMenus({ except: link });
 
-    trackedLink.linkMenuController.show(link, linkMenuAnchorStyle);
+    trackedLink.linkMenuController.show({ link }, getLinkMenuAnchorStyle);
   };
 
   const attachLink = (component: InlineComponent) => {

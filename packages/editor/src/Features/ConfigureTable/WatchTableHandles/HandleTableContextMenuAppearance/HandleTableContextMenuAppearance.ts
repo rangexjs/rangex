@@ -1,3 +1,5 @@
+import type { TableCell } from "@rangex/core";
+
 import { createAnchoredOverlayController } from "#engine-links";
 import { addERClass, createEmitter } from "#utilities";
 
@@ -36,17 +38,20 @@ export const handleTableContextMenuAppearance = ({
     sources: [contextMenuToggleEmitter],
   });
 
+  let currentTableCell: TableCell | null = null;
+
   const contextMenuAppearance: HandleTableContextMenuAppearanceResult = {
     show(tableCell) {
-      const isMove =
-        contextMenuController.isOpen && contextMenuController.anchorElement !== tableCell;
+      const isMove = contextMenuController.isOpen && currentTableCell !== tableCell;
 
-      contextMenuController.show(tableCell, {
-        clear: true,
+      currentTableCell = tableCell;
+
+      contextMenuController.show({ tableCell }, (anchorNames) => ({
+        "position-anchor": anchorNames.tableCell,
         position: "absolute",
         "align-self": "anchor-center",
         right: "anchor(right)",
-      });
+      }));
 
       if (isMove) {
         configHandle.notifyContextMenuMove();
@@ -54,6 +59,7 @@ export const handleTableContextMenuAppearance = ({
     },
 
     hide() {
+      currentTableCell = null;
       contextMenuController.hide({});
     },
 
