@@ -16,8 +16,9 @@ import type {
 /*
  * Opens and closes the inline menus of one kind of inline component by the user's interaction, as each handle's openAt
  * option allows: a click on the component holding the selection, the selection moving into one, or the component being
- * attached after an insertion opens its menu, and the selection leaving it or becoming non-collapsed closes it. Only
- * one menu of the kind is open at a time. The watcher attaches and detaches the menus. Returns them and a cleanup
+ * attached after an insertion opens its menu, and the selection leaving it or becoming non-collapsed closes it. A
+ * selection change inside the component the collapsed selection was already in doesn't reopen a closed menu. Only one
+ * menu of the kind is open at a time. The watcher attaches and detaches the menus. Returns them and a cleanup
  * function.
  */
 export const handleInlineMenuTriggers = ({
@@ -28,6 +29,7 @@ export const handleInlineMenuTriggers = ({
   const inlineMenus = new Map<InlineComponent, InlineMenuAppearance>();
 
   let afterInsertionComponent: InlineComponent | null = null;
+  let previousCaretComponent: InlineComponent | null = null;
 
   const closeInlineMenus = ({ except }: CloseInlineMenusParams) => {
     for (const [component, inlineMenu] of inlineMenus) {
@@ -84,25 +86,43 @@ export const handleInlineMenuTriggers = ({
 
   const selection = editorAPI.getEditorSelection();
 
+  const getCaretComponent = () => {
+    const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    const range = new EditorRange({
+      fromNode: fromText,
+      fromOffset,
+      toNode: toText,
+      toOffset,
+    });
+
+    if (!range.isSinglePoint) {
+      return null;
+    }
+
+    const caretComponent = getSelectionComponent();
+
+    return caretComponent;
+  };
+
   const unsubscribeSelectionChange = editorAPI.subscribeEditorEvent({
     type: editorSelectionChangeEventType,
     callback: () => {
-      const selectionComponent = getSelectionComponent();
+      const caretComponent = getCaretComponent();
 
-      if (selectionComponent && inlineMenus.get(selectionComponent)?.opensAt("selection-in")) {
-        openInlineMenu(selectionComponent);
+      const caretEnteredComponent = caretComponent !== previousCaretComponent;
+
+      previousCaretComponent = caretComponent;
+
+      closeInlineMenus({ except: caretComponent });
+
+      if (
+        caretComponent &&
+        caretEnteredComponent &&
+        inlineMenus.get(caretComponent)?.opensAt("selection-in")
+      ) {
+        openInlineMenu(caretComponent);
       }
-
-      const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
-
-      const range = new EditorRange({
-        fromNode: fromText,
-        fromOffset,
-        toNode: toText,
-        toOffset,
-      });
-
-      closeInlineMenus({ except: range.isSinglePoint ? selectionComponent : null });
     },
   });
 
