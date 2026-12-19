@@ -5,5 +5,6 @@ export interface GetLinkPartsParams {
 }
 
 export interface GetLinkPartsResult {
+  inline: InlineComponent;
   anchor: HTMLLayout;
 }

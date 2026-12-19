@@ -21,6 +21,7 @@ import type {
   OnSetLocalNameCallbackFn,
   OnWrapCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./ListAdapter-types";
 
 export const createListAdapter = (...params: CreateListAdapterParams): CreateListAdapterResult => {
@@ -56,7 +57,10 @@ export const createListAdapter = (...params: CreateListAdapterParams): CreateLis
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -129,8 +133,8 @@ export const createListAdapter = (...params: CreateListAdapterParams): CreateLis
       wrapEmitter.emit(params);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies ListPublicPortProps);
 

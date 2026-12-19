@@ -1,4 +1,4 @@
-import { imageAttrsShape } from "#components/Image";
+import { getImageParts, imageAttrsShape } from "#components/Image";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
@@ -36,6 +36,11 @@ export const configureImage = ({
     blockResize: configPort.blockResize,
     editorAPI,
     componentName: componentsName.image,
+    getAnchors: (blockComponent) => {
+      const parts = getImageParts({ blockComponent });
+
+      return parts;
+    },
   });
 
   const captionPlaceholderCleanup = handleCaptionPlaceholder({

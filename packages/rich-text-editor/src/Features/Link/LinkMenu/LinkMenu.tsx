@@ -62,7 +62,7 @@ export const LinkMenu = (props: LinkMenuProps) => {
   };
 
   createEffect(
-    () => ({ domAttrs: $handle.domAttrs(), view: view(), isOpen: $handle.linkMenuOpen() }),
+    () => ({ domAttrs: $handle.domAttrs(), view: view(), isOpen: $handle.inlineMenuOpen() }),
     ({ domAttrs, view, isOpen }) => {
       if (!isOpen || view !== "preview" || !domAttrs) {
         return;
@@ -78,8 +78,8 @@ export const LinkMenu = (props: LinkMenuProps) => {
     },
   );
 
-  const linkMenuOpenCleanup = props.handle.linkMenuOpen.subscribe((linkMenuOpen) => {
-    if (!linkMenuOpen) {
+  const inlineMenuOpenCleanup = props.handle.inlineMenuOpen.subscribe((inlineMenuOpen) => {
+    if (!inlineMenuOpen) {
       return;
     }
 
@@ -87,7 +87,7 @@ export const LinkMenu = (props: LinkMenuProps) => {
   });
 
   onCleanup(() => {
-    linkMenuOpenCleanup();
+    inlineMenuOpenCleanup();
   });
 
   const onEdit = () => {

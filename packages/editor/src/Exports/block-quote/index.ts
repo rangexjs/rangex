@@ -3,7 +3,10 @@ export type {
   BlockQuotePublicPort,
   BlockQuoteSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/BlockQuote";
 export { BlockQuote } from "#rangex-editor";
 export type { BlockQuoteSchema } from "#components/BlockQuote";

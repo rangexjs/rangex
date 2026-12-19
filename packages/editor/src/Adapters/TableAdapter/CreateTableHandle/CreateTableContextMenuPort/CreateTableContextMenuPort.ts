@@ -28,6 +28,7 @@ import type {
 export const createTableContextMenuPort = <Context>({
   scheduler,
   contextMenuRegistry,
+  defaultOptions,
   getContext,
 }: CreateTableContextMenuPortParams<Context>): CreateTableContextMenuPortResult => {
   const internals: TableContextMenuPortInternals = {
@@ -83,6 +84,15 @@ export const createTableContextMenuPort = <Context>({
   const contextMenuMoveEmitter = createEmitter<OnContextMenuMoveCallbackFn>();
 
   const configPort: TableContextMenuConfigPort = {
+    getContextMenuOptions() {
+      const options = contextMenuRegistry.options;
+      const contextMenuOptions = {
+        getAnchorStyle: options?.getAnchorStyle ?? defaultOptions.getAnchorStyle,
+      };
+
+      return contextMenuOptions;
+    },
+
     bindContextMenuButtons(params) {
       const unbind = buttonsState.bind(params);
 

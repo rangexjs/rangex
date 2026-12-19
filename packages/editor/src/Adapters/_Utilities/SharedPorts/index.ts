@@ -3,6 +3,7 @@ export * from "./CaptionPort";
 export * from "./CaretMenuPort";
 export * from "./DOMAttrsPort";
 export * from "./DuplicatePort";
+export * from "./InlineMenuPort";
 export * from "./InsertRootLinePort";
 export * from "./QuickActionsPort";
 export * from "./RemovePort";

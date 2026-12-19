@@ -16,6 +16,7 @@ import type {
   OnInsertCallbackFn,
   OnWrapCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./BlockQuoteAdapter-types";
 import { createBlockQuoteHandle } from "./CreateBlockQuoteHandle";
 
@@ -39,7 +40,10 @@ export const createBlockQuoteAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -98,8 +102,8 @@ export const createBlockQuoteAdapter = (
       wrapEmitter.emit();
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies BlockQuotePublicPortProps);
 

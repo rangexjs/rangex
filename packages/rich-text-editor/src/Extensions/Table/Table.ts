@@ -2,7 +2,7 @@ import { Table as TableFactory } from "@rangex/editor/table";
 
 import { toolbarButtonsName } from "#constants";
 import type { TableContextMenuUIOptions } from "#context";
-import { registerTableElements, TableToolbarButton } from "#features";
+import { registerTableElements, registerTableQuickActions, TableToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { TableExtensionSettings } from "./Table-types";
@@ -36,12 +36,13 @@ export const Table = (settings: TableExtensionSettings): Extension => {
       floatingComponents: [],
       statusBarComponents: [],
     },
-    // TODO: the table's quick actions (TableQuickActions) are temporarily disabled; fix comes later.
     register: (editor) => {
       registerTableElements({
         editor,
         contextMenuOptions: { ...defaultContextMenu, ...contextMenu },
       });
+
+      registerTableQuickActions({ editor });
     },
   };
 };

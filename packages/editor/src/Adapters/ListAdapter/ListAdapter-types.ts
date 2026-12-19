@@ -1,11 +1,14 @@
 import type { BlockComponent, ListLocalName } from "@rangex/core";
 
+import type { GetListPartsResult } from "#components/List";
 import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -27,8 +30,13 @@ export type OnSetLocalNameCallbackFn = (localName: ListLocalName) => void;
 
 export type QuickActionsElementContext = HandleElementContext<ListPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetListPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface ListConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -58,7 +66,10 @@ export interface ListPublicPortProps {
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface ListPublicPort extends ListPublicPortProps, UnwrapPublicPort {}

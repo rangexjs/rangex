@@ -1,9 +1,15 @@
 export type {
+  BlockResizeAnchorName,
+  BlockResizeAnchorStyleFn,
+  BlockResizeOptions,
   EmbedPublicHandle,
   EmbedPublicPort,
   EmbedSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/Embed";
 export type {
   CreateEmbedAttrValidatorsParams,

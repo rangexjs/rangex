@@ -36,9 +36,9 @@ const setSelectionToLinkEnd = ({ link, selection }: SetSelectionToLinkEndParams)
 };
 
 /*
- * Creates a link at the collapsed caret and inserts it, setting it as the internals' afterInsertionLink.
+ * Creates a link at the collapsed caret, inserts it and opens its inline menu once it's attached.
  */
-const insertAtCaret = ({ configPort, editorAPI, text, attrs, internals }: InsertAtCaretParams) => {
+const insertAtCaret = ({ editorAPI, text, attrs, inlineMenuTriggers }: InsertAtCaretParams) => {
   const link = createLink({ text, attrs });
 
   const selection = editorAPI.getEditorSelection();
@@ -58,23 +58,15 @@ const insertAtCaret = ({ configPort, editorAPI, text, attrs, internals }: Insert
 
   snapshotTimeline.registerSnapshotBoundary();
 
-  if (configPort.linkMenuSettings.openAt.includes("after-insertion")) {
-    internals.afterInsertionLink = link;
-  }
+  inlineMenuTriggers.openAfterInsertion(link);
 
   editorAPI.focus();
 };
 
 /*
- * Wraps each of the given wrappable segments with a link, setting the last one as the internals' afterInsertionLink.
+ * Wraps each of the given wrappable segments with a link and opens the last one's inline menu once it's attached.
  */
-const wrapWithLink = ({
-  configPort,
-  editorAPI,
-  segments,
-  attrs,
-  internals,
-}: WrapWithLinkParams) => {
+const wrapWithLink = ({ editorAPI, segments, attrs, inlineMenuTriggers }: WrapWithLinkParams) => {
   const selection = editorAPI.getEditorSelection();
 
   let currentLink: InlineComponent | null = null;
@@ -120,9 +112,7 @@ const wrapWithLink = ({
 
   snapshotTimeline.registerSnapshotBoundary();
 
-  if (configPort.linkMenuSettings.openAt.includes("after-insertion")) {
-    internals.afterInsertionLink = currentLink;
-  }
+  inlineMenuTriggers.openAfterInsertion(currentLink);
 
   editorAPI.focus();
 };
@@ -136,7 +126,7 @@ export const handleLinkInsertion = ({
   editorAPI,
   componentLookup,
   attrValidators,
-  internals,
+  inlineMenuTriggers,
 }: HandleLinkInsertionParams) => {
   const unsubscribe = configPort.onInsert(({ displayText, attrs }) => {
     const selectionLink = componentLookup.closestBySelection({ components: [componentsName.link] });
@@ -167,22 +157,20 @@ export const handleLinkInsertion = ({
 
     if (mode.type === "insert") {
       insertAtCaret({
-        configPort,
         editorAPI,
         text: displayText || normalizedAttrs.anchor.href,
         attrs: normalizedAttrs,
-        internals,
+        inlineMenuTriggers,
       });
       return;
     }
 
     if (mode.type === "wrap") {
       wrapWithLink({
-        configPort,
         editorAPI,
         segments: mode.segments,
         attrs: normalizedAttrs,
-        internals,
+        inlineMenuTriggers,
       });
       return;
     }

@@ -79,6 +79,11 @@ export const watchEmbedHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getEmbedParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     embedCleanups.set(component, () => {

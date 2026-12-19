@@ -2,11 +2,14 @@ import { linkAttrsShape, normalizeLinkAttrs } from "#components/Link";
 import { componentsName } from "#constants";
 import { createComponentLookup } from "#engine-links";
 
-import { handleSelectionMenuInteraction, handleValidateDOMAttrs } from "../_Utilities";
-import type { ConfigureLinkInternals, ConfigureLinkParams } from "./ConfigureLink-types";
+import {
+  handleInlineMenuTriggers,
+  handleSelectionMenuInteraction,
+  handleValidateDOMAttrs,
+} from "../_Utilities";
+import type { ConfigureLinkParams } from "./ConfigureLink-types";
 import { handleDisplayTextRegistration } from "./HandleDisplayTextRegistration";
 import { handleLinkInsertion } from "./HandleLinkInsertion";
-import { handleLinkMenuTriggers } from "./HandleLinkMenuTriggers";
 import { handleLinkPlacementState } from "./HandleLinkPlacementState";
 import { handleLinkSelectionState } from "./HandleLinkSelectionState";
 import { handleSelectionMenuOpen } from "./HandleSelectionMenuOpen";
@@ -14,7 +17,7 @@ import { watchLinkHandles } from "./WatchLinkHandles";
 
 /*
  * Wires up the link feature: the selection menu for inserting or wrapping, display text, placement and selection state,
- * insertion, and a handle for every link with its link menu, opened and closed by the user's interaction. Returns a
+ * insertion, and a handle for every link with its inline menu, opened and closed by the user's interaction. Returns a
  * cleanup function that tears down all of it.
  */
 export const configureLink = ({
@@ -26,10 +29,6 @@ export const configureLink = ({
   const { attrValidators } = componentsStore.get(componentsName.link);
 
   const componentLookup = createComponentLookup({ editorAPI });
-
-  const internals: ConfigureLinkInternals = {
-    afterInsertionLink: null,
-  };
 
   handleValidateDOMAttrs({
     configPort,
@@ -64,18 +63,17 @@ export const configureLink = ({
     selectionMenuPopoverController,
   });
 
-  const linkHandles = watchLinkHandles({
+  const inlineMenuTriggers = handleInlineMenuTriggers({
+    editorAPI,
+    componentLookup,
+    componentName: componentsName.link,
+  });
+
+  const linkHandlesCleanup = watchLinkHandles({
     configPort,
     editorAPI,
     attrValidators,
-    internals,
-  });
-
-  const linkMenuTriggersCleanup = handleLinkMenuTriggers({
-    configPort,
-    editorAPI,
-    componentLookup,
-    linkHandles,
+    inlineMenuTriggers,
   });
 
   const insertionCleanup = handleLinkInsertion({
@@ -83,7 +81,7 @@ export const configureLink = ({
     editorAPI,
     componentLookup,
     attrValidators,
-    internals,
+    inlineMenuTriggers,
   });
 
   return () => {
@@ -91,8 +89,8 @@ export const configureLink = ({
     placementStateCleanup();
     selectionStateCleanup();
     menuOpenCleanup();
-    linkMenuTriggersCleanup();
     insertionCleanup();
-    linkHandles.cleanup();
+    linkHandlesCleanup();
+    inlineMenuTriggers.cleanup();
   };
 };

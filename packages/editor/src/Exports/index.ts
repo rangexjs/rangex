@@ -6,14 +6,18 @@ export type {
 } from "@rangex/core";
 export type {
   BlockAlignValue,
+  CaretMenuOptions,
   CaretMenuPublicPort,
   CaretMenuQuery,
   ChangeDOMAttrsResult,
   HandleElementContext,
+  InlineMenuOpenTrigger,
+  InlineMenuPublicPort,
   InsertRootLinePosition,
   MediaType,
   OnCommitCallbackFn,
   QuickActionsPublicPort,
+  SelectionMenuOptions,
   SelectionMenuPublicPort,
   SourceType,
   ValidateDOMAttrsResult,

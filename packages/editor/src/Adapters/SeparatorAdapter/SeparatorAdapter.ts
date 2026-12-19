@@ -12,6 +12,7 @@ import type {
   CreateSeparatorAdapterResult,
   OnInsertCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   SeparatorConfigPort,
   SeparatorConfigPortProps,
   SeparatorPublicPort,
@@ -31,7 +32,10 @@ export const createSeparatorAdapter = (
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -62,8 +66,8 @@ export const createSeparatorAdapter = (
       insertEmitter.emit();
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies SeparatorPublicPortProps);
 

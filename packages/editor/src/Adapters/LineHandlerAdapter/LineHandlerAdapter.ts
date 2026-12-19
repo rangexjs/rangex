@@ -12,9 +12,11 @@ import {
   createRemovePort,
   createUnwrapPort,
 } from "../_Utilities";
+import { defaultLineHandlerOptions } from "./LineHandlerAdapter-default";
 import type {
   CreateLineHandlerAdapterParams,
   CreateLineHandlerAdapterResult,
+  LineHandlerAdapterInternals,
   LineHandlerConfigPort,
   LineHandlerConfigPortProps,
   LineHandlerPublicPort,
@@ -31,6 +33,10 @@ export const createLineHandlerAdapter = (
 
   const element = document.createElement("div");
   floatingContainer.append(element);
+
+  const internals: LineHandlerAdapterInternals = {
+    options: null,
+  };
 
   // States
   const turnIntoAvailabilityState = createDerivedState<TurnIntoAvailability>({
@@ -69,6 +75,16 @@ export const createLineHandlerAdapter = (
     {
       get element() {
         return element;
+      },
+
+      getLineHandlerOptions() {
+        const { options } = internals;
+        const lineHandlerOptions = {
+          getAnchorStyle: options?.getAnchorStyle ?? defaultLineHandlerOptions.getAnchorStyle,
+          hideDelayMs: options?.hideDelayMs ?? defaultLineHandlerOptions.hideDelayMs,
+        };
+
+        return lineHandlerOptions;
       },
 
       bindTurnIntoAvailability(params) {
@@ -129,6 +145,10 @@ export const createLineHandlerAdapter = (
 
       get canUnwrap() {
         return canUnwrap;
+      },
+
+      setOptions(options) {
+        internals.options = options;
       },
 
       dragStart(dragEvent) {

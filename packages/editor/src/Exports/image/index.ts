@@ -1,9 +1,15 @@
 export type {
+  BlockResizeAnchorName,
+  BlockResizeAnchorStyleFn,
+  BlockResizeOptions,
   ImagePublicHandle,
   ImagePublicPort,
   ImageSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/Image";
 export type {
   CreateImageAttrValidatorsParams,

@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getBlockQuoteParts } from "#components/BlockQuote";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
@@ -37,6 +38,11 @@ export const watchBlockQuoteHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getBlockQuoteParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     blockQuoteCleanups.set(component, () => {

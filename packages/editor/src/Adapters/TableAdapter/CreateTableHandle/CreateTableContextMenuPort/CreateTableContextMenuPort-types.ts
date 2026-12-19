@@ -2,6 +2,7 @@ import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilitie
 
 import type { ElementRegistry } from "../../../_Utilities";
 import type {
+  ContextMenuElementOptions,
   OnChangeCellResizingCallbackFn,
   OnChangeCellTypeCallbackFn,
   OnChangeInsertDeleteCallbackFn,
@@ -27,6 +28,8 @@ import type {
 } from "../../TableAdapter-types";
 
 export interface TableContextMenuConfigPort {
+  getContextMenuOptions(): Required<ContextMenuElementOptions>;
+
   bindContextMenuButtons(params: BindDerivedStateParams<TableContextMenuButtonsState>): () => void;
   bindContextMenuOpen(params: BindDerivedStateParams<boolean>): () => void;
 
@@ -76,7 +79,8 @@ export interface TableContextMenuPortInternals {
 
 export interface CreateTableContextMenuPortParams<Context> {
   scheduler: Scheduler;
-  contextMenuRegistry: ElementRegistry<Context>;
+  contextMenuRegistry: ElementRegistry<Context, ContextMenuElementOptions>;
+  defaultOptions: Required<ContextMenuElementOptions>;
   getContext: () => Context;
 }
 

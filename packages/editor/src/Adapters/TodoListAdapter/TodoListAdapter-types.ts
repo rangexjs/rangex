@@ -1,11 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import type { GetTodoListPartsResult } from "#components/TodoList";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -16,8 +19,13 @@ export type OnWrapCallbackFn = () => void;
 
 export type QuickActionsElementContext = HandleElementContext<TodoListPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetTodoListPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface TodoListConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -40,7 +48,10 @@ export interface TodoListPublicPortProps {
   insert(): void;
   wrap(): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface TodoListPublicPort extends TodoListPublicPortProps, UnwrapPublicPort {}

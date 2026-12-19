@@ -24,11 +24,7 @@ const getEndCharBottom = (node: Text, offset: number) => {
  * Anchors the popover to rootEditable — CSS Anchor Positioning requires a DOM element.
  * Manually offsets it to center below the selection.
  */
-export const positionToSelection = ({
-  editorAPI,
-  controller,
-  topMargin,
-}: PositionToSelectionParams) => {
+export const positionToSelection = ({ editorAPI, controller, gap }: PositionToSelectionParams) => {
   const { rootEditable } = editorAPI;
 
   const selection = editorAPI.getEditorSelection();
@@ -49,31 +45,36 @@ export const positionToSelection = ({
       throw new Error("CaretAnchor can't be null.");
     }
 
-    controller.show(caretAnchor, {
-      clear: true,
+    controller.show({ caretAnchor }, (anchorNames) => ({
+      "position-anchor": anchorNames.caretAnchor,
       position: "fixed",
-      margin: `${topMargin}px 0px 0px 0px`,
+      margin: `${gap}px 0px 0px 0px`,
       "position-area": "center bottom",
-    });
+    }));
     return;
   }
 
-  controller.show(rootEditable, { clear: true, position: "fixed" });
+  controller.show({ rootEditable }, (anchorNames) => ({
+    "position-anchor": anchorNames.rootEditable,
+    position: "fixed",
+  }));
 
   const rootEditableRect = rootEditable.getBoundingClientRect();
   const rangeRect = range.getBoundingClientRect();
 
   const selectionBottom = getEndCharBottom(toText, toOffset);
 
-  const topDistance = selectionBottom - rootEditableRect.top + topMargin;
+  const topDistance = selectionBottom - rootEditableRect.top + gap;
   const leftDistance =
     rangeRect.left -
     rootEditableRect.left +
     rangeRect.width / 2 -
     controller.element.offsetWidth / 2;
 
-  controller.show(rootEditable, {
+  controller.show({ rootEditable }, (anchorNames) => ({
+    "position-anchor": anchorNames.rootEditable,
+    position: "fixed",
     top: `calc(anchor(top) + ${topDistance}px)`,
     left: `calc(anchor(left) + ${leftDistance}px)`,
-  });
+  }));
 };

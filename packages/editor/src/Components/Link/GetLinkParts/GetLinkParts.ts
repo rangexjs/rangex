@@ -3,7 +3,8 @@ import { htmlLayoutRole } from "@rangex/core";
 import type { GetLinkPartsParams, GetLinkPartsResult } from "./GetLinkParts-types";
 
 /*
- * Returns the link's parts: its anchor, the `a` HTMLLayout that must be its first child.
+ * Returns the link's parts: its inline, the InlineComponent itself, and its anchor, the `a` HTMLLayout that must be its
+ * first child.
  */
 export const getLinkParts = ({ link }: GetLinkPartsParams): GetLinkPartsResult => {
   const [anchor] = link.$$childNodes;
@@ -12,5 +13,5 @@ export const getLinkParts = ({ link }: GetLinkPartsParams): GetLinkPartsResult =
     throw new Error("Link's first child must be the anchor.");
   }
 
-  return { anchor };
+  return { inline: link, anchor };
 };

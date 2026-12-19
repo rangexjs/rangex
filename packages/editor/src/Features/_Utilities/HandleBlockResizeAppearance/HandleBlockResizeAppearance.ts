@@ -58,11 +58,12 @@ const calcFlexBasis = ({
  * by setting the block's width attribute (its flex basis, see BlockComponentLine.css) as resize move/end events fire.
  * On resize end, a width wider than the block can grow is removed, so it falls back to the full width.
  */
-export const handleBlockResizeAppearance = ({
+export const handleBlockResizeAppearance = <AnchorName extends string>({
   blockResize,
   editorAPI,
   componentName,
-}: HandleBlockResizeAppearanceParams) => {
+  getAnchors,
+}: HandleBlockResizeAppearanceParams<AnchorName>) => {
   let currentBlock: BlockComponent | null = null;
   let dragStartWidth: number | null = null;
   let hideTimeoutId = NaN;
@@ -77,10 +78,13 @@ export const handleBlockResizeAppearance = ({
 
   const scheduleHide = () => {
     clearTimeout(hideTimeoutId);
+
+    const { hideDelayMs } = blockResize.getBlockResizeOptions();
+
     hideTimeoutId = setTimeout(() => {
       anchorController.hide({});
       currentBlock = null;
-    }, 100);
+    }, hideDelayMs);
   };
 
   const cancelHide = () => {
@@ -122,12 +126,13 @@ export const handleBlockResizeAppearance = ({
 
         currentBlock = currentTarget;
 
-        anchorController.show(currentTarget, {
-          clear: true,
-          position: "absolute",
-          "position-area": "center",
-          width: "anchor-size(width)",
-          height: "anchor-size(height)",
+        const anchors = getAnchors(currentTarget);
+        const { getAnchorStyle } = blockResize.getBlockResizeOptions();
+
+        anchorController.show(anchors, (anchorNames) => {
+          const style = getAnchorStyle(anchorNames);
+
+          return { ...style, position: "absolute" };
         });
       },
     },

@@ -1,3 +1,4 @@
+import type { CaretMenuOptions } from "../_Utilities";
 import type { EmojiItems } from "./EmojiAdapter-types";
 
 export const defaultEmojiItems: EmojiItems = [
@@ -127,3 +128,7 @@ export const defaultEmojiItems: EmojiItems = [
   { emoji: "📌", name: "pushpin" },
   { emoji: "🔗", name: "link" },
 ];
+
+export const defaultCaretMenuOptions: Required<CaretMenuOptions> = {
+  gap: 8,
+};

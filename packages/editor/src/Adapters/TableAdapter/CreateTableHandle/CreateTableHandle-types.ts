@@ -12,7 +12,12 @@ import type {
 import type {
   AxisElementContext,
   ContextMenuElementContext,
+  ContextMenuElementOptions,
+  EdgeHandleElementOptions,
+  GripElementOptions,
+  QuickActionsAnchorName,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "../TableAdapter-types";
 import type {
   TableContextMenuConfigPort,
@@ -35,7 +40,7 @@ export interface TableConfigHandle
   extends
     TableConfigHandleProps,
     RemoveConfigPort,
-    QuickActionsConfigPort,
+    QuickActionsConfigPort<QuickActionsAnchorName>,
     TableContextMenuConfigPort,
     TableEdgeHandlesConfigPort,
     TableGripsConfigPort {}
@@ -55,10 +60,10 @@ export interface TablePublicHandle
 export interface CreateTableHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
-  contextMenuRegistry: ElementRegistry<ContextMenuElementContext>;
-  edgeHandleRegistry: ElementRegistry<AxisElementContext>;
-  gripRegistry: ElementRegistry<AxisElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
+  contextMenuRegistry: ElementRegistry<ContextMenuElementContext, ContextMenuElementOptions>;
+  edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
+  gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
 }
 
 export interface CreateTableHandleResult extends TableConfigHandle {}

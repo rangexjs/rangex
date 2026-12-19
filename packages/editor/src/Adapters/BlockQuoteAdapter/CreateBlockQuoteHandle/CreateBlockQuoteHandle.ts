@@ -1,6 +1,7 @@
 import { extendObjectProperties } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../BlockQuoteAdapter-default";
 import type {
   BlockQuoteConfigHandle,
   BlockQuoteConfigHandleProps,
@@ -23,6 +24,7 @@ export const createBlockQuoteHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

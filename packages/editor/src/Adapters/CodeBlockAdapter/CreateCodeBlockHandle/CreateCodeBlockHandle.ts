@@ -7,6 +7,7 @@ import {
 } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../CodeBlockAdapter-default";
 import type {
   CodeBlockTheme,
   OnSetLanguageCallbackFn,
@@ -47,6 +48,7 @@ export const createCodeBlockHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

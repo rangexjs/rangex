@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AccordionItemAttrs, AccordionItemAttrsShape } from "#components/AccordionItem";
+import type { GetAccordionItemPartsResult } from "#components/AccordionItem";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
   ValidateDOMAttrsConfigPort,
@@ -30,8 +33,13 @@ export type OnWrapCallbackFn = (params: WrapParams) => void;
 
 export type QuickActionsElementContext = HandleElementContext<AccordionItemPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetAccordionItemPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface AccordionItemConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -58,7 +66,10 @@ export interface AccordionItemPublicPortProps {
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface AccordionItemPublicPort

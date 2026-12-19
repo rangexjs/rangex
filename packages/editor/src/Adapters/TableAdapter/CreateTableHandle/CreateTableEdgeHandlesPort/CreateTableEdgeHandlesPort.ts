@@ -11,6 +11,7 @@ import type {
  */
 export const createTableEdgeHandlesPort = ({
   edgeHandleRegistry,
+  defaultOptions,
   getContext,
 }: CreateTableEdgeHandlesPortParams): CreateTableEdgeHandlesPortResult => {
   const internals: TableEdgeHandlesPortInternals = {
@@ -18,6 +19,17 @@ export const createTableEdgeHandlesPort = ({
   };
 
   const configPort: TableEdgeHandlesConfigPort = {
+    getEdgeHandleOptions() {
+      const options = edgeHandleRegistry.options;
+      const edgeHandleOptions = {
+        getRowAnchorStyle: options?.getRowAnchorStyle ?? defaultOptions.getRowAnchorStyle,
+        getColAnchorStyle: options?.getColAnchorStyle ?? defaultOptions.getColAnchorStyle,
+        hideDelayMs: options?.hideDelayMs ?? defaultOptions.hideDelayMs,
+      };
+
+      return edgeHandleOptions;
+    },
+
     createEdgeHandleElements() {
       if (internals.edgeHandleElements) {
         throw new Error("EdgeHandle elements were already created.");

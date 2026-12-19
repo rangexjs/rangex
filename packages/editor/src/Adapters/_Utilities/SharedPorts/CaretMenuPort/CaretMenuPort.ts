@@ -8,6 +8,7 @@ import {
 
 import type {
   CaretMenuConfigPort,
+  CaretMenuPortInternals,
   CaretMenuPublicPort,
   CaretMenuQuery,
   CreateCaretMenuPortParams,
@@ -18,16 +19,22 @@ import type {
 } from "./CaretMenuPort-types";
 
 /*
- * Holds an Adapter's caret menu: its element, appended to the floating container, and its states. The states are bound
- * by the configure phase (see handleCaretMenuAppearance and handleCaretMenuNavigation).
+ * Holds an Adapter's caret menu: its element, appended to the floating container, its states and its options, each
+ * one the default when not set. The states are bound by the configure phase (see handleCaretMenuAppearance and
+ * handleCaretMenuNavigation).
  */
 export const createCaretMenuPort = ({
   floatingContainer,
   scheduler,
+  defaultOptions,
 }: CreateCaretMenuPortParams): CreateCaretMenuPortResult => {
   const element = document.createElement("div");
   addERClass(element, "caret-menu");
   floatingContainer.append(element);
+
+  const internals: CaretMenuPortInternals = {
+    options: null,
+  };
 
   // States
   const openState = createDerivedState({ initialState: false, scheduler });
@@ -99,6 +106,16 @@ export const createCaretMenuPort = ({
     notifyCommit() {
       commitEmitter.emit();
     },
+
+    getCaretMenuOptions() {
+      const { options } = internals;
+
+      const resolvedOptions = {
+        gap: options?.gap ?? defaultOptions.gap,
+      };
+
+      return resolvedOptions;
+    },
   };
 
   const publicPort: CaretMenuPublicPort = {
@@ -124,6 +141,10 @@ export const createCaretMenuPort = ({
 
     onCommit(callback) {
       return commitEmitter.subscribe(callback);
+    },
+
+    setOptions(options) {
+      internals.options = options;
     },
   };
 

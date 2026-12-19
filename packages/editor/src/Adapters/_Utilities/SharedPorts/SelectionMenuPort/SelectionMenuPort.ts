@@ -8,15 +8,25 @@ import type {
   OnRemoveExemptNodeCallbackFn,
   OnShowCallbackFn,
   SelectionMenuConfigPort,
+  SelectionMenuPortInternals,
   SelectionMenuPublicPort,
 } from "./SelectionMenuPort-types";
 
+/*
+ * Holds an Adapter's selection menu: its element, its open state, the commands that show and hide it and change its
+ * exempt nodes, and its options, each one the default when not set.
+ */
 export const createSelectionMenuPort = ({
   floatingContainer,
   scheduler,
+  defaultOptions,
 }: CreateSelectionMenuPortParams): CreateSelectionMenuPortResult => {
   const element = document.createElement("div");
   floatingContainer.append(element);
+
+  const internals: SelectionMenuPortInternals = {
+    options: null,
+  };
 
   // States
   const openState = createDerivedState({ initialState: false, scheduler });
@@ -55,6 +65,17 @@ export const createSelectionMenuPort = ({
     onRemoveExemptNode(callback) {
       return removeExemptNodeEmitter.subscribe(callback);
     },
+
+    getSelectionMenuOptions() {
+      const { options } = internals;
+
+      const resolvedOptions = {
+        caretGap: options?.caretGap ?? defaultOptions.caretGap,
+        rangeGap: options?.rangeGap ?? defaultOptions.rangeGap,
+      };
+
+      return resolvedOptions;
+    },
   };
 
   const publicPort: SelectionMenuPublicPort = {
@@ -80,6 +101,10 @@ export const createSelectionMenuPort = ({
 
     removeExemptNode(node) {
       removeExemptNodeEmitter.emit(node);
+    },
+
+    setOptions(options) {
+      internals.options = options;
     },
   };
 

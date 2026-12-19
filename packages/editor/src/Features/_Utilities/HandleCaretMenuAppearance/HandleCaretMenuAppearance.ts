@@ -12,10 +12,10 @@ import type { HandleCaretMenuAppearanceParams } from "./HandleCaretMenuAppearanc
 
 /*
  * Wires a caret-anchored overlay's appearance to the engine: on selection change and on editor focus, shows the overlay
- * near the cursor while `getQuery` finds a query at the caret, or hides it when there's none or it starts with
- * whitespace (a trigger followed by a space stays plain text). Also closes on editor blur or Escape. Binds the port's
- * open state to the overlay and its query to the one at the caret while the overlay is open, null otherwise. Returns a
- * cleanup function.
+ * the options' gap below the cursor while `getQuery` finds a query at the caret, or hides it when there's none or it
+ * starts with whitespace (a trigger followed by a space stays plain text). Also closes on editor blur or Escape. Binds
+ * the port's open state to the overlay and its query to the one at the caret while the overlay is open, null otherwise.
+ * Returns a cleanup function.
  */
 export const handleCaretMenuAppearance = ({
   port,
@@ -125,10 +125,12 @@ export const handleCaretMenuAppearance = ({
       return;
     }
 
+    const { gap } = port.getCaretMenuOptions();
+
     positionToSelection({
       editorAPI,
       controller: anchorController,
-      topMargin: 8,
+      gap,
     });
   };
 

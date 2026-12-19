@@ -5,7 +5,10 @@ export type {
   ListPublicPort,
   ListSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   WrapParams,
 } from "#adapters/List";
 export { List } from "#rangex-editor";

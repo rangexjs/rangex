@@ -9,6 +9,7 @@ import {
   createRemovePort,
   createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../ImageAdapter-default";
 import type {
   CreateImageHandleParams,
   CreateImageHandleResult,
@@ -35,6 +36,7 @@ export const createImageHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

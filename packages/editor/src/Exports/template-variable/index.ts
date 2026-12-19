@@ -1,7 +1,10 @@
 export type {
   InsertParams,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   TemplateVariableFieldConfig,
   TemplateVariableFieldsConfig,
   TemplateVariableItem,

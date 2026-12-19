@@ -1,11 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import type { GetCodeBlockPartsResult } from "#components/CodeBlock";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -71,8 +74,13 @@ export type ValidateThemeProviderFn = (theme: CodeBlockTheme | null) => Validate
 
 export type QuickActionsElementContext = HandleElementContext<CodeBlockPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetCodeBlockPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface CodeBlockConfigPortProps {
   readonly getHighlightInfo: GetHighlightInfoFn | null;
@@ -106,7 +114,10 @@ export interface CodeBlockPublicPortProps {
   validateLanguage(language: string | null): ValidateLanguageResult;
   validateTheme(theme: CodeBlockTheme | null): ValidateThemeResult;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface CodeBlockPublicPort extends CodeBlockPublicPortProps, UnwrapPublicPort {}

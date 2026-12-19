@@ -1,4 +1,4 @@
-import { audioAttrsShape } from "#components/Audio";
+import { audioAttrsShape, getAudioParts } from "#components/Audio";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
@@ -36,6 +36,11 @@ export const configureAudio = ({
     blockResize: configPort.blockResize,
     editorAPI,
     componentName: componentsName.audio,
+    getAnchors: (blockComponent) => {
+      const parts = getAudioParts({ blockComponent });
+
+      return parts;
+    },
   });
 
   const captionPlaceholderCleanup = handleCaptionPlaceholder({

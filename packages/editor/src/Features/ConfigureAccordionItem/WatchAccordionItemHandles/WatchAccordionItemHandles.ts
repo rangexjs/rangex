@@ -48,6 +48,11 @@ export const watchAccordionItemHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getAccordionItemParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     accordionItemCleanups.set(component, () => {

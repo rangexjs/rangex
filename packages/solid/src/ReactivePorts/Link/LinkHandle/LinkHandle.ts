@@ -7,7 +7,7 @@ export const LinkHandle = (publicHandle: LinkPublicHandle): ReactiveLinkHandle =
   const handle: ReactiveLinkHandle = {
     domAttrs: createStateAccessor(publicHandle.domAttrs),
     displayText: createStateAccessor(publicHandle.displayText),
-    linkMenuOpen: createStateAccessor(publicHandle.linkMenuOpen),
+    inlineMenuOpen: createStateAccessor(publicHandle.inlineMenuOpen),
   };
 
   return handle;

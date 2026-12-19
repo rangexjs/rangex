@@ -12,7 +12,11 @@ import type {
   RemoveConfigPort,
   RemovePublicPort,
 } from "../../_Utilities";
-import type { QuickActionsElementContext } from "../AccordionItemAdapter-types";
+import type {
+  QuickActionsAnchorName,
+  QuickActionsElementContext,
+  QuickActionsElementOptions,
+} from "../AccordionItemAdapter-types";
 
 export interface AccordionItemConfigHandleProps {
   readonly component: BlockComponent;
@@ -23,7 +27,7 @@ export interface AccordionItemConfigHandle
     AccordionItemConfigHandleProps,
     RemoveConfigPort,
     DOMAttrsConfigPort<AccordionItemAttrsShape>,
-    QuickActionsConfigPort {}
+    QuickActionsConfigPort<QuickActionsAnchorName> {}
 
 export interface AccordionItemPublicHandle
   extends RemovePublicPort, DOMAttrsPublicPort<AccordionItemAttrsShape>, QuickActionsPublicPort {}
@@ -31,7 +35,7 @@ export interface AccordionItemPublicHandle
 export interface CreateAccordionItemHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
 }
 
 export interface CreateAccordionItemHandleResult extends AccordionItemConfigHandle {}

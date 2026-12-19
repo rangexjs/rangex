@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getTodoListParts } from "#components/TodoList";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
@@ -37,6 +38,11 @@ export const watchTodoListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getTodoListParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     todoListCleanups.set(component, () => {

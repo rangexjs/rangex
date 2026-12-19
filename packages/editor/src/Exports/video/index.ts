@@ -1,6 +1,12 @@
 export type {
+  BlockResizeAnchorName,
+  BlockResizeAnchorStyleFn,
+  BlockResizeOptions,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   VideoPublicHandle,
   VideoPublicPort,
   VideoSettings,

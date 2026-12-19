@@ -9,6 +9,8 @@ export * from "./HandleCaretMenuAppearance";
 export * from "./HandleCaretMenuNavigation";
 export * from "./HandleComponentUnwrap";
 export * from "./HandleDOMAttrs";
+export * from "./HandleInlineMenuAppearance";
+export * from "./HandleInlineMenuTriggers";
 export * from "./HandleInsertRootLine";
 export * from "./HandleLineRemove";
 export * from "./HandleQuickActionsAppearance";

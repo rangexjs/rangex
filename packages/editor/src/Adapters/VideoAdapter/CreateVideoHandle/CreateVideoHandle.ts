@@ -9,6 +9,7 @@ import {
   createRemovePort,
   createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../VideoAdapter-default";
 import type {
   CreateVideoHandleParams,
   CreateVideoHandleResult,
@@ -35,6 +36,7 @@ export const createVideoHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

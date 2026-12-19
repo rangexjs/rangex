@@ -79,6 +79,11 @@ export const watchVideoHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getVideoParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     videoCleanups.set(component, () => {

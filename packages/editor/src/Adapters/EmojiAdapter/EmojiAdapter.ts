@@ -1,7 +1,7 @@
 import { createEmitter, extendObjectProperties } from "#utilities";
 
 import { createCaretMenuPort } from "../_Utilities";
-import { defaultEmojiItems } from "./EmojiAdapter-default";
+import { defaultCaretMenuOptions, defaultEmojiItems } from "./EmojiAdapter-default";
 import type {
   CreateEmojiAdapterParams,
   CreateEmojiAdapterResult,
@@ -27,7 +27,11 @@ export const createEmojiAdapter = (
   // CommandListeners
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
+  const caretMenuPort = createCaretMenuPort({
+    floatingContainer,
+    scheduler,
+    defaultOptions: defaultCaretMenuOptions,
+  });
 
   const configPort: EmojiConfigPort = extendObjectProperties({}, {
     get caretMenu() {

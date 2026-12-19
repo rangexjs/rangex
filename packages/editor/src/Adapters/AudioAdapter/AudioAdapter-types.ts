@@ -1,12 +1,18 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AudioAttrsShape } from "#components/Audio";
+import type { GetAudioPartsResult } from "#components/Audio";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,11 +20,22 @@ import type { AudioConfigHandle, AudioPublicHandle } from "./CreateAudioHandle";
 
 export type QuickActionsElementContext = HandleElementContext<AudioPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetAudioPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
+
+export type BlockResizeAnchorName = keyof GetAudioPartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
 
 export interface AudioConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): AudioConfigHandle;
@@ -28,9 +45,13 @@ export interface AudioConfigPort
   extends AudioConfigPortProps, ValidateDOMAttrsConfigPort<AudioAttrsShape> {}
 
 export interface AudioPublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface AudioPublicPort

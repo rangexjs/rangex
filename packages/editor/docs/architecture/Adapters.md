@@ -57,7 +57,10 @@ export const createXxxAdapter = (
 	// CommandListeners
 	const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-	const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+	const quickActionsRegistry = createElementRegistry<
+		QuickActionsElementContext,
+		QuickActionsElementOptions
+	>({
 		container: floatingContainer,
 	});
 
@@ -92,8 +95,11 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
   `onXxx(callback) { return xxxEmitter.subscribe(callback); }` and `xxxEmitter.emit(value)`.
 - **Provider** — `createProvider<Fn>(name)` (`_Utilities/CreateProvider`): `register` in the configPort's
   `registerXxx`, `call` in the public method. `call` throws while nothing is registered.
-- **Element registry** — `createElementRegistry<Context>({ container })` (`_Utilities/CreateElementRegistry`): creates
-  an element per handle in `container` and runs the consumer's registered callback with `(element, context)`.
+- **Element registry** — `createElementRegistry<Context, Options>({ container })`
+  (`_Utilities/CreateElementRegistry`): creates an element per handle in `container` and runs the registered
+  `mount(element, context)`. `register(mount, options?)` also keeps the options, read through the registry's `options`
+  (QuickActions' `getAnchorStyle` and `hideDelayMs`, Table context menu's `getAnchorStyle`, Table edge handles' and
+  grips' `getRowAnchorStyle`, `getColAnchorStyle` and `hideDelayMs`); an element kind without options passes `never`.
 
 ## Member shapes
 
@@ -127,13 +133,28 @@ attaches the component, and dropped on detach. The factory lives in `Create<Xxx>
   listeners and provider registrations, and the element methods (`createQuickActionsElement()`/
   `removeQuickActionsElement()`).
 - **Public handle** — never exposes the component. It reaches the consumer only through an element registry: the
-  callback gets `(element, { handle })`. A component without state of its own has nothing else on it.
+  registered mount gets `(element, { handle })`. A component without state of its own has nothing else on it.
 
 Each kind of element gets a named context type in `-types.ts`, exported from the feature's subpath
-(`export type QuickActionsElementContext = HandleElementContext<XxxPublicHandle>;`), one registry and one public
-`registerXxxElement(callback)` on the Adapter. Element kinds with more context extend it (Table's `AxisElementContext`,
-`{ handle, axis }`). A component whose own UI already covers it (SourcePlaceholder's slotted element) gets a handle
-but no quick actions element.
+(`export type QuickActionsElementContext = HandleElementContext<XxxPublicHandle>;`), a mount type
+(`MountXxxElementFn`), one registry and one public `registerXxxElement(mount)` on the Adapter. Element kinds
+with more context extend it (Table's `AxisElementContext`, `{ handle, axis }`). A component whose own UI already covers
+it (SourcePlaceholder's slotted element) gets a handle but no quick actions element.
+
+`registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `getAnchorStyle`
+is typed by the component's anchors: its `QuickActionsAnchorName` is `keyof` the component's `get<X>Parts` result
+(an inline component's own element is `inline`, as a block component's is `block`), with `QuickActionsAnchorStyleFn`
+(`QuickActionsRegistryAnchorStyleFn`, a style without `position`, which the Feature sets)
+and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAnchorName>`) built on it. Its optional
+`hideDelayMs` sets how long the quick actions stay after the pointer leaves the component and them. Each Adapter's
+defaults are `defaultQuickActionsElementOptions` in its `XxxAdapter-default.ts`; the handle's QuickActionsPort gets
+them as `defaultOptions`, and its `getQuickActionsOptions()` returns every option, the registered one or the default.
+
+An inline component can opt in to an inline menu the same way: `InlineMenuPort` on its handle
+(`createInlineMenuElement()`/`removeInlineMenuElement()`, `bindInlineMenuOpen`, the public `inlineMenuOpen`,
+`getInlineMenuOptions()` with the defaults from `defaultInlineMenuElementOptions`), and
+`registerInlineMenuElement(mount, options?)` on the Adapter, whose `InlineMenuElementOptions` hold `getAnchorStyle`
+(without `position`, which the Feature sets) and `openAt` (`InlineMenuOpenTrigger[]`). Link uses it.
 
 Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
 `DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and
@@ -155,8 +176,8 @@ Handles are built from the shared handle ports, merged with `extendObjectPropert
 1. Value/union types unique to the Adapter (`CodeBlockTheme`, `CodeBlockPlacementOption`).
 2. Command param/callback types (`OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
 3. `XxxProviderFn` types and their result types.
-4. Element context and register callback types (`QuickActionsElementContext`,
-   `RegisterQuickActionsElementCallbackFn`).
+4. Element context, mount and options types (`QuickActionsElementContext`, `QuickActionsAnchorName`,
+   `QuickActionsAnchorStyleFn`, `MountQuickActionsElementFn`, `QuickActionsElementOptions`).
 5. `XxxConfigPortProps` + `XxxConfigPort`.
 6. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
 7. `XxxPublicPortProps` + `XxxPublicPort`.
@@ -194,7 +215,15 @@ an Adapter's ports or a handle one of two ways:
 - **Nest** — `{ xxx: xxxPort.configPort, ...own props }`, reached as `adapterPort.xxx`. For a port that's one instance
   of a reusable widget that could need more than one differently-named copy on the same Adapter — the smell to watch
   for is member names needing a baked-in prefix to avoid colliding once merged flat. `CaretMenuPort` (`caretMenu`) and
-  `SelectionMenuPort` (`selectionMenu`) are the reference.
+  `SelectionMenuPort` (`selectionMenu`) are the reference. A nested port that is one per Adapter takes its options
+  through the port itself, not a registration: `selectionMenu.setOptions({ caretGap, rangeGap })` and
+  `caretMenu.setOptions({ gap })`, read with `getSelectionMenuOptions()` / `getCaretMenuOptions()` over the Adapter's
+  defaults (`defaultSelectionMenuOptions` / `defaultCaretMenuOptions` in `XxxAdapter-default.ts`). The LineHandler, one
+  element for the whole editor, does the same on its own port: `lineHandler.setOptions({ getAnchorStyle, hideDelayMs })`,
+  read with `getLineHandlerOptions()` over `defaultLineHandlerOptions`. The block resizer (Image, Video, Embed, Audio;
+  `_Utilities/CreateBlockResize`) too: `blockResize.setOptions({ getAnchorStyle, hideDelayMs })`, read with
+  `getBlockResizeOptions()` over `defaultBlockResizeOptions`; its handles sit on the frame's edges, so the frame's
+  `width` sets where they are.
 
 Naming inside a SharedPort follows the same rules as an Adapter (Member shapes above), plus:
 

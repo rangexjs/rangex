@@ -1,24 +1,20 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { LinkAttrs, LinkAttrsShape } from "#components/Link";
+import type { GetLinkPartsResult, LinkAttrs, LinkAttrsShape } from "#components/Link";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  InlineMenuRegistryAnchorStyleFn,
+  InlineMenuRegistryOptions,
+  MountElementFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { LinkConfigHandle, LinkPublicHandle } from "./CreateLinkHandle";
-
-export type LinkMenuOpenTrigger = "click" | "selection-in" | "after-insertion";
-
-export interface LinkMenuSettings {
-  openAt: LinkMenuOpenTrigger[];
-}
 
 interface InsertDisplayText {
   type: "insert";
@@ -47,12 +43,17 @@ export interface InsertParams {
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type DisplayTextProviderFn = () => LinkDisplayText;
 
-export type LinkMenuElementContext = HandleElementContext<LinkPublicHandle>;
+export type InlineMenuElementContext = HandleElementContext<LinkPublicHandle>;
 
-export type RegisterLinkMenuElementCallbackFn = RegisterElementCallbackFn<LinkMenuElementContext>;
+export type InlineMenuAnchorName = keyof GetLinkPartsResult;
+
+export type InlineMenuAnchorStyleFn = InlineMenuRegistryAnchorStyleFn<InlineMenuAnchorName>;
+
+export type MountInlineMenuElementFn = MountElementFn<InlineMenuElementContext>;
+
+export type InlineMenuElementOptions = InlineMenuRegistryOptions<InlineMenuAnchorName>;
 
 export interface LinkConfigPortProps {
-  readonly linkMenuSettings: LinkMenuSettings;
   readonly selectionMenu: SelectionMenuConfigPort;
 
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -77,7 +78,10 @@ export interface LinkPublicPortProps {
 
   getDisplayText(): LinkDisplayText;
 
-  registerLinkMenuElement(callback: RegisterLinkMenuElementCallbackFn): void;
+  registerInlineMenuElement(
+    mount: MountInlineMenuElementFn,
+    options?: InlineMenuElementOptions,
+  ): void;
 }
 
 export interface LinkPublicPort
@@ -88,9 +92,7 @@ export interface LinkAdapter {
   publicPort: LinkPublicPort;
 }
 
-export interface LinkSettings {
-  linkMenu?: LinkMenuSettings;
-}
+export interface LinkSettings {}
 
 export interface CreateLinkAdapterParams extends CreateAdapterParams<LinkSettings> {}
 

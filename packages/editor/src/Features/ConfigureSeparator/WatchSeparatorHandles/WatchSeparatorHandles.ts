@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getSeparatorParts } from "#components/Separator";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
@@ -37,6 +38,11 @@ export const watchSeparatorHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getSeparatorParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     separatorCleanups.set(component, () => {

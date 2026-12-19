@@ -9,25 +9,38 @@ import type {
 } from "./HandleSelectionMenuOpen-types";
 
 /*
- * Opens the popover anchored to the caret, for a collapsed selection with no range to
- * position against.
+ * Opens the popover anchored to the caret, for a collapsed selection with no range to position against, the
+ * options' caretGap below it.
  */
-const openAtCaret = ({ editorAPI, selectionMenuPopoverController }: OpenAtCaretParams) => {
+const openAtCaret = ({
+  configPort,
+  editorAPI,
+  selectionMenuPopoverController,
+}: OpenAtCaretParams) => {
+  const { caretGap } = configPort.getSelectionMenuOptions();
+
   positionToSelection({
     editorAPI,
     controller: selectionMenuPopoverController,
-    topMargin: 8,
+    gap: caretGap,
   });
 };
 
 /*
- * Opens the popover positioned to a non-collapsed selection, with pre-filled display text.
+ * Opens the popover positioned to a non-collapsed selection, with pre-filled display text, the options' rangeGap
+ * below it.
  */
-const openForWrap = ({ editorAPI, selectionMenuPopoverController }: OpenForWrapParams) => {
+const openForWrap = ({
+  configPort,
+  editorAPI,
+  selectionMenuPopoverController,
+}: OpenForWrapParams) => {
+  const { rangeGap } = configPort.getSelectionMenuOptions();
+
   positionToSelection({
     editorAPI,
     controller: selectionMenuPopoverController,
-    topMargin: 10,
+    gap: rangeGap,
   });
 };
 
@@ -49,12 +62,12 @@ export const handleSelectionMenuOpen = ({
     }
 
     if (mode.type === "insert") {
-      openAtCaret({ editorAPI, selectionMenuPopoverController });
+      openAtCaret({ configPort, editorAPI, selectionMenuPopoverController });
       return;
     }
 
     if (mode.type === "wrap") {
-      openForWrap({ editorAPI, selectionMenuPopoverController });
+      openForWrap({ configPort, editorAPI, selectionMenuPopoverController });
       return;
     }
 

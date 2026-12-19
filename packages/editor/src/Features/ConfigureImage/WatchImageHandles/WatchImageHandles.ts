@@ -79,6 +79,11 @@ export const watchImageHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getImageParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     imageCleanups.set(component, () => {

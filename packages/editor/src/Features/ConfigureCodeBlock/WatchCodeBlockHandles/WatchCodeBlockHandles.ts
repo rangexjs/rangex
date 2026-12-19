@@ -1,6 +1,10 @@
 import type { BlockComponent } from "@rangex/core";
 
-import { codeBlockStorageFallbacks, ensureCodeBlockStorage } from "#components/CodeBlock";
+import {
+  codeBlockStorageFallbacks,
+  ensureCodeBlockStorage,
+  getCodeBlockParts,
+} from "#components/CodeBlock";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
@@ -70,6 +74,11 @@ export const watchCodeBlockHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getCodeBlockParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     codeBlockCleanups.set(component, () => {

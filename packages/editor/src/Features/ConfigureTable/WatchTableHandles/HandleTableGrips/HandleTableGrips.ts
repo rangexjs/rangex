@@ -18,8 +18,6 @@ import type {
   SetDragImageParams,
 } from "./HandleTableGrips-types";
 
-const gripHideDelayMs = 300;
-
 const getRowGripEdgeCells = ({
   table,
   tableCell,
@@ -192,31 +190,30 @@ export const handleTableGrips = ({
     const rowEdgeCells = getRowGripEdgeCells({ table, tableCell });
     const colEdgeCells = getColGripEdgeCells({ table, tableCell });
 
-    const { $$anchorName: rowFirstAnchorName } = rowEdgeCells.firstCell;
-    const { $$anchorName: rowLastAnchorName } = rowEdgeCells.lastCell;
-    const { $$anchorName: colFirstAnchorName } = colEdgeCells.firstCell;
-    const { $$anchorName: colLastAnchorName } = colEdgeCells.lastCell;
+    const rowAnchors = {
+      block: component,
+      table,
+      firstCell: rowEdgeCells.firstCell,
+      lastCell: rowEdgeCells.lastCell,
+    };
 
-    // The row grip sits left of the rows, centered on them, but stays at the block's left edge when the table overflows
-    // it; the UI sets its gap
-    rowAnchorController.show(component, {
-      clear: true,
-      position: "absolute",
-      top: `anchor(${rowFirstAnchorName} top)`,
-      bottom: `anchor(${rowLastAnchorName} bottom)`,
-      right: `min(anchor(${rowFirstAnchorName} left), anchor(left))`,
-      "align-self": "center",
+    const colAnchors = {
+      block: component,
+      table,
+      firstCell: colEdgeCells.firstCell,
+      lastCell: colEdgeCells.lastCell,
+    };
+
+    const { getRowAnchorStyle, getColAnchorStyle } = configHandle.getGripOptions();
+
+    rowAnchorController.show(rowAnchors, (anchorNames) => {
+      const style = getRowAnchorStyle(anchorNames);
+      return { ...style, position: "absolute" };
     });
 
-    // The column grip sits above the columns, centered on them, but stays within the block's edges when the table
-    // overflows it; the UI sets its gap
-    colAnchorController.show(component, {
-      clear: true,
-      position: "absolute",
-      top: `anchor(${colFirstAnchorName} top)`,
-      left: `max(anchor(${colFirstAnchorName} left), anchor(left))`,
-      right: `max(anchor(${colLastAnchorName} right), anchor(right))`,
-      "justify-self": "center",
+    colAnchorController.show(colAnchors, (anchorNames) => {
+      const style = getColAnchorStyle(anchorNames);
+      return { ...style, position: "absolute" };
     });
   };
 
@@ -240,7 +237,11 @@ export const handleTableGrips = ({
       return closestComponent === component;
     },
     overlays: [rowGripEl, colGripEl],
-    hideDelayMs: gripHideDelayMs,
+    getHideDelayMs: () => {
+      const { hideDelayMs } = configHandle.getGripOptions();
+
+      return hideDelayMs;
+    },
     onShow({ element }) {
       hideGrips();
       showGrips(element);

@@ -16,6 +16,7 @@ import type {
 export const createTableGripsPort = ({
   scheduler,
   gripRegistry,
+  defaultOptions,
   getContext,
 }: CreateTableGripsPortParams): CreateTableGripsPortResult => {
   const internals: TableGripsPortInternals = {
@@ -31,6 +32,17 @@ export const createTableGripsPort = ({
   const gripDragStartEmitter = createEmitter<OnGripDragStartCallbackFn>();
 
   const configPort: TableGripsConfigPort = {
+    getGripOptions() {
+      const options = gripRegistry.options;
+      const gripOptions = {
+        getRowAnchorStyle: options?.getRowAnchorStyle ?? defaultOptions.getRowAnchorStyle,
+        getColAnchorStyle: options?.getColAnchorStyle ?? defaultOptions.getColAnchorStyle,
+        hideDelayMs: options?.hideDelayMs ?? defaultOptions.hideDelayMs,
+      };
+
+      return gripOptions;
+    },
+
     bindGripsOpen(params) {
       const unbind = gripsOpenState.bind(params);
 

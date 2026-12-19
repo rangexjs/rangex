@@ -1,5 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
+import type { GetTemplateVariablePartsResult } from "#components/TemplateVariable";
 import type { TemplateVariableFields } from "#storage";
 import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
@@ -8,7 +9,9 @@ import type {
   CaretMenuPublicPort,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type {
   TemplateVariableConfigHandle,
@@ -50,8 +53,13 @@ export type ValidateFieldValueProviderFn = (value: string) => ValidateFieldValue
 
 export type QuickActionsElementContext = HandleElementContext<TemplateVariablePublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetTemplateVariablePartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface TemplateVariableConfigPortProps {
   readonly caretMenu: CaretMenuConfigPort;
@@ -85,7 +93,10 @@ export interface TemplateVariablePublicPortProps {
   validateFieldName(fieldName: string): ValidateFieldNameResult;
   validateFieldValue(value: string): ValidateFieldValueResult;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface TemplateVariablePublicPort extends TemplateVariablePublicPortProps {}

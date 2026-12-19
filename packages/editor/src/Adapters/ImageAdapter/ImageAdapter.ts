@@ -9,7 +9,9 @@ import {
   defaultCaptionPlaceholder,
 } from "../_Utilities";
 import { createImageHandle } from "./CreateImageHandle";
+import { defaultBlockResizeOptions } from "./ImageAdapter-default";
 import type {
+  BlockResizeAnchorName,
   CreateImageAdapterParams,
   CreateImageAdapterResult,
   ImageConfigPort,
@@ -17,6 +19,7 @@ import type {
   ImagePublicPort,
   ImagePublicPortProps,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./ImageAdapter-types";
 
 export const createImageAdapter = (
@@ -27,17 +30,23 @@ export const createImageAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
-  const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
+  const blockResizePort = createBlockResize<BlockResizeAnchorName>({
+    floatingContainer,
+    defaultOptions: defaultBlockResizeOptions,
+  });
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
   const configPort: ImageConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
     get blockResize() {
-      return blockResize;
+      return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
@@ -56,12 +65,16 @@ export const createImageAdapter = (
   } satisfies ImageConfigPortProps);
 
   const publicPort: ImagePublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get blockResize() {
+      return blockResizePort.publicPort;
+    },
+
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies ImagePublicPortProps);
 

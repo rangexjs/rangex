@@ -5,7 +5,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
   SourceType,
 } from "../_Utilities";
 import type {
@@ -17,7 +17,7 @@ export type OnInsertCallbackFn = () => void;
 
 export type SlottedElementContext = HandleElementContext<SourcePlaceholderPublicHandle>;
 
-export type RegisterSlottedElementCallbackFn = RegisterElementCallbackFn<SlottedElementContext>;
+export type MountSlottedElementFn = MountElementFn<SlottedElementContext>;
 
 export interface SourcePlaceholderConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -35,7 +35,7 @@ export interface SourcePlaceholderPublicPortProps {
 
   insert(): void;
 
-  registerSlottedElement(callback: RegisterSlottedElementCallbackFn): void;
+  registerSlottedElement(mount: MountSlottedElementFn): void;
 }
 
 export interface SourcePlaceholderPublicPort extends SourcePlaceholderPublicPortProps {}

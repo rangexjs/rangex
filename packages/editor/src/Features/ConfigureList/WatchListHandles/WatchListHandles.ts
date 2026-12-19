@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getListParts } from "#components/List";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
@@ -56,6 +57,11 @@ export const watchListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getListParts({ blockComponent: component });
+
+        return parts;
+      },
     });
 
     listCleanups.set(component, () => {

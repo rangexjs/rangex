@@ -1,11 +1,15 @@
 import type { InlineComponent } from "@rangex/core";
 
+import type { GetMentionPartsResult } from "#components/Mention";
+
 import type {
   CaretMenuConfigPort,
   CaretMenuPublicPort,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type { MentionConfigHandle, MentionPublicHandle } from "./CreateMentionHandle";
 
@@ -25,8 +29,13 @@ export type ValidateDisplayTextProviderFn = (displayText: string) => ValidateDis
 
 export type QuickActionsElementContext = HandleElementContext<MentionPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetMentionPartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface MentionConfigPortProps {
   readonly caretMenu: CaretMenuConfigPort;
@@ -47,7 +56,10 @@ export interface MentionPublicPortProps {
 
   validateDisplayText(displayText: string): ValidateDisplayTextResult;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface MentionPublicPort extends MentionPublicPortProps {}

@@ -1,5 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getTableParts } from "#components/Table";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
@@ -74,9 +75,10 @@ export const watchTableHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
-      anchorStyle: {
-        bottom: "calc(anchor(top) + 4px)",
-        "justify-self": "anchor-center",
+      getAnchors: () => {
+        const parts = getTableParts({ blockComponent: component });
+
+        return parts;
       },
     });
 

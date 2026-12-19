@@ -18,7 +18,11 @@ import type {
   SwapToSourcePlaceholderConfigPort,
   SwapToSourcePlaceholderPublicPort,
 } from "../../_Utilities";
-import type { QuickActionsElementContext } from "../AudioAdapter-types";
+import type {
+  QuickActionsAnchorName,
+  QuickActionsElementContext,
+  QuickActionsElementOptions,
+} from "../AudioAdapter-types";
 
 export interface AudioConfigHandleProps {
   readonly component: BlockComponent;
@@ -32,7 +36,7 @@ export interface AudioConfigHandle
     BlockAlignConfigPort,
     CaptionConfigPort,
     SwapToSourcePlaceholderConfigPort,
-    QuickActionsConfigPort {}
+    QuickActionsConfigPort<QuickActionsAnchorName> {}
 
 export interface AudioPublicHandle
   extends
@@ -46,7 +50,7 @@ export interface AudioPublicHandle
 export interface CreateAudioHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
 }
 
 export interface CreateAudioHandleResult extends AudioConfigHandle {}

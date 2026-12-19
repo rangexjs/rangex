@@ -1,12 +1,18 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { ImageAttrsShape } from "#components/Image";
+import type { GetImagePartsResult } from "#components/Image";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,11 +20,22 @@ import type { ImageConfigHandle, ImagePublicHandle } from "./CreateImageHandle";
 
 export type QuickActionsElementContext = HandleElementContext<ImagePublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetImagePartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
+
+export type BlockResizeAnchorName = keyof GetImagePartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
 
 export interface ImageConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): ImageConfigHandle;
@@ -28,9 +45,13 @@ export interface ImageConfigPort
   extends ImageConfigPortProps, ValidateDOMAttrsConfigPort<ImageAttrsShape> {}
 
 export interface ImagePublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface ImagePublicPort

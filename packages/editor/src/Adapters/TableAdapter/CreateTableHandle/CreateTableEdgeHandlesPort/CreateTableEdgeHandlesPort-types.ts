@@ -1,7 +1,14 @@
 import type { ElementRegistry } from "../../../_Utilities";
-import type { AxisElementContext, TableAxis, TableAxisElements } from "../../TableAdapter-types";
+import type {
+  AxisElementContext,
+  EdgeHandleElementOptions,
+  TableAxis,
+  TableAxisElements,
+} from "../../TableAdapter-types";
 
 export interface TableEdgeHandlesConfigPort {
+  getEdgeHandleOptions(): Required<EdgeHandleElementOptions>;
+
   createEdgeHandleElements(): TableAxisElements;
   removeEdgeHandleElements(): void;
 }
@@ -15,7 +22,8 @@ export interface TableEdgeHandlesPortInternals {
 }
 
 export interface CreateTableEdgeHandlesPortParams {
-  edgeHandleRegistry: ElementRegistry<AxisElementContext>;
+  edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
+  defaultOptions: Required<EdgeHandleElementOptions>;
   getContext: (axis: TableAxis) => AxisElementContext;
 }
 

@@ -1,12 +1,16 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { TableLimits } from "#components/Table";
+import type { GetTablePartsResult } from "#components/Table";
+import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -128,12 +132,52 @@ export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) =
 export type OnClearContentsCallbackFn = () => void;
 export type OnContextMenuMoveCallbackFn = () => void;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
-export type RegisterContextMenuElementCallbackFn =
-  RegisterElementCallbackFn<ContextMenuElementContext>;
-export type RegisterEdgeHandleElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
-export type RegisterGripElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
+export type QuickActionsAnchorName = keyof GetTablePartsResult;
+
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
+export type MountContextMenuElementFn = MountElementFn<ContextMenuElementContext>;
+
+export type ContextMenuAnchorName = "block" | "table" | "tableCell";
+
+export type ContextMenuAnchorStyleFn = (
+  anchorNames: AnchorNames<ContextMenuAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface ContextMenuElementOptions {
+  getAnchorStyle?: ContextMenuAnchorStyleFn;
+}
+
+export type MountEdgeHandleElementFn = MountElementFn<AxisElementContext>;
+
+export type EdgeHandleAnchorName = "block" | "table";
+
+export type EdgeHandleAnchorStyleFn = (
+  anchorNames: AnchorNames<EdgeHandleAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface EdgeHandleElementOptions {
+  getRowAnchorStyle?: EdgeHandleAnchorStyleFn;
+  getColAnchorStyle?: EdgeHandleAnchorStyleFn;
+  hideDelayMs?: number;
+}
+
+export type MountGripElementFn = MountElementFn<AxisElementContext>;
+
+export type GripAnchorName = "block" | "table" | "firstCell" | "lastCell";
+
+export type GripAnchorStyleFn = (
+  anchorNames: AnchorNames<GripAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface GripElementOptions {
+  getRowAnchorStyle?: GripAnchorStyleFn;
+  getColAnchorStyle?: GripAnchorStyleFn;
+  hideDelayMs?: number;
+}
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
@@ -155,10 +199,19 @@ export interface TablePublicPortProps {
 
   insert(params: InsertParams): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
-  registerContextMenuElement(callback: RegisterContextMenuElementCallbackFn): void;
-  registerEdgeHandleElement(callback: RegisterEdgeHandleElementCallbackFn): void;
-  registerGripElement(callback: RegisterGripElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
+  registerContextMenuElement(
+    mount: MountContextMenuElementFn,
+    options?: ContextMenuElementOptions,
+  ): void;
+  registerEdgeHandleElement(
+    mount: MountEdgeHandleElementFn,
+    options?: EdgeHandleElementOptions,
+  ): void;
+  registerGripElement(mount: MountGripElementFn, options?: GripElementOptions): void;
 }
 
 export interface TablePublicPort extends TablePublicPortProps, UnwrapPublicPort {}

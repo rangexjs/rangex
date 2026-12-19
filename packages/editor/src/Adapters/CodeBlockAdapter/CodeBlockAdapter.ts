@@ -18,6 +18,7 @@ import type {
   OnInsertCallbackFn,
   OnWrapCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   ValidateLanguageProviderFn,
   ValidateThemeProviderFn,
 } from "./CodeBlockAdapter-types";
@@ -51,7 +52,10 @@ export const createCodeBlockAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -142,8 +146,8 @@ export const createCodeBlockAdapter = (
       return result;
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies CodeBlockPublicPortProps);
 

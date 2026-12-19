@@ -9,6 +9,7 @@ import {
   createRemovePort,
   createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../EmbedAdapter-default";
 import type {
   CreateEmbedHandleParams,
   CreateEmbedHandleResult,
@@ -35,6 +36,7 @@ export const createEmbedHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

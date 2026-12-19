@@ -9,7 +9,9 @@ import {
   defaultCaptionPlaceholder,
 } from "../_Utilities";
 import { createEmbedHandle } from "./CreateEmbedHandle";
+import { defaultBlockResizeOptions } from "./EmbedAdapter-default";
 import type {
+  BlockResizeAnchorName,
   CreateEmbedAdapterParams,
   CreateEmbedAdapterResult,
   EmbedConfigPort,
@@ -17,6 +19,7 @@ import type {
   EmbedPublicPort,
   EmbedPublicPortProps,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./EmbedAdapter-types";
 
 export const createEmbedAdapter = (
@@ -27,17 +30,23 @@ export const createEmbedAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
-  const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
+  const blockResizePort = createBlockResize<BlockResizeAnchorName>({
+    floatingContainer,
+    defaultOptions: defaultBlockResizeOptions,
+  });
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
   const configPort: EmbedConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
     get blockResize() {
-      return blockResize;
+      return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
@@ -56,12 +65,16 @@ export const createEmbedAdapter = (
   } satisfies EmbedConfigPortProps);
 
   const publicPort: EmbedPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get blockResize() {
+      return blockResizePort.publicPort;
+    },
+
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies EmbedPublicPortProps);
 

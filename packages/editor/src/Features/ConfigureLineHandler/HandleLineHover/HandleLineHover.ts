@@ -137,13 +137,15 @@ export const handleLineHover = ({
   const scheduleHide = () => {
     cancelHide();
 
+    const { hideDelayMs } = configPort.getLineHandlerOptions();
+
     hideTimeoutId = setTimeout(() => {
       if (anchoredOverlay.querySelector(":popover-open")) {
         return;
       }
 
       hide();
-    }, 100);
+    }, hideDelayMs);
   };
 
   const hideNestedPopovers = () => {
@@ -160,10 +162,13 @@ export const handleLineHover = ({
 
     hideNestedPopovers();
 
-    overlayController.show(line, {
-      position: "absolute",
-      top: "anchor(top)",
-      right: "calc(anchor(left) + 8px)",
+    const { rootEditable } = editorAPI;
+    const { getAnchorStyle } = configPort.getLineHandlerOptions();
+
+    overlayController.show({ line, rootEditable }, (anchorNames) => {
+      const style = getAnchorStyle(anchorNames);
+
+      return { ...style, position: "absolute" };
     });
   };
 

@@ -11,10 +11,14 @@ import { createTableHandle } from "./CreateTableHandle";
 import type {
   AxisElementContext,
   ContextMenuElementContext,
+  ContextMenuElementOptions,
   CreateTableAdapterParams,
   CreateTableAdapterResult,
+  EdgeHandleElementOptions,
+  GripElementOptions,
   OnInsertCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   TableConfigPort,
   TableConfigPortProps,
   TablePublicPort,
@@ -40,16 +44,22 @@ export const createTableAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
-  const contextMenuRegistry = createElementRegistry<ContextMenuElementContext>({
+  const contextMenuRegistry = createElementRegistry<
+    ContextMenuElementContext,
+    ContextMenuElementOptions
+  >({
     container: floatingContainer,
   });
-  const edgeHandleRegistry = createElementRegistry<AxisElementContext>({
+  const edgeHandleRegistry = createElementRegistry<AxisElementContext, EdgeHandleElementOptions>({
     container: floatingContainer,
   });
-  const gripRegistry = createElementRegistry<AxisElementContext>({
+  const gripRegistry = createElementRegistry<AxisElementContext, GripElementOptions>({
     container: floatingContainer,
   });
 
@@ -105,20 +115,20 @@ export const createTableAdapter = (
       insertEmitter.emit(params);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
 
-    registerContextMenuElement(callback) {
-      contextMenuRegistry.register(callback);
+    registerContextMenuElement(mount, options) {
+      contextMenuRegistry.register(mount, options);
     },
 
-    registerEdgeHandleElement(callback) {
-      edgeHandleRegistry.register(callback);
+    registerEdgeHandleElement(mount, options) {
+      edgeHandleRegistry.register(mount, options);
     },
 
-    registerGripElement(callback) {
-      gripRegistry.register(callback);
+    registerGripElement(mount, options) {
+      gripRegistry.register(mount, options);
     },
   } satisfies TablePublicPortProps);
 

@@ -1,28 +1,29 @@
 import type {
   CreateElementRegistryParams,
   CreateElementRegistryResult,
-  RegisterElementCallbackFn,
+  MountElementFn,
 } from "./CreateElementRegistry-types";
 
 /*
  * Creates a registry of one kind of element: create appends a new element to the container with its context, remove
- * disposes and removes it. The registered callback mounts every element, the existing ones included,
- * and returns its dispose; registering again disposes the previous mounts.
+ * disposes and removes it. The registered mount mounts every element, the existing ones included, and returns its
+ * dispose; registering again disposes the previous mounts. Keeps the options registered with it.
  */
-export const createElementRegistry = <Context>({
+export const createElementRegistry = <Context, Options>({
   container,
-}: CreateElementRegistryParams): CreateElementRegistryResult<Context> => {
+}: CreateElementRegistryParams): CreateElementRegistryResult<Context, Options> => {
   const contexts = new Map<HTMLDivElement, Context>();
   const disposes = new Map<HTMLDivElement, () => void>();
 
-  let registeredCallback: RegisterElementCallbackFn<Context> | null = null;
+  let registeredMount: MountElementFn<Context> | null = null;
+  let registeredOptions: Options | null = null;
 
   const mount = (element: HTMLDivElement, context: Context) => {
-    if (!registeredCallback) {
+    if (!registeredMount) {
       return;
     }
 
-    const dispose = registeredCallback(element, context);
+    const dispose = registeredMount(element, context);
 
     disposes.set(element, dispose);
   };
@@ -34,7 +35,11 @@ export const createElementRegistry = <Context>({
     disposes.delete(element);
   };
 
-  const elementRegistry: CreateElementRegistryResult<Context> = {
+  const elementRegistry: CreateElementRegistryResult<Context, Options> = {
+    get options() {
+      return registeredOptions;
+    },
+
     create(context) {
       const element = document.createElement("div");
 
@@ -55,8 +60,9 @@ export const createElementRegistry = <Context>({
       element.remove();
     },
 
-    register(callback) {
-      registeredCallback = callback;
+    register(newMount, options) {
+      registeredMount = newMount;
+      registeredOptions = options ?? null;
 
       for (const [element, context] of contexts) {
         unmount(element);
