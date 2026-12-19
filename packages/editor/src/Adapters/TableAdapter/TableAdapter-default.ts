@@ -1,4 +1,5 @@
 import type {
+  ContextMenuElementOptions,
   EdgeHandleElementOptions,
   GripElementOptions,
   QuickActionsElementOptions,
@@ -49,4 +50,13 @@ export const defaultGripElementOptions: Required<GripElementOptions> = {
     "justify-self": "center",
   }),
   hideDelayMs: 300,
+};
+
+export const defaultContextMenuElementOptions: Required<ContextMenuElementOptions> = {
+  // Inside the TableCell's right edge, centered on it vertically
+  getAnchorStyle: (anchorNames) => ({
+    "position-anchor": anchorNames.tableCell,
+    "align-self": "anchor-center",
+    right: "anchor(right)",
+  }),
 };

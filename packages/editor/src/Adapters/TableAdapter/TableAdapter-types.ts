@@ -141,6 +141,16 @@ export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementConte
 export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 export type MountContextMenuElementFn = MountElementFn<ContextMenuElementContext>;
 
+export type ContextMenuAnchorName = "block" | "table" | "tableCell";
+
+export type ContextMenuAnchorStyleFn = (
+  anchorNames: AnchorNames<ContextMenuAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface ContextMenuElementOptions {
+  getAnchorStyle?: ContextMenuAnchorStyleFn;
+}
+
 export type MountEdgeHandleElementFn = MountElementFn<AxisElementContext>;
 
 export type EdgeHandleAnchorName = "block" | "table";
@@ -193,7 +203,10 @@ export interface TablePublicPortProps {
     mount: MountQuickActionsElementFn,
     options?: QuickActionsElementOptions,
   ): void;
-  registerContextMenuElement(mount: MountContextMenuElementFn): void;
+  registerContextMenuElement(
+    mount: MountContextMenuElementFn,
+    options?: ContextMenuElementOptions,
+  ): void;
   registerEdgeHandleElement(
     mount: MountEdgeHandleElementFn,
     options?: EdgeHandleElementOptions,

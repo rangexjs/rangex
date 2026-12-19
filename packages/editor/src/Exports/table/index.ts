@@ -1,7 +1,10 @@
 export type { TableWidthMode } from "@rangex/core";
 export type {
   AxisElementContext,
+  ContextMenuAnchorName,
+  ContextMenuAnchorStyleFn,
   ContextMenuElementContext,
+  ContextMenuElementOptions,
   EdgeHandleAnchorName,
   EdgeHandleAnchorStyleFn,
   EdgeHandleElementOptions,

@@ -11,6 +11,7 @@ import { createTableHandle } from "./CreateTableHandle";
 import type {
   AxisElementContext,
   ContextMenuElementContext,
+  ContextMenuElementOptions,
   CreateTableAdapterParams,
   CreateTableAdapterResult,
   EdgeHandleElementOptions,
@@ -49,7 +50,10 @@ export const createTableAdapter = (
   >({
     container: floatingContainer,
   });
-  const contextMenuRegistry = createElementRegistry<ContextMenuElementContext, never>({
+  const contextMenuRegistry = createElementRegistry<
+    ContextMenuElementContext,
+    ContextMenuElementOptions
+  >({
     container: floatingContainer,
   });
   const edgeHandleRegistry = createElementRegistry<AxisElementContext, EdgeHandleElementOptions>({
@@ -115,8 +119,8 @@ export const createTableAdapter = (
       quickActionsRegistry.register(mount, options);
     },
 
-    registerContextMenuElement(mount) {
-      contextMenuRegistry.register(mount);
+    registerContextMenuElement(mount, options) {
+      contextMenuRegistry.register(mount, options);
     },
 
     registerEdgeHandleElement(mount, options) {

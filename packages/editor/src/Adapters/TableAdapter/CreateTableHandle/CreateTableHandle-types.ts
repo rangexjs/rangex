@@ -12,6 +12,7 @@ import type {
 import type {
   AxisElementContext,
   ContextMenuElementContext,
+  ContextMenuElementOptions,
   EdgeHandleElementOptions,
   GripElementOptions,
   QuickActionsAnchorName,
@@ -60,7 +61,7 @@ export interface CreateTableHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
   quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
-  contextMenuRegistry: ElementRegistry<ContextMenuElementContext, never>;
+  contextMenuRegistry: ElementRegistry<ContextMenuElementContext, ContextMenuElementOptions>;
   edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
   gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
 }

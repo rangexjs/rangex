@@ -9,6 +9,7 @@ import {
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import {
+  defaultContextMenuElementOptions,
   defaultEdgeHandleElementOptions,
   defaultGripElementOptions,
   defaultQuickActionsElementOptions,
@@ -61,6 +62,7 @@ export const createTableHandle = ({
   const contextMenuPort = createTableContextMenuPort({
     scheduler,
     contextMenuRegistry,
+    defaultOptions: defaultContextMenuElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
   const edgeHandlesPort = createTableEdgeHandlesPort({

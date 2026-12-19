@@ -1,5 +1,6 @@
 import type { TableCell } from "@rangex/core";
 
+import { getTableParts } from "#components/Table";
 import { createAnchoredOverlayController } from "#engine-links";
 import { addERClass, createEmitter } from "#utilities";
 
@@ -46,12 +47,14 @@ export const handleTableContextMenuAppearance = ({
 
       currentTableCell = tableCell;
 
-      contextMenuController.show({ tableCell }, (anchorNames) => ({
-        "position-anchor": anchorNames.tableCell,
-        position: "absolute",
-        "align-self": "anchor-center",
-        right: "anchor(right)",
-      }));
+      const { block, table } = getTableParts({ blockComponent: configHandle.component });
+      const { getAnchorStyle } = configHandle.getContextMenuOptions();
+
+      contextMenuController.show({ block, table, tableCell }, (anchorNames) => {
+        const style = getAnchorStyle(anchorNames);
+
+        return { ...style, position: "absolute" };
+      });
 
       if (isMove) {
         configHandle.notifyContextMenuMove();
