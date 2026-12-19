@@ -5,6 +5,7 @@ import type { ElementRegistry } from "../../CreateElementRegistry";
 
 export interface QuickActionsRegistryOptions<AnchorName extends string> {
   anchorStyle?: GetAnchorStyleFn<AnchorName>;
+  hideDelayMs?: number;
 }
 
 export interface QuickActionsConfigPort<AnchorName extends string> {
@@ -12,7 +13,7 @@ export interface QuickActionsConfigPort<AnchorName extends string> {
 
   createQuickActionsElement(): HTMLDivElement;
   removeQuickActionsElement(): void;
-  getQuickActionsAnchorStyle(): GetAnchorStyleFn<AnchorName> | null;
+  getQuickActionsOptions(): QuickActionsRegistryOptions<AnchorName> | null;
 }
 
 export interface QuickActionsPublicPort {

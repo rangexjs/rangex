@@ -25,7 +25,9 @@ attach and detach for every component of that kind. On attach, in this order:
    hover trigger. `getAnchors` returns the component's anchors (its `get<X>Parts` result).
    On each show it uses the registered `anchorStyle`, or `defaultAnchorStyle` when none is registered
    (`blockCornerQuickActionsAnchorStyle` for most block components; Mention anchors below the mention), positioned
-   absolutely unless the style sets `position`.
+   absolutely unless the style sets `position`. Each scheduled hide waits the registered `hideDelayMs`, or the hover
+   trigger's `defaultHoverHideDelayMs`; the trigger reads it through `getHideDelayMs`, as registering can come after
+   the handle attaches.
 
 On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
 

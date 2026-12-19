@@ -26,11 +26,16 @@ export type OnOverlayCloseFn<T extends EditorElement> = (
   params: HoverOverlayCallbackParams<T>,
 ) => void;
 
+/**
+ * Gives the delay before the overlay hides. Read each time a hide is scheduled.
+ */
+export type GetHideDelayMsFn = () => number;
+
 export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
   when: OverlayElementPredicateFn<T>;
   overlays?: HTMLElement[];
-  hideDelayMs?: number;
+  getHideDelayMs?: GetHideDelayMsFn;
   onShow: OnOverlayShowFn<T>;
   onClose: OnOverlayCloseFn<T>;
 }

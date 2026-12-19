@@ -5,10 +5,10 @@ import type {
   CreateHoverOverlayTriggerResult,
 } from "./CreateHoverOverlayTrigger-types";
 
-const defaultHideDelayMs = 100;
+export const defaultHoverHideDelayMs = 100;
 
 /**
- * Shows the overlays for the hovered element that `when` accepts, and hides them `hideDelayMs` after the pointer and
+ * Shows the overlays for the hovered element that `when` accepts, and hides them `getHideDelayMs()` milliseconds after the pointer and
  * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
  * nested accepted element switches the overlays to it, and moving back out switches them to the closest accepted
  * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Overlays can be
@@ -19,7 +19,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   editorAPI,
   when,
   overlays = [],
-  hideDelayMs = defaultHideDelayMs,
+  getHideDelayMs = () => defaultHoverHideDelayMs,
   onShow,
   onClose,
 }: CreateHoverOverlayTriggerParams<T>): CreateHoverOverlayTriggerResult<T> => {
@@ -78,6 +78,8 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     }
 
     cancelHide();
+
+    const hideDelayMs = getHideDelayMs();
 
     hideTimeoutId = setTimeout(() => {
       if (!currentElement) {

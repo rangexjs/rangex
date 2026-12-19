@@ -247,7 +247,7 @@ export const handleTableGrips = ({
       return closestComponent === component;
     },
     overlays: [rowGripEl, colGripEl],
-    hideDelayMs: gripHideDelayMs,
+    getHideDelayMs: () => gripHideDelayMs,
     onShow({ element }) {
       hideGrips();
       showGrips(element);

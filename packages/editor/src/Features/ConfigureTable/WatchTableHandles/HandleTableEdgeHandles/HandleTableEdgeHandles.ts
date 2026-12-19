@@ -444,7 +444,7 @@ export const handleTableEdgeHandles = ({
     editorAPI,
     when: (element: EditorElement): element is BlockComponent => element === component,
     overlays: [rowEdgeHandleEl, colEdgeHandleEl],
-    hideDelayMs: handleHideDelayMs,
+    getHideDelayMs: () => handleHideDelayMs,
     onShow() {
       showHandles(component);
     },

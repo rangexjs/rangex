@@ -98,7 +98,7 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
 - **Element registry** — `createElementRegistry<Context, Options>({ container })`
   (`_Utilities/CreateElementRegistry`): creates an element per handle in `container` and runs the registered
   `mount(element, context)`. `register(mount, options?)` also keeps the options, read through the registry's `options`
-  (QuickActions' `anchorStyle`); an element kind without options passes `never`.
+  (QuickActions' `anchorStyle` and `hideDelayMs`); an element kind without options passes `never`.
 
 ## Member shapes
 
@@ -143,7 +143,8 @@ it (SourcePlaceholder's slotted element) gets a handle but no quick actions elem
 `registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `anchorStyle`
 is typed by the component's anchors: its `QuickActionsAnchorName` is `keyof` the component's `get<X>Parts` result
 (an inline component's own element is `inline`, as a block component's is `block`), with `QuickActionsAnchorStyleFn`
-and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAnchorName>`) built on it.
+and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAnchorName>`) built on it. Its optional
+`hideDelayMs` sets how long the quick actions stay after the pointer leaves the component and them.
 
 Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
 `DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and

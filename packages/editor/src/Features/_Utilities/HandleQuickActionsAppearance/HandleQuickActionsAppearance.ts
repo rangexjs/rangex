@@ -1,6 +1,10 @@
 import type { BlockComponent, EditorElement, InlineComponent } from "@rangex/core";
 
-import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
+import {
+  createAnchoredOverlayController,
+  createHoverOverlayTrigger,
+  defaultHoverHideDelayMs,
+} from "#engine-links";
 import type { GetAnchorStyleFn } from "#engine-links";
 import { createEmitter } from "#utilities";
 
@@ -48,9 +52,10 @@ export const belowInlineStartQuickActionsAnchorStyle: GetAnchorStyleFn<"inline">
 
 /*
  * Creates a handle's quick actions element and shows it, anchored to its component's anchors by the registered anchor
- * style (the default one when none is registered), while the component or the element is hovered. Positions it
- * absolutely unless the style says otherwise. Binds the handle's quickActionsOpen to it. Returns a cleanup function
- * that hides and removes the element.
+ * style (the default one when none is registered), while the component or the element is hovered, and hides it after
+ * the registered hide delay (the hover trigger's default when none is registered). Positions it absolutely unless the
+ * style says otherwise. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and removes
+ * the element.
  */
 export const handleQuickActionsAppearance = <AnchorName extends string>({
   configPort,
@@ -84,8 +89,17 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
     when: (element: EditorElement): element is BlockComponent | InlineComponent =>
       element === component,
     overlays: [quickActionsElement],
+    getHideDelayMs: () => {
+      const options = configPort.getQuickActionsOptions();
+
+      const hideDelayMs = options?.hideDelayMs ?? defaultHoverHideDelayMs;
+
+      return hideDelayMs;
+    },
     onShow() {
-      const anchorStyle = configPort.getQuickActionsAnchorStyle() ?? defaultAnchorStyle;
+      const options = configPort.getQuickActionsOptions();
+
+      const anchorStyle = options?.anchorStyle ?? defaultAnchorStyle;
 
       const anchors = getAnchors();
 
