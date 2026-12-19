@@ -1,3 +1,4 @@
+import type { CaretMenuOptions } from "../_Utilities";
 import type { QuickActionsElementOptions } from "./MentionAdapter-types";
 
 export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
@@ -7,4 +8,8 @@ export const defaultQuickActionsElementOptions: Required<QuickActionsElementOpti
     left: "anchor(left)",
   }),
   hideDelayMs: 100,
+};
+
+export const defaultCaretMenuOptions: Required<CaretMenuOptions> = {
+  gap: 8,
 };

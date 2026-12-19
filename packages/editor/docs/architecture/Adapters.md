@@ -215,8 +215,9 @@ an Adapter's ports or a handle one of two ways:
   of a reusable widget that could need more than one differently-named copy on the same Adapter — the smell to watch
   for is member names needing a baked-in prefix to avoid colliding once merged flat. `CaretMenuPort` (`caretMenu`) and
   `SelectionMenuPort` (`selectionMenu`) are the reference. A nested port that is one per Adapter takes its options
-  through the port itself, not a registration: `selectionMenu.setOptions({ caretGap, rangeGap })`, read with
-  `getSelectionMenuOptions()` over the Adapter's defaults (`defaultSelectionMenuOptions` in `XxxAdapter-default.ts`).
+  through the port itself, not a registration: `selectionMenu.setOptions({ caretGap, rangeGap })` and
+  `caretMenu.setOptions({ gap })`, read with `getSelectionMenuOptions()` / `getCaretMenuOptions()` over the Adapter's
+  defaults (`defaultSelectionMenuOptions` / `defaultCaretMenuOptions` in `XxxAdapter-default.ts`).
 
 Naming inside a SharedPort follows the same rules as an Adapter (Member shapes above), plus:
 

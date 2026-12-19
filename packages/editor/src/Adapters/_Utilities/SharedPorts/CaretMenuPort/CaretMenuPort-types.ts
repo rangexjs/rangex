@@ -6,6 +6,10 @@ export type OnSetActiveIndexCallbackFn = (activeIndex: number) => void;
 export type OnSetItemCountCallbackFn = (itemCount: number) => void;
 export type OnCommitCallbackFn = () => void;
 
+export interface CaretMenuOptions {
+  gap?: number;
+}
+
 export interface CaretMenuConfigPort {
   readonly element: HTMLDivElement;
   readonly query: ReadableState<CaretMenuQuery>;
@@ -19,6 +23,8 @@ export interface CaretMenuConfigPort {
   onSetItemCount(callback: OnSetItemCountCallbackFn): () => void;
 
   notifyCommit(): void;
+
+  getCaretMenuOptions(): Required<CaretMenuOptions>;
 }
 
 export interface CaretMenuPublicPort {
@@ -29,6 +35,7 @@ export interface CaretMenuPublicPort {
   readonly itemCount: WritableState<number>;
 
   onCommit(callback: OnCommitCallbackFn): () => void;
+  setOptions(options: CaretMenuOptions): void;
 }
 
 export interface CaretMenuPort {
@@ -36,9 +43,14 @@ export interface CaretMenuPort {
   publicPort: CaretMenuPublicPort;
 }
 
+export interface CaretMenuPortInternals {
+  options: CaretMenuOptions | null;
+}
+
 export interface CreateCaretMenuPortParams {
   floatingContainer: HTMLDivElement;
   scheduler: Scheduler;
+  defaultOptions: Required<CaretMenuOptions>;
 }
 
 export interface CreateCaretMenuPortResult extends CaretMenuPort {}

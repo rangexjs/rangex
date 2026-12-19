@@ -10,6 +10,7 @@ import {
 
 import { createCaretMenuPort, createElementRegistry } from "../_Utilities";
 import { createTemplateVariableHandle } from "./CreateTemplateVariableHandle";
+import { defaultCaretMenuOptions } from "./TemplateVariableAdapter-default";
 import type {
   CreateTemplateVariableAdapterParams,
   CreateTemplateVariableAdapterResult,
@@ -66,7 +67,11 @@ export const createTemplateVariableAdapter = (
     },
   });
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
+  const caretMenuPort = createCaretMenuPort({
+    floatingContainer,
+    scheduler,
+    defaultOptions: defaultCaretMenuOptions,
+  });
 
   const quickActionsRegistry = createElementRegistry<
     QuickActionsElementContext,

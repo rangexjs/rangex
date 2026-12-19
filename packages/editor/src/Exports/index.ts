@@ -6,6 +6,7 @@ export type {
 } from "@rangex/core";
 export type {
   BlockAlignValue,
+  CaretMenuOptions,
   CaretMenuPublicPort,
   CaretMenuQuery,
   ChangeDOMAttrsResult,

@@ -2,6 +2,7 @@ import { createEmitter, createProvider, extendObjectProperties } from "#utilitie
 
 import { createCaretMenuPort, createElementRegistry } from "../_Utilities";
 import { createMentionHandle } from "./CreateMentionHandle";
+import { defaultCaretMenuOptions } from "./MentionAdapter-default";
 import type {
   CreateMentionAdapterParams,
   CreateMentionAdapterResult,
@@ -28,7 +29,11 @@ export const createMentionAdapter = (
   const validateDisplayTextProvider =
     createProvider<ValidateDisplayTextProviderFn>("ValidateDisplayText");
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
+  const caretMenuPort = createCaretMenuPort({
+    floatingContainer,
+    scheduler,
+    defaultOptions: defaultCaretMenuOptions,
+  });
 
   const quickActionsRegistry = createElementRegistry<
     QuickActionsElementContext,

@@ -1,6 +1,7 @@
 export { createCaretMenuPort } from "./CaretMenuPort";
 export type {
   CaretMenuConfigPort,
+  CaretMenuOptions,
   CaretMenuPort,
   CaretMenuPublicPort,
   CaretMenuQuery,

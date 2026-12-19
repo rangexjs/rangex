@@ -6,6 +6,7 @@ import {
 } from "#utilities";
 
 import { createCaretMenuPort } from "../_Utilities";
+import { defaultCaretMenuOptions } from "./CommandMenuAdapter-default";
 import type {
   CommandMenuAvailableItems,
   CommandMenuConfigPort,
@@ -57,7 +58,11 @@ export const createCommandMenuAdapter = (
   // CommandListeners
   const beforeSelectEmitter = createEmitter<OnBeforeSelectCallbackFn>();
 
-  const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
+  const caretMenuPort = createCaretMenuPort({
+    floatingContainer,
+    scheduler,
+    defaultOptions: defaultCaretMenuOptions,
+  });
 
   const configPort: CommandMenuConfigPort = extendObjectProperties({}, {
     get caretMenu() {
