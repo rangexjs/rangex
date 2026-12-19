@@ -5,7 +5,6 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  blockCornerQuickActionsAnchorStyle,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -85,7 +84,6 @@ export const watchImageHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     imageCleanups.set(component, () => {

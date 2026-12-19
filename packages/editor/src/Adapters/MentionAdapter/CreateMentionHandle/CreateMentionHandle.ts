@@ -1,6 +1,7 @@
 import { createDerivedState, createReadableState, extendObjectProperties } from "#utilities";
 
 import { createQuickActionsPort, createUnwrapPort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../MentionAdapter-default";
 import type {
   CreateMentionHandleParams,
   CreateMentionHandleResult,
@@ -31,6 +32,7 @@ export const createMentionHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

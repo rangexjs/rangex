@@ -5,8 +5,6 @@ import type {
   CreateHoverOverlayTriggerResult,
 } from "./CreateHoverOverlayTrigger-types";
 
-export const defaultHoverHideDelayMs = 100;
-
 /**
  * Shows the overlays for the hovered element that `when` accepts, and hides them `getHideDelayMs()` milliseconds after the pointer and
  * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
@@ -19,7 +17,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   editorAPI,
   when,
   overlays = [],
-  getHideDelayMs = () => defaultHoverHideDelayMs,
+  getHideDelayMs,
   onShow,
   onClose,
 }: CreateHoverOverlayTriggerParams<T>): CreateHoverOverlayTriggerResult<T> => {

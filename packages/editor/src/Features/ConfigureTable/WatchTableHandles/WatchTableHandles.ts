@@ -4,11 +4,7 @@ import { getTableParts } from "#components/Table";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import {
-  aboveBlockCenterQuickActionsAnchorStyle,
-  handleLineRemove,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
 import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
 import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
@@ -84,7 +80,6 @@ export const watchTableHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: aboveBlockCenterQuickActionsAnchorStyle,
     });
 
     const edgeHandlesCleanup = handleTableEdgeHandles({

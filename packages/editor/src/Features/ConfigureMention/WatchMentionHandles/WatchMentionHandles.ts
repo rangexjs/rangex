@@ -5,11 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import {
-  belowInlineStartQuickActionsAnchorStyle,
-  handleComponentUnwrap,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleComponentUnwrap, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   HandleMentionStatesParams,
   WatchMentionHandlesParams,
@@ -105,7 +101,6 @@ export const watchMentionHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: belowInlineStartQuickActionsAnchorStyle,
     });
 
     mentionCleanups.set(component, () => {

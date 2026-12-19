@@ -9,7 +9,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { blockCornerQuickActionsAnchorStyle, handleQuickActionsAppearance } from "../../_Utilities";
+import { handleQuickActionsAppearance } from "../../_Utilities";
 import { handleCodeBlockCommands } from "./HandleCodeBlockCommands";
 import type {
   WatchCodeBlockHandlesParams,
@@ -79,7 +79,6 @@ export const watchCodeBlockHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     codeBlockCleanups.set(component, () => {

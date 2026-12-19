@@ -9,6 +9,7 @@ import {
   createRemovePort,
   createSwapToSourcePlaceholderPort,
 } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../AudioAdapter-default";
 import type {
   AudioConfigHandle,
   AudioConfigHandleProps,
@@ -35,6 +36,7 @@ export const createAudioHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

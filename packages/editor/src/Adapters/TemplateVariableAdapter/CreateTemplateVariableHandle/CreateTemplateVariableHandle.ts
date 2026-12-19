@@ -1,6 +1,7 @@
 import { createDerivedState, createReadableState, extendObjectProperties } from "#utilities";
 
 import { createQuickActionsPort, createUnwrapPort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../TemplateVariableAdapter-default";
 import type {
   CreateTemplateVariableHandleParams,
   CreateTemplateVariableHandleResult,
@@ -31,6 +32,7 @@ export const createTemplateVariableHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

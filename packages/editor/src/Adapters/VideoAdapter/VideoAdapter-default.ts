@@ -1,0 +1,10 @@
+import type { QuickActionsElementOptions } from "./VideoAdapter-types";
+
+export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
+  anchorStyle: (anchorNames) => ({
+    "position-anchor": anchorNames.block,
+    top: "calc(anchor(top) + 4px)",
+    right: "calc(anchor(right) + 4px)",
+  }),
+  hideDelayMs: 100,
+};

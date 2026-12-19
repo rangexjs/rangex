@@ -1,6 +1,7 @@
 import { extendObjectProperties } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../TodoListAdapter-default";
 import type {
   CreateTodoListHandleParams,
   CreateTodoListHandleResult,
@@ -23,6 +24,7 @@ export const createTodoListHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

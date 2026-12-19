@@ -1,6 +1,7 @@
 import { extendObjectProperties } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../SeparatorAdapter-default";
 import type {
   CreateSeparatorHandleParams,
   CreateSeparatorHandleResult,
@@ -23,6 +24,7 @@ export const createSeparatorHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 

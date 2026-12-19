@@ -4,11 +4,7 @@ import { getBlockQuoteParts } from "#components/BlockQuote";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import {
-  blockCornerQuickActionsAnchorStyle,
-  handleLineRemove,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   WatchBlockQuoteHandlesParams,
   WatchBlockQuoteHandlesResult,
@@ -47,7 +43,6 @@ export const watchBlockQuoteHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     blockQuoteCleanups.set(component, () => {

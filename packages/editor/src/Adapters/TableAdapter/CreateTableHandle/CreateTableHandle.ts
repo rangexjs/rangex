@@ -8,6 +8,7 @@ import {
 } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../TableAdapter-default";
 import type { TableAxis } from "../TableAdapter-types";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
@@ -50,6 +51,7 @@ export const createTableHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
   const contextMenuPort = createTableContextMenuPort({

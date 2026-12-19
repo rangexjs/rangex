@@ -5,7 +5,6 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  aboveBlockEndQuickActionsAnchorStyle,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -85,7 +84,6 @@ export const watchAudioHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: aboveBlockEndQuickActionsAnchorStyle,
     });
 
     audioCleanups.set(component, () => {

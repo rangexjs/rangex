@@ -4,11 +4,7 @@ import { getSeparatorParts } from "#components/Separator";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import {
-  blockCornerQuickActionsAnchorStyle,
-  handleLineRemove,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   WatchSeparatorHandlesParams,
   WatchSeparatorHandlesResult,
@@ -47,7 +43,6 @@ export const watchSeparatorHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     separatorCleanups.set(component, () => {

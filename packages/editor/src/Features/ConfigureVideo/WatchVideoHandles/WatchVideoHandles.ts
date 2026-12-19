@@ -5,7 +5,6 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
-  blockCornerQuickActionsAnchorStyle,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -85,7 +84,6 @@ export const watchVideoHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     videoCleanups.set(component, () => {

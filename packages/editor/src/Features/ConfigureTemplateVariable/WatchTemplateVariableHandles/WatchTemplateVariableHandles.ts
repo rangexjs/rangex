@@ -5,11 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import {
-  belowInlineStartQuickActionsAnchorStyle,
-  handleComponentUnwrap,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleComponentUnwrap, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   HandleTemplateVariableStatesParams,
   WatchTemplateVariableHandlesParams,
@@ -113,7 +109,6 @@ export const watchTemplateVariableHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: belowInlineStartQuickActionsAnchorStyle,
     });
 
     templateVariableCleanups.set(component, () => {

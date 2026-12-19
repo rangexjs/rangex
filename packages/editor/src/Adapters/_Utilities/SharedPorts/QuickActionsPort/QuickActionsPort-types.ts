@@ -13,7 +13,7 @@ export interface QuickActionsConfigPort<AnchorName extends string> {
 
   createQuickActionsElement(): HTMLDivElement;
   removeQuickActionsElement(): void;
-  getQuickActionsOptions(): QuickActionsRegistryOptions<AnchorName> | null;
+  getQuickActionsOptions(): Required<QuickActionsRegistryOptions<AnchorName>>;
 }
 
 export interface QuickActionsPublicPort {
@@ -34,6 +34,7 @@ export type GetQuickActionsContextFn<Context> = () => Context;
 export interface CreateQuickActionsPortParams<Context, AnchorName extends string> {
   scheduler: Scheduler;
   quickActionsRegistry: ElementRegistry<Context, QuickActionsRegistryOptions<AnchorName>>;
+  defaultOptions: Required<QuickActionsRegistryOptions<AnchorName>>;
   getContext: GetQuickActionsContextFn<Context>;
 }
 

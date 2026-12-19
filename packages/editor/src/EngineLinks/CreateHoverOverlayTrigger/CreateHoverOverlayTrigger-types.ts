@@ -35,7 +35,7 @@ export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
   when: OverlayElementPredicateFn<T>;
   overlays?: HTMLElement[];
-  getHideDelayMs?: GetHideDelayMsFn;
+  getHideDelayMs: GetHideDelayMsFn;
   onShow: OnOverlayShowFn<T>;
   onClose: OnOverlayCloseFn<T>;
 }

@@ -4,11 +4,7 @@ import { getTodoListParts } from "#components/TodoList";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import {
-  blockCornerQuickActionsAnchorStyle,
-  handleLineRemove,
-  handleQuickActionsAppearance,
-} from "../../_Utilities";
+import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import type {
   WatchTodoListHandlesParams,
   WatchTodoListHandlesResult,
@@ -47,7 +43,6 @@ export const watchTodoListHandles = ({
 
         return parts;
       },
-      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     todoListCleanups.set(component, () => {

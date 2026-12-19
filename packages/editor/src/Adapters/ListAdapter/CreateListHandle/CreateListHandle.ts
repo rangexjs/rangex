@@ -8,6 +8,7 @@ import {
 } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
+import { defaultQuickActionsElementOptions } from "../ListAdapter-default";
 import type { OnSetLocalNameCallbackFn } from "../ListAdapter-types";
 import type {
   CreateListHandleParams,
@@ -36,6 +37,7 @@ export const createListHandle = ({
   const quickActionsPort = createQuickActionsPort({
     scheduler,
     quickActionsRegistry,
+    defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
 
