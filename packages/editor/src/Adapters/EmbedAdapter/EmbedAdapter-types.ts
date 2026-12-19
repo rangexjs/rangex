@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { EmbedAttrsShape } from "#components/Embed";
 import type { GetEmbedPartsResult } from "#components/Embed";
-import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
@@ -19,7 +19,7 @@ export type QuickActionsElementContext = HandleElementContext<EmbedPublicHandle>
 
 export type QuickActionsAnchorName = keyof GetEmbedPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

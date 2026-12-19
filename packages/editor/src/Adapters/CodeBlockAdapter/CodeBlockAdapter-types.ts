@@ -1,13 +1,13 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { GetCodeBlockPartsResult } from "#components/CodeBlock";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -76,7 +76,7 @@ export type QuickActionsElementContext = HandleElementContext<CodeBlockPublicHan
 
 export type QuickActionsAnchorName = keyof GetCodeBlockPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

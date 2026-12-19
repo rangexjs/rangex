@@ -1,7 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
 import type { GetTemplateVariablePartsResult } from "#components/TemplateVariable";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { TemplateVariableFields } from "#storage";
 import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
@@ -11,6 +10,7 @@ import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type {
@@ -55,7 +55,7 @@ export type QuickActionsElementContext = HandleElementContext<TemplateVariablePu
 
 export type QuickActionsAnchorName = keyof GetTemplateVariablePartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

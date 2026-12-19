@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { VideoAttrsShape } from "#components/Video";
 import type { GetVideoPartsResult } from "#components/Video";
-import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
@@ -19,7 +19,7 @@ export type QuickActionsElementContext = HandleElementContext<VideoPublicHandle>
 
 export type QuickActionsAnchorName = keyof GetVideoPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

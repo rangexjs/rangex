@@ -1,13 +1,13 @@
 import type { BlockComponent, ListLocalName } from "@rangex/core";
 
 import type { GetListPartsResult } from "#components/List";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -32,7 +32,7 @@ export type QuickActionsElementContext = HandleElementContext<ListPublicHandle>;
 
 export type QuickActionsAnchorName = keyof GetListPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

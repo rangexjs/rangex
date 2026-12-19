@@ -143,6 +143,7 @@ it (SourcePlaceholder's slotted element) gets a handle but no quick actions elem
 `registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `anchorStyle`
 is typed by the component's anchors: its `QuickActionsAnchorName` is `keyof` the component's `get<X>Parts` result
 (an inline component's own element is `inline`, as a block component's is `block`), with `QuickActionsAnchorStyleFn`
+(`QuickActionsRegistryAnchorStyleFn`, a style without `position`, which the Feature sets)
 and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAnchorName>`) built on it. Its optional
 `hideDelayMs` sets how long the quick actions stay after the pointer leaves the component and them. Each Adapter's
 defaults are `defaultQuickActionsElementOptions` in its `XxxAdapter-default.ts`; the handle's QuickActionsPort gets

@@ -8,8 +8,7 @@ import type { HandleQuickActionsAppearanceParams } from "./HandleQuickActionsApp
 /*
  * Creates a handle's quick actions element and shows it, anchored to its component's anchors by the handle's anchor
  * style, while the component or the element is hovered, and hides it after the handle's hide delay. Positions it
- * absolutely unless the style says otherwise. Binds the handle's quickActionsOpen to it. Returns a cleanup function
- * that hides and removes the element.
+ * absolutely. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and removes the element.
  */
 export const handleQuickActionsAppearance = <AnchorName extends string>({
   configPort,
@@ -55,7 +54,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
       quickActionsController.show(anchors, (anchorNames) => {
         const style = anchorStyle(anchorNames);
 
-        return { position: "absolute", ...style };
+        return { ...style, position: "absolute" };
       });
     },
     onClose() {

@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { AccordionItemAttrs, AccordionItemAttrsShape } from "#components/AccordionItem";
 import type { GetAccordionItemPartsResult } from "#components/AccordionItem";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -35,7 +35,7 @@ export type QuickActionsElementContext = HandleElementContext<AccordionItemPubli
 
 export type QuickActionsAnchorName = keyof GetAccordionItemPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

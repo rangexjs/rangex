@@ -1,13 +1,13 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { GetBlockQuotePartsResult } from "#components/BlockQuote";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -21,7 +21,7 @@ export type QuickActionsElementContext = HandleElementContext<BlockQuotePublicHa
 
 export type QuickActionsAnchorName = keyof GetBlockQuotePartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

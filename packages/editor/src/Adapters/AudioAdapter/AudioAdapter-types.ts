@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { AudioAttrsShape } from "#components/Audio";
 import type { GetAudioPartsResult } from "#components/Audio";
-import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
@@ -19,7 +19,7 @@ export type QuickActionsElementContext = HandleElementContext<AudioPublicHandle>
 
 export type QuickActionsAnchorName = keyof GetAudioPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

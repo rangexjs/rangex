@@ -1,13 +1,13 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { GetSeparatorPartsResult } from "#components/Separator";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type { SeparatorConfigHandle, SeparatorPublicHandle } from "./CreateSeparatorHandle";
@@ -18,7 +18,7 @@ export type QuickActionsElementContext = HandleElementContext<SeparatorPublicHan
 
 export type QuickActionsAnchorName = keyof GetSeparatorPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

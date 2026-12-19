@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { TableLimits } from "#components/Table";
 import type { GetTablePartsResult } from "#components/Table";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -133,7 +133,7 @@ export type OnContextMenuMoveCallbackFn = () => void;
 
 export type QuickActionsAnchorName = keyof GetTablePartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

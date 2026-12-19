@@ -1,13 +1,13 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { GetTodoListPartsResult } from "#components/TodoList";
-import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
@@ -21,7 +21,7 @@ export type QuickActionsElementContext = HandleElementContext<TodoListPublicHand
 
 export type QuickActionsAnchorName = keyof GetTodoListPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

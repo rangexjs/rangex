@@ -23,8 +23,8 @@ attach and detach for every component of that kind. On attach, in this order:
 4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, getAnchors })`: it creates the
    element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover trigger.
    `getAnchors` returns the component's anchors (its `get<X>Parts` result). It reads the handle's options with
-   `getQuickActionsOptions()`, always complete (see [Adapters.md](Adapters.md#handles)): `anchorStyle` on each show,
-   positioned absolutely unless the style sets `position`, and `hideDelayMs` on each scheduled hide (the hover
+   `getQuickActionsOptions()`, always complete (see [Adapters.md](Adapters.md#handles)): `anchorStyle` on each show
+   (positioned absolutely: the style can't set `position`), and `hideDelayMs` on each scheduled hide (the hover
    trigger's `getHideDelayMs`), as registering can come after the handle attaches.
 
 On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.

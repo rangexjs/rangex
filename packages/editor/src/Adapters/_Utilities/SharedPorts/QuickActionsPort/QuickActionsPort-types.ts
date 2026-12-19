@@ -1,10 +1,14 @@
-import type { GetAnchorStyleFn } from "#engine-links";
+import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
 import type { ElementRegistry } from "../../CreateElementRegistry";
 
+export type QuickActionsRegistryAnchorStyleFn<AnchorName extends string> = (
+  anchorNames: AnchorNames<AnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
 export interface QuickActionsRegistryOptions<AnchorName extends string> {
-  anchorStyle?: GetAnchorStyleFn<AnchorName>;
+  anchorStyle?: QuickActionsRegistryAnchorStyleFn<AnchorName>;
   hideDelayMs?: number;
 }
 

@@ -2,13 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { ImageAttrsShape } from "#components/Image";
 import type { GetImagePartsResult } from "#components/Image";
-import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
@@ -19,7 +19,7 @@ export type QuickActionsElementContext = HandleElementContext<ImagePublicHandle>
 
 export type QuickActionsAnchorName = keyof GetImagePartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 

@@ -1,7 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
 import type { GetMentionPartsResult } from "#components/Mention";
-import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   CaretMenuConfigPort,
@@ -9,6 +8,7 @@ import type {
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
+  QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type { MentionConfigHandle, MentionPublicHandle } from "./CreateMentionHandle";
@@ -31,7 +31,7 @@ export type QuickActionsElementContext = HandleElementContext<MentionPublicHandl
 
 export type QuickActionsAnchorName = keyof GetMentionPartsResult;
 
-export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+export type QuickActionsAnchorStyleFn = QuickActionsRegistryAnchorStyleFn<QuickActionsAnchorName>;
 
 export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
 
