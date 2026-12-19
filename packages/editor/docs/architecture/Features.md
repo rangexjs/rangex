@@ -41,7 +41,9 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the component's
   DetachedContext by its Feature: `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
 - **Several kinds of elements** — one registry per kind. Elements that come in pairs share one registry and get the
-  axis in their context: Table's edge handles and grips use `AxisElementContext` (`{ handle, axis }`).
+  axis in their context: Table's edge handles and grips use `AxisElementContext` (`{ handle, axis }`), and their
+  registrations take `getRowAnchorStyle`, `getColAnchorStyle` (the editor sets `position`) and `hideDelayMs`, read
+  through the handle's `getEdgeHandleOptions()` / `getGripOptions()` over the Adapter's defaults.
 - **Shown for one component at a time** — Table's context menu is per table, though only the table holding the
   selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the table
   doesn't hold the selection), its commands act only while the table holds the selection, and the watcher's shared

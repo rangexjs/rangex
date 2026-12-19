@@ -13,6 +13,8 @@ import type {
   ContextMenuElementContext,
   CreateTableAdapterParams,
   CreateTableAdapterResult,
+  EdgeHandleElementOptions,
+  GripElementOptions,
   OnInsertCallbackFn,
   QuickActionsElementContext,
   QuickActionsElementOptions,
@@ -50,10 +52,10 @@ export const createTableAdapter = (
   const contextMenuRegistry = createElementRegistry<ContextMenuElementContext, never>({
     container: floatingContainer,
   });
-  const edgeHandleRegistry = createElementRegistry<AxisElementContext, never>({
+  const edgeHandleRegistry = createElementRegistry<AxisElementContext, EdgeHandleElementOptions>({
     container: floatingContainer,
   });
-  const gripRegistry = createElementRegistry<AxisElementContext, never>({
+  const gripRegistry = createElementRegistry<AxisElementContext, GripElementOptions>({
     container: floatingContainer,
   });
 
@@ -117,12 +119,12 @@ export const createTableAdapter = (
       contextMenuRegistry.register(mount);
     },
 
-    registerEdgeHandleElement(mount) {
-      edgeHandleRegistry.register(mount);
+    registerEdgeHandleElement(mount, options) {
+      edgeHandleRegistry.register(mount, options);
     },
 
-    registerGripElement(mount) {
-      gripRegistry.register(mount);
+    registerGripElement(mount, options) {
+      gripRegistry.register(mount, options);
     },
   } satisfies TablePublicPortProps);
 

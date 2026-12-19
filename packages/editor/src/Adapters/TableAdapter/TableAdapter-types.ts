@@ -2,6 +2,7 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { TableLimits } from "#components/Table";
 import type { GetTablePartsResult } from "#components/Table";
+import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -142,7 +143,31 @@ export type MountContextMenuElementFn = MountElementFn<ContextMenuElementContext
 
 export type MountEdgeHandleElementFn = MountElementFn<AxisElementContext>;
 
+export type EdgeHandleAnchorName = "block" | "table";
+
+export type EdgeHandleAnchorStyleFn = (
+  anchorNames: AnchorNames<EdgeHandleAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface EdgeHandleElementOptions {
+  getRowAnchorStyle?: EdgeHandleAnchorStyleFn;
+  getColAnchorStyle?: EdgeHandleAnchorStyleFn;
+  hideDelayMs?: number;
+}
+
 export type MountGripElementFn = MountElementFn<AxisElementContext>;
+
+export type GripAnchorName = "block" | "table" | "firstCell" | "lastCell";
+
+export type GripAnchorStyleFn = (
+  anchorNames: AnchorNames<GripAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface GripElementOptions {
+  getRowAnchorStyle?: GripAnchorStyleFn;
+  getColAnchorStyle?: GripAnchorStyleFn;
+  hideDelayMs?: number;
+}
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
@@ -169,8 +194,11 @@ export interface TablePublicPortProps {
     options?: QuickActionsElementOptions,
   ): void;
   registerContextMenuElement(mount: MountContextMenuElementFn): void;
-  registerEdgeHandleElement(mount: MountEdgeHandleElementFn): void;
-  registerGripElement(mount: MountGripElementFn): void;
+  registerEdgeHandleElement(
+    mount: MountEdgeHandleElementFn,
+    options?: EdgeHandleElementOptions,
+  ): void;
+  registerGripElement(mount: MountGripElementFn, options?: GripElementOptions): void;
 }
 
 export interface TablePublicPort extends TablePublicPortProps, UnwrapPublicPort {}

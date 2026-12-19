@@ -46,9 +46,6 @@ const removeMinCoverRatio = 0.7;
 // A pointer moving less than this (px) between pointerdown and pointerup is a click
 const clickTolerance = 3;
 
-// The handles sit outside the table, so the pointer gets more time to reach them before they hide
-const handleHideDelayMs = 300;
-
 const getTableCols = ({ table }: GetTableColsParams): GetTableColsResult => {
   const elements = table.$$querySelectorAll(tableColRoleSelector);
 
@@ -414,25 +411,17 @@ export const handleTableEdgeHandles = ({
   const showHandles = (blockComponent: BlockComponent) => {
     const { block, table } = getTableParts({ blockComponent });
 
-    // The row handle sits on the table's bottom edge, above its scrollbar when it overflows; the UI sets its gap. It's as
-    // wide as the table, but stays within the block's edges when the table overflows it
-    rowAnchorController.show({ block, table }, (anchorNames) => ({
-      "position-anchor": anchorNames.block,
-      position: "absolute",
-      top: `anchor(${anchorNames.table} bottom)`,
-      left: `max(anchor(${anchorNames.table} left), anchor(${anchorNames.block} left))`,
-      right: `max(anchor(${anchorNames.table} right), anchor(${anchorNames.block} right))`,
-    }));
+    const { getRowAnchorStyle, getColAnchorStyle } = configHandle.getEdgeHandleOptions();
 
-    // The column handle sits on the table's right edge, but stays at the block's edge when the table overflows it; the UI
-    // sets its gap
-    colAnchorController.show({ block, table }, (anchorNames) => ({
-      "position-anchor": anchorNames.block,
-      position: "absolute",
-      top: `anchor(${anchorNames.table} top)`,
-      bottom: `anchor(${anchorNames.table} bottom)`,
-      left: `min(anchor(${anchorNames.table} right), anchor(${anchorNames.block} right))`,
-    }));
+    rowAnchorController.show({ block, table }, (anchorNames) => {
+      const style = getRowAnchorStyle(anchorNames);
+      return { ...style, position: "absolute" };
+    });
+
+    colAnchorController.show({ block, table }, (anchorNames) => {
+      const style = getColAnchorStyle(anchorNames);
+      return { ...style, position: "absolute" };
+    });
   };
 
   const hideHandles = () => {
@@ -444,7 +433,11 @@ export const handleTableEdgeHandles = ({
     editorAPI,
     when: (element: EditorElement): element is BlockComponent => element === component,
     overlays: [rowEdgeHandleEl, colEdgeHandleEl],
-    getHideDelayMs: () => handleHideDelayMs,
+    getHideDelayMs: () => {
+      const { hideDelayMs } = configHandle.getEdgeHandleOptions();
+
+      return hideDelayMs;
+    },
     onShow() {
       showHandles(component);
     },

@@ -8,7 +8,11 @@ import {
 } from "#utilities";
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
-import { defaultQuickActionsElementOptions } from "../TableAdapter-default";
+import {
+  defaultEdgeHandleElementOptions,
+  defaultGripElementOptions,
+  defaultQuickActionsElementOptions,
+} from "../TableAdapter-default";
 import type { TableAxis } from "../TableAdapter-types";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
@@ -61,11 +65,13 @@ export const createTableHandle = ({
   });
   const edgeHandlesPort = createTableEdgeHandlesPort({
     edgeHandleRegistry,
+    defaultOptions: defaultEdgeHandleElementOptions,
     getContext: getAxisContext,
   });
   const gripsPort = createTableGripsPort({
     scheduler,
     gripRegistry,
+    defaultOptions: defaultGripElementOptions,
     getContext: getAxisContext,
   });
 

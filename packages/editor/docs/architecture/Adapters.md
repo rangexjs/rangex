@@ -98,7 +98,8 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
 - **Element registry** — `createElementRegistry<Context, Options>({ container })`
   (`_Utilities/CreateElementRegistry`): creates an element per handle in `container` and runs the registered
   `mount(element, context)`. `register(mount, options?)` also keeps the options, read through the registry's `options`
-  (QuickActions' `getAnchorStyle` and `hideDelayMs`); an element kind without options passes `never`.
+  (QuickActions' `getAnchorStyle` and `hideDelayMs`, Table edge handles' and grips' `getRowAnchorStyle`, `getColAnchorStyle` and
+  `hideDelayMs`); an element kind without options passes `never`.
 
 ## Member shapes
 

@@ -2,7 +2,13 @@ export type { TableWidthMode } from "@rangex/core";
 export type {
   AxisElementContext,
   ContextMenuElementContext,
+  EdgeHandleAnchorName,
+  EdgeHandleAnchorStyleFn,
+  EdgeHandleElementOptions,
   GripDragStartParams,
+  GripAnchorName,
+  GripAnchorStyleFn,
+  GripElementOptions,
   InsertParams,
   OnContextMenuMoveCallbackFn,
   QuickActionsElementContext,

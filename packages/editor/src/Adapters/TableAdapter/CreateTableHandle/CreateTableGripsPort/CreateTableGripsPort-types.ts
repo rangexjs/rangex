@@ -4,12 +4,15 @@ import type { ElementRegistry } from "../../../_Utilities";
 import type {
   AxisElementContext,
   GripDragStartParams,
+  GripElementOptions,
   OnGripDragStartCallbackFn,
   TableAxis,
   TableAxisElements,
 } from "../../TableAdapter-types";
 
 export interface TableGripsConfigPort {
+  getGripOptions(): Required<GripElementOptions>;
+
   bindGripsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   onGripDragStart(callback: OnGripDragStartCallbackFn): () => void;
@@ -35,7 +38,8 @@ export interface TableGripsPortInternals {
 
 export interface CreateTableGripsPortParams {
   scheduler: Scheduler;
-  gripRegistry: ElementRegistry<AxisElementContext, never>;
+  gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
+  defaultOptions: Required<GripElementOptions>;
   getContext: (axis: TableAxis) => AxisElementContext;
 }
 
