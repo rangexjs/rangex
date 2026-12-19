@@ -1,4 +1,5 @@
 import type { BlockComponentName } from "#constants";
+import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -37,11 +38,24 @@ export type TurnIntoPlacementOption = {
   } & TurnIntoPlacementOptions[Name];
 }[TurnableComponentName];
 
+export type LineHandlerAnchorName = "line" | "rootEditable";
+
+export type LineHandlerAnchorStyleFn = (
+  anchorNames: AnchorNames<LineHandlerAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface LineHandlerOptions {
+  getAnchorStyle?: LineHandlerAnchorStyleFn;
+  hideDelayMs?: number;
+}
+
 export type OnDragStartCallbackFn = (dragEvent: DragEvent) => void;
 export type OnTurnIntoCallbackFn = (params: TurnIntoPlacementOption) => void;
 
 export interface LineHandlerConfigPortProps {
   readonly element: HTMLDivElement;
+
+  getLineHandlerOptions(): Required<LineHandlerOptions>;
 
   bindTurnIntoAvailability(params: BindDerivedStateParams<TurnIntoAvailability>): () => void;
   bindCanRemove(params: BindDerivedStateParams<boolean>): () => void;
@@ -68,6 +82,8 @@ export interface LineHandlerPublicPortProps {
   readonly canDuplicate: ReadableState<boolean>;
   readonly canUnwrap: ReadableState<boolean>;
 
+  setOptions(options: LineHandlerOptions): void;
+
   dragStart(dragEvent: DragEvent): void;
   turnInto(params: TurnIntoPlacementOption): void;
 }
@@ -83,6 +99,10 @@ export interface LineHandlerPublicPort
 export interface LineHandlerAdapter {
   configPort: LineHandlerConfigPort;
   publicPort: LineHandlerPublicPort;
+}
+
+export interface LineHandlerAdapterInternals {
+  options: LineHandlerOptions | null;
 }
 
 export interface LineHandlerSettings {}

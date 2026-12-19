@@ -1,4 +1,7 @@
 export type {
+  LineHandlerAnchorName,
+  LineHandlerAnchorStyleFn,
+  LineHandlerOptions,
   LineHandlerPublicPort,
   LineHandlerSettings,
   TurnableComponentName,

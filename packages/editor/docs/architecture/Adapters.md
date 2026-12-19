@@ -218,7 +218,9 @@ an Adapter's ports or a handle one of two ways:
   `SelectionMenuPort` (`selectionMenu`) are the reference. A nested port that is one per Adapter takes its options
   through the port itself, not a registration: `selectionMenu.setOptions({ caretGap, rangeGap })` and
   `caretMenu.setOptions({ gap })`, read with `getSelectionMenuOptions()` / `getCaretMenuOptions()` over the Adapter's
-  defaults (`defaultSelectionMenuOptions` / `defaultCaretMenuOptions` in `XxxAdapter-default.ts`).
+  defaults (`defaultSelectionMenuOptions` / `defaultCaretMenuOptions` in `XxxAdapter-default.ts`). The LineHandler, one
+  element for the whole editor, does the same on its own port: `lineHandler.setOptions({ getAnchorStyle, hideDelayMs })`,
+  read with `getLineHandlerOptions()` over `defaultLineHandlerOptions`.
 
 Naming inside a SharedPort follows the same rules as an Adapter (Member shapes above), plus:
 
