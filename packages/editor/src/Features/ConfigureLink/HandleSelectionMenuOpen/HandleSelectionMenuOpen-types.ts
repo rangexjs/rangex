@@ -10,11 +10,13 @@ export interface HandleSelectionMenuOpenParams {
 }
 
 export interface OpenAtCaretParams {
+  configPort: SelectionMenuConfigPort;
   editorAPI: EditorAPI;
   selectionMenuPopoverController: PopoverOverlayController;
 }
 
 export interface OpenForWrapParams {
+  configPort: SelectionMenuConfigPort;
   editorAPI: EditorAPI;
   selectionMenuPopoverController: PopoverOverlayController;
 }

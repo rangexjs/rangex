@@ -24,11 +24,7 @@ const getEndCharBottom = (node: Text, offset: number) => {
  * Anchors the popover to rootEditable — CSS Anchor Positioning requires a DOM element.
  * Manually offsets it to center below the selection.
  */
-export const positionToSelection = ({
-  editorAPI,
-  controller,
-  topMargin,
-}: PositionToSelectionParams) => {
+export const positionToSelection = ({ editorAPI, controller, gap }: PositionToSelectionParams) => {
   const { rootEditable } = editorAPI;
 
   const selection = editorAPI.getEditorSelection();
@@ -52,7 +48,7 @@ export const positionToSelection = ({
     controller.show({ caretAnchor }, (anchorNames) => ({
       "position-anchor": anchorNames.caretAnchor,
       position: "fixed",
-      margin: `${topMargin}px 0px 0px 0px`,
+      margin: `${gap}px 0px 0px 0px`,
       "position-area": "center bottom",
     }));
     return;
@@ -68,7 +64,7 @@ export const positionToSelection = ({
 
   const selectionBottom = getEndCharBottom(toText, toOffset);
 
-  const topDistance = selectionBottom - rootEditableRect.top + topMargin;
+  const topDistance = selectionBottom - rootEditableRect.top + gap;
   const leftDistance =
     rangeRect.left -
     rootEditableRect.left +

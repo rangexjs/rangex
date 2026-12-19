@@ -1,3 +1,4 @@
+import type { SelectionMenuOptions } from "../_Utilities";
 import type { InlineMenuElementOptions } from "./LinkAdapter-types";
 
 export const defaultInlineMenuElementOptions: Required<InlineMenuElementOptions> = {
@@ -7,4 +8,9 @@ export const defaultInlineMenuElementOptions: Required<InlineMenuElementOptions>
     "position-area": "center bottom",
   }),
   openAt: ["click", "after-insertion"],
+};
+
+export const defaultSelectionMenuOptions: Required<SelectionMenuOptions> = {
+  caretGap: 8,
+  rangeGap: 10,
 };

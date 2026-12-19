@@ -16,6 +16,7 @@ export type {
   MediaType,
   OnCommitCallbackFn,
   QuickActionsPublicPort,
+  SelectionMenuOptions,
   SelectionMenuPublicPort,
   SourceType,
   ValidateDOMAttrsResult,

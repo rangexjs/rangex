@@ -5,5 +5,5 @@ import type { OverlayController } from "../CreateOverlayController";
 export interface PositionToSelectionParams {
   editorAPI: EditorAPI;
   controller: OverlayController;
-  topMargin: number;
+  gap: number;
 }

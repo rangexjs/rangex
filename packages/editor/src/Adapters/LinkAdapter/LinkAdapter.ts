@@ -13,6 +13,7 @@ import {
   createValidateDOMAttrsPort,
 } from "../_Utilities";
 import { createLinkHandle } from "./CreateLinkHandle";
+import { defaultSelectionMenuOptions } from "./LinkAdapter-default";
 import type {
   CreateLinkAdapterParams,
   CreateLinkAdapterResult,
@@ -44,7 +45,11 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
   const displayTextProvider = createProvider<DisplayTextProviderFn>("DisplayText");
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
-  const selectionMenuPort = createSelectionMenuPort({ floatingContainer, scheduler });
+  const selectionMenuPort = createSelectionMenuPort({
+    floatingContainer,
+    scheduler,
+    defaultOptions: defaultSelectionMenuOptions,
+  });
 
   const inlineMenuRegistry = createElementRegistry<
     InlineMenuElementContext,

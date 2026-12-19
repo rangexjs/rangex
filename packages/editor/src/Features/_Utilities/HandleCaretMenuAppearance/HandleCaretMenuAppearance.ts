@@ -128,7 +128,7 @@ export const handleCaretMenuAppearance = ({
     positionToSelection({
       editorAPI,
       controller: anchorController,
-      topMargin: 8,
+      gap: 8,
     });
   };
 
