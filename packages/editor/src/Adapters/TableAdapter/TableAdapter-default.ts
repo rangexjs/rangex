@@ -11,7 +11,7 @@ export const defaultQuickActionsElementOptions: Required<QuickActionsElementOpti
     bottom: "calc(anchor(top) + 4px)",
     "justify-self": "anchor-center",
   }),
-  hideDelayMs: 100,
+  hideDelayMs: 300,
 };
 
 export const defaultEdgeHandleElementOptions: Required<EdgeHandleElementOptions> = {
