@@ -8,7 +8,7 @@ export type QuickActionsRegistryAnchorStyleFn<AnchorName extends string> = (
 ) => Omit<AnchorPositionStyle, "position">;
 
 export interface QuickActionsRegistryOptions<AnchorName extends string> {
-  anchorStyle?: QuickActionsRegistryAnchorStyleFn<AnchorName>;
+  getAnchorStyle?: QuickActionsRegistryAnchorStyleFn<AnchorName>;
   hideDelayMs?: number;
 }
 

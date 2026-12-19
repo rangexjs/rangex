@@ -98,7 +98,7 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
 - **Element registry** — `createElementRegistry<Context, Options>({ container })`
   (`_Utilities/CreateElementRegistry`): creates an element per handle in `container` and runs the registered
   `mount(element, context)`. `register(mount, options?)` also keeps the options, read through the registry's `options`
-  (QuickActions' `anchorStyle` and `hideDelayMs`); an element kind without options passes `never`.
+  (QuickActions' `getAnchorStyle` and `hideDelayMs`); an element kind without options passes `never`.
 
 ## Member shapes
 
@@ -140,7 +140,7 @@ Each kind of element gets a named context type in `-types.ts`, exported from the
 with more context extend it (Table's `AxisElementContext`, `{ handle, axis }`). A component whose own UI already covers
 it (SourcePlaceholder's slotted element) gets a handle but no quick actions element.
 
-`registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `anchorStyle`
+`registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `getAnchorStyle`
 is typed by the component's anchors: its `QuickActionsAnchorName` is `keyof` the component's `get<X>Parts` result
 (an inline component's own element is `inline`, as a block component's is `block`), with `QuickActionsAnchorStyleFn`
 (`QuickActionsRegistryAnchorStyleFn`, a style without `position`, which the Feature sets)

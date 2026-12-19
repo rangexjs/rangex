@@ -47,12 +47,12 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
       return hideDelayMs;
     },
     onShow() {
-      const { anchorStyle } = configPort.getQuickActionsOptions();
+      const { getAnchorStyle } = configPort.getQuickActionsOptions();
 
       const anchors = getAnchors();
 
       quickActionsController.show(anchors, (anchorNames) => {
-        const style = anchorStyle(anchorNames);
+        const style = getAnchorStyle(anchorNames);
 
         return { ...style, position: "absolute" };
       });

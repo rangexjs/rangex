@@ -23,7 +23,7 @@ attach and detach for every component of that kind. On attach, in this order:
 4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, getAnchors })`: it creates the
    element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover trigger.
    `getAnchors` returns the component's anchors (its `get<X>Parts` result). It reads the handle's options with
-   `getQuickActionsOptions()`, always complete (see [Adapters.md](Adapters.md#handles)): `anchorStyle` on each show
+   `getQuickActionsOptions()`, always complete (see [Adapters.md](Adapters.md#handles)): `getAnchorStyle` on each show
    (positioned absolutely: the style can't set `position`), and `hideDelayMs` on each scheduled hide (the hover
    trigger's `getHideDelayMs`), as registering can come after the handle attaches.
 
@@ -66,4 +66,4 @@ component. Both `set` paths share one Feature helper. Reference: List's `localNa
   open while another component is hovered, so two can be open at once.
 - Every component has a quick actions element, so hovering one without a registered UI shows an empty element.
 - The default anchor of most block components (inside the block's top-right corner) can cover part of the component,
-  for example the AccordionItem's collapse chevron. Register an `anchorStyle` with the UI for such a component.
+  for example the AccordionItem's collapse chevron. Register a `getAnchorStyle` with the UI for such a component.

@@ -63,7 +63,7 @@ export const createQuickActionsPort = <Context, AnchorName extends string>({
       const { options } = quickActionsRegistry;
 
       const resolvedOptions = {
-        anchorStyle: options?.anchorStyle ?? defaultOptions.anchorStyle,
+        getAnchorStyle: options?.getAnchorStyle ?? defaultOptions.getAnchorStyle,
         hideDelayMs: options?.hideDelayMs ?? defaultOptions.hideDelayMs,
       };
 

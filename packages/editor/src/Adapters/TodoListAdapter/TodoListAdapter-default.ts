@@ -1,7 +1,7 @@
 import type { QuickActionsElementOptions } from "./TodoListAdapter-types";
 
 export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
-  anchorStyle: (anchorNames) => ({
+  getAnchorStyle: (anchorNames) => ({
     "position-anchor": anchorNames.block,
     top: "calc(anchor(top) + 4px)",
     right: "calc(anchor(right) + 4px)",
