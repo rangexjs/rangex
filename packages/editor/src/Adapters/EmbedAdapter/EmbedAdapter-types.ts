@@ -4,7 +4,10 @@ import type { EmbedAttrsShape } from "#components/Embed";
 import type { GetEmbedPartsResult } from "#components/Embed";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
@@ -25,8 +28,14 @@ export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementConte
 
 export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
+export type BlockResizeAnchorName = keyof GetEmbedPartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
+
 export interface EmbedConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): EmbedConfigHandle;
@@ -36,6 +45,7 @@ export interface EmbedConfigPort
   extends EmbedConfigPortProps, ValidateDOMAttrsConfigPort<EmbedAttrsShape> {}
 
 export interface EmbedPublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
   registerQuickActionsElement(

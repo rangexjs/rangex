@@ -1,10 +1,20 @@
-import type { QuickActionsElementOptions } from "./VideoAdapter-types";
+import type { BlockResizeOptions, QuickActionsElementOptions } from "./VideoAdapter-types";
 
 export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
   getAnchorStyle: (anchorNames) => ({
     "position-anchor": anchorNames.block,
     top: "calc(anchor(top) + 4px)",
     right: "calc(anchor(right) + 4px)",
+  }),
+  hideDelayMs: 100,
+};
+
+export const defaultBlockResizeOptions: Required<BlockResizeOptions> = {
+  getAnchorStyle: (anchorNames) => ({
+    "position-anchor": anchorNames.block,
+    "position-area": "center",
+    width: "calc(anchor-size(width) - 32px)",
+    height: "anchor-size(height)",
   }),
   hideDelayMs: 100,
 };

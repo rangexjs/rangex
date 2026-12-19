@@ -1,4 +1,4 @@
-import { embedAttrsShape } from "#components/Embed";
+import { embedAttrsShape, getEmbedParts } from "#components/Embed";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
@@ -36,6 +36,11 @@ export const configureEmbed = ({
     blockResize: configPort.blockResize,
     editorAPI,
     componentName: componentsName.embed,
+    getAnchors: (blockComponent) => {
+      const parts = getEmbedParts({ blockComponent });
+
+      return parts;
+    },
   });
 
   const captionPlaceholderCleanup = handleCaptionPlaceholder({

@@ -220,7 +220,10 @@ an Adapter's ports or a handle one of two ways:
   `caretMenu.setOptions({ gap })`, read with `getSelectionMenuOptions()` / `getCaretMenuOptions()` over the Adapter's
   defaults (`defaultSelectionMenuOptions` / `defaultCaretMenuOptions` in `XxxAdapter-default.ts`). The LineHandler, one
   element for the whole editor, does the same on its own port: `lineHandler.setOptions({ getAnchorStyle, hideDelayMs })`,
-  read with `getLineHandlerOptions()` over `defaultLineHandlerOptions`.
+  read with `getLineHandlerOptions()` over `defaultLineHandlerOptions`. The block resizer (Image, Video, Embed, Audio;
+  `_Utilities/CreateBlockResize`) too: `blockResize.setOptions({ getAnchorStyle, hideDelayMs })`, read with
+  `getBlockResizeOptions()` over `defaultBlockResizeOptions`; its handles sit on the frame's edges, so the frame's
+  `width` sets where they are.
 
 Naming inside a SharedPort follows the same rules as an Adapter (Member shapes above), plus:
 

@@ -1,4 +1,4 @@
-import { videoAttrsShape } from "#components/Video";
+import { getVideoParts, videoAttrsShape } from "#components/Video";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
@@ -36,6 +36,11 @@ export const configureVideo = ({
     blockResize: configPort.blockResize,
     editorAPI,
     componentName: componentsName.video,
+    getAnchors: (blockComponent) => {
+      const parts = getVideoParts({ blockComponent });
+
+      return parts;
+    },
   });
 
   const captionPlaceholderCleanup = handleCaptionPlaceholder({

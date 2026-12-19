@@ -1,7 +1,9 @@
 import { createEmitter } from "#utilities";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortInternals,
+  BlockResizePublicPort,
   CreateBlockResizeParams,
   CreateBlockResizeResult,
   HandleParams,
@@ -9,9 +11,8 @@ import type {
   ResizeMoveFn,
 } from "./CreateBlockResize-types";
 
-const createHandle = ({ side, xPos, resizeMoveEmitter, resizeEndEmitter }: HandleParams) => {
+const createHandle = ({ side, resizeMoveEmitter, resizeEndEmitter }: HandleParams) => {
   const handle = document.createElement("span");
-  handle.style[side] = `${xPos}px`;
 
   const onPointerDown = (event: PointerEvent) => {
     if (!handle) {
@@ -73,10 +74,18 @@ const createHandle = ({ side, xPos, resizeMoveEmitter, resizeEndEmitter }: Handl
   return handle;
 };
 
-export const createBlockResize = ({
+/*
+ * Creates a block resizer: a frame with a handle on each side, appended to floatingContainer, whose handles emit resize
+ * moves and ends, and its options, each one the default when not set.
+ */
+export const createBlockResize = <AnchorName extends string>({
   floatingContainer,
-  xPos,
-}: CreateBlockResizeParams): CreateBlockResizeResult => {
+  defaultOptions,
+}: CreateBlockResizeParams<AnchorName>): CreateBlockResizeResult<AnchorName> => {
+  const internals: BlockResizePortInternals<AnchorName> = {
+    options: null,
+  };
+
   const resizeMoveEmitter = createEmitter<ResizeMoveFn>();
   const resizeEndEmitter = createEmitter<ResizeEndFn>();
 
@@ -85,13 +94,11 @@ export const createBlockResize = ({
 
   const leftHandle = createHandle({
     side: "left",
-    xPos,
     resizeMoveEmitter,
     resizeEndEmitter,
   });
   const rightHandle = createHandle({
     side: "right",
-    xPos,
     resizeMoveEmitter,
     resizeEndEmitter,
   });
@@ -100,9 +107,19 @@ export const createBlockResize = ({
 
   floatingContainer.append(container);
 
-  const blockResize: BlockResize = {
+  const configPort: BlockResizeConfigPort<AnchorName> = {
     get element() {
       return container;
+    },
+
+    getBlockResizeOptions() {
+      const { options } = internals;
+      const blockResizeOptions = {
+        getAnchorStyle: options?.getAnchorStyle ?? defaultOptions.getAnchorStyle,
+        hideDelayMs: options?.hideDelayMs ?? defaultOptions.hideDelayMs,
+      };
+
+      return blockResizeOptions;
     },
 
     onResizeMove: (callback) => {
@@ -114,5 +131,11 @@ export const createBlockResize = ({
     },
   };
 
-  return blockResize;
+  const publicPort: BlockResizePublicPort<AnchorName> = {
+    setOptions(options) {
+      internals.options = options;
+    },
+  };
+
+  return { configPort, publicPort };
 };

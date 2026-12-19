@@ -9,7 +9,9 @@ import {
   defaultCaptionPlaceholder,
 } from "../_Utilities";
 import { createImageHandle } from "./CreateImageHandle";
+import { defaultBlockResizeOptions } from "./ImageAdapter-default";
 import type {
+  BlockResizeAnchorName,
   CreateImageAdapterParams,
   CreateImageAdapterResult,
   ImageConfigPort,
@@ -28,7 +30,10 @@ export const createImageAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
-  const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
+  const blockResizePort = createBlockResize<BlockResizeAnchorName>({
+    floatingContainer,
+    defaultOptions: defaultBlockResizeOptions,
+  });
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
 
@@ -41,7 +46,7 @@ export const createImageAdapter = (
 
   const configPort: ImageConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
     get blockResize() {
-      return blockResize;
+      return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
@@ -60,6 +65,10 @@ export const createImageAdapter = (
   } satisfies ImageConfigPortProps);
 
   const publicPort: ImagePublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get blockResize() {
+      return blockResizePort.publicPort;
+    },
+
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
     },

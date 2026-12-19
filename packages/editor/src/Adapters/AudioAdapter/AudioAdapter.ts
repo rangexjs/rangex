@@ -8,11 +8,13 @@ import {
   createValidateDOMAttrsPort,
   defaultCaptionPlaceholder,
 } from "../_Utilities";
+import { defaultBlockResizeOptions } from "./AudioAdapter-default";
 import type {
   AudioConfigPort,
   AudioConfigPortProps,
   AudioPublicPort,
   AudioPublicPortProps,
+  BlockResizeAnchorName,
   CreateAudioAdapterParams,
   CreateAudioAdapterResult,
   QuickActionsElementContext,
@@ -28,7 +30,10 @@ export const createAudioAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
-  const blockResize = createBlockResize({ floatingContainer, xPos: 0 });
+  const blockResizePort = createBlockResize<BlockResizeAnchorName>({
+    floatingContainer,
+    defaultOptions: defaultBlockResizeOptions,
+  });
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AudioAttrsShape>();
 
@@ -41,7 +46,7 @@ export const createAudioAdapter = (
 
   const configPort: AudioConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
     get blockResize() {
-      return blockResize;
+      return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
@@ -60,6 +65,10 @@ export const createAudioAdapter = (
   } satisfies AudioConfigPortProps);
 
   const publicPort: AudioPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get blockResize() {
+      return blockResizePort.publicPort;
+    },
+
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
     },

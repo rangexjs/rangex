@@ -1,3 +1,4 @@
+import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { Emitter } from "#utilities";
 
 interface ResizeMove {
@@ -12,20 +13,46 @@ export type ResizeEndFn = () => void;
 
 export interface HandleParams {
   side: "left" | "right";
-  xPos: number;
   resizeMoveEmitter: Emitter<ResizeMoveFn>;
   resizeEndEmitter: Emitter<ResizeEndFn>;
 }
 
-export interface BlockResize {
+export type BlockResizePortAnchorStyleFn<AnchorName extends string> = (
+  anchorNames: AnchorNames<AnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface BlockResizePortOptions<AnchorName extends string> {
+  getAnchorStyle?: BlockResizePortAnchorStyleFn<AnchorName>;
+  hideDelayMs?: number;
+}
+
+export interface BlockResizeConfigPort<AnchorName extends string> {
   readonly element: HTMLDivElement;
+
+  getBlockResizeOptions(): Required<BlockResizePortOptions<AnchorName>>;
+
   onResizeMove(callback: ResizeMoveFn): () => void;
   onResizeEnd(callback: ResizeEndFn): () => void;
 }
 
-export interface CreateBlockResizeParams {
-  floatingContainer: HTMLDivElement;
-  xPos: number;
+export interface BlockResizePublicPort<AnchorName extends string> {
+  setOptions(options: BlockResizePortOptions<AnchorName>): void;
 }
 
-export interface CreateBlockResizeResult extends BlockResize {}
+export interface BlockResizePort<AnchorName extends string> {
+  configPort: BlockResizeConfigPort<AnchorName>;
+  publicPort: BlockResizePublicPort<AnchorName>;
+}
+
+export interface BlockResizePortInternals<AnchorName extends string> {
+  options: BlockResizePortOptions<AnchorName> | null;
+}
+
+export interface CreateBlockResizeParams<AnchorName extends string> {
+  floatingContainer: HTMLDivElement;
+  defaultOptions: Required<BlockResizePortOptions<AnchorName>>;
+}
+
+export interface CreateBlockResizeResult<
+  AnchorName extends string,
+> extends BlockResizePort<AnchorName> {}

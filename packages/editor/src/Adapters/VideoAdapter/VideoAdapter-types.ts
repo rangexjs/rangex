@@ -4,7 +4,10 @@ import type { VideoAttrsShape } from "#components/Video";
 import type { GetVideoPartsResult } from "#components/Video";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
@@ -25,8 +28,14 @@ export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementConte
 
 export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
+export type BlockResizeAnchorName = keyof GetVideoPartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
+
 export interface VideoConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): VideoConfigHandle;
@@ -36,6 +45,7 @@ export interface VideoConfigPort
   extends VideoConfigPortProps, ValidateDOMAttrsConfigPort<VideoAttrsShape> {}
 
 export interface VideoPublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
   registerQuickActionsElement(

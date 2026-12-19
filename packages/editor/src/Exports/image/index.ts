@@ -1,4 +1,7 @@
 export type {
+  BlockResizeAnchorName,
+  BlockResizeAnchorStyleFn,
+  BlockResizeOptions,
   ImagePublicHandle,
   ImagePublicPort,
   ImageSettings,

@@ -4,7 +4,10 @@ import type { ImageAttrsShape } from "#components/Image";
 import type { GetImagePartsResult } from "#components/Image";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
@@ -25,8 +28,14 @@ export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementConte
 
 export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
+export type BlockResizeAnchorName = keyof GetImagePartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
+
 export interface ImageConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): ImageConfigHandle;
@@ -36,6 +45,7 @@ export interface ImageConfigPort
   extends ImageConfigPortProps, ValidateDOMAttrsConfigPort<ImageAttrsShape> {}
 
 export interface ImagePublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
   registerQuickActionsElement(

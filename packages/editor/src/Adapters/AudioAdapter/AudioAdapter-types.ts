@@ -4,7 +4,10 @@ import type { AudioAttrsShape } from "#components/Audio";
 import type { GetAudioPartsResult } from "#components/Audio";
 
 import type {
-  BlockResize,
+  BlockResizeConfigPort,
+  BlockResizePortAnchorStyleFn,
+  BlockResizePortOptions,
+  BlockResizePublicPort,
   CreateAdapterParams,
   HandleElementContext,
   MountElementFn,
@@ -25,8 +28,14 @@ export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementConte
 
 export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
+export type BlockResizeAnchorName = keyof GetAudioPartsResult;
+
+export type BlockResizeAnchorStyleFn = BlockResizePortAnchorStyleFn<BlockResizeAnchorName>;
+
+export type BlockResizeOptions = BlockResizePortOptions<BlockResizeAnchorName>;
+
 export interface AudioConfigPortProps {
-  readonly blockResize: BlockResize;
+  readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
   createHandle(component: BlockComponent): AudioConfigHandle;
@@ -36,6 +45,7 @@ export interface AudioConfigPort
   extends AudioConfigPortProps, ValidateDOMAttrsConfigPort<AudioAttrsShape> {}
 
 export interface AudioPublicPortProps {
+  readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
 
   registerQuickActionsElement(

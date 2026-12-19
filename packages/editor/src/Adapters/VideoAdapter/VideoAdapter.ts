@@ -9,7 +9,9 @@ import {
   defaultCaptionPlaceholder,
 } from "../_Utilities";
 import { createVideoHandle } from "./CreateVideoHandle";
+import { defaultBlockResizeOptions } from "./VideoAdapter-default";
 import type {
+  BlockResizeAnchorName,
   CreateVideoAdapterParams,
   CreateVideoAdapterResult,
   QuickActionsElementContext,
@@ -28,7 +30,10 @@ export const createVideoAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
-  const blockResize = createBlockResize({ floatingContainer, xPos: 16 });
+  const blockResizePort = createBlockResize<BlockResizeAnchorName>({
+    floatingContainer,
+    defaultOptions: defaultBlockResizeOptions,
+  });
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
 
@@ -41,7 +46,7 @@ export const createVideoAdapter = (
 
   const configPort: VideoConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
     get blockResize() {
-      return blockResize;
+      return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
@@ -60,6 +65,10 @@ export const createVideoAdapter = (
   } satisfies VideoConfigPortProps);
 
   const publicPort: VideoPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+    get blockResize() {
+      return blockResizePort.publicPort;
+    },
+
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
