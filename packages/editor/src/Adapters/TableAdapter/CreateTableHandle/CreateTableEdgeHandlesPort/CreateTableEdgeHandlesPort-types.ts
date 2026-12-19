@@ -15,7 +15,7 @@ export interface TableEdgeHandlesPortInternals {
 }
 
 export interface CreateTableEdgeHandlesPortParams {
-  edgeHandleRegistry: ElementRegistry<AxisElementContext>;
+  edgeHandleRegistry: ElementRegistry<AxisElementContext, never>;
   getContext: (axis: TableAxis) => AxisElementContext;
 }
 

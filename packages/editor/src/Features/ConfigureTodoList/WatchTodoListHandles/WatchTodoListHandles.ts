@@ -1,9 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getTodoListParts } from "#components/TodoList";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  blockCornerQuickActionsAnchorStyle,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   WatchTodoListHandlesParams,
   WatchTodoListHandlesResult,
@@ -37,6 +42,12 @@ export const watchTodoListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getTodoListParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     todoListCleanups.set(component, () => {

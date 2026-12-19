@@ -5,6 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
+  blockCornerQuickActionsAnchorStyle,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -79,6 +80,12 @@ export const watchEmbedHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getEmbedParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     embedCleanups.set(component, () => {

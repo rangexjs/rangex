@@ -1,11 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
-import { codeBlockStorageFallbacks, ensureCodeBlockStorage } from "#components/CodeBlock";
+import {
+  codeBlockStorageFallbacks,
+  ensureCodeBlockStorage,
+  getCodeBlockParts,
+} from "#components/CodeBlock";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleQuickActionsAppearance } from "../../_Utilities";
+import { blockCornerQuickActionsAnchorStyle, handleQuickActionsAppearance } from "../../_Utilities";
 import { handleCodeBlockCommands } from "./HandleCodeBlockCommands";
 import type {
   WatchCodeBlockHandlesParams,
@@ -70,6 +74,12 @@ export const watchCodeBlockHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getCodeBlockParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     codeBlockCleanups.set(component, () => {

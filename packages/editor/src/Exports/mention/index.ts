@@ -4,7 +4,10 @@ export type {
   MentionPublicPort,
   MentionSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   SelectParams,
   ValidateDisplayTextResult,
 } from "#adapters/Mention";

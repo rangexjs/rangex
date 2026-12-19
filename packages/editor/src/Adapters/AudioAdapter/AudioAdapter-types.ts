@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { AudioAttrsShape } from "#components/Audio";
+import type { GetAudioPartsResult } from "#components/Audio";
+import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,8 +17,13 @@ import type { AudioConfigHandle, AudioPublicHandle } from "./CreateAudioHandle";
 
 export type QuickActionsElementContext = HandleElementContext<AudioPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetAudioPartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface AudioConfigPortProps {
   readonly blockResize: BlockResize;
@@ -30,7 +38,10 @@ export interface AudioConfigPort
 export interface AudioPublicPortProps {
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface AudioPublicPort

@@ -1,9 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getBlockQuoteParts } from "#components/BlockQuote";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  blockCornerQuickActionsAnchorStyle,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   WatchBlockQuoteHandlesParams,
   WatchBlockQuoteHandlesResult,
@@ -37,6 +42,12 @@ export const watchBlockQuoteHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getBlockQuoteParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     blockQuoteCleanups.set(component, () => {

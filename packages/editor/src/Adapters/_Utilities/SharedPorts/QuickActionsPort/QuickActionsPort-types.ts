@@ -1,20 +1,26 @@
+import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
 import type { ElementRegistry } from "../../CreateElementRegistry";
 
-export interface QuickActionsConfigPort {
+export interface QuickActionsRegistryOptions<AnchorName extends string> {
+  anchorStyle?: GetAnchorStyleFn<AnchorName>;
+}
+
+export interface QuickActionsConfigPort<AnchorName extends string> {
   bindQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   createQuickActionsElement(): HTMLDivElement;
   removeQuickActionsElement(): void;
+  getQuickActionsAnchorStyle(): GetAnchorStyleFn<AnchorName> | null;
 }
 
 export interface QuickActionsPublicPort {
   readonly quickActionsOpen: ReadableState<boolean>;
 }
 
-export interface QuickActionsPort {
-  configPort: QuickActionsConfigPort;
+export interface QuickActionsPort<AnchorName extends string> {
+  configPort: QuickActionsConfigPort<AnchorName>;
   publicPort: QuickActionsPublicPort;
 }
 
@@ -24,10 +30,12 @@ export interface QuickActionsPortInternals {
 
 export type GetQuickActionsContextFn<Context> = () => Context;
 
-export interface CreateQuickActionsPortParams<Context> {
+export interface CreateQuickActionsPortParams<Context, AnchorName extends string> {
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<Context>;
+  quickActionsRegistry: ElementRegistry<Context, QuickActionsRegistryOptions<AnchorName>>;
   getContext: GetQuickActionsContextFn<Context>;
 }
 
-export interface CreateQuickActionsPortResult extends QuickActionsPort {}
+export interface CreateQuickActionsPortResult<
+  AnchorName extends string,
+> extends QuickActionsPort<AnchorName> {}

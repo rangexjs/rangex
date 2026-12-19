@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { EmbedAttrsShape } from "#components/Embed";
+import type { GetEmbedPartsResult } from "#components/Embed";
+import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,8 +17,13 @@ import type { EmbedConfigHandle, EmbedPublicHandle } from "./CreateEmbedHandle";
 
 export type QuickActionsElementContext = HandleElementContext<EmbedPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetEmbedPartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface EmbedConfigPortProps {
   readonly blockResize: BlockResize;
@@ -30,7 +38,10 @@ export interface EmbedConfigPort
 export interface EmbedPublicPortProps {
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface EmbedPublicPort

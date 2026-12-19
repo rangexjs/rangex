@@ -1,11 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import type { GetSeparatorPartsResult } from "#components/Separator";
+import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
 } from "../_Utilities";
 import type { SeparatorConfigHandle, SeparatorPublicHandle } from "./CreateSeparatorHandle";
 
@@ -13,8 +16,13 @@ export type OnInsertCallbackFn = () => void;
 
 export type QuickActionsElementContext = HandleElementContext<SeparatorPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetSeparatorPartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface SeparatorConfigPortProps {
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
@@ -31,7 +39,10 @@ export interface SeparatorPublicPortProps {
 
   insert(): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface SeparatorPublicPort extends SeparatorPublicPortProps {}

@@ -1,9 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getSeparatorParts } from "#components/Separator";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  blockCornerQuickActionsAnchorStyle,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   WatchSeparatorHandlesParams,
   WatchSeparatorHandlesResult,
@@ -37,6 +42,12 @@ export const watchSeparatorHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getSeparatorParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     separatorCleanups.set(component, () => {

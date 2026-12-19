@@ -1,26 +1,64 @@
 import type { BlockComponent, EditorElement, InlineComponent } from "@rangex/core";
 
 import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
+import type { GetAnchorStyleFn } from "#engine-links";
 import { createEmitter } from "#utilities";
 
 import type { HandleQuickActionsAppearanceParams } from "./HandleQuickActionsAppearance-types";
 
-const defaultAnchorStyle = {
+/*
+ * Anchors the quick actions inside the block's top-right corner.
+ */
+export const blockCornerQuickActionsAnchorStyle: GetAnchorStyleFn<"block"> = (anchorNames) => ({
+  "position-anchor": anchorNames.block,
   top: "calc(anchor(top) + 4px)",
   right: "calc(anchor(right) + 4px)",
-};
+});
 
 /*
- * Creates a handle's quick actions element and shows it, anchored to its component (by anchorStyle), while the component
- * or the element is hovered. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and
- * removes the element.
+ * Anchors the quick actions above the block, aligned to its right edge.
  */
-export const handleQuickActionsAppearance = ({
+export const aboveBlockEndQuickActionsAnchorStyle: GetAnchorStyleFn<"block"> = (anchorNames) => ({
+  "position-anchor": anchorNames.block,
+  bottom: "calc(anchor(top) + 4px)",
+  right: "anchor(right)",
+});
+
+/*
+ * Anchors the quick actions above the block, centered on it.
+ */
+export const aboveBlockCenterQuickActionsAnchorStyle: GetAnchorStyleFn<"block"> = (
+  anchorNames,
+) => ({
+  "position-anchor": anchorNames.block,
+  bottom: "calc(anchor(top) + 4px)",
+  "justify-self": "anchor-center",
+});
+
+/*
+ * Anchors the quick actions below the inline component, aligned to its left edge.
+ */
+export const belowInlineStartQuickActionsAnchorStyle: GetAnchorStyleFn<"inline"> = (
+  anchorNames,
+) => ({
+  "position-anchor": anchorNames.inline,
+  top: "calc(anchor(bottom) + 4px)",
+  left: "anchor(left)",
+});
+
+/*
+ * Creates a handle's quick actions element and shows it, anchored to its component's anchors by the registered anchor
+ * style (the default one when none is registered), while the component or the element is hovered. Positions it
+ * absolutely unless the style says otherwise. Binds the handle's quickActionsOpen to it. Returns a cleanup function
+ * that hides and removes the element.
+ */
+export const handleQuickActionsAppearance = <AnchorName extends string>({
   configPort,
   component,
   editorAPI,
-  anchorStyle = defaultAnchorStyle,
-}: HandleQuickActionsAppearanceParams) => {
+  getAnchors,
+  defaultAnchorStyle,
+}: HandleQuickActionsAppearanceParams<AnchorName>) => {
   const quickActionsElement = configPort.createQuickActionsElement();
 
   const quickActionsToggleEmitter = createEmitter<() => void>();
@@ -47,11 +85,15 @@ export const handleQuickActionsAppearance = ({
       element === component,
     overlays: [quickActionsElement],
     onShow() {
-      quickActionsController.show({ component }, (anchorNames) => ({
-        ...anchorStyle,
-        "position-anchor": anchorNames.component,
-        position: "absolute",
-      }));
+      const anchorStyle = configPort.getQuickActionsAnchorStyle() ?? defaultAnchorStyle;
+
+      const anchors = getAnchors();
+
+      quickActionsController.show(anchors, (anchorNames) => {
+        const style = anchorStyle(anchorNames);
+
+        return { position: "absolute", ...style };
+      });
     },
     onClose() {
       quickActionsController.hide({});

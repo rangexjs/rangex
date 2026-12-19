@@ -5,7 +5,10 @@ export type {
   AccordionItemSettings,
   InsertParams,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   WrapParams,
 } from "#adapters/AccordionItem";
 export type {

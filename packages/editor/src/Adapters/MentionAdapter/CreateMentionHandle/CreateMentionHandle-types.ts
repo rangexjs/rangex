@@ -9,7 +9,11 @@ import type {
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../../_Utilities";
-import type { QuickActionsElementContext } from "../MentionAdapter-types";
+import type {
+  QuickActionsAnchorName,
+  QuickActionsElementContext,
+  QuickActionsElementOptions,
+} from "../MentionAdapter-types";
 
 export interface MentionConfigHandleProps {
   readonly component: InlineComponent;
@@ -19,7 +23,10 @@ export interface MentionConfigHandleProps {
 }
 
 export interface MentionConfigHandle
-  extends MentionConfigHandleProps, UnwrapConfigPort, QuickActionsConfigPort {}
+  extends
+    MentionConfigHandleProps,
+    UnwrapConfigPort,
+    QuickActionsConfigPort<QuickActionsAnchorName> {}
 
 export interface MentionPublicHandleProps {
   readonly userId: ReadableState<string>;
@@ -32,7 +39,7 @@ export interface MentionPublicHandle
 export interface CreateMentionHandleParams {
   component: InlineComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
 }
 
 export interface CreateMentionHandleResult extends MentionConfigHandle {}

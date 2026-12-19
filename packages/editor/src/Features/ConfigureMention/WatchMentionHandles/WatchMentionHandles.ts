@@ -1,31 +1,20 @@
-import { contentLineRole, contentLineRoleSelector, type InlineComponent } from "@rangex/core";
+import type { InlineComponent } from "@rangex/core";
 
-import { ensureMentionStorage } from "#components/Mention";
+import { ensureMentionStorage, getMentionParts } from "#components/Mention";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleComponentUnwrap, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  belowInlineStartQuickActionsAnchorStyle,
+  handleComponentUnwrap,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   HandleMentionStatesParams,
   WatchMentionHandlesParams,
   WatchMentionHandlesResult,
 } from "./WatchMentionHandles-types";
-
-const quickActionsAnchorStyle = {
-  top: "calc(anchor(bottom) + 4px)",
-  left: "anchor(left)",
-};
-
-const getMentionContentLine = (mention: InlineComponent) => {
-  const contentLine = mention.$$querySelector(contentLineRoleSelector);
-
-  if (contentLine?.$$editorRole !== contentLineRole) {
-    throw new Error("Mention is missing its ContentLine.");
-  }
-
-  return contentLine;
-};
 
 /*
  * Binds a mention handle's userId to the mention's storage, recomputed on every snapshot, and its displayText to the
@@ -63,7 +52,7 @@ const handleMentionStates = ({
         return "";
       }
 
-      const contentLine = getMentionContentLine(component);
+      const { contentLine } = getMentionParts({ inlineComponent: component });
 
       const displayText = editorAPI.getPlainText({
         fromNode: contentLine,
@@ -111,7 +100,12 @@ export const watchMentionHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
-      anchorStyle: quickActionsAnchorStyle,
+      getAnchors: () => {
+        const parts = getMentionParts({ inlineComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: belowInlineStartQuickActionsAnchorStyle,
     });
 
     mentionCleanups.set(component, () => {

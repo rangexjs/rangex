@@ -57,7 +57,10 @@ export const createXxxAdapter = (
 	// CommandListeners
 	const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-	const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+	const quickActionsRegistry = createElementRegistry<
+		QuickActionsElementContext,
+		QuickActionsElementOptions
+	>({
 		container: floatingContainer,
 	});
 
@@ -92,8 +95,10 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
   `onXxx(callback) { return xxxEmitter.subscribe(callback); }` and `xxxEmitter.emit(value)`.
 - **Provider** — `createProvider<Fn>(name)` (`_Utilities/CreateProvider`): `register` in the configPort's
   `registerXxx`, `call` in the public method. `call` throws while nothing is registered.
-- **Element registry** — `createElementRegistry<Context>({ container })` (`_Utilities/CreateElementRegistry`): creates
-  an element per handle in `container` and runs the consumer's registered callback with `(element, context)`.
+- **Element registry** — `createElementRegistry<Context, Options>({ container })`
+  (`_Utilities/CreateElementRegistry`): creates an element per handle in `container` and runs the registered
+  `mount(element, context)`. `register(mount, options?)` also keeps the options, read through the registry's `options`
+  (QuickActions' `anchorStyle`); an element kind without options passes `never`.
 
 ## Member shapes
 
@@ -127,13 +132,18 @@ attaches the component, and dropped on detach. The factory lives in `Create<Xxx>
   listeners and provider registrations, and the element methods (`createQuickActionsElement()`/
   `removeQuickActionsElement()`).
 - **Public handle** — never exposes the component. It reaches the consumer only through an element registry: the
-  callback gets `(element, { handle })`. A component without state of its own has nothing else on it.
+  registered mount gets `(element, { handle })`. A component without state of its own has nothing else on it.
 
 Each kind of element gets a named context type in `-types.ts`, exported from the feature's subpath
-(`export type QuickActionsElementContext = HandleElementContext<XxxPublicHandle>;`), one registry and one public
-`registerXxxElement(callback)` on the Adapter. Element kinds with more context extend it (Table's `AxisElementContext`,
-`{ handle, axis }`). A component whose own UI already covers it (SourcePlaceholder's slotted element) gets a handle
-but no quick actions element.
+(`export type QuickActionsElementContext = HandleElementContext<XxxPublicHandle>;`), a mount type
+(`MountXxxElementFn`), one registry and one public `registerXxxElement(mount)` on the Adapter. Element kinds
+with more context extend it (Table's `AxisElementContext`, `{ handle, axis }`). A component whose own UI already covers
+it (SourcePlaceholder's slotted element) gets a handle but no quick actions element.
+
+`registerQuickActionsElement(mount, options?)` also takes `QuickActionsElementOptions`, whose optional `anchorStyle`
+is typed by the component's anchors: its `QuickActionsAnchorName` is `keyof` the component's `get<X>Parts` result
+(an inline component's own element is `inline`, as a block component's is `block`), with `QuickActionsAnchorStyleFn`
+and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAnchorName>`) built on it.
 
 Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
 `DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and
@@ -155,8 +165,8 @@ Handles are built from the shared handle ports, merged with `extendObjectPropert
 1. Value/union types unique to the Adapter (`CodeBlockTheme`, `CodeBlockPlacementOption`).
 2. Command param/callback types (`OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
 3. `XxxProviderFn` types and their result types.
-4. Element context and register callback types (`QuickActionsElementContext`,
-   `RegisterQuickActionsElementCallbackFn`).
+4. Element context, mount and options types (`QuickActionsElementContext`, `QuickActionsAnchorName`,
+   `QuickActionsAnchorStyleFn`, `MountQuickActionsElementFn`, `QuickActionsElementOptions`).
 5. `XxxConfigPortProps` + `XxxConfigPort`.
 6. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
 7. `XxxPublicPortProps` + `XxxPublicPort`.

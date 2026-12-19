@@ -13,6 +13,7 @@ import type {
   OnInsertCallbackFn,
   OnWrapCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   TodoListConfigPort,
   TodoListConfigPortProps,
   TodoListPublicPort,
@@ -39,7 +40,10 @@ export const createTodoListAdapter = (
 
   const unwrapPort = createUnwrapPort();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -98,8 +102,8 @@ export const createTodoListAdapter = (
       wrapEmitter.emit();
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies TodoListPublicPortProps);
 

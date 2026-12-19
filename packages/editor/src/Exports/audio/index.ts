@@ -3,7 +3,10 @@ export type {
   AudioPublicPort,
   AudioSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/Audio";
 export type {
   AudioAttrs,

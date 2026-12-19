@@ -1,9 +1,14 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getTableParts } from "#components/Table";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  aboveBlockCenterQuickActionsAnchorStyle,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
 import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
 import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
@@ -74,10 +79,12 @@ export const watchTableHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
-      anchorStyle: {
-        bottom: "calc(anchor(top) + 4px)",
-        "justify-self": "anchor-center",
+      getAnchors: () => {
+        const parts = getTableParts({ blockComponent: component });
+
+        return parts;
       },
+      defaultAnchorStyle: aboveBlockCenterQuickActionsAnchorStyle,
     });
 
     const edgeHandlesCleanup = handleTableEdgeHandles({

@@ -6,7 +6,7 @@ import type { BindDerivedStateParams, ReadableState } from "#utilities";
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
   ValidateDOMAttrsConfigPort,
@@ -49,7 +49,7 @@ export type DisplayTextProviderFn = () => LinkDisplayText;
 
 export type LinkMenuElementContext = HandleElementContext<LinkPublicHandle>;
 
-export type RegisterLinkMenuElementCallbackFn = RegisterElementCallbackFn<LinkMenuElementContext>;
+export type MountLinkMenuElementFn = MountElementFn<LinkMenuElementContext>;
 
 export interface LinkConfigPortProps {
   readonly linkMenuSettings: LinkMenuSettings;
@@ -77,7 +77,7 @@ export interface LinkPublicPortProps {
 
   getDisplayText(): LinkDisplayText;
 
-  registerLinkMenuElement(callback: RegisterLinkMenuElementCallbackFn): void;
+  registerLinkMenuElement(mount: MountLinkMenuElementFn): void;
 }
 
 export interface LinkPublicPort

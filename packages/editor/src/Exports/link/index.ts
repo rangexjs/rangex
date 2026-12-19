@@ -7,7 +7,7 @@ export type {
   LinkPublicHandle,
   LinkPublicPort,
   LinkSettings,
-  RegisterLinkMenuElementCallbackFn,
+  MountLinkMenuElementFn,
 } from "#adapters/Link";
 export type {
   AnchorAttrs,

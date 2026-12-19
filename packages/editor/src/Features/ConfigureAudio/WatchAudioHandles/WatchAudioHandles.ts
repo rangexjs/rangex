@@ -5,6 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
+  aboveBlockEndQuickActionsAnchorStyle,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -13,11 +14,6 @@ import {
   handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
 import type { WatchAudioHandlesParams, WatchAudioHandlesResult } from "./WatchAudioHandles-types";
-
-const quickActionsAnchorStyle = {
-  bottom: "calc(anchor(top) + 4px)",
-  right: "anchor(right)",
-};
 
 /*
  * Gives every audio in the RootEditable a handle while it's there: binds its attributes, alignment and caption to the
@@ -84,7 +80,12 @@ export const watchAudioHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
-      anchorStyle: quickActionsAnchorStyle,
+      getAnchors: () => {
+        const parts = getAudioParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: aboveBlockEndQuickActionsAnchorStyle,
     });
 
     audioCleanups.set(component, () => {

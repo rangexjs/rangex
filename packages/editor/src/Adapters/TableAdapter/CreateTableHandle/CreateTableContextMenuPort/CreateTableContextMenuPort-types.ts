@@ -76,7 +76,7 @@ export interface TableContextMenuPortInternals {
 
 export interface CreateTableContextMenuPortParams<Context> {
   scheduler: Scheduler;
-  contextMenuRegistry: ElementRegistry<Context>;
+  contextMenuRegistry: ElementRegistry<Context, never>;
   getContext: () => Context;
 }
 

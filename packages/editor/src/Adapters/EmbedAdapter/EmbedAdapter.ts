@@ -17,6 +17,7 @@ import type {
   EmbedPublicPort,
   EmbedPublicPortProps,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./EmbedAdapter-types";
 
 export const createEmbedAdapter = (
@@ -31,7 +32,10 @@ export const createEmbedAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -60,8 +64,8 @@ export const createEmbedAdapter = (
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies EmbedPublicPortProps);
 

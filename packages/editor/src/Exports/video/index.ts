@@ -1,6 +1,9 @@
 export type {
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
   VideoPublicHandle,
   VideoPublicPort,
   VideoSettings,

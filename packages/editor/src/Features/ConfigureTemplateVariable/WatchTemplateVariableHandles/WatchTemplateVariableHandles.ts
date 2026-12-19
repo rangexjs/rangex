@@ -1,31 +1,20 @@
-import { contentLineRole, contentLineRoleSelector, type InlineComponent } from "@rangex/core";
+import type { InlineComponent } from "@rangex/core";
 
-import { isTemplateVariableStorage } from "#components/TemplateVariable";
+import { getTemplateVariableParts, isTemplateVariableStorage } from "#components/TemplateVariable";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleComponentUnwrap, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  belowInlineStartQuickActionsAnchorStyle,
+  handleComponentUnwrap,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   HandleTemplateVariableStatesParams,
   WatchTemplateVariableHandlesParams,
   WatchTemplateVariableHandlesResult,
 } from "./WatchTemplateVariableHandles-types";
-
-const quickActionsAnchorStyle = {
-  top: "calc(anchor(bottom) + 4px)",
-  left: "anchor(left)",
-};
-
-const getTemplateVariableContentLine = (templateVariable: InlineComponent) => {
-  const contentLine = templateVariable.$$querySelector(contentLineRoleSelector);
-
-  if (contentLine?.$$editorRole !== contentLineRole) {
-    throw new Error("Template variable is missing its ContentLine.");
-  }
-
-  return contentLine;
-};
 
 /*
  * Binds a template variable handle's fieldName to the template variable's storage, recomputed on every snapshot, and
@@ -65,7 +54,7 @@ const handleTemplateVariableStates = ({
         return "";
       }
 
-      const contentLine = getTemplateVariableContentLine(component);
+      const { contentLine } = getTemplateVariableParts({ inlineComponent: component });
 
       const displayText = editorAPI.getPlainText({
         fromNode: contentLine,
@@ -119,7 +108,12 @@ export const watchTemplateVariableHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
-      anchorStyle: quickActionsAnchorStyle,
+      getAnchors: () => {
+        const parts = getTemplateVariableParts({ inlineComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: belowInlineStartQuickActionsAnchorStyle,
     });
 
     templateVariableCleanups.set(component, () => {

@@ -1,10 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
+import { getListParts } from "#components/List";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  blockCornerQuickActionsAnchorStyle,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import { changeListLocalName, getComponentList } from "../_Utilities";
 import type { WatchListHandlesParams, WatchListHandlesResult } from "./WatchListHandles-types";
 
@@ -56,6 +61,12 @@ export const watchListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getListParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     listCleanups.set(component, () => {

@@ -26,7 +26,7 @@ export const createSourcePlaceholderAdapter = (
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
 
-  const slottedElementRegistry = createElementRegistry<SlottedElementContext>({
+  const slottedElementRegistry = createElementRegistry<SlottedElementContext, never>({
     container: editorHost,
   });
 
@@ -61,8 +61,8 @@ export const createSourcePlaceholderAdapter = (
       insertEmitter.emit();
     },
 
-    registerSlottedElement(callback) {
-      slottedElementRegistry.register(callback);
+    registerSlottedElement(mount) {
+      slottedElementRegistry.register(mount);
     },
   } satisfies SourcePlaceholderPublicPortProps;
 

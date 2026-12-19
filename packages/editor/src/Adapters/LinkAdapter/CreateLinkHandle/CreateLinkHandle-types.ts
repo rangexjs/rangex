@@ -44,7 +44,7 @@ export interface LinkHandleInternals {
 export interface CreateLinkHandleParams {
   component: InlineComponent;
   scheduler: Scheduler;
-  linkMenuRegistry: ElementRegistry<LinkMenuElementContext>;
+  linkMenuRegistry: ElementRegistry<LinkMenuElementContext, never>;
 }
 
 export interface CreateLinkHandleResult extends LinkConfigHandle {}

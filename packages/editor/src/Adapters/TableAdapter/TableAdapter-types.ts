@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { TableLimits } from "#components/Table";
+import type { GetTablePartsResult } from "#components/Table";
+import type { GetAnchorStyleFn } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../_Utilities";
@@ -128,12 +131,18 @@ export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) =
 export type OnClearContentsCallbackFn = () => void;
 export type OnContextMenuMoveCallbackFn = () => void;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
-export type RegisterContextMenuElementCallbackFn =
-  RegisterElementCallbackFn<ContextMenuElementContext>;
-export type RegisterEdgeHandleElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
-export type RegisterGripElementCallbackFn = RegisterElementCallbackFn<AxisElementContext>;
+export type QuickActionsAnchorName = keyof GetTablePartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
+export type MountContextMenuElementFn = MountElementFn<ContextMenuElementContext>;
+
+export type MountEdgeHandleElementFn = MountElementFn<AxisElementContext>;
+
+export type MountGripElementFn = MountElementFn<AxisElementContext>;
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
@@ -155,10 +164,13 @@ export interface TablePublicPortProps {
 
   insert(params: InsertParams): void;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
-  registerContextMenuElement(callback: RegisterContextMenuElementCallbackFn): void;
-  registerEdgeHandleElement(callback: RegisterEdgeHandleElementCallbackFn): void;
-  registerGripElement(callback: RegisterGripElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
+  registerContextMenuElement(mount: MountContextMenuElementFn): void;
+  registerEdgeHandleElement(mount: MountEdgeHandleElementFn): void;
+  registerGripElement(mount: MountGripElementFn): void;
 }
 
 export interface TablePublicPort extends TablePublicPortProps, UnwrapPublicPort {}

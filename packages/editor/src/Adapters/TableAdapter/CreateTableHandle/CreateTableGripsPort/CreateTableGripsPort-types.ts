@@ -35,7 +35,7 @@ export interface TableGripsPortInternals {
 
 export interface CreateTableGripsPortParams {
   scheduler: Scheduler;
-  gripRegistry: ElementRegistry<AxisElementContext>;
+  gripRegistry: ElementRegistry<AxisElementContext, never>;
   getContext: (axis: TableAxis) => AxisElementContext;
 }
 

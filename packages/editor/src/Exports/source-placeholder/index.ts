@@ -1,6 +1,6 @@
 export type { SourceResolveDetail } from "#adapters";
 export type {
-  RegisterSlottedElementCallbackFn,
+  MountSlottedElementFn,
   SlottedElementContext,
   SourcePlaceholderPublicHandle,
   SourcePlaceholderPublicPort,

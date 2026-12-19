@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { VideoAttrsShape } from "#components/Video";
+import type { GetVideoPartsResult } from "#components/Video";
+import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,8 +17,13 @@ import type { VideoConfigHandle, VideoPublicHandle } from "./CreateVideoHandle";
 
 export type QuickActionsElementContext = HandleElementContext<VideoPublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetVideoPartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface VideoConfigPortProps {
   readonly blockResize: BlockResize;
@@ -30,7 +38,10 @@ export interface VideoConfigPort
 export interface VideoPublicPortProps {
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface VideoPublicPort

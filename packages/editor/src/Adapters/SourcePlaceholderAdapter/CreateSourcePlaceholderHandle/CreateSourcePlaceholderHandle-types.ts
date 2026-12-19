@@ -35,7 +35,7 @@ export interface SourcePlaceholderHandleInternals {
 
 export interface CreateSourcePlaceholderHandleParams {
   component: BlockComponent;
-  slottedElementRegistry: ElementRegistry<SlottedElementContext>;
+  slottedElementRegistry: ElementRegistry<SlottedElementContext, never>;
 }
 
 export interface CreateSourcePlaceholderHandleResult extends SourcePlaceholderConfigHandle {}

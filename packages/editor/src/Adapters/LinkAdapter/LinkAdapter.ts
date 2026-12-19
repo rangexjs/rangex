@@ -46,7 +46,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
   const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
   const selectionMenuPort = createSelectionMenuPort({ floatingContainer, scheduler });
 
-  const linkMenuRegistry = createElementRegistry<LinkMenuElementContext>({
+  const linkMenuRegistry = createElementRegistry<LinkMenuElementContext, never>({
     container: floatingContainer,
   });
 
@@ -109,8 +109,8 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
       return displayText;
     },
 
-    registerLinkMenuElement(callback) {
-      linkMenuRegistry.register(callback);
+    registerLinkMenuElement(mount) {
+      linkMenuRegistry.register(mount);
     },
   } satisfies LinkPublicPortProps);
 

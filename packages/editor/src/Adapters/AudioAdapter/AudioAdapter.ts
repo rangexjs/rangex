@@ -16,6 +16,7 @@ import type {
   CreateAudioAdapterParams,
   CreateAudioAdapterResult,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./AudioAdapter-types";
 import { createAudioHandle } from "./CreateAudioHandle";
 
@@ -31,7 +32,10 @@ export const createAudioAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AudioAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -60,8 +64,8 @@ export const createAudioAdapter = (
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies AudioPublicPortProps);
 

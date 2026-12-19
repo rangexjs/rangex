@@ -1,13 +1,7 @@
-import {
-  contentLineRole,
-  contentLineRoleSelector,
-  createContentLine,
-  createFormattableTexts,
-  inlineComponentRole,
-  nestedEditableRoleSelector,
-} from "@rangex/core";
+import { createContentLine, createFormattableTexts, inlineComponentRole } from "@rangex/core";
 
 import {
+  getTemplateVariableParts,
   validateTemplateVariablePlacement,
   validateTemplateVariableStorage,
 } from "#components/TemplateVariable";
@@ -51,17 +45,7 @@ export const updateAllTemplateVariableNodes = ({
       continue;
     }
 
-    const nestedEditable = node.$$querySelector(nestedEditableRoleSelector);
-
-    if (!nestedEditable) {
-      throw new Error("Expected a NestedEditable inside the template variable node.");
-    }
-
-    const contentLine = nestedEditable.$$querySelector(contentLineRoleSelector);
-
-    if (contentLine?.$$editorRole !== contentLineRole) {
-      throw new Error("Expected a ContentLine inside the NestedEditable.");
-    }
+    const { contentLine } = getTemplateVariableParts({ inlineComponent: node });
 
     contentLine.$$replaceWith(
       createContentLine({

@@ -18,6 +18,7 @@ import type {
   OnInsertCallbackFn,
   OnWrapCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   WrapParams,
 } from "./AccordionItemAdapter-types";
 import { createAccordionItemHandle } from "./CreateAccordionItemHandle";
@@ -43,7 +44,10 @@ export const createAccordionItemAdapter = (
   const unwrapPort = createUnwrapPort();
   const validateDOMAttrsPort = createValidateDOMAttrsPort<AccordionItemAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -113,8 +117,8 @@ export const createAccordionItemAdapter = (
         wrapEmitter.emit(params);
       },
 
-      registerQuickActionsElement(callback) {
-        quickActionsRegistry.register(callback);
+      registerQuickActionsElement(mount, options) {
+        quickActionsRegistry.register(mount, options);
       },
     } satisfies AccordionItemPublicPortProps,
   );

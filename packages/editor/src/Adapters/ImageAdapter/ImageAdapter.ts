@@ -17,6 +17,7 @@ import type {
   ImagePublicPort,
   ImagePublicPortProps,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
 } from "./ImageAdapter-types";
 
 export const createImageAdapter = (
@@ -31,7 +32,10 @@ export const createImageAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<ImageAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -60,8 +64,8 @@ export const createImageAdapter = (
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies ImagePublicPortProps);
 

@@ -3,7 +3,10 @@ export type {
   ImagePublicPort,
   ImageSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/Image";
 export type {
   CreateImageAttrValidatorsParams,

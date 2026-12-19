@@ -20,9 +20,12 @@ attach and detach for every component of that kind. On attach, in this order:
    (`handleDOMAttrs` for the DOM attributes; `handleBlockAlignState` and `handleCaptionState` for source components);
 3. wire its commands, including `remove` with `handleLineRemove` on the component's own line, and
    `handleSwapToSourcePlaceholder` for source components;
-4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, anchorStyle? })`: it creates the
-   element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own hover trigger. It
-   takes block and inline components; an inline one passes its own `anchorStyle` (Mention anchors below the mention).
+4. `handleQuickActionsAppearance({ configPort: configHandle, component, editorAPI, getAnchors, defaultAnchorStyle })`:
+   it creates the element, its `AnchoredOverlayController`, the `quickActionsOpen` binding and the component's own
+   hover trigger. `getAnchors` returns the component's anchors (its `get<X>Parts` result).
+   On each show it uses the registered `anchorStyle`, or `defaultAnchorStyle` when none is registered
+   (`blockCornerQuickActionsAnchorStyle` for most block components; Mention anchors below the mention), positioned
+   absolutely unless the style sets `position`.
 
 On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
 
@@ -62,5 +65,5 @@ component. Both `set` paths share one Feature helper. Reference: List's `localNa
 - With one hover trigger per component, a component whose UI holds focus (for example an open options popover) stays
   open while another component is hovered, so two can be open at once.
 - Every component has a quick actions element, so hovering one without a registered UI shows an empty element.
-- The default anchor (`handleQuickActionsAppearance`'s top-right) can cover part of the component, for example the
-  AccordionItem's collapse chevron. Pass `anchorStyle` when adding a UI for such a component.
+- The default anchor (`blockCornerQuickActionsAnchorStyle`, the block's top-right) can cover part of the component,
+  for example the AccordionItem's collapse chevron. Register an `anchorStyle` with the UI for such a component.

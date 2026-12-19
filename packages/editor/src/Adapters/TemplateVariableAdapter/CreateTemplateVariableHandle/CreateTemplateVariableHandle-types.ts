@@ -9,7 +9,11 @@ import type {
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../../_Utilities";
-import type { QuickActionsElementContext } from "../TemplateVariableAdapter-types";
+import type {
+  QuickActionsAnchorName,
+  QuickActionsElementContext,
+  QuickActionsElementOptions,
+} from "../TemplateVariableAdapter-types";
 
 export interface TemplateVariableConfigHandleProps {
   readonly component: InlineComponent;
@@ -19,7 +23,10 @@ export interface TemplateVariableConfigHandleProps {
 }
 
 export interface TemplateVariableConfigHandle
-  extends TemplateVariableConfigHandleProps, UnwrapConfigPort, QuickActionsConfigPort {}
+  extends
+    TemplateVariableConfigHandleProps,
+    UnwrapConfigPort,
+    QuickActionsConfigPort<QuickActionsAnchorName> {}
 
 export interface TemplateVariablePublicHandleProps {
   readonly fieldName: ReadableState<string>;
@@ -32,7 +39,7 @@ export interface TemplateVariablePublicHandle
 export interface CreateTemplateVariableHandleParams {
   component: InlineComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
 }
 
 export interface CreateTemplateVariableHandleResult extends TemplateVariableConfigHandle {}

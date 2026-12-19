@@ -10,14 +10,14 @@ import type {
 
 /*
  * Holds one component's quick actions element for its handle: creates it in the registry with the handle's public side
- * as context, removes it, and exposes whether it's open. The open state is bound by the configure phase (see
- * handleQuickActionsAppearance).
+ * as context, removes it, exposes whether it's open and gives the registered anchor style. The open state is bound by
+ * the configure phase (see handleQuickActionsAppearance).
  */
-export const createQuickActionsPort = <Context>({
+export const createQuickActionsPort = <Context, AnchorName extends string>({
   scheduler,
   quickActionsRegistry,
   getContext,
-}: CreateQuickActionsPortParams<Context>): CreateQuickActionsPortResult => {
+}: CreateQuickActionsPortParams<Context, AnchorName>): CreateQuickActionsPortResult<AnchorName> => {
   const internals: QuickActionsPortInternals = {
     quickActionsElement: null,
   };
@@ -27,7 +27,7 @@ export const createQuickActionsPort = <Context>({
 
   const quickActionsOpen = createReadableState({ state: quickActionsOpenState });
 
-  const configPort: QuickActionsConfigPort = {
+  const configPort: QuickActionsConfigPort<AnchorName> = {
     bindQuickActionsOpen(params) {
       const unbind = quickActionsOpenState.bind(params);
 
@@ -56,6 +56,14 @@ export const createQuickActionsPort = <Context>({
       quickActionsRegistry.remove(internals.quickActionsElement);
 
       internals.quickActionsElement = null;
+    },
+
+    getQuickActionsAnchorStyle() {
+      const { options } = quickActionsRegistry;
+
+      const anchorStyle = options?.anchorStyle ?? null;
+
+      return anchorStyle;
     },
   };
 

@@ -13,6 +13,7 @@ import type {
   CreateVideoAdapterParams,
   CreateVideoAdapterResult,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   VideoConfigPort,
   VideoConfigPortProps,
   VideoPublicPort,
@@ -31,7 +32,10 @@ export const createVideoAdapter = (
 
   const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -60,8 +64,8 @@ export const createVideoAdapter = (
       return componentsStore.has(componentsName.sourcePlaceholder);
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies VideoPublicPortProps);
 

@@ -11,6 +11,7 @@ import type {
   MentionPublicPortProps,
   OnSelectCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   SelectParams,
   ValidateDisplayTextProviderFn,
 } from "./MentionAdapter-types";
@@ -29,7 +30,10 @@ export const createMentionAdapter = (
 
   const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -68,8 +72,8 @@ export const createMentionAdapter = (
       return result;
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies MentionPublicPortProps);
 

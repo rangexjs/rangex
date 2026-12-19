@@ -3,7 +3,10 @@ export type {
   EmbedPublicPort,
   EmbedSettings,
   QuickActionsElementContext,
-  RegisterQuickActionsElementCallbackFn,
+  QuickActionsAnchorName,
+  QuickActionsAnchorStyleFn,
+  MountQuickActionsElementFn,
+  QuickActionsElementOptions,
 } from "#adapters/Embed";
 export type {
   CreateEmbedAttrValidatorsParams,

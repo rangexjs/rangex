@@ -1,11 +1,12 @@
 import type { BlockComponent, EditorAPI, InlineComponent } from "@rangex/core";
 
 import type { QuickActionsConfigPort } from "#adapters";
-import type { AnchorPositionStyle } from "#engine-links";
+import type { Anchors, GetAnchorStyleFn } from "#engine-links";
 
-export interface HandleQuickActionsAppearanceParams {
-  configPort: QuickActionsConfigPort;
+export interface HandleQuickActionsAppearanceParams<AnchorName extends string> {
+  configPort: QuickActionsConfigPort<AnchorName>;
   component: BlockComponent | InlineComponent;
   editorAPI: EditorAPI;
-  anchorStyle?: Omit<AnchorPositionStyle, "position-anchor" | "position">;
+  getAnchors: () => Anchors<AnchorName>;
+  defaultAnchorStyle: GetAnchorStyleFn<AnchorName>;
 }

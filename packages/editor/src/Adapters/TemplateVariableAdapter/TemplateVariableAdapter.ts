@@ -18,6 +18,7 @@ import type {
   OnSelectCallbackFn,
   OnSetFieldsCallbackFn,
   QuickActionsElementContext,
+  QuickActionsElementOptions,
   TemplateVariableConfigPort,
   TemplateVariableConfigPortProps,
   TemplateVariableInternals,
@@ -67,7 +68,10 @@ export const createTemplateVariableAdapter = (
 
   const caretMenuPort = createCaretMenuPort({ floatingContainer, scheduler });
 
-  const quickActionsRegistry = createElementRegistry<QuickActionsElementContext>({
+  const quickActionsRegistry = createElementRegistry<
+    QuickActionsElementContext,
+    QuickActionsElementOptions
+  >({
     container: floatingContainer,
   });
 
@@ -164,8 +168,8 @@ export const createTemplateVariableAdapter = (
       return result;
     },
 
-    registerQuickActionsElement(callback) {
-      quickActionsRegistry.register(callback);
+    registerQuickActionsElement(mount, options) {
+      quickActionsRegistry.register(mount, options);
     },
   } satisfies TemplateVariablePublicPortProps);
 

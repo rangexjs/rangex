@@ -1,12 +1,15 @@
 import type { BlockComponent } from "@rangex/core";
 
 import type { ImageAttrsShape } from "#components/Image";
+import type { GetImagePartsResult } from "#components/Image";
+import type { GetAnchorStyleFn } from "#engine-links";
 
 import type {
   BlockResize,
   CreateAdapterParams,
   HandleElementContext,
-  RegisterElementCallbackFn,
+  MountElementFn,
+  QuickActionsRegistryOptions,
   ValidateDOMAttrsConfigPort,
   ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
@@ -14,8 +17,13 @@ import type { ImageConfigHandle, ImagePublicHandle } from "./CreateImageHandle";
 
 export type QuickActionsElementContext = HandleElementContext<ImagePublicHandle>;
 
-export type RegisterQuickActionsElementCallbackFn =
-  RegisterElementCallbackFn<QuickActionsElementContext>;
+export type QuickActionsAnchorName = keyof GetImagePartsResult;
+
+export type QuickActionsAnchorStyleFn = GetAnchorStyleFn<QuickActionsAnchorName>;
+
+export type MountQuickActionsElementFn = MountElementFn<QuickActionsElementContext>;
+
+export type QuickActionsElementOptions = QuickActionsRegistryOptions<QuickActionsAnchorName>;
 
 export interface ImageConfigPortProps {
   readonly blockResize: BlockResize;
@@ -30,7 +38,10 @@ export interface ImageConfigPort
 export interface ImagePublicPortProps {
   readonly canSwap: boolean;
 
-  registerQuickActionsElement(callback: RegisterQuickActionsElementCallbackFn): void;
+  registerQuickActionsElement(
+    mount: MountQuickActionsElementFn,
+    options?: QuickActionsElementOptions,
+  ): void;
 }
 
 export interface ImagePublicPort

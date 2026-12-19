@@ -15,7 +15,11 @@ import type {
   OnSetThemeCallbackFn,
   PlainTextProviderFn,
 } from "../CodeBlockAdapter-types";
-import type { QuickActionsElementContext } from "../CodeBlockAdapter-types";
+import type {
+  QuickActionsAnchorName,
+  QuickActionsElementContext,
+  QuickActionsElementOptions,
+} from "../CodeBlockAdapter-types";
 
 export interface CodeBlockConfigHandleProps {
   readonly component: BlockComponent;
@@ -29,7 +33,10 @@ export interface CodeBlockConfigHandleProps {
 }
 
 export interface CodeBlockConfigHandle
-  extends CodeBlockConfigHandleProps, RemoveConfigPort, QuickActionsConfigPort {}
+  extends
+    CodeBlockConfigHandleProps,
+    RemoveConfigPort,
+    QuickActionsConfigPort<QuickActionsAnchorName> {}
 
 export interface CodeBlockPublicHandleProps {
   readonly language: WritableState<string | null>;
@@ -44,7 +51,7 @@ export interface CodeBlockPublicHandle
 export interface CreateCodeBlockHandleParams {
   component: BlockComponent;
   scheduler: Scheduler;
-  quickActionsRegistry: ElementRegistry<QuickActionsElementContext>;
+  quickActionsRegistry: ElementRegistry<QuickActionsElementContext, QuickActionsElementOptions>;
 }
 
 export interface CreateCodeBlockHandleResult extends CodeBlockConfigHandle {}

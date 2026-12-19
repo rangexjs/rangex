@@ -4,7 +4,12 @@ import { accordionItemAttrsShape, getAccordionItemParts } from "#components/Acco
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
-import { handleDOMAttrs, handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import {
+  blockCornerQuickActionsAnchorStyle,
+  handleDOMAttrs,
+  handleLineRemove,
+  handleQuickActionsAppearance,
+} from "../../_Utilities";
 import type {
   WatchAccordionItemHandlesParams,
   WatchAccordionItemHandlesResult,
@@ -48,6 +53,12 @@ export const watchAccordionItemHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      getAnchors: () => {
+        const parts = getAccordionItemParts({ blockComponent: component });
+
+        return parts;
+      },
+      defaultAnchorStyle: blockCornerQuickActionsAnchorStyle,
     });
 
     accordionItemCleanups.set(component, () => {
