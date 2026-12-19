@@ -66,7 +66,7 @@ export interface TableCellResizingState {
 
 export interface TableClearContentsState extends TableActionButtonState {}
 
-export interface TableContextMenuButtonsState {
+export interface TableActionsState {
   sectionType: TableSectionTypeState;
   mergeSplit: TableMergeSplitState;
   insertDelete: TableInsertDeleteState;

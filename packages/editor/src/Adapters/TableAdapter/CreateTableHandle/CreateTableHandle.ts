@@ -15,6 +15,7 @@ import {
   defaultQuickActionsElementOptions,
 } from "../TableAdapter-default";
 import type { TableAxis } from "../TableAdapter-types";
+import { createTableActionsPort } from "./CreateTableActionsPort";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
 import { createTableGripsPort } from "./CreateTableGripsPort";
@@ -29,8 +30,8 @@ import type {
 } from "./CreateTableHandle-types";
 
 /*
- * Creates the handle of one table: the config side holds the component, binds its width mode and context menu states
- * and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
+ * Creates the handle of one table: the config side holds the component, binds its width mode, action and context menu
+ * states and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
  * changes the table without exposing the component. Returns the config side; the public side reaches the consumer only
  * with the elements.
  */
@@ -59,6 +60,7 @@ export const createTableHandle = ({
     defaultOptions: defaultQuickActionsElementOptions,
     getContext: () => ({ handle: publicHandle }),
   });
+  const actionsPort = createTableActionsPort({ scheduler });
   const contextMenuPort = createTableContextMenuPort({
     scheduler,
     contextMenuRegistry,
@@ -80,6 +82,7 @@ export const createTableHandle = ({
   const configHandle: TableConfigHandle = extendObjectProperties(
     removePort.configPort,
     quickActionsPort.configPort,
+    actionsPort.configPort,
     contextMenuPort.configPort,
     edgeHandlesPort.configPort,
     gripsPort.configPort,
@@ -112,6 +115,7 @@ export const createTableHandle = ({
   const publicHandle: TablePublicHandle = extendObjectProperties(
     removePort.publicPort,
     quickActionsPort.publicPort,
+    actionsPort.publicPort,
     contextMenuPort.publicPort,
     gripsPort.publicPort,
     {

@@ -1,9 +1,9 @@
-import type { TableContextMenuButtonsState } from "../../TableAdapter-types";
+import type { TableActionsState } from "../../TableAdapter-types";
 
 /*
- * Every context menu button disabled: the state of a table that doesn't hold the selection.
+ * Every table action disabled: the state of a table that doesn't hold the selection.
  */
-export const disabledTableContextMenuButtons: TableContextMenuButtonsState = {
+export const disabledTableActions: TableActionsState = {
   sectionType: {
     header: { disabled: true },
     body: { disabled: true },

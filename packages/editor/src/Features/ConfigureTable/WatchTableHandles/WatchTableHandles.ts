@@ -5,9 +5,9 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import { handleTableActionsInteraction } from "./HandleTableActionsInteraction";
+import { handleTableActionsState } from "./HandleTableActionsState";
 import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
-import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
-import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
 import { handleTableContextMenuSync } from "./HandleTableContextMenuSync";
 import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
 import { handleTableGrips } from "./HandleTableGrips";
@@ -19,7 +19,7 @@ import type {
 } from "./WatchTableHandles-types";
 
 /*
- * Gives every table in the RootEditable a handle while it's there: binds its widthMode and context menu states, wires
+ * Gives every table in the RootEditable a handle while it's there: binds its widthMode and action states, wires
  * its commands and removal, and creates its elements: quick actions, edge handles and grips, shown while it's hovered,
  * and a context menu, shown at the TableCell of the selection while the table holds it. All of them are removed when the
  * table leaves. Keeps the context menus in sync as the selection, the table selection or a table's shape changes: only
@@ -46,7 +46,7 @@ export const watchTableHandles = ({
       editorStore,
     });
 
-    const buttonsStateCleanup = handleTableContextMenuButtonsState({
+    const actionsStateCleanup = handleTableActionsState({
       configHandle,
       component,
       editorAPI,
@@ -54,7 +54,7 @@ export const watchTableHandles = ({
       limits,
     });
 
-    const buttonsInteractionCleanup = handleTableContextMenuButtonsInteraction({
+    const actionsInteractionCleanup = handleTableActionsInteraction({
       configHandle,
       component,
       editorAPI,
@@ -101,8 +101,8 @@ export const watchTableHandles = ({
         edgeHandlesCleanup();
         quickActionsCleanup();
         removeCleanup();
-        buttonsInteractionCleanup();
-        buttonsStateCleanup();
+        actionsInteractionCleanup();
+        actionsStateCleanup();
         widthModeCleanup();
       },
     });

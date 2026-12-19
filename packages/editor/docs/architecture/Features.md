@@ -45,9 +45,9 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   registrations take `getRowAnchorStyle`, `getColAnchorStyle` (the editor sets `position`) and `hideDelayMs`, read
   through the handle's `getEdgeHandleOptions()` / `getGripOptions()` over the Adapter's defaults.
 - **Shown for one component at a time** — Table's context menu is per table, though only the table holding the
-  selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the table
-  doesn't hold the selection), its commands act only while the table holds the selection, and the watcher's shared
-  subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
+  selection shows it: the table's action states are bound together (`bindActions`, all disabled while the table
+  doesn't hold the selection), its actions' commands act only while the table holds the selection, and the watcher's
+  shared subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
 - **Not shown on hover: the inline menu** — an opt-in popover for inline components (Link today), opened on click, on
   selection-in or after insertion, as the handle's `openAt` option allows. It's split in two:
   `handleInlineMenuAppearance` per handle (element, popover, `inlineMenuOpen` binding, `open`/`close`/`opensAt`) and

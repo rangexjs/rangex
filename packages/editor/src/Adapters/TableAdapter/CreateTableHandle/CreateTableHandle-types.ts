@@ -19,6 +19,7 @@ import type {
   QuickActionsElementContext,
   QuickActionsElementOptions,
 } from "../TableAdapter-types";
+import type { TableActionsConfigPort, TableActionsPublicPort } from "./CreateTableActionsPort";
 import type {
   TableContextMenuConfigPort,
   TableContextMenuPublicPort,
@@ -41,6 +42,7 @@ export interface TableConfigHandle
     TableConfigHandleProps,
     RemoveConfigPort,
     QuickActionsConfigPort<QuickActionsAnchorName>,
+    TableActionsConfigPort,
     TableContextMenuConfigPort,
     TableEdgeHandlesConfigPort,
     TableGripsConfigPort {}
@@ -54,6 +56,7 @@ export interface TablePublicHandle
     TablePublicHandleProps,
     RemovePublicPort,
     QuickActionsPublicPort,
+    TableActionsPublicPort,
     TableContextMenuPublicPort,
     TableGripsPublicPort {}
 

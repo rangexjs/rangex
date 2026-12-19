@@ -2,6 +2,19 @@ import type { EditorAPI, Table } from "@rangex/core";
 
 import type { TableLimits } from "#components/Table";
 
+export interface SectionTypeState {
+  header: boolean;
+  body: boolean;
+  footer: boolean;
+}
+
+export interface GetSectionTypeButtonsStateParams {
+  editorAPI: EditorAPI;
+  table: Table;
+}
+
+export interface GetSectionTypeButtonsStateResult extends SectionTypeState {}
+
 export interface CellTypeState {
   header: boolean;
   data: boolean;
@@ -34,7 +47,7 @@ export interface IsClearContentsDisabledParams {
 
 export type IsClearContentsDisabledResult = boolean;
 
-export interface GetTableContextMenuButtonsStateParams {
+export interface GetTableActionsStateParams {
   editorAPI: EditorAPI;
   table: Table;
   limits: TableLimits;

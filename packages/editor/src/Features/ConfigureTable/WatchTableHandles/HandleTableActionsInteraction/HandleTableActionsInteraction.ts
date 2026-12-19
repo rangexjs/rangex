@@ -20,9 +20,9 @@ import type {
   HandleInsertDeleteParams,
   HandleMergeSplitParams,
   HandleSelectionTypeParams,
-  HandleTableContextMenuButtonsInteractionParams,
+  HandleTableActionsInteractionParams,
   HandleVerticalAlignmentParams,
-} from "./HandleTableContextMenuButtonsInteraction-types";
+} from "./HandleTableActionsInteraction-types";
 
 const handleSelectionType = ({
   configHandle,
@@ -288,16 +288,15 @@ const handleClearContents = ({
 };
 
 /*
- * Registers one table's handlers for every context menu button action (section type, merge/split, insert/delete, cell
- * type, vertical alignment, cell resizing, clear contents). An action does nothing while the table doesn't hold the
+ * Registers one table's handler for each of its actions. An action does nothing while the table doesn't hold the
  * selection. Returns a cleanup function.
  */
-export const handleTableContextMenuButtonsInteraction = ({
+export const handleTableActionsInteraction = ({
   configHandle,
   component,
   editorAPI,
   limits,
-}: HandleTableContextMenuButtonsInteractionParams) => {
+}: HandleTableActionsInteractionParams) => {
   const getActiveTable = () => {
     const table = getComponentTable({ component });
 

@@ -1,6 +1,6 @@
 import { nestedEditableRole, nestedEditableRoleSelector } from "@rangex/core";
 
-import type { TableContextMenuButtonsState } from "#adapters/Table";
+import type { TableActionsState } from "#adapters/Table";
 import { verticalAlignAttr } from "#constants";
 
 import {
@@ -13,18 +13,55 @@ import type {
   CellTypeState,
   GetCellTypeButtonsStateParams,
   GetCellTypeButtonsStateResult,
-  GetTableContextMenuButtonsStateParams,
+  GetSectionTypeButtonsStateParams,
+  GetSectionTypeButtonsStateResult,
+  GetTableActionsStateParams,
   GetVerticalAlignmentButtonsStateParams,
   IsClearContentsDisabledParams,
   IsClearContentsDisabledResult,
+  SectionTypeState,
   VerticalAlignmentState,
-} from "./GetTableContextMenuButtonsState-types";
+} from "./GetTableActionsState-types";
 
 /**
  * Returns the first message whose corresponding validity flag is false, or undefined
  * when all checks pass. Used to surface the most-specific reason a button is disabled.
  */
 const resolveInfo = (checks: [boolean, string][]) => checks.find(([isValid]) => !isValid)?.[1];
+
+/*
+ * Marks the sections the active cells' rows are in. Several are marked when the rows are in different sections.
+ */
+const getSectionTypeButtonsState = ({
+  editorAPI,
+  table,
+}: GetSectionTypeButtonsStateParams): GetSectionTypeButtonsStateResult => {
+  const activeTableCells = getActiveTableCells({ editorAPI, table });
+
+  const sectionTypeState: SectionTypeState = { header: false, body: false, footer: false };
+
+  for (const tableCell of activeTableCells) {
+    const tableRow = tableCell.$$parentElement;
+
+    if (!tableRow) {
+      throw new Error("TableCell must be inside a TableRow.");
+    }
+
+    const tableSection = tableRow.$$parentElement;
+
+    if (!tableSection) {
+      throw new Error("TableRow must be inside a TableSection.");
+    }
+
+    const { $$localName } = tableSection;
+
+    sectionTypeState.header ||= $$localName === "thead";
+    sectionTypeState.body ||= $$localName === "tbody";
+    sectionTypeState.footer ||= $$localName === "tfoot";
+  }
+
+  return sectionTypeState;
+};
 
 /**
  * Both header and data can be true at the same time when the active selection contains
@@ -92,14 +129,14 @@ const isClearContentsDisabled = ({
 };
 
 /*
- * Returns the state of every context menu button for the table's current selection: whether it's disabled, and why,
- * and whether it's checked.
+ * Returns the state of every table action for the table's current selection: whether it's disabled, and why, and
+ * whether it's checked.
  */
-export const getTableContextMenuButtonsState = ({
+export const getTableActionsState = ({
   editorAPI,
   table,
   limits,
-}: GetTableContextMenuButtonsStateParams): TableContextMenuButtonsState => {
+}: GetTableActionsStateParams): TableActionsState => {
   const mergeCellsValidityState = table.$$checkMergeCells({
     type: "selection",
   });
@@ -189,6 +226,8 @@ export const getTableContextMenuButtonsState = ({
     [splitSpannedValidityState.isSpanned, "None of the selected cells are spanned."],
   ]);
 
+  const sectionTypeState = getSectionTypeButtonsState({ editorAPI, table });
+
   const cellTypeState = getCellTypeButtonsState({ editorAPI, table });
 
   const verticalAlignmentState = getVerticalAlignmentButtonsState({
@@ -198,18 +237,21 @@ export const getTableContextMenuButtonsState = ({
 
   const clearContentsDisabled = isClearContentsDisabled({ editorAPI, table });
 
-  const contextMenuButtons: TableContextMenuButtonsState = {
+  const actions: TableActionsState = {
     sectionType: {
       header: {
         disabled: !moveRowsToSectionValidityState.canMoveToHead,
+        checked: sectionTypeState.header,
         info: "Selected cells are already in the header section.",
       },
       body: {
         disabled: !moveRowsToSectionValidityState.canMoveToBody,
+        checked: sectionTypeState.body,
         info: "Selected cells are already in the body section.",
       },
       footer: {
         disabled: !moveRowsToSectionValidityState.canMoveToFoot,
+        checked: sectionTypeState.footer,
         info: "Selected cells are already in the footer section.",
       },
     },
@@ -277,5 +319,5 @@ export const getTableContextMenuButtonsState = ({
     clearContents: { disabled: clearContentsDisabled },
   };
 
-  return contextMenuButtons;
+  return actions;
 };

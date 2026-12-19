@@ -26,7 +26,7 @@ export interface HandleCellResizingParams extends TableActionHandlerParams {}
 
 export interface HandleClearContentsParams extends TableActionHandlerParams {}
 
-export interface HandleTableContextMenuButtonsInteractionParams {
+export interface HandleTableActionsInteractionParams {
   configHandle: TableConfigHandle;
   component: BlockComponent;
   editorAPI: EditorAPI;

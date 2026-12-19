@@ -4,7 +4,7 @@ import type { TableConfigHandle } from "#adapters/Table";
 import type { TableLimits } from "#components/Table";
 import type { EditorStore } from "#editor-store";
 
-export interface HandleTableContextMenuButtonsStateParams {
+export interface HandleTableActionsStateParams {
   configHandle: TableConfigHandle;
   component: BlockComponent;
   editorAPI: EditorAPI;
