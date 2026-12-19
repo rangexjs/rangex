@@ -149,6 +149,12 @@ and `QuickActionsElementOptions` (`QuickActionsRegistryOptions<QuickActionsAncho
 defaults are `defaultQuickActionsElementOptions` in its `XxxAdapter-default.ts`; the handle's QuickActionsPort gets
 them as `defaultOptions`, and its `getQuickActionsOptions()` returns every option, the registered one or the default.
 
+An inline component can opt in to an inline menu the same way: `InlineMenuPort` on its handle
+(`createInlineMenuElement()`/`removeInlineMenuElement()`, `bindInlineMenuOpen`, the public `inlineMenuOpen`,
+`getInlineMenuOptions()` with the defaults from `defaultInlineMenuElementOptions`), and
+`registerInlineMenuElement(mount, options?)` on the Adapter, whose `InlineMenuElementOptions` hold `getAnchorStyle`
+(without `position`, which the Feature sets) and `openAt` (`InlineMenuOpenTrigger[]`). Link uses it.
+
 Handles are built from the shared handle ports, merged with `extendObjectProperties`: `QuickActionsPort`,
 `DOMAttrsPort`, `RemovePort`, and for source components `BlockAlignPort`, `CaptionPort` and
 `SwapToSourcePlaceholderPort`. The Feature side (attach order, `handleQuickActionsAppearance`, `handleDOMAttrs`) is in

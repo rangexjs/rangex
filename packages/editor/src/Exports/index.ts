@@ -10,6 +10,8 @@ export type {
   CaretMenuQuery,
   ChangeDOMAttrsResult,
   HandleElementContext,
+  InlineMenuOpenTrigger,
+  InlineMenuPublicPort,
   InsertRootLinePosition,
   MediaType,
   OnCommitCallbackFn,

@@ -1,13 +1,14 @@
 export type {
   InsertParams,
   LinkDisplayText,
-  LinkMenuElementContext,
-  LinkMenuOpenTrigger,
-  LinkMenuSettings,
+  InlineMenuAnchorName,
+  InlineMenuAnchorStyleFn,
+  InlineMenuElementContext,
+  InlineMenuElementOptions,
   LinkPublicHandle,
   LinkPublicPort,
   LinkSettings,
-  MountLinkMenuElementFn,
+  MountInlineMenuElementFn,
 } from "#adapters/Link";
 export type {
   AnchorAttrs,

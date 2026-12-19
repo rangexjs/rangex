@@ -8,28 +8,19 @@ import {
 
 import { getLinkParts, linkAttrsShape, normalizeLinkAttrs } from "#components/Link";
 import { componentsName } from "#constants";
-import {
-  createPopoverOverlayController,
-  type GetAnchorStyleFn,
-  watchComponents,
-} from "#engine-links";
+import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
 
-import { handleComponentUnwrap, handleDOMAttrs } from "../../_Utilities";
+import {
+  handleComponentUnwrap,
+  handleDOMAttrs,
+  handleInlineMenuAppearance,
+} from "../../_Utilities";
 import type {
   HandleLinkDisplayTextParams,
-  LinkHandles,
-  TrackedLink,
   WatchLinkHandlesParams,
   WatchLinkHandlesResult,
 } from "./WatchLinkHandles-types";
-
-const getLinkMenuAnchorStyle: GetAnchorStyleFn<"link"> = (anchorNames) => ({
-  "position-anchor": anchorNames.link,
-  position: "fixed",
-  margin: "8px 0px 0px 0px",
-  "position-area": "center bottom",
-});
 
 const getLinkContentLine = (link: InlineComponent) => {
   const contentLine = link.$$querySelector(contentLineRoleSelector);
@@ -119,39 +110,16 @@ const handleLinkDisplayText = ({
 
 /*
  * Gives every link in the RootEditable a handle while it's there: binds its domAttrs and displayText to the link, wires
- * its unwrap and creates its link menu element with its own popover. All of them are removed when the link leaves. The
- * link an insertion set as the internals' afterInsertionLink opens its link menu once it's attached. Returns the link
- * menus' open/close (a link that isn't attached yet is skipped) and a cleanup function.
+ * its unwrap and creates its inline menu, attached to the inline menu triggers. All of them are removed when the link
+ * leaves. Returns a cleanup function.
  */
 export const watchLinkHandles = ({
   configPort,
   editorAPI,
   attrValidators,
-  internals,
+  inlineMenuTriggers,
 }: WatchLinkHandlesParams): WatchLinkHandlesResult => {
-  const trackedLinks = new Map<InlineComponent, TrackedLink>();
-
-  const closeLinkMenus: LinkHandles["closeLinkMenus"] = ({ except }) => {
-    for (const [link, trackedLink] of trackedLinks) {
-      if (link === except) {
-        continue;
-      }
-
-      trackedLink.linkMenuController.hide({});
-    }
-  };
-
-  const openLinkMenu: LinkHandles["openLinkMenu"] = (link) => {
-    const trackedLink = trackedLinks.get(link);
-
-    if (!trackedLink) {
-      return;
-    }
-
-    closeLinkMenus({ except: link });
-
-    trackedLink.linkMenuController.show({ link }, getLinkMenuAnchorStyle);
-  };
+  const linkCleanups = new Map<InlineComponent, () => void>();
 
   const attachLink = (component: InlineComponent) => {
     const configHandle = configPort.createHandle(component);
@@ -174,58 +142,36 @@ export const watchLinkHandles = ({
       getComponent: () => component,
     });
 
-    const linkMenuElement = configHandle.createLinkMenuElement();
+    const inlineMenu = handleInlineMenuAppearance({
+      configPort: configHandle,
+      editorAPI,
+      getAnchors: () => {
+        const parts = getLinkParts({ link: component });
 
-    const linkMenuToggleEmitter = createEmitter<() => void>();
-
-    const linkMenuController = createPopoverOverlayController({
-      element: linkMenuElement,
-      options: {
-        lightDismiss: true,
-        closeOnEscape: true,
-        onToggle: () => {
-          linkMenuToggleEmitter.emit();
-        },
-        onEscape: () => {
-          editorAPI.focus();
-        },
+        return parts;
       },
     });
 
-    const linkMenuOpenCleanup = configHandle.bindLinkMenuOpen({
-      compute: () => linkMenuController.isOpen,
-      sources: [linkMenuToggleEmitter],
+    inlineMenuTriggers.attach(component, inlineMenu);
+
+    linkCleanups.set(component, () => {
+      inlineMenuTriggers.detach(component);
+      inlineMenu.cleanup();
+      unwrapCleanup();
+      displayTextCleanup();
+      domAttrsCleanup();
     });
-
-    trackedLinks.set(component, {
-      linkMenuController,
-      cleanup: () => {
-        linkMenuController.hide({});
-        linkMenuController.cleanup();
-        linkMenuOpenCleanup();
-        configHandle.removeLinkMenuElement();
-        unwrapCleanup();
-        displayTextCleanup();
-        domAttrsCleanup();
-      },
-    });
-
-    if (component === internals.afterInsertionLink) {
-      internals.afterInsertionLink = null;
-
-      openLinkMenu(component);
-    }
   };
 
   const detachLink = (component: InlineComponent) => {
-    const trackedLink = trackedLinks.get(component);
+    const linkCleanup = linkCleanups.get(component);
 
-    if (!trackedLink) {
+    if (!linkCleanup) {
       throw new Error("Link isn't tracked.");
     }
 
-    trackedLink.cleanup();
-    trackedLinks.delete(component);
+    linkCleanup();
+    linkCleanups.delete(component);
   };
 
   const watchCleanup = watchComponents({
@@ -239,15 +185,7 @@ export const watchLinkHandles = ({
     },
   });
 
-  const linkHandles: LinkHandles = {
-    openLinkMenu,
-
-    closeLinkMenus,
-
-    cleanup() {
-      watchCleanup();
-    },
+  return () => {
+    watchCleanup();
   };
-
-  return linkHandles;
 };

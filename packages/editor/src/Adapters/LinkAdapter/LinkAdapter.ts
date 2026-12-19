@@ -13,22 +13,22 @@ import {
   createValidateDOMAttrsPort,
 } from "../_Utilities";
 import { createLinkHandle } from "./CreateLinkHandle";
-import { defaultLinkMenuSettings } from "./LinkAdapter-default";
 import type {
   CreateLinkAdapterParams,
   CreateLinkAdapterResult,
   DisplayTextProviderFn,
+  InlineMenuElementContext,
+  InlineMenuElementOptions,
   InsertParams,
   LinkConfigPort,
   LinkConfigPortProps,
-  LinkMenuElementContext,
   LinkPublicPort,
   LinkPublicPortProps,
   OnInsertCallbackFn,
 } from "./LinkAdapter-types";
 
 export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLinkAdapterResult => {
-  const [{ linkMenu = defaultLinkMenuSettings }, { floatingContainer, scheduler }] = params;
+  const [_settings, { floatingContainer, scheduler }] = params;
 
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
@@ -46,15 +46,14 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
   const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
   const selectionMenuPort = createSelectionMenuPort({ floatingContainer, scheduler });
 
-  const linkMenuRegistry = createElementRegistry<LinkMenuElementContext, never>({
+  const inlineMenuRegistry = createElementRegistry<
+    InlineMenuElementContext,
+    InlineMenuElementOptions
+  >({
     container: floatingContainer,
   });
 
   const configPort: LinkConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
-    get linkMenuSettings() {
-      return linkMenu;
-    },
-
     get selectionMenu() {
       return selectionMenuPort.configPort;
     },
@@ -80,7 +79,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
     },
 
     createHandle(component) {
-      const configHandle = createLinkHandle({ component, scheduler, linkMenuRegistry });
+      const configHandle = createLinkHandle({ component, scheduler, inlineMenuRegistry });
 
       return configHandle;
     },
@@ -109,8 +108,8 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
       return displayText;
     },
 
-    registerLinkMenuElement(mount) {
-      linkMenuRegistry.register(mount);
+    registerInlineMenuElement(mount, options) {
+      inlineMenuRegistry.register(mount, options);
     },
   } satisfies LinkPublicPortProps);
 

@@ -46,11 +46,14 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   selection shows it: its button states are bound together (`bindContextMenuButtons`, all disabled while the table
   doesn't hold the selection), its commands act only while the table holds the selection, and the watcher's shared
   subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
-- **Not shown on hover** — its own appearance Feature. Link's menu opens on click, on selection-in or after insertion:
-  one shared click listener and one selection subscription find the link's handle and open or close its popover, and
-  an insertion marks the new link to open its menu once the watcher attaches it (`afterInsertionLink` in the Feature's
-  internals), so content inserted by other means doesn't open it: `Features/ConfigureLink/WatchLinkHandles/`,
-  `Features/ConfigureLink/HandleLinkMenuTriggers/`.
+- **Not shown on hover: the inline menu** — an opt-in popover for inline components (Link today), opened on click, on
+  selection-in or after insertion, as the handle's `openAt` option allows. It's split in two:
+  `handleInlineMenuAppearance` per handle (element, popover, `inlineMenuOpen` binding, `open`/`close`/`opensAt`) and
+  `handleInlineMenuTriggers` per kind (one click listener and one selection subscription for every component of the
+  kind, one open menu at a time). The configure phase creates the triggers, the watcher attaches each component's menu
+  to them, and the kind's insertion calls `openAfterInsertion(component)`, so content inserted by other means doesn't
+  open it: `Features/ConfigureLink/`, `Features/_Utilities/HandleInlineMenuAppearance/`,
+  `Features/_Utilities/HandleInlineMenuTriggers/`.
 
 ### State on both the handle and the Adapter
 

@@ -1,16 +1,22 @@
 import type { InlineComponent } from "@rangex/core";
 
 import type { LinkAttrsShape } from "#components/Link";
-import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } from "#utilities";
+import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
 
 import type {
   DOMAttrsConfigPort,
   DOMAttrsPublicPort,
   ElementRegistry,
+  InlineMenuConfigPort,
+  InlineMenuPublicPort,
   UnwrapConfigPort,
   UnwrapPublicPort,
 } from "../../_Utilities";
-import type { LinkMenuElementContext } from "../LinkAdapter-types";
+import type {
+  InlineMenuAnchorName,
+  InlineMenuElementContext,
+  InlineMenuElementOptions,
+} from "../LinkAdapter-types";
 
 export type OnSetDisplayTextCallbackFn = (displayText: string) => void;
 
@@ -18,33 +24,32 @@ export interface LinkConfigHandleProps {
   readonly component: InlineComponent;
 
   bindDisplayText(params: BindDerivedStateParams<string>): () => void;
-  bindLinkMenuOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   onSetDisplayText(callback: OnSetDisplayTextCallbackFn): () => void;
-
-  createLinkMenuElement(): HTMLDivElement;
-  removeLinkMenuElement(): void;
 }
 
 export interface LinkConfigHandle
-  extends LinkConfigHandleProps, UnwrapConfigPort, DOMAttrsConfigPort<LinkAttrsShape> {}
+  extends
+    LinkConfigHandleProps,
+    UnwrapConfigPort,
+    DOMAttrsConfigPort<LinkAttrsShape>,
+    InlineMenuConfigPort<InlineMenuAnchorName> {}
 
 export interface LinkPublicHandleProps {
   readonly displayText: WritableState<string>;
-  readonly linkMenuOpen: ReadableState<boolean>;
 }
 
 export interface LinkPublicHandle
-  extends LinkPublicHandleProps, UnwrapPublicPort, DOMAttrsPublicPort<LinkAttrsShape> {}
-
-export interface LinkHandleInternals {
-  linkMenuElement: HTMLDivElement | null;
-}
+  extends
+    LinkPublicHandleProps,
+    UnwrapPublicPort,
+    DOMAttrsPublicPort<LinkAttrsShape>,
+    InlineMenuPublicPort {}
 
 export interface CreateLinkHandleParams {
   component: InlineComponent;
   scheduler: Scheduler;
-  linkMenuRegistry: ElementRegistry<LinkMenuElementContext, never>;
+  inlineMenuRegistry: ElementRegistry<InlineMenuElementContext, InlineMenuElementOptions>;
 }
 
 export interface CreateLinkHandleResult extends LinkConfigHandle {}
