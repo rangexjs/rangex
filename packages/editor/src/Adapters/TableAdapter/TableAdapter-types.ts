@@ -123,6 +123,20 @@ export interface GripDragStartParams {
 
 export type OnGripDragStartCallbackFn = (params: GripDragStartParams) => void;
 
+export interface GripSelectParams {
+  axis: TableAxis;
+}
+
+export type OnGripSelectCallbackFn = (params: GripSelectParams) => void;
+
+export type OnSetLockedGripCallbackFn = (lockedGrip: TableAxis | null) => void;
+
+export interface GripMoveParams {
+  axis: TableAxis;
+}
+
+export type OnGripMoveCallbackFn = (params: GripMoveParams) => void;
+
 export type OnChangeSectionTypeCallbackFn = (action: TableSectionTypeAction) => void;
 export type OnChangeMergeSplitCallbackFn = (action: TableMergeSplitAction) => void;
 export type OnChangeInsertDeleteCallbackFn = (action: TableInsertDeleteAction) => void;

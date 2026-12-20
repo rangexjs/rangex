@@ -9,6 +9,7 @@ export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandl
     quickActionsOpen: createStateAccessor(publicHandle.quickActionsOpen),
     contextMenuOpen: createStateAccessor(publicHandle.contextMenuOpen),
     gripsOpen: createStateAccessor(publicHandle.gripsOpen),
+    lockedGrip: createStateAccessor(publicHandle.lockedGrip),
     sectionType: createStateAccessor(publicHandle.sectionType),
     mergeSplit: createStateAccessor(publicHandle.mergeSplit),
     insertDelete: createStateAccessor(publicHandle.insertDelete),

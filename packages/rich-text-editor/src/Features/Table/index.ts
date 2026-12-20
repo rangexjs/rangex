@@ -1,4 +1,5 @@
 export * from "./RegisterTableElements";
+export * from "./TableActionButton";
 export * from "./RegisterTableQuickActions";
 export * from "./TableContextMenu";
 export * from "./TableEdgeHandles";

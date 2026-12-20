@@ -1,4 +1,5 @@
 import type {
+  TableAxis,
   TableCellResizingState,
   TableCellTypeState,
   TableClearContentsState,
@@ -15,6 +16,7 @@ export interface ReactiveTableHandle {
   quickActionsOpen: Accessor<boolean>;
   contextMenuOpen: Accessor<boolean>;
   gripsOpen: Accessor<boolean>;
+  lockedGrip: Accessor<TableAxis | null>;
   sectionType: Accessor<TableSectionTypeState>;
   mergeSplit: Accessor<TableMergeSplitState>;
   insertDelete: Accessor<TableInsertDeleteState>;

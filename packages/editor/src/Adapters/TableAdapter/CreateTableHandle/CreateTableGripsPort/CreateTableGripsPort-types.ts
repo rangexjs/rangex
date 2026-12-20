@@ -1,11 +1,16 @@
-import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
+import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } from "#utilities";
 
 import type { ElementRegistry } from "../../../_Utilities";
 import type {
   AxisElementContext,
   GripDragStartParams,
   GripElementOptions,
+  GripMoveParams,
+  GripSelectParams,
   OnGripDragStartCallbackFn,
+  OnGripMoveCallbackFn,
+  OnGripSelectCallbackFn,
+  OnSetLockedGripCallbackFn,
   TableAxis,
   TableAxisElements,
 } from "../../TableAdapter-types";
@@ -14,8 +19,13 @@ export interface TableGripsConfigPort {
   getGripOptions(): Required<GripElementOptions>;
 
   bindGripsOpen(params: BindDerivedStateParams<boolean>): () => void;
+  bindLockedGrip(params: BindDerivedStateParams<TableAxis | null>): () => void;
 
   onGripDragStart(callback: OnGripDragStartCallbackFn): () => void;
+  onGripSelect(callback: OnGripSelectCallbackFn): () => void;
+  onSetLockedGrip(callback: OnSetLockedGripCallbackFn): () => void;
+
+  notifyGripMove(params: GripMoveParams): void;
 
   createGripElements(): TableAxisElements;
   removeGripElements(): void;
@@ -23,8 +33,12 @@ export interface TableGripsConfigPort {
 
 export interface TableGripsPublicPort {
   readonly gripsOpen: ReadableState<boolean>;
+  readonly lockedGrip: WritableState<TableAxis | null>;
 
   gripDragStart(params: GripDragStartParams): void;
+  gripSelect(params: GripSelectParams): void;
+
+  onGripMove(callback: OnGripMoveCallbackFn): () => void;
 }
 
 export interface TableGripsPort {

@@ -1,8 +1,11 @@
-import { createUniqueId, onCleanup } from "solid-js";
+import type { TableAxis, TableInsertDeleteAction } from "@rangex/editor/table";
+import { TableHandle } from "@rangex/solid";
+import { createUniqueId, For, onCleanup } from "solid-js";
 
 import { Icon, IconName } from "#ui";
-import { hidePopoverIfOpen } from "#utilities";
+import { finishTransitions, hidePopoverIfOpen } from "#utilities";
 
+import { TableActionButton } from "../TableActionButton";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
@@ -10,9 +13,26 @@ const gripLabel = {
   col: "Drag to move, click to open column options",
 } as const;
 
+const insertDeleteActions: Record<TableAxis, TableInsertDeleteAction[]> = {
+  row: ["insertRowAbove", "insertRowBelow", "deleteRow"],
+  col: ["insertColumnLeft", "insertColumnRight", "deleteColumn"],
+};
+
+const insertDeleteLabel: Record<TableInsertDeleteAction, string> = {
+  insertRowAbove: "Insert row above",
+  insertRowBelow: "Insert row below",
+  insertColumnLeft: "Insert column left",
+  insertColumnRight: "Insert column right",
+  deleteRow: "Delete row",
+  deleteColumn: "Delete column",
+};
+
 export const TableGrip = (props: TableGripProps) => {
+  const $handle = TableHandle(props.handle);
+
   const popoverId = createUniqueId();
 
+  let grip: HTMLSpanElement | undefined;
   let subMenu: HTMLDivElement | undefined;
 
   const closeSubMenu = () => {
@@ -29,17 +49,48 @@ export const TableGrip = (props: TableGripProps) => {
     }
   });
 
-  onCleanup(() => {
-    unsubscribeGripsOpen();
+  const unsubscribeLockedGrip = props.handle.lockedGrip.subscribe((lockedGrip) => {
+    if (lockedGrip !== props.axis) {
+      closeSubMenu();
+    }
   });
 
-  // TODO: Bring (or copy) certain functionalities from TableContextMenu to the grip's menu.
+  const unsubscribeGripMove = props.handle.onGripMove(({ axis }) => {
+    if (axis !== props.axis) {
+      return;
+    }
+
+    if (!grip) {
+      throw new Error("Grip can't be undefined.");
+    }
+
+    closeSubMenu();
+
+    finishTransitions(grip, { subtree: true });
+  });
+
+  onCleanup(() => {
+    unsubscribeGripsOpen();
+    unsubscribeLockedGrip();
+    unsubscribeGripMove();
+  });
+
   const onClick = () => {
-    // Not implemented yet
+    props.handle.gripSelect({ axis: props.axis });
   };
 
   const onDragStart = (event: DragEvent) => {
     props.handle.gripDragStart({ axis: props.axis, dragEvent: event });
+  };
+
+  const onSubMenuToggle = (event: ToggleEvent) => {
+    if (event.newState === "open") {
+      props.handle.lockedGrip.set(props.axis);
+
+      return;
+    }
+
+    props.handle.lockedGrip.set(null);
   };
 
   const iconName = (): IconName =>
@@ -47,6 +98,9 @@ export const TableGrip = (props: TableGripProps) => {
 
   return (
     <span
+      ref={(el) => {
+        grip = el;
+      }}
       class={[
         "absolute top-1/2 left-1/2 -translate-1/2",
         "overflow-visible bg-neutral-500",
@@ -84,14 +138,26 @@ export const TableGrip = (props: TableGripProps) => {
         id={popoverId}
         popover="auto"
         class={[
-          "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+          "flex-col gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
           {
             "[position-area:left_span-all] [position-try:flip-inline]": props.axis === "row",
             "[position-area:top_span-all] [position-try:flip-block]": props.axis === "col",
           },
         ]}
+        onToggle={onSubMenuToggle}
       >
-        Coming soon
+        <For each={insertDeleteActions[props.axis]}>
+          {(action) => (
+            <TableActionButton
+              mainPopoverId={popoverId}
+              label={insertDeleteLabel[action]}
+              disabled={() => $handle.insertDelete()[action].disabled}
+              checked={() => $handle.insertDelete()[action].checked}
+              info={() => $handle.insertDelete()[action].info}
+              onClick={() => props.handle.changeInsertDelete(action)}
+            />
+          )}
+        </For>
       </div>
     </span>
   );
