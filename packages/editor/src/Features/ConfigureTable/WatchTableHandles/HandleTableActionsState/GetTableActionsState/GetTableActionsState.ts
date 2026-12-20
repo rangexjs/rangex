@@ -23,11 +23,16 @@ import type {
   VerticalAlignmentState,
 } from "./GetTableActionsState-types";
 
-/**
- * Returns the first message whose corresponding validity flag is false, or undefined
- * when all checks pass. Used to surface the most-specific reason a button is disabled.
+/*
+ * Returns the reason of the first failed check, or undefined when every check passes.
  */
-const resolveInfo = (checks: [boolean, string][]) => checks.find(([isValid]) => !isValid)?.[1];
+const resolveReason = <Reason extends string>(checks: [boolean, Reason][]) => {
+  const failedCheck = checks.find(([isValid]) => !isValid);
+
+  const reason = failedCheck?.[1];
+
+  return reason;
+};
 
 /*
  * Marks the sections the active cells' rows are in. Several are marked when the rows are in different sections.
@@ -165,66 +170,74 @@ export const getTableActionsState = ({
     limits,
   });
 
-  const maxRowsInfo = `A table can have at most ${limits.maxRows} rows.`;
-  const maxColsInfo = `A table can have at most ${limits.maxCols} columns.`;
-
-  const insertRowInfo = resolveInfo([
-    [insertRowValidityState.canInsert, "A row cannot be inserted in the current selection."],
-    [tableCapacity.canAddRow, maxRowsInfo],
+  const insertRowReason = resolveReason([
+    [insertRowValidityState.canInsert, "insertNotAllowed"],
+    [tableCapacity.canAddRow, "maxRows"],
   ]);
 
-  const insertColInfo = resolveInfo([
-    [insertColValidityState.canInsert, "A column cannot be inserted in the current selection."],
-    [tableCapacity.canAddCol, maxColsInfo],
+  const insertColReason = resolveReason([
+    [insertColValidityState.canInsert, "insertNotAllowed"],
+    [tableCapacity.canAddCol, "maxCols"],
   ]);
 
-  const mergeCellsInfo = resolveInfo([
-    [mergeCellsValidityState.hasMultipleCells, "Multiple cells have to be selected."],
-    [mergeCellsValidityState.isSameSection, "Selected cells are in different sections."],
+  const mergeCellsReason = resolveReason([
+    [mergeCellsValidityState.hasMultipleCells, "notMultipleCells"],
+    [mergeCellsValidityState.isSameSection, "differentSections"],
   ]);
 
-  const mergeLeftInfo = resolveInfo([
-    [mergeLeft.hasSingleCell, "A single cell must be selected."],
-    [mergeLeft.hasNeighbor, "There is no cell to the left."],
-    [mergeLeft.isColSpanAligned, "The cell and its left neighbor must have matching row spans."],
+  const mergeLeftReason = resolveReason([
+    [mergeLeft.hasSingleCell, "notSingleCell"],
+    [mergeLeft.hasNeighbor, "noNeighbor"],
+    [mergeLeft.isColSpanAligned, "spanMismatch"],
   ]);
 
-  const mergeRightInfo = resolveInfo([
-    [mergeRight.hasSingleCell, "A single cell must be selected."],
-    [mergeRight.hasNeighbor, "There is no cell to the right."],
-    [mergeRight.isColSpanAligned, "The cell and its right neighbor must have matching row spans."],
+  const mergeRightReason = resolveReason([
+    [mergeRight.hasSingleCell, "notSingleCell"],
+    [mergeRight.hasNeighbor, "noNeighbor"],
+    [mergeRight.isColSpanAligned, "spanMismatch"],
   ]);
 
-  const mergeUpInfo = resolveInfo([
-    [mergeUp.hasSingleCell, "A single cell must be selected."],
-    [mergeUp.hasNeighbor, "There is no cell above."],
-    [mergeUp.isRowSpanAligned, "The cell and its upper neighbor must have matching column spans."],
-    [mergeUp.isSameSection, "The cells are in different table sections."],
+  const mergeUpReason = resolveReason([
+    [mergeUp.hasSingleCell, "notSingleCell"],
+    [mergeUp.hasNeighbor, "noNeighbor"],
+    [mergeUp.isRowSpanAligned, "spanMismatch"],
+    [mergeUp.isSameSection, "differentSections"],
   ]);
 
-  const mergeDownInfo = resolveInfo([
-    [mergeDown.hasSingleCell, "A single cell must be selected."],
-    [mergeDown.hasNeighbor, "There is no cell below."],
-    [
-      mergeDown.isRowSpanAligned,
-      "The cell and its lower neighbor must have matching column spans.",
-    ],
-    [mergeDown.isSameSection, "The cells are in different table sections."],
+  const mergeDownReason = resolveReason([
+    [mergeDown.hasSingleCell, "notSingleCell"],
+    [mergeDown.hasNeighbor, "noNeighbor"],
+    [mergeDown.isRowSpanAligned, "spanMismatch"],
+    [mergeDown.isSameSection, "differentSections"],
   ]);
 
-  const splitHorizontallyInfo = resolveInfo([
-    [splitValidityState.horizontal.hasSingleCell, "A single cell must be selected."],
-    [tableCapacity.canSplitHorizontally, maxColsInfo],
+  const splitHorizontallyReason = resolveReason([
+    [splitValidityState.horizontal.hasSingleCell, "notSingleCell"],
+    [tableCapacity.canSplitHorizontally, "maxCols"],
   ]);
 
-  const splitVerticallyInfo = resolveInfo([
-    [splitValidityState.vertical.hasSingleCell, "A single cell must be selected."],
-    [tableCapacity.canSplitVertically, maxRowsInfo],
+  const splitVerticallyReason = resolveReason([
+    [splitValidityState.vertical.hasSingleCell, "notSingleCell"],
+    [tableCapacity.canSplitVertically, "maxRows"],
   ]);
 
-  const splitFullyInfo = resolveInfo([
-    [splitSpannedValidityState.isSpanned, "None of the selected cells are spanned."],
+  const splitFullyReason = resolveReason([[splitSpannedValidityState.isSpanned, "notSpanned"]]);
+
+  const moveToHeadReason = resolveReason([
+    [moveRowsToSectionValidityState.canMoveToHead, "alreadyInSection"],
   ]);
+
+  const moveToBodyReason = resolveReason([
+    [moveRowsToSectionValidityState.canMoveToBody, "alreadyInSection"],
+  ]);
+
+  const moveToFootReason = resolveReason([
+    [moveRowsToSectionValidityState.canMoveToFoot, "alreadyInSection"],
+  ]);
+
+  const deleteRowReason = resolveReason([[deleteRowsValidityState.canDelete, "deleteNotAllowed"]]);
+
+  const deleteColReason = resolveReason([[deleteColsValidityState.canDelete, "deleteNotAllowed"]]);
 
   const sectionTypeState = getSectionTypeButtonsState({ editorAPI, table });
 
@@ -242,65 +255,65 @@ export const getTableActionsState = ({
       header: {
         disabled: !moveRowsToSectionValidityState.canMoveToHead,
         checked: sectionTypeState.header,
-        info: "Selected cells are already in the header section.",
+        reason: moveToHeadReason,
       },
       body: {
         disabled: !moveRowsToSectionValidityState.canMoveToBody,
         checked: sectionTypeState.body,
-        info: "Selected cells are already in the body section.",
+        reason: moveToBodyReason,
       },
       footer: {
         disabled: !moveRowsToSectionValidityState.canMoveToFoot,
         checked: sectionTypeState.footer,
-        info: "Selected cells are already in the footer section.",
+        reason: moveToFootReason,
       },
     },
     mergeSplit: {
       mergeSelected: {
         disabled: !mergeCellsValidityState.canMerge,
-        info: mergeCellsInfo,
+        reason: mergeCellsReason,
       },
-      mergeLeft: { disabled: !mergeLeft.canMerge, info: mergeLeftInfo },
-      mergeRight: { disabled: !mergeRight.canMerge, info: mergeRightInfo },
-      mergeUp: { disabled: !mergeUp.canMerge, info: mergeUpInfo },
-      mergeDown: { disabled: !mergeDown.canMerge, info: mergeDownInfo },
+      mergeLeft: { disabled: !mergeLeft.canMerge, reason: mergeLeftReason },
+      mergeRight: { disabled: !mergeRight.canMerge, reason: mergeRightReason },
+      mergeUp: { disabled: !mergeUp.canMerge, reason: mergeUpReason },
+      mergeDown: { disabled: !mergeDown.canMerge, reason: mergeDownReason },
       splitHorizontally: {
         disabled: !(splitValidityState.horizontal.canSplit && tableCapacity.canSplitHorizontally),
-        info: splitHorizontallyInfo,
+        reason: splitHorizontallyReason,
       },
       splitVertically: {
         disabled: !(splitValidityState.vertical.canSplit && tableCapacity.canSplitVertically),
-        info: splitVerticallyInfo,
+        reason: splitVerticallyReason,
       },
       splitFully: {
         disabled: !splitSpannedValidityState.canSplit,
-        info: splitFullyInfo,
+        reason: splitFullyReason,
       },
     },
     insertDelete: {
       insertRowAbove: {
         disabled: !(insertRowValidityState.canInsert && tableCapacity.canAddRow),
-        info: insertRowInfo,
+        reason: insertRowReason,
       },
       insertRowBelow: {
         disabled: !(insertRowValidityState.canInsert && tableCapacity.canAddRow),
-        info: insertRowInfo,
+        reason: insertRowReason,
       },
       insertColumnLeft: {
         disabled: !(insertColValidityState.canInsert && tableCapacity.canAddCol),
-        info: insertColInfo,
+        reason: insertColReason,
       },
       insertColumnRight: {
         disabled: !(insertColValidityState.canInsert && tableCapacity.canAddCol),
-        info: insertColInfo,
+        reason: insertColReason,
       },
       deleteRow: {
         disabled: !deleteRowsValidityState.canDelete,
-        info: "The selected rows cannot be deleted.",
+        reason: deleteRowReason,
       },
       deleteColumn: {
         disabled: !deleteColsValidityState.canDelete,
-        info: "The selected columns cannot be deleted.",
+        reason: deleteColReason,
       },
     },
     cellType: {

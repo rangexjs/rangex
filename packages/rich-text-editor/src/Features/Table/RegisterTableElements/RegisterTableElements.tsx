@@ -27,7 +27,7 @@ export const registerTableElements = ({
 
   table.registerContextMenuElement((element, { handle }) => {
     const dispose = render(
-      () => <TableContextMenu handle={handle} options={contextMenuOptions} />,
+      () => <TableContextMenu handle={handle} options={contextMenuOptions} limits={table.limits} />,
       element,
     );
 
@@ -50,7 +50,10 @@ export const registerTableElements = ({
   table.registerGripElement((element, { handle, axis }) => {
     element.className = gripClass;
 
-    const dispose = render(() => <TableGrip handle={handle} axis={axis} />, element);
+    const dispose = render(
+      () => <TableGrip handle={handle} axis={axis} limits={table.limits} />,
+      element,
+    );
 
     return () => {
       dispose();

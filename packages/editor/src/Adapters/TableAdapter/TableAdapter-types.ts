@@ -16,55 +16,70 @@ import type {
 } from "../_Utilities";
 import type { TableConfigHandle, TablePublicHandle } from "./CreateTableHandle";
 
-export interface TableActionButtonState {
+export interface TableActionButtonState<Reason extends string> {
   disabled: boolean;
   checked?: boolean;
-  info?: string;
+  reason?: Reason;
 }
 
+export type TableMergeSelectedReason = "notMultipleCells" | "differentSections";
+export type TableMergeVerticalReason =
+  | "notSingleCell"
+  | "noNeighbor"
+  | "spanMismatch"
+  | "differentSections";
+export type TableMergeHorizontalReason = "notSingleCell" | "noNeighbor" | "spanMismatch";
+export type TableSplitHorizontallyReason = "notSingleCell" | "maxCols";
+export type TableSplitVerticallyReason = "notSingleCell" | "maxRows";
+export type TableSplitFullyReason = "notSpanned";
+export type TableInsertRowReason = "insertNotAllowed" | "maxRows";
+export type TableInsertColumnReason = "insertNotAllowed" | "maxCols";
+export type TableDeleteReason = "deleteNotAllowed";
+export type TableSectionTypeReason = "alreadyInSection";
+
 export interface TableSectionTypeState {
-  header: TableActionButtonState;
-  body: TableActionButtonState;
-  footer: TableActionButtonState;
+  header: TableActionButtonState<TableSectionTypeReason>;
+  body: TableActionButtonState<TableSectionTypeReason>;
+  footer: TableActionButtonState<TableSectionTypeReason>;
 }
 
 export interface TableMergeSplitState {
-  mergeSelected: TableActionButtonState;
-  mergeUp: TableActionButtonState;
-  mergeDown: TableActionButtonState;
-  mergeLeft: TableActionButtonState;
-  mergeRight: TableActionButtonState;
-  splitHorizontally: TableActionButtonState;
-  splitVertically: TableActionButtonState;
-  splitFully: TableActionButtonState;
+  mergeSelected: TableActionButtonState<TableMergeSelectedReason>;
+  mergeUp: TableActionButtonState<TableMergeVerticalReason>;
+  mergeDown: TableActionButtonState<TableMergeVerticalReason>;
+  mergeLeft: TableActionButtonState<TableMergeHorizontalReason>;
+  mergeRight: TableActionButtonState<TableMergeHorizontalReason>;
+  splitHorizontally: TableActionButtonState<TableSplitHorizontallyReason>;
+  splitVertically: TableActionButtonState<TableSplitVerticallyReason>;
+  splitFully: TableActionButtonState<TableSplitFullyReason>;
 }
 
 export interface TableInsertDeleteState {
-  insertRowAbove: TableActionButtonState;
-  insertRowBelow: TableActionButtonState;
-  insertColumnLeft: TableActionButtonState;
-  insertColumnRight: TableActionButtonState;
-  deleteRow: TableActionButtonState;
-  deleteColumn: TableActionButtonState;
+  insertRowAbove: TableActionButtonState<TableInsertRowReason>;
+  insertRowBelow: TableActionButtonState<TableInsertRowReason>;
+  insertColumnLeft: TableActionButtonState<TableInsertColumnReason>;
+  insertColumnRight: TableActionButtonState<TableInsertColumnReason>;
+  deleteRow: TableActionButtonState<TableDeleteReason>;
+  deleteColumn: TableActionButtonState<TableDeleteReason>;
 }
 
 export interface TableCellTypeState {
-  header: TableActionButtonState;
-  data: TableActionButtonState;
+  header: TableActionButtonState<never>;
+  data: TableActionButtonState<never>;
 }
 
 export interface TableVerticalAlignmentState {
-  start: TableActionButtonState;
-  center: TableActionButtonState;
-  end: TableActionButtonState;
+  start: TableActionButtonState<never>;
+  center: TableActionButtonState<never>;
+  end: TableActionButtonState<never>;
 }
 
 export interface TableCellResizingState {
-  equalizeColumns: TableActionButtonState;
-  minimizeRows: TableActionButtonState;
+  equalizeColumns: TableActionButtonState<never>;
+  minimizeRows: TableActionButtonState<never>;
 }
 
-export interface TableClearContentsState extends TableActionButtonState {}
+export interface TableClearContentsState extends TableActionButtonState<never> {}
 
 export interface TableActionsState {
   sectionType: TableSectionTypeState;

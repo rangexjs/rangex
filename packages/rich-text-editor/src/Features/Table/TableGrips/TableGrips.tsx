@@ -6,6 +6,7 @@ import { Icon, IconName } from "#ui";
 import { finishTransitions, hidePopoverIfOpen } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
+import { getInsertDeleteInfo } from "../TableActionInfo";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
@@ -153,7 +154,13 @@ export const TableGrip = (props: TableGripProps) => {
               label={insertDeleteLabel[action]}
               disabled={() => $handle.insertDelete()[action].disabled}
               checked={() => $handle.insertDelete()[action].checked}
-              info={() => $handle.insertDelete()[action].info}
+              info={() =>
+                getInsertDeleteInfo({
+                  action,
+                  reason: $handle.insertDelete()[action].reason,
+                  limits: props.limits,
+                })
+              }
               onClick={() => props.handle.changeInsertDelete(action)}
             />
           )}

@@ -2,6 +2,7 @@ import type {
   TableCellResizingAction,
   TableCellTypeAction,
   TableInsertDeleteAction,
+  TableLimits,
   TableMergeSplitAction,
   TablePublicHandle,
   TableSectionTypeAction,
@@ -10,6 +11,8 @@ import type {
 import type { ReactiveTableHandle } from "@rangex/solid";
 
 import type { TableContextMenuUIOptions } from "#context";
+
+import { getInsertDeleteInfo, getMergeSplitInfo, getSectionTypeInfo } from "../TableActionInfo";
 
 export interface ActionItem {
   type: "button";
@@ -42,12 +45,14 @@ export interface CreateContextMenuItemsParams {
   handle: TablePublicHandle;
   $handle: ReactiveTableHandle;
   options: TableContextMenuUIOptions;
+  limits: TableLimits;
 }
 
 export const createContextMenuItems = ({
   handle,
   $handle,
   options,
+  limits,
 }: CreateContextMenuItemsParams): ContextMenuItem[] => {
   const {
     sectionType = [],
@@ -65,7 +70,8 @@ export const createContextMenuItems = ({
       label: "Header",
       disabled: () => $handle.sectionType().header.disabled,
       checked: () => $handle.sectionType().header.checked,
-      info: () => $handle.sectionType().header.info,
+      info: () =>
+        getSectionTypeInfo({ action: "header", reason: $handle.sectionType().header.reason }),
       onClick: () => handle.changeSectionType("header"),
     },
     body: {
@@ -73,7 +79,7 @@ export const createContextMenuItems = ({
       label: "Body",
       disabled: () => $handle.sectionType().body.disabled,
       checked: () => $handle.sectionType().body.checked,
-      info: () => $handle.sectionType().body.info,
+      info: () => getSectionTypeInfo({ action: "body", reason: $handle.sectionType().body.reason }),
       onClick: () => handle.changeSectionType("body"),
     },
     footer: {
@@ -81,7 +87,8 @@ export const createContextMenuItems = ({
       label: "Footer",
       disabled: () => $handle.sectionType().footer.disabled,
       checked: () => $handle.sectionType().footer.checked,
-      info: () => $handle.sectionType().footer.info,
+      info: () =>
+        getSectionTypeInfo({ action: "footer", reason: $handle.sectionType().footer.reason }),
       onClick: () => handle.changeSectionType("footer"),
     },
   };
@@ -92,7 +99,12 @@ export const createContextMenuItems = ({
       label: "Merge selected",
       disabled: () => $handle.mergeSplit().mergeSelected.disabled,
       checked: () => $handle.mergeSplit().mergeSelected.checked,
-      info: () => $handle.mergeSplit().mergeSelected.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "mergeSelected",
+          reason: $handle.mergeSplit().mergeSelected.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("mergeSelected"),
     },
     mergeUp: {
@@ -100,7 +112,12 @@ export const createContextMenuItems = ({
       label: "Merge up",
       disabled: () => $handle.mergeSplit().mergeUp.disabled,
       checked: () => $handle.mergeSplit().mergeUp.checked,
-      info: () => $handle.mergeSplit().mergeUp.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "mergeUp",
+          reason: $handle.mergeSplit().mergeUp.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("mergeUp"),
     },
     mergeDown: {
@@ -108,7 +125,12 @@ export const createContextMenuItems = ({
       label: "Merge down",
       disabled: () => $handle.mergeSplit().mergeDown.disabled,
       checked: () => $handle.mergeSplit().mergeDown.checked,
-      info: () => $handle.mergeSplit().mergeDown.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "mergeDown",
+          reason: $handle.mergeSplit().mergeDown.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("mergeDown"),
     },
     mergeLeft: {
@@ -116,7 +138,12 @@ export const createContextMenuItems = ({
       label: "Merge left",
       disabled: () => $handle.mergeSplit().mergeLeft.disabled,
       checked: () => $handle.mergeSplit().mergeLeft.checked,
-      info: () => $handle.mergeSplit().mergeLeft.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "mergeLeft",
+          reason: $handle.mergeSplit().mergeLeft.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("mergeLeft"),
     },
     mergeRight: {
@@ -124,7 +151,12 @@ export const createContextMenuItems = ({
       label: "Merge right",
       disabled: () => $handle.mergeSplit().mergeRight.disabled,
       checked: () => $handle.mergeSplit().mergeRight.checked,
-      info: () => $handle.mergeSplit().mergeRight.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "mergeRight",
+          reason: $handle.mergeSplit().mergeRight.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("mergeRight"),
     },
     splitHorizontally: {
@@ -132,7 +164,12 @@ export const createContextMenuItems = ({
       label: "Split horizontally",
       disabled: () => $handle.mergeSplit().splitHorizontally.disabled,
       checked: () => $handle.mergeSplit().splitHorizontally.checked,
-      info: () => $handle.mergeSplit().splitHorizontally.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "splitHorizontally",
+          reason: $handle.mergeSplit().splitHorizontally.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("splitHorizontally"),
     },
     splitVertically: {
@@ -140,7 +177,12 @@ export const createContextMenuItems = ({
       label: "Split vertically",
       disabled: () => $handle.mergeSplit().splitVertically.disabled,
       checked: () => $handle.mergeSplit().splitVertically.checked,
-      info: () => $handle.mergeSplit().splitVertically.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "splitVertically",
+          reason: $handle.mergeSplit().splitVertically.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("splitVertically"),
     },
     splitFully: {
@@ -148,7 +190,12 @@ export const createContextMenuItems = ({
       label: "Split fully",
       disabled: () => $handle.mergeSplit().splitFully.disabled,
       checked: () => $handle.mergeSplit().splitFully.checked,
-      info: () => $handle.mergeSplit().splitFully.info,
+      info: () =>
+        getMergeSplitInfo({
+          action: "splitFully",
+          reason: $handle.mergeSplit().splitFully.reason,
+          limits,
+        }),
       onClick: () => handle.changeMergeSplit("splitFully"),
     },
   };
@@ -159,7 +206,12 @@ export const createContextMenuItems = ({
       label: "Insert row above",
       disabled: () => $handle.insertDelete().insertRowAbove.disabled,
       checked: () => $handle.insertDelete().insertRowAbove.checked,
-      info: () => $handle.insertDelete().insertRowAbove.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "insertRowAbove",
+          reason: $handle.insertDelete().insertRowAbove.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("insertRowAbove"),
     },
     insertRowBelow: {
@@ -167,7 +219,12 @@ export const createContextMenuItems = ({
       label: "Insert row below",
       disabled: () => $handle.insertDelete().insertRowBelow.disabled,
       checked: () => $handle.insertDelete().insertRowBelow.checked,
-      info: () => $handle.insertDelete().insertRowBelow.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "insertRowBelow",
+          reason: $handle.insertDelete().insertRowBelow.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("insertRowBelow"),
     },
     insertColumnLeft: {
@@ -175,7 +232,12 @@ export const createContextMenuItems = ({
       label: "Insert column left",
       disabled: () => $handle.insertDelete().insertColumnLeft.disabled,
       checked: () => $handle.insertDelete().insertColumnLeft.checked,
-      info: () => $handle.insertDelete().insertColumnLeft.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "insertColumnLeft",
+          reason: $handle.insertDelete().insertColumnLeft.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("insertColumnLeft"),
     },
     insertColumnRight: {
@@ -183,7 +245,12 @@ export const createContextMenuItems = ({
       label: "Insert column right",
       disabled: () => $handle.insertDelete().insertColumnRight.disabled,
       checked: () => $handle.insertDelete().insertColumnRight.checked,
-      info: () => $handle.insertDelete().insertColumnRight.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "insertColumnRight",
+          reason: $handle.insertDelete().insertColumnRight.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("insertColumnRight"),
     },
     deleteRow: {
@@ -191,7 +258,12 @@ export const createContextMenuItems = ({
       label: "Delete row",
       disabled: () => $handle.insertDelete().deleteRow.disabled,
       checked: () => $handle.insertDelete().deleteRow.checked,
-      info: () => $handle.insertDelete().deleteRow.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "deleteRow",
+          reason: $handle.insertDelete().deleteRow.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("deleteRow"),
     },
     deleteColumn: {
@@ -199,7 +271,12 @@ export const createContextMenuItems = ({
       label: "Delete column",
       disabled: () => $handle.insertDelete().deleteColumn.disabled,
       checked: () => $handle.insertDelete().deleteColumn.checked,
-      info: () => $handle.insertDelete().deleteColumn.info,
+      info: () =>
+        getInsertDeleteInfo({
+          action: "deleteColumn",
+          reason: $handle.insertDelete().deleteColumn.reason,
+          limits,
+        }),
       onClick: () => handle.changeInsertDelete("deleteColumn"),
     },
   };
@@ -210,7 +287,7 @@ export const createContextMenuItems = ({
       label: "Header",
       disabled: () => $handle.cellType().header.disabled,
       checked: () => $handle.cellType().header.checked,
-      info: () => $handle.cellType().header.info,
+      info: () => undefined,
       onClick: () => handle.changeCellType("header"),
     },
     data: {
@@ -218,7 +295,7 @@ export const createContextMenuItems = ({
       label: "Data",
       disabled: () => $handle.cellType().data.disabled,
       checked: () => $handle.cellType().data.checked,
-      info: () => $handle.cellType().data.info,
+      info: () => undefined,
       onClick: () => handle.changeCellType("data"),
     },
   };
@@ -229,7 +306,7 @@ export const createContextMenuItems = ({
       label: "Top",
       disabled: () => $handle.verticalAlignment().start.disabled,
       checked: () => $handle.verticalAlignment().start.checked,
-      info: () => $handle.verticalAlignment().start.info,
+      info: () => undefined,
       onClick: () => handle.changeVerticalAlignment("start"),
     },
     center: {
@@ -237,7 +314,7 @@ export const createContextMenuItems = ({
       label: "Middle",
       disabled: () => $handle.verticalAlignment().center.disabled,
       checked: () => $handle.verticalAlignment().center.checked,
-      info: () => $handle.verticalAlignment().center.info,
+      info: () => undefined,
       onClick: () => handle.changeVerticalAlignment("center"),
     },
     end: {
@@ -245,7 +322,7 @@ export const createContextMenuItems = ({
       label: "Bottom",
       disabled: () => $handle.verticalAlignment().end.disabled,
       checked: () => $handle.verticalAlignment().end.checked,
-      info: () => $handle.verticalAlignment().end.info,
+      info: () => undefined,
       onClick: () => handle.changeVerticalAlignment("end"),
     },
   };
@@ -256,7 +333,7 @@ export const createContextMenuItems = ({
       label: "Equalize columns",
       disabled: () => $handle.cellResizing().equalizeColumns.disabled,
       checked: () => $handle.cellResizing().equalizeColumns.checked,
-      info: () => $handle.cellResizing().equalizeColumns.info,
+      info: () => undefined,
       onClick: () => handle.changeCellResizing("equalizeColumns"),
     },
     minimizeRows: {
@@ -264,7 +341,7 @@ export const createContextMenuItems = ({
       label: "Minimize rows",
       disabled: () => $handle.cellResizing().minimizeRows.disabled,
       checked: () => $handle.cellResizing().minimizeRows.checked,
-      info: () => $handle.cellResizing().minimizeRows.info,
+      info: () => undefined,
       onClick: () => handle.changeCellResizing("minimizeRows"),
     },
   };
@@ -310,7 +387,7 @@ export const createContextMenuItems = ({
       label: "Clear contents",
       disabled: () => $handle.clearContents().disabled,
       checked: () => $handle.clearContents().checked,
-      info: () => $handle.clearContents().info,
+      info: () => undefined,
       onClick: () => handle.clear(),
     });
   }

@@ -73,6 +73,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
     handle: props.handle,
     $handle,
     options: props.options,
+    limits: props.limits,
   });
 
   const popoverId = createUniqueId();
