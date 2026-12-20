@@ -15,6 +15,7 @@ export const handleTableActionsState = ({
   editorAPI,
   editorStore,
   limits,
+  headerColumnMode,
 }: HandleTableActionsStateParams) => {
   const actionsCleanup = configHandle.bindActions({
     compute: () => {
@@ -26,7 +27,7 @@ export const handleTableActionsState = ({
         return disabledTableActions;
       }
 
-      const actions = getTableActionsState({ editorAPI, table, limits });
+      const actions = getTableActionsState({ editorAPI, table, limits, headerColumnMode });
 
       return actions;
     },

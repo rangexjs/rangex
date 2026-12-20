@@ -5,11 +5,13 @@ import {
 } from "@rangex/core";
 
 import { verticalAlignAttr } from "#constants";
+import { assertNever } from "#utilities";
 
 import {
   getActiveTableCells,
   getCommonTableCellFromSelection,
   getComponentTable,
+  getFirstBodyTableCell,
   getTableCapacity,
   isTableActive,
 } from "../../_Utilities";
@@ -17,11 +19,14 @@ import type {
   HandleCellResizingParams,
   HandleCellTypeParams,
   HandleClearContentsParams,
+  HandleHeaderColumnParams,
   HandleInsertDeleteParams,
   HandleMergeSplitParams,
   HandleSelectionTypeParams,
   HandleTableActionsInteractionParams,
   HandleVerticalAlignmentParams,
+  SetHeaderColumnParams,
+  SetHeaderColumnsParams,
 } from "./HandleTableActionsInteraction-types";
 
 const handleSelectionType = ({
@@ -164,6 +169,82 @@ const handleCellType = ({ configHandle, editorAPI, getActiveTable }: HandleCellT
   });
 };
 
+/*
+ * Makes the table's first column a header column or a normal column.
+ */
+const setFirstHeaderColumn = ({ table, isHeader }: SetHeaderColumnParams) => {
+  const firstBodyTableCell = getFirstBodyTableCell({ table });
+
+  if (!firstBodyTableCell) {
+    console.warn("The table has no body rows: its first column can't be a header column.");
+    return;
+  }
+
+  const { canSet } = table.$$checkSetHeaderCols({
+    type: "explicit",
+    tableCells: [firstBodyTableCell],
+  });
+
+  if (!canSet) {
+    console.warn("The table's first column can't be changed to a header column or back.");
+    return;
+  }
+
+  table.$$setHeaderCols({ type: "explicit", tableCells: [firstBodyTableCell], isHeader });
+};
+
+/*
+ * Makes the columns the selection covers header columns or normal columns.
+ */
+const setSelectedHeaderColumns = ({ table, isHeader }: SetHeaderColumnParams) => {
+  const { canSet } = table.$$checkSetHeaderCols({ type: "selection" });
+
+  if (!canSet) {
+    console.warn("The selected columns can't be changed to header columns or back.");
+    return;
+  }
+
+  table.$$setHeaderCols({ type: "selection", isHeader });
+};
+
+/*
+ * Makes the header column mode's target header columns or normal columns.
+ */
+const setHeaderColumns = ({ table, isHeader, headerColumnMode }: SetHeaderColumnsParams) => {
+  if (headerColumnMode === "first") {
+    setFirstHeaderColumn({ table, isHeader });
+    return;
+  }
+
+  if (headerColumnMode === "selected") {
+    setSelectedHeaderColumns({ table, isHeader });
+    return;
+  }
+
+  assertNever(headerColumnMode);
+};
+
+const handleHeaderColumn = ({
+  configHandle,
+  editorAPI,
+  getActiveTable,
+  headerColumnMode,
+}: HandleHeaderColumnParams) => {
+  const unsubscribe = configHandle.onChangeHeaderColumn((isHeader) => {
+    const table = getActiveTable();
+
+    if (!table) {
+      return;
+    }
+
+    setHeaderColumns({ table, isHeader, headerColumnMode });
+
+    editorAPI.focus();
+  });
+
+  return unsubscribe;
+};
+
 const handleVerticalAlignment = ({
   configHandle,
   editorAPI,
@@ -296,6 +377,7 @@ export const handleTableActionsInteraction = ({
   component,
   editorAPI,
   limits,
+  headerColumnMode,
 }: HandleTableActionsInteractionParams) => {
   const getActiveTable = () => {
     const table = getComponentTable({ component });
@@ -309,12 +391,13 @@ export const handleTableActionsInteraction = ({
     return table;
   };
 
-  const handlerParams = { configHandle, editorAPI, getActiveTable, limits };
+  const handlerParams = { configHandle, editorAPI, getActiveTable, limits, headerColumnMode };
 
   const sectionTypeCleanup = handleSelectionType(handlerParams);
   const mergeSplitCleanup = handleMergeSplit(handlerParams);
   const insertDeleteCleanup = handleInsertDelete(handlerParams);
   const cellTypeCleanup = handleCellType(handlerParams);
+  const headerColumnCleanup = handleHeaderColumn(handlerParams);
   const verticalAlignmentCleanup = handleVerticalAlignment(handlerParams);
   const cellResizingCleanup = handleCellResizing(handlerParams);
   const clearContentsCleanup = handleClearContents(handlerParams);
@@ -324,6 +407,7 @@ export const handleTableActionsInteraction = ({
     mergeSplitCleanup();
     insertDeleteCleanup();
     cellTypeCleanup();
+    headerColumnCleanup();
     verticalAlignmentCleanup();
     cellResizingCleanup();
     clearContentsCleanup();

@@ -9,6 +9,7 @@ import {
   getTableCapacity,
   isTableCellEmpty,
 } from "../../../_Utilities";
+import { getHeaderColumnState } from "./GetHeaderColumnState";
 import type {
   CellTypeState,
   GetCellTypeButtonsStateParams,
@@ -22,17 +23,7 @@ import type {
   SectionTypeState,
   VerticalAlignmentState,
 } from "./GetTableActionsState-types";
-
-/*
- * Returns the reason of the first failed check, or undefined when every check passes.
- */
-const resolveReason = <Reason extends string>(checks: [boolean, Reason][]) => {
-  const failedCheck = checks.find(([isValid]) => !isValid);
-
-  const reason = failedCheck?.[1];
-
-  return reason;
-};
+import { resolveReason } from "./ResolveReason";
 
 /*
  * Marks the sections the active cells' rows are in. Several are marked when the rows are in different sections.
@@ -141,6 +132,7 @@ export const getTableActionsState = ({
   editorAPI,
   table,
   limits,
+  headerColumnMode,
 }: GetTableActionsStateParams): TableActionsState => {
   const mergeCellsValidityState = table.$$checkMergeCells({
     type: "selection",
@@ -250,6 +242,8 @@ export const getTableActionsState = ({
 
   const clearContentsDisabled = isClearContentsDisabled({ editorAPI, table });
 
+  const headerColumnState = getHeaderColumnState({ table, headerColumnMode });
+
   const actions: TableActionsState = {
     sectionType: {
       header: {
@@ -320,6 +314,7 @@ export const getTableActionsState = ({
       header: { disabled: false, checked: cellTypeState.header },
       data: { disabled: false, checked: cellTypeState.data },
     },
+    headerColumn: headerColumnState,
     verticalAlignment: {
       start: { disabled: false, checked: verticalAlignmentState.start },
       center: { disabled: false, checked: verticalAlignmentState.center },

@@ -36,6 +36,7 @@ export type TableInsertRowReason = "insertNotAllowed" | "maxRows";
 export type TableInsertColumnReason = "insertNotAllowed" | "maxCols";
 export type TableDeleteReason = "deleteNotAllowed";
 export type TableSectionTypeReason = "alreadyInSection";
+export type TableHeaderColumnReason = "noBodyRows" | "notFirstColumn";
 
 export interface TableSectionTypeState {
   header: TableActionButtonState<TableSectionTypeReason>;
@@ -79,6 +80,8 @@ export interface TableCellResizingState {
   minimizeRows: TableActionButtonState<never>;
 }
 
+export interface TableHeaderColumnState extends TableActionButtonState<TableHeaderColumnReason> {}
+
 export interface TableClearContentsState extends TableActionButtonState<never> {}
 
 export interface TableActionsState {
@@ -86,6 +89,7 @@ export interface TableActionsState {
   mergeSplit: TableMergeSplitState;
   insertDelete: TableInsertDeleteState;
   cellType: TableCellTypeState;
+  headerColumn: TableHeaderColumnState;
   verticalAlignment: TableVerticalAlignmentState;
   cellResizing: TableCellResizingState;
   clearContents: TableClearContentsState;
@@ -156,6 +160,7 @@ export type OnChangeSectionTypeCallbackFn = (action: TableSectionTypeAction) => 
 export type OnChangeMergeSplitCallbackFn = (action: TableMergeSplitAction) => void;
 export type OnChangeInsertDeleteCallbackFn = (action: TableInsertDeleteAction) => void;
 export type OnChangeCellTypeCallbackFn = (action: TableCellTypeAction) => void;
+export type OnChangeHeaderColumnCallbackFn = (isHeader: boolean) => void;
 export type OnChangeVerticalAlignmentCallbackFn = (action: TableVerticalAlignmentAction) => void;
 export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) => void;
 export type OnClearContentsCallbackFn = () => void;
@@ -210,6 +215,7 @@ export interface GripElementOptions {
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
+  readonly headerColumnMode: TableHeaderColumnMode;
 
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
@@ -250,7 +256,11 @@ export interface TableAdapter {
   publicPort: TablePublicPort;
 }
 
-export interface TableSettings {}
+export type TableHeaderColumnMode = "first" | "selected";
+
+export interface TableSettings {
+  headerColumnMode?: TableHeaderColumnMode;
+}
 
 export interface CreateTableAdapterParams extends CreateAdapterParams<TableSettings> {}
 

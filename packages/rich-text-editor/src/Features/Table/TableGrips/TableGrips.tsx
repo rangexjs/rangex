@@ -1,12 +1,12 @@
 import type { TableAxis, TableInsertDeleteAction } from "@rangex/editor/table";
 import { TableHandle } from "@rangex/solid";
-import { createUniqueId, For, onCleanup } from "solid-js";
+import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 import { Icon, IconName } from "#ui";
 import { finishTransitions, hidePopoverIfOpen } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
-import { getInsertDeleteInfo } from "../TableActionInfo";
+import { getHeaderColumnInfo, getInsertDeleteInfo } from "../TableActionInfo";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
@@ -94,6 +94,12 @@ export const TableGrip = (props: TableGripProps) => {
     props.handle.lockedGrip.set(null);
   };
 
+  const onHeaderColumnClick = () => {
+    const isHeader = !$handle.headerColumn().checked;
+
+    props.handle.changeHeaderColumn(isHeader);
+  };
+
   const iconName = (): IconName =>
     ({ row: "DotsSixVertical", col: "DotsSixHorizontal" } as const)[props.axis];
 
@@ -165,6 +171,17 @@ export const TableGrip = (props: TableGripProps) => {
             />
           )}
         </For>
+
+        <Show when={props.axis === "col" && $handle.headerColumn().reason !== "notFirstColumn"}>
+          <TableActionButton
+            mainPopoverId={popoverId}
+            label="Header column"
+            disabled={() => $handle.headerColumn().disabled}
+            checked={() => $handle.headerColumn().checked}
+            info={() => getHeaderColumnInfo({ reason: $handle.headerColumn().reason })}
+            onClick={onHeaderColumnClick}
+          />
+        </Show>
       </div>
     </span>
   );

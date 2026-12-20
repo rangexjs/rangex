@@ -3,6 +3,7 @@ import type {
   TableCellResizingState,
   TableCellTypeState,
   TableClearContentsState,
+  TableHeaderColumnState,
   TableInsertDeleteState,
   TableMergeSplitState,
   TableSectionTypeState,
@@ -21,6 +22,7 @@ export interface ReactiveTableHandle {
   mergeSplit: Accessor<TableMergeSplitState>;
   insertDelete: Accessor<TableInsertDeleteState>;
   cellType: Accessor<TableCellTypeState>;
+  headerColumn: Accessor<TableHeaderColumnState>;
   verticalAlignment: Accessor<TableVerticalAlignmentState>;
   cellResizing: Accessor<TableCellResizingState>;
   clearContents: Accessor<TableClearContentsState>;

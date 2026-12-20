@@ -3,6 +3,7 @@ import { createDerivedState, createEmitter, createReadableState } from "#utiliti
 import type {
   OnChangeCellResizingCallbackFn,
   OnChangeCellTypeCallbackFn,
+  OnChangeHeaderColumnCallbackFn,
   OnChangeInsertDeleteCallbackFn,
   OnChangeMergeSplitCallbackFn,
   OnChangeSectionTypeCallbackFn,
@@ -52,6 +53,7 @@ export const createTableActionsPort = ({
   const mergeSplit = createGroupState("mergeSplit");
   const insertDelete = createGroupState("insertDelete");
   const cellType = createGroupState("cellType");
+  const headerColumn = createGroupState("headerColumn");
   const verticalAlignment = createGroupState("verticalAlignment");
   const cellResizing = createGroupState("cellResizing");
   const clearContents = createGroupState("clearContents");
@@ -61,6 +63,7 @@ export const createTableActionsPort = ({
   const changeMergeSplitEmitter = createEmitter<OnChangeMergeSplitCallbackFn>();
   const changeInsertDeleteEmitter = createEmitter<OnChangeInsertDeleteCallbackFn>();
   const changeCellTypeEmitter = createEmitter<OnChangeCellTypeCallbackFn>();
+  const changeHeaderColumnEmitter = createEmitter<OnChangeHeaderColumnCallbackFn>();
   const changeVerticalAlignmentEmitter = createEmitter<OnChangeVerticalAlignmentCallbackFn>();
   const changeCellResizingEmitter = createEmitter<OnChangeCellResizingCallbackFn>();
   const clearContentsEmitter = createEmitter<OnClearContentsCallbackFn>();
@@ -92,6 +95,12 @@ export const createTableActionsPort = ({
 
     onChangeCellType(callback) {
       const unsubscribe = changeCellTypeEmitter.subscribe(callback);
+
+      return unsubscribe;
+    },
+
+    onChangeHeaderColumn(callback) {
+      const unsubscribe = changeHeaderColumnEmitter.subscribe(callback);
 
       return unsubscribe;
     },
@@ -132,6 +141,10 @@ export const createTableActionsPort = ({
       return cellType;
     },
 
+    get headerColumn() {
+      return headerColumn;
+    },
+
     get verticalAlignment() {
       return verticalAlignment;
     },
@@ -158,6 +171,10 @@ export const createTableActionsPort = ({
 
     changeCellType(action) {
       changeCellTypeEmitter.emit(action);
+    },
+
+    changeHeaderColumn(isHeader) {
+      changeHeaderColumnEmitter.emit(isHeader);
     },
 
     changeVerticalAlignment(action) {

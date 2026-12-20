@@ -6,9 +6,11 @@ import type {
 } from "@rangex/editor/table";
 
 import type {
+  GetHeaderColumnInfoParams,
   GetInsertDeleteInfoParams,
   GetMergeSplitInfoParams,
   GetSectionTypeInfoParams,
+  TableHeaderColumnMessages,
   TableInsertDeleteMessages,
   TableMergeSplitMessages,
   TableSectionTypeMessages,
@@ -32,6 +34,11 @@ const sectionTypeMessages: TableSectionTypeMessages = {
   header: { alreadyInSection: "Already in the header." },
   body: { alreadyInSection: "Already in the body." },
   footer: { alreadyInSection: "Already in the footer." },
+};
+
+const headerColumnMessages: TableHeaderColumnMessages = {
+  noBodyRows: "Header columns need at least one body row.",
+  notFirstColumn: "Only the first column can be a header column.",
 };
 
 const createMergeSplitMessages = (limits: TableLimits): TableMergeSplitMessages => {
@@ -107,6 +114,19 @@ export const getSectionTypeInfo = <Action extends TableSectionTypeAction>({
   const actionMessages: TableSectionTypeMessages[Action] = sectionTypeMessages[action];
 
   const info = actionMessages[reason];
+
+  return info;
+};
+
+/*
+ * Returns the message telling why the header column action is disabled, or undefined when it has no reason.
+ */
+export const getHeaderColumnInfo = ({ reason }: GetHeaderColumnInfoParams): string | undefined => {
+  if (!reason) {
+    return undefined;
+  }
+
+  const info = headerColumnMessages[reason];
 
   return info;
 };

@@ -31,6 +31,7 @@ export const disabledTableActions: TableActionsState = {
     header: { disabled: true },
     data: { disabled: true },
   },
+  headerColumn: { disabled: true },
   verticalAlignment: {
     start: { disabled: true },
     center: { disabled: true },

@@ -1,4 +1,5 @@
 import type {
+  TableHeaderColumnState,
   TableInsertDeleteAction,
   TableInsertDeleteState,
   TableLimits,
@@ -20,6 +21,8 @@ export type TableInsertDeleteReasons = {
   [Action in TableInsertDeleteAction]: NonNullable<TableInsertDeleteState[Action]["reason"]>;
 };
 
+export type TableHeaderColumnReasons = NonNullable<TableHeaderColumnState["reason"]>;
+
 export type TableSectionTypeMessages = {
   [Action in TableSectionTypeAction]: Record<TableSectionTypeReasons[Action], string>;
 };
@@ -32,9 +35,15 @@ export type TableInsertDeleteMessages = {
   [Action in TableInsertDeleteAction]: Record<TableInsertDeleteReasons[Action], string>;
 };
 
+export type TableHeaderColumnMessages = Record<TableHeaderColumnReasons, string>;
+
 export interface GetSectionTypeInfoParams<Action extends TableSectionTypeAction> {
   action: Action;
   reason: TableSectionTypeReasons[Action] | undefined;
+}
+
+export interface GetHeaderColumnInfoParams {
+  reason: TableHeaderColumnReasons | undefined;
 }
 
 export interface GetMergeSplitInfoParams<Action extends TableMergeSplitAction> {

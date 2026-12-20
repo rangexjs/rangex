@@ -14,6 +14,7 @@ export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandl
     mergeSplit: createStateAccessor(publicHandle.mergeSplit),
     insertDelete: createStateAccessor(publicHandle.insertDelete),
     cellType: createStateAccessor(publicHandle.cellType),
+    headerColumn: createStateAccessor(publicHandle.headerColumn),
     verticalAlignment: createStateAccessor(publicHandle.verticalAlignment),
     cellResizing: createStateAccessor(publicHandle.cellResizing),
     clearContents: createStateAccessor(publicHandle.clearContents),

@@ -32,7 +32,7 @@ export const watchTableHandles = ({
 }: WatchTableHandlesParams): WatchTableHandlesResult => {
   const trackedTables = new Map<BlockComponent, TrackedTable>();
 
-  const { limits } = configPort;
+  const { limits, headerColumnMode } = configPort;
 
   const contextMenuSync = handleTableContextMenuSync({ editorAPI, editorStore, trackedTables });
 
@@ -52,6 +52,7 @@ export const watchTableHandles = ({
       editorAPI,
       editorStore,
       limits,
+      headerColumnMode,
     });
 
     const actionsInteractionCleanup = handleTableActionsInteraction({
@@ -59,6 +60,7 @@ export const watchTableHandles = ({
       component,
       editorAPI,
       limits,
+      headerColumnMode,
     });
 
     const removeCleanup = handleLineRemove({

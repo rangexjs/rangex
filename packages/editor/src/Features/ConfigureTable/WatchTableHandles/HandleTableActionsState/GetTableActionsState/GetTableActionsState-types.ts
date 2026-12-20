@@ -1,5 +1,6 @@
 import type { EditorAPI, Table } from "@rangex/core";
 
+import type { TableHeaderColumnMode } from "#adapters/Table";
 import type { TableLimits } from "#components/Table";
 
 export interface SectionTypeState {
@@ -51,4 +52,5 @@ export interface GetTableActionsStateParams {
   editorAPI: EditorAPI;
   table: Table;
   limits: TableLimits;
+  headerColumnMode: TableHeaderColumnMode;
 }
