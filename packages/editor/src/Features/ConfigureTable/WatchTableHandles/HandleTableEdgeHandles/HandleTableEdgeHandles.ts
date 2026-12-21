@@ -441,7 +441,7 @@ export const handleTableEdgeHandles = ({
     onShow() {
       showHandles(component);
     },
-    onClose() {
+    onHide() {
       hideHandles();
     },
   });

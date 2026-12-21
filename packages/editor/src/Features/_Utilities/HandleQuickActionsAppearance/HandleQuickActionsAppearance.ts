@@ -105,7 +105,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
 
       showQuickActions({ configPort, quickActionsController, getAnchors });
     },
-    onClose() {
+    onHide() {
       quickActionsController.hide({});
     },
   });

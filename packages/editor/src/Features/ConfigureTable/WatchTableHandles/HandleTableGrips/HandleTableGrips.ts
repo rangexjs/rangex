@@ -625,7 +625,7 @@ export const handleTableGrips = ({
         tableCell: element,
       });
     },
-    onClose() {
+    onHide() {
       if (internals.lock) {
         return;
       }

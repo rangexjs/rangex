@@ -22,7 +22,7 @@ export type OnOverlayShowFn<T extends EditorElement> = (
 /**
  * Called when the overlay should hide: the place to hide it and run any cleanup.
  */
-export type OnOverlayCloseFn<T extends EditorElement> = (
+export type OnOverlayHideFn<T extends EditorElement> = (
   params: HoverOverlayCallbackParams<T>,
 ) => void;
 
@@ -37,7 +37,7 @@ export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
   overlays?: HTMLElement[];
   getHideDelayMs: GetHideDelayMsFn;
   onShow: OnOverlayShowFn<T>;
-  onClose: OnOverlayCloseFn<T>;
+  onHide: OnOverlayHideFn<T>;
 }
 
 export interface CreateHoverOverlayTriggerResult<T extends EditorElement> {

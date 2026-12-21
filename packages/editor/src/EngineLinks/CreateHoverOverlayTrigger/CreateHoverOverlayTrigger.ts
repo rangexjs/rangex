@@ -9,7 +9,7 @@ import type {
  * Shows the overlays for the hovered element that `when` accepts, and hides them `getHideDelayMs()` milliseconds after the pointer and
  * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
  * nested accepted element switches the overlays to it, and moving back out switches them to the closest accepted
- * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onClose` decide how. Overlays can be
+ * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onHide` decide how. Overlays can be
  * added and removed at any time; removing one drops the hover, focus or drag it was holding. Returns the current
  * element's getter, `addOverlays`/`removeOverlays` and a cleanup function.
  */
@@ -19,7 +19,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
   overlays = [],
   getHideDelayMs,
   onShow,
-  onClose,
+  onHide,
 }: CreateHoverOverlayTriggerParams<T>): CreateHoverOverlayTriggerResult<T> => {
   let currentElement: T | null = null;
   let hideTimeoutId = NaN;
@@ -84,7 +84,7 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
         return;
       }
 
-      onClose({ element: currentElement });
+      onHide({ element: currentElement });
 
       currentElement = null;
     }, hideDelayMs);
