@@ -3,7 +3,7 @@ import { TableHandle } from "@rangex/solid";
 import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 import { Icon, IconName } from "#ui";
-import { finishTransitions, hidePopoverIfOpen } from "#utilities";
+import { finishTransitions, hidePopoverIfOpen, onOutsidePointerDown } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
 import { getHeaderColumnInfo, getInsertDeleteInfo } from "../TableActionInfo";
@@ -35,6 +35,7 @@ export const TableGrip = (props: TableGripProps) => {
 
   let grip: HTMLSpanElement | undefined;
   let subMenu: HTMLDivElement | undefined;
+  let outsidePointerDownController: AbortController | null = null;
 
   const closeSubMenu = () => {
     if (!subMenu) {
@@ -74,6 +75,7 @@ export const TableGrip = (props: TableGripProps) => {
     unsubscribeGripsOpen();
     unsubscribeLockedGrip();
     unsubscribeGripMove();
+    outsidePointerDownController?.abort();
   });
 
   const onClick = () => {
@@ -85,7 +87,24 @@ export const TableGrip = (props: TableGripProps) => {
   };
 
   const onSubMenuToggle = (event: ToggleEvent) => {
+    outsidePointerDownController?.abort();
+    outsidePointerDownController = null;
+
     if (event.newState === "open") {
+      if (!grip || !subMenu) {
+        throw new Error("Grip and subMenu can't be undefined.");
+      }
+
+      outsidePointerDownController = new AbortController();
+
+      const openSubMenu = subMenu;
+
+      onOutsidePointerDown({
+        elements: [grip],
+        callback: () => hidePopoverIfOpen(openSubMenu),
+        signal: outsidePointerDownController.signal,
+      });
+
       props.handle.lockedGrip.set(props.axis);
 
       return;
