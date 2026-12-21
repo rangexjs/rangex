@@ -5,6 +5,11 @@ import type { TableLimits } from "#components/Table";
 
 export type TableEdgeAxis = "row" | "col";
 
+export interface TableFullWidthColGroups {
+  stored: number[];
+  rendered: number[];
+}
+
 export interface TableEdgeDragState {
   axis: TableEdgeAxis;
   table: Table;
@@ -12,7 +17,7 @@ export interface TableEdgeDragState {
   startEdgeOffset: number;
   hasMoved: boolean;
   hasChanged: boolean;
-  isExactWidthEnsured: boolean;
+  fullWidthColGroups: TableFullWidthColGroups | null;
 }
 
 export interface TableEdgeGroup {
@@ -49,6 +54,10 @@ export interface CanAddParams {
 }
 
 export interface EnsureExactWidthParams {
+  dragState: TableEdgeDragState;
+}
+
+export interface RestoreFullWidthParams {
   dragState: TableEdgeDragState;
 }
 
