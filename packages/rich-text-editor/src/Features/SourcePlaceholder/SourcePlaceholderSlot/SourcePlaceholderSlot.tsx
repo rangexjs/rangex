@@ -64,7 +64,8 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
         "flex flex-col rounded-lg border border-dashed p-4",
         {
           "border-blue-400 bg-blue-50 dark:bg-blue-950": fileDropzone.dragActive(),
-          "border-neutral-300 bg-neutral-50/5 dark:bg-neutral-950/5 dark:border-neutral-700": !fileDropzone.dragActive(),
+          "border-neutral-300 bg-neutral-50/5 dark:border-neutral-700 dark:bg-neutral-950/5":
+            !fileDropzone.dragActive(),
         },
       ]}
       onDragEnter={fileDropzone.onDragEnter}
