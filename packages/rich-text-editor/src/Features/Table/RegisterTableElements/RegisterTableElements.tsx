@@ -15,10 +15,7 @@ const gripClass = "shadow-md shadow-neutral-900";
 /*
  * Renders a TableContextMenu, TableEdgeHandles and TableGrips into every table's elements the editor creates.
  */
-export const registerTableElements = ({
-  editor,
-  contextMenuOptions,
-}: RegisterTableElementsParams) => {
+export const registerTableElements = ({ editor }: RegisterTableElementsParams) => {
   const { table } = editor;
 
   if (!table) {
@@ -26,10 +23,7 @@ export const registerTableElements = ({
   }
 
   table.registerContextMenuElement((element, { handle }) => {
-    const dispose = render(
-      () => <TableContextMenu handle={handle} options={contextMenuOptions} limits={table.limits} />,
-      element,
-    );
+    const dispose = render(() => <TableContextMenu handle={handle} />, element);
 
     return () => {
       dispose();
@@ -50,10 +44,7 @@ export const registerTableElements = ({
   table.registerGripElement((element, { handle, axis }) => {
     element.className = gripClass;
 
-    const dispose = render(
-      () => <TableGrip handle={handle} axis={axis} limits={table.limits} />,
-      element,
-    );
+    const dispose = render(() => <TableGrip handle={handle} axis={axis} />, element);
 
     return () => {
       dispose();

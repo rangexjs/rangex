@@ -9,7 +9,6 @@ export interface TableActionButtonProps {
   icon: IconName;
   disabled: () => boolean;
   checked: () => boolean | undefined;
-  info: () => string | undefined;
   onClick: () => void;
 }
 

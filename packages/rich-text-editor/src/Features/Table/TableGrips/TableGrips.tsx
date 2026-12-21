@@ -153,20 +153,10 @@ export const TableGrip = (props: TableGripProps) => {
       >
         <Switch>
           <Match when={props.axis === "row"}>
-            <RowGripsContent
-              handle={props.handle}
-              $handle={$handle}
-              mainPopoverId={popoverId}
-              limits={props.limits}
-            />
+            <RowGripsContent handle={props.handle} $handle={$handle} mainPopoverId={popoverId} />
           </Match>
           <Match when={props.axis === "col"}>
-            <ColGripsContent
-              handle={props.handle}
-              $handle={$handle}
-              mainPopoverId={popoverId}
-              limits={props.limits}
-            />
+            <ColGripsContent handle={props.handle} $handle={$handle} mainPopoverId={popoverId} />
           </Match>
         </Switch>
       </div>

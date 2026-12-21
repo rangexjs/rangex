@@ -1,10 +1,9 @@
 import type { TableInsertDeleteAction } from "@rangex/editor/table";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 
 import type { IconName } from "#ui";
 
 import { TableActionButton } from "../TableActionButton";
-import { getInsertDeleteInfo } from "../TableActionInfo";
 import type { GripsContentProps } from "./TableGrips-types";
 
 type RowInsertDeleteAction = Extract<
@@ -30,27 +29,22 @@ const insertDeleteLabel: Record<RowInsertDeleteAction, string> = {
   deleteRow: "Delete row",
 };
 
-/** The row grip menu's actions. */
+/** The row grip menu's available actions. */
 export const RowGripsContent = (props: GripsContentProps) => {
   return (
     <For each={insertDeleteActions}>
       {(action) => (
-        <TableActionButton
-          commandfor={props.mainPopoverId}
-          command="hide-popover"
-          label={insertDeleteLabel[action]}
-          icon={insertDeleteIcon[action]}
-          disabled={() => props.$handle.insertDelete()[action].disabled}
-          checked={() => props.$handle.insertDelete()[action].checked}
-          info={() =>
-            getInsertDeleteInfo({
-              action,
-              reason: props.$handle.insertDelete()[action].reason,
-              limits: props.limits,
-            })
-          }
-          onClick={() => props.handle.changeInsertDelete(action)}
-        />
+        <Show when={!props.$handle.insertDelete()[action].disabled}>
+          <TableActionButton
+            commandfor={props.mainPopoverId}
+            command="hide-popover"
+            label={insertDeleteLabel[action]}
+            icon={insertDeleteIcon[action]}
+            disabled={() => props.$handle.insertDelete()[action].disabled}
+            checked={() => props.$handle.insertDelete()[action].checked}
+            onClick={() => props.handle.changeInsertDelete(action)}
+          />
+        </Show>
       )}
     </For>
   );

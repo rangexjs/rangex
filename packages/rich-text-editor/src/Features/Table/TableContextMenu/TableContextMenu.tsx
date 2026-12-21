@@ -1,5 +1,5 @@
 import { TableHandle } from "@rangex/solid";
-import { createUniqueId, For, onCleanup } from "solid-js";
+import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 import { Icon } from "#ui";
 import { assertNever, finishTransitions, hidePopoverIfOpen } from "#utilities";
@@ -7,6 +7,23 @@ import { assertNever, finishTransitions, hidePopoverIfOpen } from "#utilities";
 import { TableActionButton } from "../TableActionButton";
 import { type ContextMenuItem, createContextMenuItems, type SubmenuItem } from "./ContextMenuItems";
 import type { TableContextMenuProps } from "./TableContextMenu-types";
+
+/** Returns whether the item, or any item of its submenu, is available. */
+const isItemAvailable = (item: ContextMenuItem): boolean => {
+  if (item.type === "button") {
+    const isAvailable = !item.disabled();
+
+    return isAvailable;
+  }
+
+  if (item.type === "submenu") {
+    const isAvailable = item.items.some((subItem) => isItemAvailable(subItem));
+
+    return isAvailable;
+  }
+
+  return assertNever(item);
+};
 
 interface SubmenuTriggerProps extends Omit<SubmenuItem, "type"> {
   mainPopoverId: string;
@@ -53,16 +70,22 @@ const Menu = (props: MenuProps) => {
         {(item) => {
           if (item.type === "button") {
             return (
-              <TableActionButton
-                commandfor={props.mainPopoverId}
-                command="hide-popover"
-                {...item}
-              />
+              <Show when={isItemAvailable(item)}>
+                <TableActionButton
+                  commandfor={props.mainPopoverId}
+                  command="hide-popover"
+                  {...item}
+                />
+              </Show>
             );
           }
 
           if (item.type === "submenu") {
-            return <SubmenuTrigger mainPopoverId={props.mainPopoverId} {...item} />;
+            return (
+              <Show when={isItemAvailable(item)}>
+                <SubmenuTrigger mainPopoverId={props.mainPopoverId} {...item} />
+              </Show>
+            );
           }
 
           return assertNever(item);
@@ -78,8 +101,6 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
   const contextMenuItems = createContextMenuItems({
     handle: props.handle,
     $handle,
-    options: props.options,
-    limits: props.limits,
   });
 
   const popoverId = createUniqueId();
@@ -118,7 +139,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   return (
     <div
-      hidden={!contextMenuItems.length}
+      hidden={!contextMenuItems.some((item) => isItemAvailable(item))}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
     >
       <div

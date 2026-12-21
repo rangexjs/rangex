@@ -1,9 +1,5 @@
-import type { TableLimits, TablePublicHandle } from "@rangex/editor/table";
-
-import type { TableContextMenuUIOptions } from "#context";
+import type { TablePublicHandle } from "@rangex/editor/table";
 
 export interface TableContextMenuProps {
   handle: TablePublicHandle;
-  options: TableContextMenuUIOptions;
-  limits: TableLimits;
 }
