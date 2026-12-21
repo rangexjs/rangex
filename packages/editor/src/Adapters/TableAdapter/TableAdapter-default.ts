@@ -7,9 +7,9 @@ import type {
 
 export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
   getAnchorStyle: (anchorNames) => ({
-    "position-anchor": anchorNames.block,
-    bottom: "calc(anchor(top) + 4px)",
-    "justify-self": "anchor-center",
+    "position-anchor": anchorNames.table,
+    right: "anchor(right)",
+    bottom: `calc(anchor(${anchorNames.block} top) + 4px)`,
   }),
   hideDelayMs: 300,
 };
