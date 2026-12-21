@@ -5,10 +5,11 @@ import { Icon } from "#ui";
 import { assertNever, finishTransitions, hidePopoverIfOpen } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
-import { type ContextMenuItem, createContextMenuItems, type SubmenuItem } from "./ContextMenuItems";
+import { TableSegmentedControl } from "../TableSegmentedControl";
+import { type ContextMenuItem, createContextMenuItems } from "./ContextMenuItems";
 import type { TableContextMenuProps } from "./TableContextMenu-types";
 
-/** Returns whether the item, or any item of its submenu, is available. */
+/** Returns whether the item, or any item it holds, is available. */
 const isItemAvailable = (item: ContextMenuItem): boolean => {
   if (item.type === "button") {
     const isAvailable = !item.disabled();
@@ -16,39 +17,19 @@ const isItemAvailable = (item: ContextMenuItem): boolean => {
     return isAvailable;
   }
 
-  if (item.type === "submenu") {
+  if (item.type === "segmented") {
+    const isAvailable = item.options.some((option) => !option.disabled());
+
+    return isAvailable;
+  }
+
+  if (item.type === "group") {
     const isAvailable = item.items.some((subItem) => isItemAvailable(subItem));
 
     return isAvailable;
   }
 
   return assertNever(item);
-};
-
-interface SubmenuTriggerProps extends Omit<SubmenuItem, "type"> {
-  mainPopoverId: string;
-}
-
-const SubmenuTrigger = (props: SubmenuTriggerProps) => {
-  const popoverId = createUniqueId();
-
-  return (
-    <div>
-      <button
-        type="button"
-        commandfor={popoverId}
-        command="toggle-popover"
-        class="btn-menu-item flex w-full items-center justify-between gap-4 rounded-sm p-1 text-sm font-semibold whitespace-nowrap"
-      >
-        <span>{props.label}</span>
-        <Icon
-          name="CaretRight"
-          class="size-2 shrink-0 text-neutral-700 hover:text-neutral-800 active:text-neutral-900 dark:text-neutral-200 dark:hover:text-neutral-100 dark:active:text-white"
-        />
-      </button>
-      <Menu mainPopoverId={props.mainPopoverId} popoverId={popoverId} items={props.items} />
-    </div>
-  );
 };
 
 interface MenuProps {
@@ -58,6 +39,53 @@ interface MenuProps {
   items: ContextMenuItem[];
 }
 
+interface MenuItemsProps {
+  mainPopoverId: string;
+  items: ContextMenuItem[];
+}
+
+/*
+ * Renders the available items. A group starts with a separator, hidden when it's the menu's first child.
+ */
+const MenuItems = (props: MenuItemsProps) => {
+  return (
+    <For each={props.items}>
+      {(item) => {
+        if (item.type === "button") {
+          return (
+            <Show when={isItemAvailable(item)}>
+              <TableActionButton
+                commandfor={props.mainPopoverId}
+                command="hide-popover"
+                {...item}
+              />
+            </Show>
+          );
+        }
+
+        if (item.type === "segmented") {
+          return (
+            <Show when={isItemAvailable(item)}>
+              <TableSegmentedControl label={item.label} options={item.options} />
+            </Show>
+          );
+        }
+
+        if (item.type === "group") {
+          return (
+            <Show when={isItemAvailable(item)}>
+              <hr class="my-0.5 border-neutral-100 first:hidden dark:border-neutral-800" />
+              <MenuItems mainPopoverId={props.mainPopoverId} items={item.items} />
+            </Show>
+          );
+        }
+
+        return assertNever(item);
+      }}
+    </For>
+  );
+};
+
 const Menu = (props: MenuProps) => {
   return (
     <div
@@ -66,31 +94,7 @@ const Menu = (props: MenuProps) => {
       popover="auto"
       class="flex-col gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-sm [position-area:right_span-all] [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex"
     >
-      <For each={props.items}>
-        {(item) => {
-          if (item.type === "button") {
-            return (
-              <Show when={isItemAvailable(item)}>
-                <TableActionButton
-                  commandfor={props.mainPopoverId}
-                  command="hide-popover"
-                  {...item}
-                />
-              </Show>
-            );
-          }
-
-          if (item.type === "submenu") {
-            return (
-              <Show when={isItemAvailable(item)}>
-                <SubmenuTrigger mainPopoverId={props.mainPopoverId} {...item} />
-              </Show>
-            );
-          }
-
-          return assertNever(item);
-        }}
-      </For>
+      <MenuItems mainPopoverId={props.mainPopoverId} items={props.items} />
     </div>
   );
 };
@@ -106,19 +110,19 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
   const popoverId = createUniqueId();
 
   let trigger: HTMLDivElement | undefined;
-  let subMenu: HTMLDivElement | undefined;
+  let mainMenu: HTMLDivElement | undefined;
 
-  const closeNestedPopovers = () => {
-    if (!subMenu) {
-      throw new Error("SubMenu can't be undefined.");
+  const closeMainMenu = () => {
+    if (!mainMenu) {
+      throw new Error("MainMenu can't be undefined.");
     }
 
-    hidePopoverIfOpen(subMenu, { instant: true });
+    hidePopoverIfOpen(mainMenu, { instant: true });
   };
 
   const unsubscribeContextMenuOpen = props.handle.contextMenuOpen.subscribe((contextMenuOpen) => {
     if (!contextMenuOpen) {
-      closeNestedPopovers();
+      closeMainMenu();
     }
   });
 
@@ -127,7 +131,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       throw new Error("Trigger can't be undefined.");
     }
 
-    closeNestedPopovers();
+    closeMainMenu();
 
     finishTransitions(trigger, { subtree: true });
   });
@@ -161,7 +165,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       </div>
 
       <Menu
-        ref={subMenu}
+        ref={mainMenu}
         mainPopoverId={popoverId}
         popoverId={popoverId}
         items={contextMenuItems}

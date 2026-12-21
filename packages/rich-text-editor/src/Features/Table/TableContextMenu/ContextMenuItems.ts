@@ -8,6 +8,8 @@ import type { ReactiveTableHandle } from "@rangex/solid";
 
 import type { IconName } from "#ui";
 
+import type { TableSegmentedControlOption } from "../TableSegmentedControl";
+
 export interface ActionItem {
   type: "button";
   label: string;
@@ -17,13 +19,18 @@ export interface ActionItem {
   onClick: () => void;
 }
 
-export interface SubmenuItem {
-  type: "submenu";
+export interface SegmentedItem {
+  type: "segmented";
   label: string;
+  options: TableSegmentedControlOption[];
+}
+
+export interface GroupItem {
+  type: "group";
   items: ContextMenuItem[];
 }
 
-export type ContextMenuItem = ActionItem | SubmenuItem;
+export type ContextMenuItem = ActionItem | SegmentedItem | GroupItem;
 
 export interface CreateContextMenuItemsParams {
   handle: TablePublicHandle;
@@ -63,12 +70,6 @@ const verticalAlignmentLabel: Record<TableVerticalAlignmentAction, string> = {
   start: "Top",
   center: "Middle",
   end: "Bottom",
-};
-
-const verticalAlignmentIcon: Record<TableVerticalAlignmentAction, IconName> = {
-  start: "AlignTopSimple",
-  center: "AlignCenterVerticalSimple",
-  end: "AlignBottomSimple",
 };
 
 const cellResizingActions: TableCellResizingAction[] = ["equalizeColumns", "minimizeRows"];
@@ -134,14 +135,14 @@ export const createContextMenuItems = ({
     createInsertDeleteItem({ action, handle, $handle }),
   );
 
-  const verticalAlignmentItems = verticalAlignmentActions.map((action): ActionItem => ({
-    type: "button",
-    label: verticalAlignmentLabel[action],
-    icon: verticalAlignmentIcon[action],
-    disabled: () => $handle.verticalAlignment()[action].disabled,
-    checked: () => $handle.verticalAlignment()[action].checked,
-    onClick: () => handle.changeVerticalAlignment(action),
-  }));
+  const verticalAlignmentOptions = verticalAlignmentActions.map(
+    (action): TableSegmentedControlOption => ({
+      label: verticalAlignmentLabel[action],
+      disabled: () => $handle.verticalAlignment()[action].disabled,
+      checked: () => $handle.verticalAlignment()[action].checked,
+      onClick: () => handle.changeVerticalAlignment(action),
+    }),
+  );
 
   const cellResizingItems = cellResizingActions.map((action): ActionItem => ({
     type: "button",
@@ -162,13 +163,16 @@ export const createContextMenuItems = ({
   };
 
   const items: ContextMenuItem[] = [
-    mergeSelectedItem,
-    splitFullyItem,
-    ...insertItems,
-    { type: "submenu", label: "Vertical alignment", items: verticalAlignmentItems },
-    ...cellResizingItems,
-    clearContentsItem,
-    ...deleteItems,
+    {
+      type: "group",
+      items: [
+        { type: "segmented", label: "Vertical alignment", options: verticalAlignmentOptions },
+      ],
+    },
+    { type: "group", items: [mergeSelectedItem, splitFullyItem] },
+    { type: "group", items: insertItems },
+    { type: "group", items: cellResizingItems },
+    { type: "group", items: [clearContentsItem, ...deleteItems] },
   ];
 
   return items;

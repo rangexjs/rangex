@@ -11,11 +11,9 @@ type ColInsertDeleteAction = Extract<
   "insertColumnLeft" | "insertColumnRight" | "deleteColumn"
 >;
 
-const insertDeleteActions: ColInsertDeleteAction[] = [
-  "insertColumnLeft",
-  "insertColumnRight",
-  "deleteColumn",
-];
+const insertActions: ColInsertDeleteAction[] = ["insertColumnLeft", "insertColumnRight"];
+
+const deleteActions: ColInsertDeleteAction[] = ["deleteColumn"];
 
 const insertDeleteIcon: Record<ColInsertDeleteAction, IconName> = {
   insertColumnLeft: "TableInsertLeft",
@@ -29,7 +27,37 @@ const insertDeleteLabel: Record<ColInsertDeleteAction, string> = {
   deleteColumn: "Delete column",
 };
 
-/** The column grip menu's available actions. */
+interface ActionGroupProps extends GripsContentProps {
+  actions: ColInsertDeleteAction[];
+}
+
+/*
+ * Renders the group's available actions, after a separator hidden when the group is the menu's first child.
+ */
+const ActionGroup = (props: ActionGroupProps) => {
+  return (
+    <Show when={props.actions.some((action) => !props.$handle.insertDelete()[action].disabled)}>
+      <hr class="my-0.5 border-neutral-100 first:hidden dark:border-neutral-800" />
+      <For each={props.actions}>
+        {(action) => (
+          <Show when={!props.$handle.insertDelete()[action].disabled}>
+            <TableActionButton
+              commandfor={props.mainPopoverId}
+              command="hide-popover"
+              label={insertDeleteLabel[action]}
+              icon={insertDeleteIcon[action]}
+              disabled={() => props.$handle.insertDelete()[action].disabled}
+              checked={() => props.$handle.insertDelete()[action].checked}
+              onClick={() => props.handle.changeInsertDelete(action)}
+            />
+          </Show>
+        )}
+      </For>
+    </Show>
+  );
+};
+
+/** The column grip menu's available actions, in groups. */
 export const ColGripsContent = (props: GripsContentProps) => {
   const onHeaderColumnClick = () => {
     const isHeader = !props.$handle.headerColumn().checked;
@@ -49,21 +77,8 @@ export const ColGripsContent = (props: GripsContentProps) => {
         />
       </Show>
 
-      <For each={insertDeleteActions}>
-        {(action) => (
-          <Show when={!props.$handle.insertDelete()[action].disabled}>
-            <TableActionButton
-              commandfor={props.mainPopoverId}
-              command="hide-popover"
-              label={insertDeleteLabel[action]}
-              icon={insertDeleteIcon[action]}
-              disabled={() => props.$handle.insertDelete()[action].disabled}
-              checked={() => props.$handle.insertDelete()[action].checked}
-              onClick={() => props.handle.changeInsertDelete(action)}
-            />
-          </Show>
-        )}
-      </For>
+      <ActionGroup {...props} actions={insertActions} />
+      <ActionGroup {...props} actions={deleteActions} />
     </>
   );
 };
