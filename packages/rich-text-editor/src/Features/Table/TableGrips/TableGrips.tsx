@@ -1,32 +1,17 @@
-import type { TableAxis, TableInsertDeleteAction } from "@rangex/editor/table";
 import { TableHandle } from "@rangex/solid";
-import { createUniqueId, For, onCleanup, Show } from "solid-js";
+import { createUniqueId, Match, onCleanup, Switch } from "solid-js";
 
 import { Icon, IconName } from "#ui";
 import { finishTransitions, hidePopoverIfOpen, onOutsidePointerDown } from "#utilities";
 
-import { TableActionButton } from "../TableActionButton";
-import { getHeaderColumnInfo, getInsertDeleteInfo } from "../TableActionInfo";
+import { ColGripsContent } from "./ColGripsContent";
+import { RowGripsContent } from "./RowGripsContent";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
   row: "Drag to move, click to open row options",
   col: "Drag to move, click to open column options",
 } as const;
-
-const insertDeleteActions: Record<TableAxis, TableInsertDeleteAction[]> = {
-  row: ["insertRowAbove", "insertRowBelow", "deleteRow"],
-  col: ["insertColumnLeft", "insertColumnRight", "deleteColumn"],
-};
-
-const insertDeleteLabel: Record<TableInsertDeleteAction, string> = {
-  insertRowAbove: "Insert row above",
-  insertRowBelow: "Insert row below",
-  insertColumnLeft: "Insert column left",
-  insertColumnRight: "Insert column right",
-  deleteRow: "Delete row",
-  deleteColumn: "Delete column",
-};
 
 export const TableGrip = (props: TableGripProps) => {
   const $handle = TableHandle(props.handle);
@@ -113,12 +98,6 @@ export const TableGrip = (props: TableGripProps) => {
     props.handle.lockedGrip.set(null);
   };
 
-  const onHeaderColumnClick = () => {
-    const isHeader = !$handle.headerColumn().checked;
-
-    props.handle.changeHeaderColumn(isHeader);
-  };
-
   const iconName = (): IconName =>
     ({ row: "DotsSixVertical", col: "DotsSixHorizontal" } as const)[props.axis];
 
@@ -172,35 +151,24 @@ export const TableGrip = (props: TableGripProps) => {
         ]}
         onToggle={onSubMenuToggle}
       >
-        <For each={insertDeleteActions[props.axis]}>
-          {(action) => (
-            <TableActionButton
+        <Switch>
+          <Match when={props.axis === "row"}>
+            <RowGripsContent
+              handle={props.handle}
+              $handle={$handle}
               mainPopoverId={popoverId}
-              label={insertDeleteLabel[action]}
-              disabled={() => $handle.insertDelete()[action].disabled}
-              checked={() => $handle.insertDelete()[action].checked}
-              info={() =>
-                getInsertDeleteInfo({
-                  action,
-                  reason: $handle.insertDelete()[action].reason,
-                  limits: props.limits,
-                })
-              }
-              onClick={() => props.handle.changeInsertDelete(action)}
+              limits={props.limits}
             />
-          )}
-        </For>
-
-        <Show when={props.axis === "col" && $handle.headerColumn().reason !== "notFirstColumn"}>
-          <TableActionButton
-            mainPopoverId={popoverId}
-            label="Header column"
-            disabled={() => $handle.headerColumn().disabled}
-            checked={() => $handle.headerColumn().checked}
-            info={() => getHeaderColumnInfo({ reason: $handle.headerColumn().reason })}
-            onClick={onHeaderColumnClick}
-          />
-        </Show>
+          </Match>
+          <Match when={props.axis === "col"}>
+            <ColGripsContent
+              handle={props.handle}
+              $handle={$handle}
+              mainPopoverId={popoverId}
+              limits={props.limits}
+            />
+          </Match>
+        </Switch>
       </div>
     </span>
   );

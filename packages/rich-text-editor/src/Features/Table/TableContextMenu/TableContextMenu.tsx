@@ -52,7 +52,13 @@ const Menu = (props: MenuProps) => {
       <For each={props.items}>
         {(item) => {
           if (item.type === "button") {
-            return <TableActionButton mainPopoverId={props.mainPopoverId} {...item} />;
+            return (
+              <TableActionButton
+                commandfor={props.mainPopoverId}
+                command="hide-popover"
+                {...item}
+              />
+            );
           }
 
           if (item.type === "submenu") {

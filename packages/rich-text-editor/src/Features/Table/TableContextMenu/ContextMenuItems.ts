@@ -11,12 +11,14 @@ import type {
 import type { ReactiveTableHandle } from "@rangex/solid";
 
 import type { TableContextMenuUIOptions } from "#context";
+import type { IconName } from "#ui";
 
 import { getInsertDeleteInfo, getMergeSplitInfo, getSectionTypeInfo } from "../TableActionInfo";
 
 export interface ActionItem {
   type: "button";
   label: string;
+  icon: IconName;
   disabled: () => boolean;
   checked: () => boolean | undefined;
   info: () => string | undefined;
@@ -68,6 +70,7 @@ export const createContextMenuItems = ({
     header: {
       type: "button",
       label: "Header",
+      icon: "TableHeader",
       disabled: () => $handle.sectionType().header.disabled,
       checked: () => $handle.sectionType().header.checked,
       info: () =>
@@ -77,6 +80,7 @@ export const createContextMenuItems = ({
     body: {
       type: "button",
       label: "Body",
+      icon: "TableBody",
       disabled: () => $handle.sectionType().body.disabled,
       checked: () => $handle.sectionType().body.checked,
       info: () => getSectionTypeInfo({ action: "body", reason: $handle.sectionType().body.reason }),
@@ -85,6 +89,7 @@ export const createContextMenuItems = ({
     footer: {
       type: "button",
       label: "Footer",
+      icon: "TableFoot",
       disabled: () => $handle.sectionType().footer.disabled,
       checked: () => $handle.sectionType().footer.checked,
       info: () =>
@@ -97,6 +102,7 @@ export const createContextMenuItems = ({
     mergeSelected: {
       type: "button",
       label: "Merge selected",
+      icon: "TableCellMerge",
       disabled: () => $handle.mergeSplit().mergeSelected.disabled,
       checked: () => $handle.mergeSplit().mergeSelected.checked,
       info: () =>
@@ -110,6 +116,7 @@ export const createContextMenuItems = ({
     mergeUp: {
       type: "button",
       label: "Merge up",
+      icon: "TableCellMerge",
       disabled: () => $handle.mergeSplit().mergeUp.disabled,
       checked: () => $handle.mergeSplit().mergeUp.checked,
       info: () =>
@@ -123,6 +130,7 @@ export const createContextMenuItems = ({
     mergeDown: {
       type: "button",
       label: "Merge down",
+      icon: "TableCellMerge",
       disabled: () => $handle.mergeSplit().mergeDown.disabled,
       checked: () => $handle.mergeSplit().mergeDown.checked,
       info: () =>
@@ -136,6 +144,7 @@ export const createContextMenuItems = ({
     mergeLeft: {
       type: "button",
       label: "Merge left",
+      icon: "TableCellMerge",
       disabled: () => $handle.mergeSplit().mergeLeft.disabled,
       checked: () => $handle.mergeSplit().mergeLeft.checked,
       info: () =>
@@ -149,6 +158,7 @@ export const createContextMenuItems = ({
     mergeRight: {
       type: "button",
       label: "Merge right",
+      icon: "TableCellMerge",
       disabled: () => $handle.mergeSplit().mergeRight.disabled,
       checked: () => $handle.mergeSplit().mergeRight.checked,
       info: () =>
@@ -162,6 +172,7 @@ export const createContextMenuItems = ({
     splitHorizontally: {
       type: "button",
       label: "Split horizontally",
+      icon: "TableCellSplit",
       disabled: () => $handle.mergeSplit().splitHorizontally.disabled,
       checked: () => $handle.mergeSplit().splitHorizontally.checked,
       info: () =>
@@ -175,6 +186,7 @@ export const createContextMenuItems = ({
     splitVertically: {
       type: "button",
       label: "Split vertically",
+      icon: "TableCellSplit",
       disabled: () => $handle.mergeSplit().splitVertically.disabled,
       checked: () => $handle.mergeSplit().splitVertically.checked,
       info: () =>
@@ -188,6 +200,7 @@ export const createContextMenuItems = ({
     splitFully: {
       type: "button",
       label: "Split fully",
+      icon: "TableCellSplit",
       disabled: () => $handle.mergeSplit().splitFully.disabled,
       checked: () => $handle.mergeSplit().splitFully.checked,
       info: () =>
@@ -204,6 +217,7 @@ export const createContextMenuItems = ({
     insertRowAbove: {
       type: "button",
       label: "Insert row above",
+      icon: "TableInsertAbove",
       disabled: () => $handle.insertDelete().insertRowAbove.disabled,
       checked: () => $handle.insertDelete().insertRowAbove.checked,
       info: () =>
@@ -217,6 +231,7 @@ export const createContextMenuItems = ({
     insertRowBelow: {
       type: "button",
       label: "Insert row below",
+      icon: "TableInsertBelow",
       disabled: () => $handle.insertDelete().insertRowBelow.disabled,
       checked: () => $handle.insertDelete().insertRowBelow.checked,
       info: () =>
@@ -230,6 +245,7 @@ export const createContextMenuItems = ({
     insertColumnLeft: {
       type: "button",
       label: "Insert column left",
+      icon: "TableInsertLeft",
       disabled: () => $handle.insertDelete().insertColumnLeft.disabled,
       checked: () => $handle.insertDelete().insertColumnLeft.checked,
       info: () =>
@@ -243,6 +259,7 @@ export const createContextMenuItems = ({
     insertColumnRight: {
       type: "button",
       label: "Insert column right",
+      icon: "TableInsertRight",
       disabled: () => $handle.insertDelete().insertColumnRight.disabled,
       checked: () => $handle.insertDelete().insertColumnRight.checked,
       info: () =>
@@ -256,6 +273,7 @@ export const createContextMenuItems = ({
     deleteRow: {
       type: "button",
       label: "Delete row",
+      icon: "TableDeleteRow",
       disabled: () => $handle.insertDelete().deleteRow.disabled,
       checked: () => $handle.insertDelete().deleteRow.checked,
       info: () =>
@@ -269,6 +287,7 @@ export const createContextMenuItems = ({
     deleteColumn: {
       type: "button",
       label: "Delete column",
+      icon: "TableDeleteCol",
       disabled: () => $handle.insertDelete().deleteColumn.disabled,
       checked: () => $handle.insertDelete().deleteColumn.checked,
       info: () =>
@@ -285,6 +304,7 @@ export const createContextMenuItems = ({
     header: {
       type: "button",
       label: "Header",
+      icon: "Trash",
       disabled: () => $handle.cellType().header.disabled,
       checked: () => $handle.cellType().header.checked,
       info: () => undefined,
@@ -293,6 +313,7 @@ export const createContextMenuItems = ({
     data: {
       type: "button",
       label: "Data",
+      icon: "Trash",
       disabled: () => $handle.cellType().data.disabled,
       checked: () => $handle.cellType().data.checked,
       info: () => undefined,
@@ -304,6 +325,7 @@ export const createContextMenuItems = ({
     start: {
       type: "button",
       label: "Top",
+      icon: "AlignTopSimple",
       disabled: () => $handle.verticalAlignment().start.disabled,
       checked: () => $handle.verticalAlignment().start.checked,
       info: () => undefined,
@@ -312,6 +334,7 @@ export const createContextMenuItems = ({
     center: {
       type: "button",
       label: "Middle",
+      icon: "AlignCenterVerticalSimple",
       disabled: () => $handle.verticalAlignment().center.disabled,
       checked: () => $handle.verticalAlignment().center.checked,
       info: () => undefined,
@@ -320,6 +343,7 @@ export const createContextMenuItems = ({
     end: {
       type: "button",
       label: "Bottom",
+      icon: "AlignBottomSimple",
       disabled: () => $handle.verticalAlignment().end.disabled,
       checked: () => $handle.verticalAlignment().end.checked,
       info: () => undefined,
@@ -331,6 +355,7 @@ export const createContextMenuItems = ({
     equalizeColumns: {
       type: "button",
       label: "Equalize columns",
+      icon: "ArrowsInLineHorizontal",
       disabled: () => $handle.cellResizing().equalizeColumns.disabled,
       checked: () => $handle.cellResizing().equalizeColumns.checked,
       info: () => undefined,
@@ -339,6 +364,7 @@ export const createContextMenuItems = ({
     minimizeRows: {
       type: "button",
       label: "Minimize rows",
+      icon: "ArrowsInLineVertical",
       disabled: () => $handle.cellResizing().minimizeRows.disabled,
       checked: () => $handle.cellResizing().minimizeRows.checked,
       info: () => undefined,
@@ -385,6 +411,7 @@ export const createContextMenuItems = ({
     items.push({
       type: "button",
       label: "Clear contents",
+      icon: "Eraser",
       disabled: () => $handle.clearContents().disabled,
       checked: () => $handle.clearContents().checked,
       info: () => undefined,
