@@ -16,6 +16,8 @@ import type {
 } from "../../TableAdapter-types";
 
 export interface TableGripsConfigPort {
+  readonly lockedGrip: ReadableState<TableAxis | null>;
+
   getGripOptions(): Required<GripElementOptions>;
 
   bindGripsOpen(params: BindDerivedStateParams<boolean>): () => void;

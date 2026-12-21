@@ -57,7 +57,13 @@ export const createTableGripsPort = ({
     },
   });
 
+  const readableLockedGrip = createReadableState({ state: lockedGripState });
+
   const configPort: TableGripsConfigPort = {
+    get lockedGrip() {
+      return readableLockedGrip;
+    },
+
     getGripOptions() {
       const options = gripRegistry.options;
       const gripOptions = {

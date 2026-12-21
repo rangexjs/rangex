@@ -82,6 +82,10 @@ export const watchTableHandles = ({
 
         return parts;
       },
+      suppression: {
+        isSuppressed: () => configHandle.lockedGrip.get() !== null,
+        subscribe: (callback) => configHandle.lockedGrip.subscribe(() => callback()),
+      },
     });
 
     const edgeHandlesCleanup = handleTableEdgeHandles({
