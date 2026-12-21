@@ -4,10 +4,10 @@ import type {
   CreateWritableStateParams,
   ReadableState,
   WritableState,
-} from "./CreatePublicState-types";
+} from "./CreateExposedState-types";
 
 /*
- * Creates the public, read-only side of a derived state: get reads it, subscribe is notified with it when it changes.
+ * Creates the read-only side of a derived state: get reads it, subscribe is notified with it when it changes.
  */
 export const createReadableState = <State>({
   state,
@@ -30,7 +30,7 @@ export const createReadableState = <State>({
 };
 
 /*
- * Creates the public side of a derived state that can be changed: get and subscribe read it, set hands the new value to
+ * Creates the side of a derived state that can be changed: get and subscribe read it, set hands the new value to
  * the given set function, which decides whether and how it's applied.
  */
 export const createWritableState = <State>({
