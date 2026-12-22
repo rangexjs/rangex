@@ -3,24 +3,40 @@ import {
   validateAccordionItemPlacement,
   wrapAccordionItem,
 } from "#components/AccordionItem";
+import { componentsName } from "#constants";
+import type { CanPlaceOptions } from "#engine-links";
 
 import type {
+  CanPlaceAccordionItemParams,
+  CanPlaceAccordionItemResult,
   HandleAccordionItemPlacementParams,
-  IsValidPlacementParams,
-  IsValidPlacementResult,
 } from "./HandleAccordionItemPlacement-types";
 
-const isValidPlacement = ({
+const placementOptions: CanPlaceOptions = {
+  scope: "nearest-multi-line",
+  allowedComponents: [componentsName.accordionItem],
+};
+
+/*
+ * Returns true if the selection can take an accordion item and its attrs are valid, otherwise warns with the reason.
+ */
+const canPlaceAccordionItem = ({
+  selectionAllowed,
   attrValidators,
   attrs,
-}: IsValidPlacementParams): IsValidPlacementResult => {
+}: CanPlaceAccordionItemParams): CanPlaceAccordionItemResult => {
+  if (!selectionAllowed) {
+    console.warn("handleAccordionItemPlacement: selection can't take an accordion item.");
+    return false;
+  }
+
   const placementMismatch = validateAccordionItemPlacement({
     attrValidators,
     attrs,
   });
 
   if (placementMismatch) {
-    console.warn(placementMismatch);
+    console.warn("handleAccordionItemPlacement: params are invalid.", placementMismatch);
     return false;
   }
 
@@ -29,7 +45,8 @@ const isValidPlacement = ({
 
 /*
  * Handles inserting and wrapping accordion item components by selection, placing the caret
- * inside the newly created editable and registering a snapshot boundary. Returns a cleanup function.
+ * inside the newly created editable and registering a snapshot boundary. A selection that can't take
+ * one, or invalid attrs, are ignored. Returns a cleanup function.
  */
 export const handleAccordionItemPlacement = ({
   configPort,
@@ -41,7 +58,9 @@ export const handleAccordionItemPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(({ attrs }) => {
-    if (!isValidPlacement({ attrValidators, attrs })) {
+    const selectionAllowed = blockComponentPlacement.canInsertBySelection(placementOptions);
+
+    if (!canPlaceAccordionItem({ selectionAllowed, attrValidators, attrs })) {
       return;
     }
 
@@ -60,7 +79,9 @@ export const handleAccordionItemPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(({ attrs }) => {
-    if (!isValidPlacement({ attrValidators, attrs })) {
+    const selectionAllowed = blockComponentPlacement.canWrapBySelection(placementOptions);
+
+    if (!canPlaceAccordionItem({ selectionAllowed, attrValidators, attrs })) {
       return;
     }
 
