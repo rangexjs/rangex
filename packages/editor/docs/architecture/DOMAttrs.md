@@ -140,7 +140,9 @@ validateSnapshot({ storedSnapshot, ...snapshotSchema });
 
 The same validators run on two paths, which treat a fallback differently.
 
-**Live path — strict.** `validateComponentAttrs` / `validateElementAttrs` return the first mismatch, or `null`:
+**Live path — strict.** `validateComponentAttrs` / `validateElementAttrs` check every attribute and return each failed
+one's mismatch, keyed like the attributes (`{ anchor: { href: mismatch } }`; an element or attribute that is valid is
+left out), or `null` when all of them are valid. A mismatch's `kind` is:
 
 - `unknown-attr` — an attribute that isn't in the shape, even if it's `null`.
 - `missing-attr` — a required attribute that isn't set.
@@ -152,8 +154,9 @@ Used by everything that writes into a live editor: `changeDOMAttrs` (see
 is refused instead of silently changing it.
 
 `validateComponentAttrsPatch` / `validateElementAttrsPatch` check only the given attributes: `unknown-attr` and
-`invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs`, so
-the UI can validate a single field (e.g. the `href`) without passing every required attribute.
+`invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs` and
+Link's `validatePartial`, so the UI can validate a single field (e.g. the `href`) without passing every required
+attribute.
 
 **Snapshot path — resolving.** `resolveElementAttrs` (`ResolveElementAttrs/`) returns the attributes the
 element should have:
@@ -173,9 +176,9 @@ stored snapshot that breaks a rule is repaired instead of rejected, unless a val
 
 A component can normalize its attributes before they're validated and written, e.g. `normalizeLinkAttrs` trims the
 `href` and turns `example.com` into `https://example.com`. It only runs on the write paths (`changeDOMAttrs`,
-`validateDOMAttrs`, insert, Markdown), so the validators receive the normalized values. A normalizer takes a patch too
-(an attribute left out stays left out), as `validateDOMAttrs` gets one. The snapshot path never normalizes: a stored
-value is validated as it is.
+`validateDOMAttrs`, Link's `validate` and `validatePartial`, insert, Markdown), so the validators receive the normalized
+values. A normalizer takes a patch too (an attribute left out stays left out), as `validateDOMAttrs` and
+`validatePartial` get one. The snapshot path never normalizes: a stored value is validated as it is.
 
 ## Reading and writing
 
@@ -197,7 +200,7 @@ a component, so they live on its handle; validation doesn't need a component, so
   the component is out of the editor) and `changeDOMAttrs`, which throws until its provider is registered.
 - **`ValidateDOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/ValidateDOMAttrsPort/`), merged into the Adapter.
   `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
-  registered.
+  registered. Link's Adapter has its own `validate` and `validatePartial` instead, which check its `displayText` too.
 - **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
   the component: recomputed through a `MutationObserver` on its subtree (`childList`, plus
   the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes

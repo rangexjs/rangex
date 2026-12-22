@@ -21,8 +21,8 @@ directly.
 
 An Adapter holds what exists before or outside any component: insertion (`canInsert`, `insert`), the toolbar's view of
 the selection (`selectionActive`, `unwrap`, List's `localName`), and values that don't depend on a component
-(`validateDOMAttrs`, `canSwap`, Table's `limits`). Everything a component's own elements show or do belongs to that
-component's handle (see [Handles](#handles)).
+(`validateDOMAttrs`, Link's `validate` and `validatePartial`, `canSwap`, Table's `limits`). Everything a component's own
+elements show or do belongs to that component's handle (see [Handles](#handles)).
 
 ## Adapter construction
 

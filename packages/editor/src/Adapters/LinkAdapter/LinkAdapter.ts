@@ -1,4 +1,3 @@
-import type { LinkAttrsShape } from "#components/Link";
 import {
   createDerivedState,
   createEmitter,
@@ -7,11 +6,7 @@ import {
   extendObjectProperties,
 } from "#utilities";
 
-import {
-  createElementRegistry,
-  createSelectionMenuPort,
-  createValidateDOMAttrsPort,
-} from "../_Utilities";
+import { createElementRegistry, createSelectionMenuPort } from "../_Utilities";
 import { createLinkHandle } from "./CreateLinkHandle";
 import { defaultSelectionMenuOptions } from "./LinkAdapter-default";
 import type {
@@ -26,6 +21,8 @@ import type {
   LinkPublicPort,
   LinkPublicPortProps,
   OnInsertCallbackFn,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./LinkAdapter-types";
 
 export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLinkAdapterResult => {
@@ -43,8 +40,9 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
 
   // Providers
   const displayTextProvider = createProvider<DisplayTextProviderFn>("DisplayText");
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
 
-  const validateDOMAttrsPort = createValidateDOMAttrsPort<LinkAttrsShape>();
   const selectionMenuPort = createSelectionMenuPort({
     floatingContainer,
     scheduler,
@@ -58,7 +56,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
     container: floatingContainer,
   });
 
-  const configPort: LinkConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+  const configPort: LinkConfigPort = extendObjectProperties({}, {
     get selectionMenu() {
       return selectionMenuPort.configPort;
     },
@@ -83,6 +81,14 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
       displayTextProvider.register(provider);
     },
 
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
+    },
+
     createHandle(component) {
       const configHandle = createLinkHandle({ component, scheduler, inlineMenuRegistry });
 
@@ -90,7 +96,7 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
     },
   } satisfies LinkConfigPortProps);
 
-  const publicPort: LinkPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+  const publicPort: LinkPublicPort = extendObjectProperties({}, {
     get canInsert() {
       return canInsert;
     },
@@ -105,6 +111,18 @@ export const createLinkAdapter = (...params: CreateLinkAdapterParams): CreateLin
 
     insert(params: InsertParams) {
       insertEmitter.emit(params);
+    },
+
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
+
+      return result;
     },
 
     getDisplayText() {

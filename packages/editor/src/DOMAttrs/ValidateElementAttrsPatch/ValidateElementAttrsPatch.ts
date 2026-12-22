@@ -1,3 +1,4 @@
+import type { ElementAttrsMismatch } from "../_Utilities";
 import type {
   ValidateElementAttrsPatchParams,
   ValidateElementAttrsPatchResult,
@@ -10,18 +11,22 @@ const getOwn = <Value>(record: Partial<Record<string, Value>>, key: string): Val
 /*
  * Validates only the given attributes of an element by its shape and validators: every attribute must be in the shape,
  * and every set one must pass its validator. A required attribute that isn't given isn't checked. An attribute that is
- * null or undefined isn't set. Returns the first mismatch, or null when the attributes are valid.
+ * null or undefined isn't set. Returns every failed attribute's mismatch by its name, or null when the attributes are
+ * valid.
  */
 export const validateElementAttrsPatch = ({
   elementAttrsPatch,
   elementAttrsShape,
   elementAttrValidators,
 }: ValidateElementAttrsPatchParams): ValidateElementAttrsPatchResult => {
+  const mismatches = new Map<string, ElementAttrsMismatch>();
+
   for (const [attrName, value] of Object.entries(elementAttrsPatch)) {
     const requirement = getOwn(elementAttrsShape, attrName);
 
     if (!requirement) {
-      return { kind: "unknown-attr", attrName };
+      mismatches.set(attrName, { kind: "unknown-attr", attrName });
+      continue;
     }
 
     if (value === undefined || value === null) {
@@ -37,8 +42,14 @@ export const validateElementAttrsPatch = ({
     const validationFailed = validateAttr({ value });
 
     if (validationFailed) {
-      return { kind: "invalid-attr", attrName, validationFailed };
+      mismatches.set(attrName, { kind: "invalid-attr", attrName, validationFailed });
     }
+  }
+
+  if (mismatches.size > 0) {
+    const elementMismatches = Object.fromEntries(mismatches);
+
+    return elementMismatches;
   }
 
   return null;

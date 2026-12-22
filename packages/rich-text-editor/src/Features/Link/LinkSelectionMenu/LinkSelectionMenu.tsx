@@ -23,13 +23,15 @@ export const LinkSelectionMenu = () => {
       required: { value: true, message: "Field can't be empty." },
       custom: {
         isValid: (value) => {
-          const mismatch = link.validateDOMAttrs({
-            anchor: {
-              href: value,
+          const mismatches = link.validatePartial({
+            attrs: {
+              anchor: {
+                href: value,
+              },
             },
           });
 
-          return !mismatch;
+          return !mismatches;
         },
         message: "URL isn't allowed.",
       },
@@ -79,10 +81,11 @@ export const LinkSelectionMenu = () => {
       return;
     }
 
-    const url = urlHandle.value();
+    const url = urlHandle.value().trim();
+    const displayText = displayTextHandle.value() || url;
 
     link.insert({
-      displayText: displayTextHandle.value(),
+      displayText,
       attrs: {
         anchor: {
           href: url,

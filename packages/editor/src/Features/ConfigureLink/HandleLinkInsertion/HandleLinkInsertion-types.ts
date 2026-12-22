@@ -7,14 +7,12 @@ import type {
 
 import type { LinkConfigPort } from "#adapters/Link";
 import type { LinkAttrs, LinkAttrValidators } from "#components/Link";
-import type { ComponentLookup } from "#engine-links";
 
 import type { InlineMenuTriggers } from "../../_Utilities";
 
 export interface HandleLinkInsertionParams {
   configPort: LinkConfigPort;
   editorAPI: EditorAPI;
-  componentLookup: ComponentLookup;
   attrValidators: LinkAttrValidators;
   inlineMenuTriggers: InlineMenuTriggers;
 }

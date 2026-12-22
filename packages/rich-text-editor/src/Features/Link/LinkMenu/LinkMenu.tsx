@@ -26,13 +26,15 @@ export const LinkMenu = (props: LinkMenuProps) => {
       required: { value: true, message: "Field can't be empty." },
       custom: {
         isValid: (value) => {
-          const mismatch = link.validateDOMAttrs({
-            anchor: {
-              href: value,
+          const mismatches = link.validatePartial({
+            attrs: {
+              anchor: {
+                href: value,
+              },
             },
           });
 
-          return !mismatch;
+          return !mismatches;
         },
         message: "URL isn't allowed.",
       },

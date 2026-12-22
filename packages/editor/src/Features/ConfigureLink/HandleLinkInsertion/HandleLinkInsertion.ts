@@ -5,8 +5,7 @@ import {
   type InlineComponent,
 } from "@rangex/core";
 
-import { createLink, normalizeLinkAttrs, validateLinkPlacement } from "#components/Link";
-import { componentsName } from "#constants";
+import { createLink, normalizeLinkAttrs, validateLinkParams } from "#components/Link";
 import { assertNever } from "#utilities";
 
 import { getLinkPlacementMode } from "../_Utilities";
@@ -133,18 +132,10 @@ const wrapWithLink = ({
 export const handleLinkInsertion = ({
   configPort,
   editorAPI,
-  componentLookup,
   attrValidators,
   inlineMenuTriggers,
 }: HandleLinkInsertionParams) => {
   const unsubscribe = configPort.onInsert(({ displayText, attrs }) => {
-    const selectionLink = componentLookup.closestBySelection({ components: [componentsName.link] });
-
-    if (selectionLink) {
-      console.warn("handleLinkInsertion: link is not supposed to be active.");
-      return;
-    }
-
     const mode = getLinkPlacementMode({ editorAPI });
 
     if (mode === null) {
@@ -152,24 +143,19 @@ export const handleLinkInsertion = ({
       return;
     }
 
-    const placementMismatch = validateLinkPlacement({
-      attrValidators,
-      attrs,
-    });
+    const mismatches = validateLinkParams({ attrValidators, displayText, attrs });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleLinkInsertion: params are invalid.", mismatches);
       return;
     }
 
     const normalizedAttrs = normalizeLinkAttrs(attrs);
 
-    const text = displayText || normalizedAttrs.anchor.href;
-
     if (mode.type === "insert") {
       insertAtCaret({
         editorAPI,
-        text,
+        text: displayText,
         attrs: normalizedAttrs,
         inlineMenuTriggers,
       });
@@ -180,7 +166,7 @@ export const handleLinkInsertion = ({
       wrapWithLink({
         editorAPI,
         segments: mode.segments,
-        text,
+        text: displayText,
         attrs: normalizedAttrs,
         inlineMenuTriggers,
       });

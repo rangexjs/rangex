@@ -1,7 +1,7 @@
 import type {
   AnyElementAttrs,
   AnyElementAttrValidators,
-  ElementAttrsMismatch,
+  ElementAttrsMismatches,
   ElementAttrsShape,
 } from "../_Utilities";
 
@@ -11,4 +11,4 @@ export interface ValidateElementAttrsParams {
   elementAttrValidators: AnyElementAttrValidators;
 }
 
-export type ValidateElementAttrsResult = ElementAttrsMismatch | null;
+export type ValidateElementAttrsResult = ElementAttrsMismatches<ElementAttrsShape> | null;

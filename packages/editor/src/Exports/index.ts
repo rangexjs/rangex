@@ -37,6 +37,7 @@ export type {
   ComponentAttrValidators,
   ElementAttrs,
   ElementAttrsMismatch,
+  ElementAttrsMismatches,
   ElementAttrsPatch,
   ElementAttrsShape,
   ElementAttrValidators,
