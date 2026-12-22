@@ -23,7 +23,7 @@ export const registerTableElements = ({ editor }: RegisterTableElementsParams) =
   }
 
   table.registerContextMenuElement((element, { handle }) => {
-    const dispose = render(() => <TableContextMenu handle={handle} />, element);
+    const dispose = render(() => <TableContextMenu editor={editor} handle={handle} />, element);
 
     return () => {
       dispose();

@@ -1,4 +1,4 @@
-import { TableHandle } from "@rangex/solid";
+import { ReadOnly, TableHandle } from "@rangex/solid";
 import { createUniqueId, onCleanup } from "solid-js";
 
 import { Icon } from "#ui";
@@ -10,8 +10,12 @@ import type { TableContextMenuProps } from "./TableContextMenu-types";
 
 export const TableContextMenu = (props: TableContextMenuProps) => {
   const $handle = TableHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
   const menuGroups = createContextMenu({ handle: props.handle, $handle });
+
+  const isHidden = () =>
+    !!$readOnly?.enabled() || !menuGroups.some((group) => isTableMenuGroupAvailable(group));
 
   const popoverId = createUniqueId();
 
@@ -49,7 +53,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   return (
     <div
-      hidden={!menuGroups.some((group) => isTableMenuGroupAvailable(group))}
+      hidden={isHidden()}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
     >
       <div
