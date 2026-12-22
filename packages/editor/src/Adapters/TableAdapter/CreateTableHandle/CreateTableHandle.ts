@@ -3,6 +3,7 @@ import type { TableWidthMode } from "@rangex/core";
 import {
   createDerivedState,
   createEmitter,
+  createReadableState,
   createWritableState,
   extendObjectProperties,
 } from "#utilities";
@@ -14,7 +15,7 @@ import {
   defaultGripElementOptions,
   defaultQuickActionsElementOptions,
 } from "../TableAdapter-default";
-import type { TableAxis } from "../TableAdapter-types";
+import type { TableAxis, TableLimitReachedState } from "../TableAdapter-types";
 import { createTableActionsPort } from "./CreateTableActionsPort";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
@@ -30,8 +31,8 @@ import type {
 } from "./CreateTableHandle-types";
 
 /*
- * Creates the handle of one table: the config side holds the component, binds its width mode, action and context menu
- * states and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
+ * Creates the handle of one table: the config side holds the component, binds its width mode, limit, action and context
+ * menu states and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
  * changes the table without exposing the component. Returns the config side; the public side reaches the consumer only
  * with the elements.
  */
@@ -44,6 +45,10 @@ export const createTableHandle = ({
   gripRegistry,
 }: CreateTableHandleParams): CreateTableHandleResult => {
   const widthModeState = createDerivedState<TableWidthMode>({ initialState: "full", scheduler });
+  const limitReachedState = createDerivedState<TableLimitReachedState>({
+    initialState: { row: false, col: false },
+    scheduler,
+  });
 
   const setWidthModeEmitter = createEmitter<OnSetWidthModeCallbackFn>();
 
@@ -97,6 +102,12 @@ export const createTableHandle = ({
         return unbind;
       },
 
+      bindLimitReached(params) {
+        const unbind = limitReachedState.bind(params);
+
+        return unbind;
+      },
+
       onSetWidthMode(callback) {
         const unsubscribe = setWidthModeEmitter.subscribe(callback);
 
@@ -112,6 +123,8 @@ export const createTableHandle = ({
     },
   });
 
+  const limitReached = createReadableState({ state: limitReachedState });
+
   const publicHandle: TablePublicHandle = extendObjectProperties(
     removePort.publicPort,
     quickActionsPort.publicPort,
@@ -121,6 +134,10 @@ export const createTableHandle = ({
     {
       get widthMode() {
         return widthMode;
+      },
+
+      get limitReached() {
+        return limitReached;
       },
     } satisfies TablePublicHandleProps,
   );

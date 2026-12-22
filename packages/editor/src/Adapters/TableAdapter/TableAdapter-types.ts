@@ -118,6 +118,8 @@ export type TableCellResizingAction = "equalizeColumns" | "minimizeRows";
 
 export type TableAxis = "row" | "col";
 
+export type TableLimitReachedState = Record<TableAxis, boolean>;
+
 export type TableAxisElements = Record<TableAxis, HTMLDivElement>;
 
 export type QuickActionsElementContext = HandleElementContext<TablePublicHandle>;

@@ -6,6 +6,7 @@ import type { ReactiveTableHandle } from "./TableHandle-types";
 export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandle => {
   const handle: ReactiveTableHandle = {
     widthMode: createStateAccessor(publicHandle.widthMode),
+    limitReached: createStateAccessor(publicHandle.limitReached),
     quickActionsOpen: createStateAccessor(publicHandle.quickActionsOpen),
     contextMenuOpen: createStateAccessor(publicHandle.contextMenuOpen),
     gripsOpen: createStateAccessor(publicHandle.gripsOpen),

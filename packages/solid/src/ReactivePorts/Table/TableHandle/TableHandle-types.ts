@@ -5,6 +5,7 @@ import type {
   TableClearContentsState,
   TableHeaderColumnState,
   TableInsertDeleteState,
+  TableLimitReachedState,
   TableMergeSplitState,
   TableSectionTypeState,
   TableVerticalAlignmentState,
@@ -14,6 +15,7 @@ import type { Accessor } from "solid-js";
 
 export interface ReactiveTableHandle {
   widthMode: Accessor<TableWidthMode>;
+  limitReached: Accessor<TableLimitReachedState>;
   quickActionsOpen: Accessor<boolean>;
   contextMenuOpen: Accessor<boolean>;
   gripsOpen: Accessor<boolean>;

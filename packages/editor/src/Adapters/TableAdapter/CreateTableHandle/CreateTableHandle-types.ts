@@ -1,6 +1,6 @@
 import type { BlockComponent, TableWidthMode } from "@rangex/core";
 
-import type { BindDerivedStateParams, Scheduler, WritableState } from "#utilities";
+import type { BindDerivedStateParams, ReadableState, Scheduler, WritableState } from "#utilities";
 
 import type {
   ElementRegistry,
@@ -18,6 +18,7 @@ import type {
   QuickActionsAnchorName,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  TableLimitReachedState,
 } from "../TableAdapter-types";
 import type { TableActionsConfigPort, TableActionsPublicPort } from "./CreateTableActionsPort";
 import type {
@@ -33,6 +34,7 @@ export interface TableConfigHandleProps {
   readonly component: BlockComponent;
 
   bindWidthMode(params: BindDerivedStateParams<TableWidthMode>): () => void;
+  bindLimitReached(params: BindDerivedStateParams<TableLimitReachedState>): () => void;
 
   onSetWidthMode(callback: OnSetWidthModeCallbackFn): () => void;
 }
@@ -49,6 +51,7 @@ export interface TableConfigHandle
 
 export interface TablePublicHandleProps {
   readonly widthMode: WritableState<TableWidthMode>;
+  readonly limitReached: ReadableState<TableLimitReachedState>;
 }
 
 export interface TablePublicHandle

@@ -40,6 +40,7 @@ export type {
   TableInsertDeleteAction,
   TableInsertDeleteState,
   TableInsertRowReason,
+  TableLimitReachedState,
   TableMergeHorizontalReason,
   TableMergeSelectedReason,
   TableMergeSplitAction,
