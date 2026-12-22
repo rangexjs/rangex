@@ -19,7 +19,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   const popoverId = createUniqueId();
 
-  let trigger: HTMLDivElement | undefined;
+  let contextMenu: HTMLDivElement | undefined;
   let mainMenu: HTMLDivElement | undefined;
 
   const closeMainMenu = () => {
@@ -37,13 +37,13 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
   });
 
   const unsubscribeContextMenuMove = props.handle.onContextMenuMove(() => {
-    if (!trigger) {
-      throw new Error("Trigger can't be undefined.");
+    if (!contextMenu) {
+      throw new Error("ContextMenu can't be undefined.");
     }
 
     closeMainMenu();
 
-    finishTransitions(trigger, { subtree: true });
+    finishTransitions(contextMenu, { subtree: true });
   });
 
   onCleanup(() => {
@@ -53,13 +53,11 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   return (
     <div
+      ref={contextMenu}
       hidden={isHidden()}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
     >
-      <div
-        ref={trigger}
-        class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5"
-      >
+      <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
         <button
           type="button"
           class="btn-primary-solid size-full rounded-full"
