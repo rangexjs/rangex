@@ -1,11 +1,11 @@
 import { TableHandle } from "@rangex/solid";
-import { createUniqueId, Match, onCleanup, Switch } from "solid-js";
+import { createUniqueId, onCleanup } from "solid-js";
 
 import { Icon, IconName } from "#ui";
 import { finishTransitions, hidePopoverIfOpen, onOutsidePointerDown } from "#utilities";
 
-import { ColGripsContent } from "./ColGripsContent";
-import { RowGripsContent } from "./RowGripsContent";
+import { TableMenu } from "../TableMenu";
+import { createColGripMenu, createRowGripMenu } from "./GripMenuItems";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
@@ -13,8 +13,12 @@ const gripLabel = {
   col: "Drag to move, click to open column options",
 } as const;
 
+const createGripMenu = { row: createRowGripMenu, col: createColGripMenu } as const;
+
 export const TableGrip = (props: TableGripProps) => {
   const $handle = TableHandle(props.handle);
+
+  const menuGroups = createGripMenu[props.axis]({ handle: props.handle, $handle });
 
   const popoverId = createUniqueId();
 
@@ -151,14 +155,7 @@ export const TableGrip = (props: TableGripProps) => {
         ]}
         onToggle={onSubMenuToggle}
       >
-        <Switch>
-          <Match when={props.axis === "row"}>
-            <RowGripsContent handle={props.handle} $handle={$handle} mainPopoverId={popoverId} />
-          </Match>
-          <Match when={props.axis === "col"}>
-            <ColGripsContent handle={props.handle} $handle={$handle} mainPopoverId={popoverId} />
-          </Match>
-        </Switch>
+        <TableMenu mainPopoverId={popoverId} groups={menuGroups} />
       </div>
     </span>
   );

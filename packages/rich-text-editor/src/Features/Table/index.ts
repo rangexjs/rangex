@@ -3,5 +3,5 @@ export * from "./TableActionButton";
 export * from "./TableContextMenu";
 export * from "./TableEdgeHandles";
 export * from "./TableGrips";
-export * from "./TableMenuSeparator";
+export * from "./TableMenu";
 export * from "./TableToolbarButton";
