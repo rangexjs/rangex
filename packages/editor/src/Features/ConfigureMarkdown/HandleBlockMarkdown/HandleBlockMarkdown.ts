@@ -1,7 +1,7 @@
 import { createContentLine, createFormattableTexts, EditorRange } from "@rangex/core";
 
 import { wrapBlockQuote } from "#components/BlockQuote";
-import { validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
 import { wrapList } from "#components/List";
 import { wrapTodoList } from "#components/TodoList";
 import { componentsName } from "#constants";
@@ -68,10 +68,10 @@ const matchBlockTrigger = ({
 
     const { language, theme } = codeBlockTrigger;
 
-    const placementMismatch = validateCodeBlockPlacement({ language, theme });
+    const mismatches = validateCodeBlockParams({ language, theme });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleBlockMarkdown: CodeBlock's params are invalid.", mismatches);
       return null;
     }
 

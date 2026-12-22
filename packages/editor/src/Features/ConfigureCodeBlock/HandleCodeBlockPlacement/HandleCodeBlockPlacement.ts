@@ -1,4 +1,4 @@
-import { insertCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { insertCodeBlock, validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
 
 import { getLastListItemNestedEditable } from "../../_Utilities";
 import type {
@@ -8,10 +8,10 @@ import type {
 } from "./HandleCodeBlockPlacement-types";
 
 const isValidPlacement = ({ language, theme }: IsValidPlacementParams): IsValidPlacementResult => {
-  const placementMismatch = validateCodeBlockPlacement({ language, theme });
+  const mismatches = validateCodeBlockParams({ language, theme });
 
-  if (placementMismatch) {
-    console.warn(placementMismatch);
+  if (mismatches) {
+    console.warn("handleCodeBlockPlacement: params are invalid.", mismatches);
     return false;
   }
 

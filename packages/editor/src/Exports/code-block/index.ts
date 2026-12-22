@@ -15,14 +15,17 @@ export type {
   QuickActionsElementOptions,
   ThemedCodeLine,
   ThemedCodeLines,
-  ValidateLanguageResult,
-  ValidateThemeResult,
+  ValidateParams,
+  ValidatePartialParams,
+  ValidateResult,
   WrapParams,
 } from "#adapters/CodeBlock";
 export type {
   CodeBlockAttrs,
   CodeBlockAttrsShape,
   CodeBlockAttrValidators,
+  CodeBlockParamMismatch,
+  CodeBlockParamsMismatches,
   CreateCodeBlockAttrValidatorsParams,
 } from "#components/CodeBlock";
 export { CodeBlock } from "#rangex-editor";

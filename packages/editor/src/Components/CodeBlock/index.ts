@@ -6,5 +6,5 @@ export * from "./CreateCodeBlock";
 export * from "./GetCodeBlockParts";
 export * from "./InsertCodeBlock";
 export * from "./ValidateCodeBlockDraft";
-export * from "./ValidateCodeBlockPlacement";
+export * from "./ValidateCodeBlockParams";
 export * from "./WrapCodeBlock";

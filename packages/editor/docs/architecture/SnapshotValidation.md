@@ -176,7 +176,7 @@ The highlighter sets them, so they aren't placement params. They must be hex col
 without the DOM. Any other value is dropped, and the styles' defaults apply until the next highlight.
 
 A language or theme is `null` or a non-empty name. A snapshot isn't loaded if its storage breaks that, so
-`validateCodeBlockPlacement` guards every creation (insert, wrap, turn into, Markdown), and `validateCodeBlockLanguage`
+`validateCodeBlockParams` guards every creation (insert, wrap, turn into, Markdown), and `validateCodeBlockLanguage`
 and `validateCodeBlockTheme` guard `changeLanguage` and `changeTheme`. Which names exist is the consumer's call, through
 `createCodeBlockSchema({ validateStorage })`.
 

@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { GetCodeBlockPartsResult } from "#components/CodeBlock";
+import type { CodeBlockParamsMismatches, GetCodeBlockPartsResult } from "#components/CodeBlock";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -62,15 +62,17 @@ export type OnSetThemeCallbackFn = (theme: CodeBlockTheme | null) => void;
 
 export type PlainTextProviderFn = () => string[];
 
-export interface CodeBlockFieldMismatch {
-  reason: string;
+export interface ValidateParams extends CodeBlockPlacementOption {}
+
+export interface ValidatePartialParams {
+  language?: string | null;
+  theme?: CodeBlockTheme | null;
 }
 
-export type ValidateLanguageResult = CodeBlockFieldMismatch | null;
-export type ValidateThemeResult = CodeBlockFieldMismatch | null;
+export type ValidateResult = CodeBlockParamsMismatches | null;
 
-export type ValidateLanguageProviderFn = (language: string | null) => ValidateLanguageResult;
-export type ValidateThemeProviderFn = (theme: CodeBlockTheme | null) => ValidateThemeResult;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<CodeBlockPublicHandle>;
 
@@ -91,8 +93,8 @@ export interface CodeBlockConfigPortProps {
 
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
-  registerValidateLanguage(provider: ValidateLanguageProviderFn): void;
-  registerValidateTheme(provider: ValidateThemeProviderFn): void;
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
 
   createHandle(component: BlockComponent): CodeBlockConfigHandle;
 }
@@ -111,8 +113,9 @@ export interface CodeBlockPublicPortProps {
 
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
-  validateLanguage(language: string | null): ValidateLanguageResult;
-  validateTheme(theme: CodeBlockTheme | null): ValidateThemeResult;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,

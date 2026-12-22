@@ -14,7 +14,7 @@ import {
   wrapAccordionItem,
 } from "#components/AccordionItem";
 import { createBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
-import { createCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { createCodeBlock, validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
 import { createList, wrapList } from "#components/List";
 import { createTodoList, wrapTodoList } from "#components/TodoList";
 import { type BlockComponentName, componentsName } from "#constants";
@@ -237,10 +237,10 @@ const validateTurnIntoPlacement = ({
   if (turnIntoParams.name === componentsName.codeBlock) {
     const { language, theme } = turnIntoParams;
 
-    const placementMismatch = validateCodeBlockPlacement({ language, theme });
+    const mismatches = validateCodeBlockParams({ language, theme });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTurnInto: CodeBlock's params are invalid.", mismatches);
       return false;
     }
 

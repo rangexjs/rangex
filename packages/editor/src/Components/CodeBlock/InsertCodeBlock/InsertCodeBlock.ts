@@ -5,7 +5,7 @@ import type { InsertCodeBlockParams, InsertCodeBlockResult } from "./InsertCodeB
 
 /*
  * Inserts a code block holding an empty line at the selection, in place of an empty ContentLine, and returns its parts.
- * The language and theme must be valid (see validateCodeBlockPlacement).
+ * The language and theme must be valid (see validateCodeBlockParams).
  */
 export const insertCodeBlock = ({
   blockComponentPlacement,

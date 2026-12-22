@@ -1,4 +1,4 @@
-import { validateCodeBlockLanguage, validateCodeBlockTheme } from "#components/CodeBlock";
+import { validateCodeBlockParams, validateCodeBlockPartialParams } from "#components/CodeBlock";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
@@ -12,7 +12,7 @@ import { handleLineNumbers } from "./HandleLineNumbers";
 import { watchCodeBlockHandles } from "./WatchCodeBlockHandles";
 
 /*
- * Wires up the code block component: the language's and theme's validators, toolbar button state,
+ * Wires up the code block component: the params' validation, toolbar button state,
  * insert/wrap placement, line numbers, syntax highlighting, and each code block's handle with its quick
  * actions. Returns a cleanup function.
  */
@@ -22,9 +22,13 @@ export const configureCodeBlock = ({
   configPort,
   editorAPI,
 }: ConfigureCodeBlockParams) => {
-  configPort.registerValidateLanguage((language) => validateCodeBlockLanguage({ language }));
+  configPort.registerValidate(({ language, theme }) =>
+    validateCodeBlockParams({ language, theme }),
+  );
 
-  configPort.registerValidateTheme((theme) => validateCodeBlockTheme({ theme }));
+  configPort.registerValidatePartial(({ language, theme }) =>
+    validateCodeBlockPartialParams({ language, theme }),
+  );
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

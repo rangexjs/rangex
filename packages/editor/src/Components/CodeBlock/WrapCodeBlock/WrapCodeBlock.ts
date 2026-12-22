@@ -5,7 +5,7 @@ import type { WrapCodeBlockParams, WrapCodeBlockResult } from "./WrapCodeBlock-t
 
 /*
  * Wraps the lines of the given range into a new code block, one code line each, and returns its parts. The
- * language and theme must be valid (see validateCodeBlockPlacement).
+ * language and theme must be valid (see validateCodeBlockParams).
  */
 export const wrapCodeBlock = ({
   blockComponentPlacement,
