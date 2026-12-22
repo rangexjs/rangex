@@ -1,8 +1,7 @@
+import type { RangeXEditor } from "@rangex/editor";
 import type { TablePublicHandle } from "@rangex/editor/table";
 
-import type { TableContextMenuUIOptions } from "#context";
-
 export interface TableContextMenuProps {
+  editor: RangeXEditor;
   handle: TablePublicHandle;
-  options: TableContextMenuUIOptions;
 }

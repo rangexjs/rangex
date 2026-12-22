@@ -5,12 +5,13 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
+import { handleTableActionsInteraction } from "./HandleTableActionsInteraction";
+import { handleTableActionsState } from "./HandleTableActionsState";
 import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
-import { handleTableContextMenuButtonsInteraction } from "./HandleTableContextMenuButtonsInteraction";
-import { handleTableContextMenuButtonsState } from "./HandleTableContextMenuButtonsState";
 import { handleTableContextMenuSync } from "./HandleTableContextMenuSync";
 import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
 import { handleTableGrips } from "./HandleTableGrips";
+import { handleTableLimitReached } from "./HandleTableLimitReached";
 import { handleTableWidthMode } from "./HandleTableWidthMode";
 import type {
   TrackedTable,
@@ -19,7 +20,7 @@ import type {
 } from "./WatchTableHandles-types";
 
 /*
- * Gives every table in the RootEditable a handle while it's there: binds its widthMode and context menu states, wires
+ * Gives every table in the RootEditable a handle while it's there: binds its widthMode, limit and action states, wires
  * its commands and removal, and creates its elements: quick actions, edge handles and grips, shown while it's hovered,
  * and a context menu, shown at the TableCell of the selection while the table holds it. All of them are removed when the
  * table leaves. Keeps the context menus in sync as the selection, the table selection or a table's shape changes: only
@@ -32,7 +33,7 @@ export const watchTableHandles = ({
 }: WatchTableHandlesParams): WatchTableHandlesResult => {
   const trackedTables = new Map<BlockComponent, TrackedTable>();
 
-  const { limits } = configPort;
+  const { limits, headerColumnMode } = configPort;
 
   const contextMenuSync = handleTableContextMenuSync({ editorAPI, editorStore, trackedTables });
 
@@ -46,19 +47,28 @@ export const watchTableHandles = ({
       editorStore,
     });
 
-    const buttonsStateCleanup = handleTableContextMenuButtonsState({
+    const limitReachedCleanup = handleTableLimitReached({
+      configHandle,
+      component,
+      editorStore,
+      limits,
+    });
+
+    const actionsStateCleanup = handleTableActionsState({
       configHandle,
       component,
       editorAPI,
       editorStore,
       limits,
+      headerColumnMode,
     });
 
-    const buttonsInteractionCleanup = handleTableContextMenuButtonsInteraction({
+    const actionsInteractionCleanup = handleTableActionsInteraction({
       configHandle,
       component,
       editorAPI,
       limits,
+      headerColumnMode,
     });
 
     const removeCleanup = handleLineRemove({
@@ -79,6 +89,10 @@ export const watchTableHandles = ({
         const parts = getTableParts({ blockComponent: component });
 
         return parts;
+      },
+      suppression: {
+        isSuppressed: () => configHandle.lockedGrip.get() !== null,
+        subscribe: (callback) => configHandle.lockedGrip.subscribe(() => callback()),
       },
     });
 
@@ -101,8 +115,9 @@ export const watchTableHandles = ({
         edgeHandlesCleanup();
         quickActionsCleanup();
         removeCleanup();
-        buttonsInteractionCleanup();
-        buttonsStateCleanup();
+        actionsInteractionCleanup();
+        actionsStateCleanup();
+        limitReachedCleanup();
         widthModeCleanup();
       },
     });

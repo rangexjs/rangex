@@ -245,9 +245,10 @@ export const ColorPanel = (props: ColorPanelProps) => {
         controls={controls}
         onChange={(id) => setContentId(id)}
         label="Color picker mode"
-        appearance="primary-outline"
-        class="mb-4 rounded-sm"
-        commonButtonClass="py-2 font-semibold text-sm"
+        appearance="neutral-solid"
+        activeBoxShrink={0}
+        class="mb-4"
+        commonButtonClass="py-2.5 font-semibold text-sm"
       />
 
       <div class="mb-3">

@@ -28,9 +28,11 @@ import type {
 export const createTableAdapter = (
   ...params: CreateTableAdapterParams
 ): CreateTableAdapterResult => {
-  const [_settings, { componentsStore, floatingContainer, scheduler }] = params;
+  const [settings, { componentsStore, floatingContainer, scheduler }] = params;
 
   const { limits: tableLimits } = componentsStore.get(componentsName.table);
+
+  const headerColumnMode = settings.headerColumnMode ?? "first";
 
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
@@ -66,6 +68,10 @@ export const createTableAdapter = (
   const configPort: TableConfigPort = extendObjectProperties(unwrapPort.configPort, {
     get limits() {
       return tableLimits;
+    },
+
+    get headerColumnMode() {
+      return headerColumnMode;
     },
 
     bindCanInsert(params) {

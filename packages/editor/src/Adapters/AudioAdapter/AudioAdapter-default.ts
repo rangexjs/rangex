@@ -11,7 +11,7 @@ export const defaultQuickActionsElementOptions: Required<QuickActionsElementOpti
 
 export const defaultBlockResizeOptions: Required<BlockResizeOptions> = {
   getAnchorStyle: (anchorNames) => ({
-    "position-anchor": anchorNames.block,
+    "position-anchor": anchorNames.audio,
     "position-area": "center",
     width: "anchor-size(width)",
     height: "anchor-size(height)",

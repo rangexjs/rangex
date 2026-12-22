@@ -238,9 +238,9 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
               controls={captionPositionControls}
               label="Caption position"
               onChange={(value) => props.handle.captionPosition.set(value)}
-              appearance="primary-outline"
-              class="rounded-sm"
-              commonButtonClass="rounded-sm py-1 font-medium text-xs"
+              appearance="neutral-solid"
+              activeBoxShrink={0}
+              commonButtonClass="py-1 font-semibold text-xs"
             />
           </div>
 

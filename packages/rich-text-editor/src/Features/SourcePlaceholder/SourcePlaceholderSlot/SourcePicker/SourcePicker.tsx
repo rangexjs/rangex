@@ -135,9 +135,10 @@ export const SourcePicker = (props: SourcePickerProps) => {
         controls={sourceTabControls}
         onChange={onTabChange}
         label="Media or embed source"
-        appearance="primary-outline"
-        class={["rounded-sm border-solid", { hidden: sourceTabControls.length < 2 }]}
-        commonButtonClass="inline-flex items-center justify-center py-1.5 font-medium text-xs"
+        appearance="neutral-solid"
+        activeBoxShrink={0}
+        class={{ hidden: sourceTabControls.length < 2 }}
+        commonButtonClass="inline-flex items-center justify-center py-2.5 font-semibold text-xs"
       />
 
       <div class={{ hidden: activeTab() !== "upload" }}>

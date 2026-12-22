@@ -1,13 +1,5 @@
 import type { CodeBlockTheme } from "@rangex/editor/code-block";
 import type {
-  TableCellResizingAction,
-  TableCellTypeAction,
-  TableInsertDeleteAction,
-  TableMergeSplitAction,
-  TableSectionTypeAction,
-  TableVerticalAlignmentAction,
-} from "@rangex/editor/table";
-import type {
   TemplateVariableFields,
   TemplateVariableFieldsConfig,
 } from "@rangex/editor/template-variable";
@@ -89,21 +81,6 @@ export interface TemplateVariableDropdownItem<FieldName extends string = string>
 
 export interface TemplateVariableUIOptions<FieldName extends string = string> {
   dropdown: TemplateVariableDropdownItem<FieldName>[];
-}
-
-// Table
-export interface TableContextMenuUIOptions {
-  sectionType?: TableSectionTypeAction[];
-  mergeSplit?: TableMergeSplitAction[];
-  insertDelete?: TableInsertDeleteAction[];
-  cellType?: TableCellTypeAction[];
-  verticalAlignment?: TableVerticalAlignmentAction[];
-  cellResizing?: TableCellResizingAction[];
-  clearContents?: boolean;
-}
-
-export interface TableUIOptions {
-  contextMenu?: TableContextMenuUIOptions;
 }
 
 export interface UIOptions {

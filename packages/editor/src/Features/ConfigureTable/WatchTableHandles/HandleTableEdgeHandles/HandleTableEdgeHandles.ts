@@ -26,6 +26,7 @@ import type {
   HandleTableEdgeHandlesParams,
   RemoveLastGroupParams,
   ResolveEdgeDragParams,
+  RestoreFullWidthParams,
   TableEdgeDragState,
   TableEdgeGroup,
 } from "./HandleTableEdgeHandles-types";
@@ -45,6 +46,9 @@ const removeMinCoverRatio = 0.7;
 
 // A pointer moving less than this (px) between pointerdown and pointerup is a click
 const clickTolerance = 3;
+
+// The stored column widths are rounded, so the table's width can differ by this much (px) between the WidthModes
+const widthTolerance = 1;
 
 const getTableCols = ({ table }: GetTableColsParams): GetTableColsResult => {
   const elements = table.$$querySelectorAll(tableColRoleSelector);
@@ -199,23 +203,57 @@ const canAdd = ({ limits, axis, table }: CanAddParams) => {
  * keeping its rendered widths. Otherwise a new column would shrink the others instead of widening the table.
  */
 const ensureExactWidth = ({ dragState }: EnsureExactWidthParams) => {
-  const { axis, table, isExactWidthEnsured } = dragState;
+  const { axis, table } = dragState;
 
-  if (axis !== "col" || isExactWidthEnsured) {
+  if (axis !== "col" || table.$$widthMode !== "full") {
     return;
   }
 
-  dragState.isExactWidthEnsured = true;
+  const stored = [...table.$$colGroups];
+  const rendered = table.$$getRenderedColGroups();
 
-  if (table.$$widthMode !== "full") {
-    return;
-  }
+  dragState.fullWidthColGroups = { stored, rendered };
 
-  const colGroups = table.$$getRenderedColGroups();
-
-  table.$$resizeCols({ colGroups });
+  table.$$resizeCols({ colGroups: rendered });
 
   table.$$widthMode = "exact";
+};
+
+/**
+ * Switches a table that started the drag in the "full" WidthMode back to it, unless that would stretch its columns. If
+ * the drag ends with the same columns it started with, their stored widths are restored too.
+ */
+const restoreFullWidth = ({ dragState }: RestoreFullWidthParams) => {
+  const { table, fullWidthColGroups } = dragState;
+
+  if (!fullWidthColGroups) {
+    return;
+  }
+
+  const { width: exactWidth } = table.getBoundingClientRect();
+
+  table.$$widthMode = "full";
+
+  const { width: fullWidth } = table.getBoundingClientRect();
+
+  if (fullWidth > exactWidth + widthTolerance) {
+    table.$$widthMode = "exact";
+
+    return;
+  }
+
+  const { stored, rendered } = fullWidthColGroups;
+  const { $$colGroups } = table;
+
+  const hasSameCols =
+    $$colGroups.length === rendered.length &&
+    $$colGroups.every((width, index) => width === rendered[index]);
+
+  if (!hasSameCols) {
+    return;
+  }
+
+  table.$$resizeCols({ colGroups: stored });
 };
 
 /**
@@ -382,9 +420,9 @@ const resolveEdgeDrag = ({
 /*
  * Creates one table's edge handles and shows them, one below the table and one right of it, while the table or a handle
  * is hovered. Dragging the row handle adds rows past the table's bottom and removes the empty last ones it covers; the
- * column handle does the same with columns, switching a "full" table to the "exact" WidthMode. A click adds one row or
- * column. Snapshots are cancelled during a drag, and one is registered when it ends, refocusing the editor. Returns a
- * cleanup function that hides and removes the handles.
+ * column handle does the same with columns, and a "full" table that ends up narrower than its container stays in the
+ * "exact" WidthMode. A click adds one row or column. Snapshots are cancelled during a drag, and one is registered when
+ * it ends, refocusing the editor. Returns a cleanup function that hides and removes the handles.
  */
 export const handleTableEdgeHandles = ({
   configHandle,
@@ -441,7 +479,7 @@ export const handleTableEdgeHandles = ({
     onShow() {
       showHandles(component);
     },
-    onClose() {
+    onHide() {
       hideHandles();
     },
   });
@@ -487,7 +525,7 @@ export const handleTableEdgeHandles = ({
           startEdgeOffset: getEdgeOffset({ axis, table }),
           hasMoved: false,
           hasChanged: false,
-          isExactWidthEnsured: false,
+          fullWidthColGroups: null,
         };
 
         handleEl.setPointerCapture(event.pointerId);
@@ -541,6 +579,8 @@ export const handleTableEdgeHandles = ({
         }
 
         const { hasChanged } = dragState;
+
+        restoreFullWidth({ dragState });
 
         dragState = null;
 

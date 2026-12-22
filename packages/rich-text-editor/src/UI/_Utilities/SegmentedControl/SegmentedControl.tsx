@@ -9,7 +9,7 @@ interface Control<Id extends string> {
 
 export type SegmentedControlControls<Id extends string> = Control<Id>[];
 
-type SegmentedControlAppearance = "primary-outline";
+type SegmentedControlAppearance = "neutral-solid";
 
 const appearanceStyles: Record<
   SegmentedControlAppearance,
@@ -17,22 +17,21 @@ const appearanceStyles: Record<
     track: JSX.ClassValue;
     button: JSX.ClassValue;
     activeBox: JSX.ClassValue;
-    activeBoxShrink: number;
   }
 > = {
-  "primary-outline": {
-    track: [
-      "border border-neutral-200 dark:border-neutral-700",
-      "bg-neutral-100 dark:bg-neutral-800",
-    ],
+  "neutral-solid": {
+    track: ["rounded-md", "bg-neutral-500/10"],
     button: [
-      "text-neutral-600 dark:text-neutral-300",
-      "aria-pressed:text-primary-600 aria-pressed:dark:text-primary-500",
-      "disabled:bg-neutral-100 dark:disabled:bg-neutral-800",
+      "rounded-sm",
+      "text-neutral-500 dark:text-neutral-400",
+      "hover:text-neutral-800 dark:hover:text-neutral-200",
+      "aria-pressed:text-neutral-900 dark:aria-pressed:text-white",
       "disabled:text-neutral-400 dark:disabled:text-neutral-600",
     ],
-    activeBox: ["rounded-sm", "border border-primary-500/40", "bg-primary-500/10"],
-    activeBoxShrink: -1,
+    activeBox: [
+      "rounded-sm",
+      "border border-black/5 bg-white dark:border-transparent dark:bg-white/10",
+    ],
   },
 };
 
@@ -42,6 +41,7 @@ interface SegmentedControlProps<Id extends string> {
   onChange: (id: Id) => void;
   label: string;
   appearance: SegmentedControlAppearance;
+  activeBoxShrink: number;
   disabled?: boolean;
   class?: JSX.ClassValue;
   commonButtonClass?: JSX.ClassValue;
@@ -54,13 +54,13 @@ export const SegmentedControl = <Id extends string>(props: SegmentedControlProps
   return (
     <fieldset
       aria-label={props.label}
-      class={["relative flex min-w-0", styles().track, props.class]}
+      class={["relative isolate flex min-w-0", styles().track, props.class]}
       style={{ "anchor-scope": anchorName }}
     >
       <For each={props.controls}>
         {(item) => (
           <button
-            class={["w-full", styles().button, props.commonButtonClass]}
+            class={["relative z-10 w-full", styles().button, props.commonButtonClass]}
             type="button"
             disabled={props.disabled}
             onClick={() => props.onChange(item.id)}
@@ -84,10 +84,10 @@ export const SegmentedControl = <Id extends string>(props: SegmentedControlProps
         ]}
         style={{
           "position-anchor": anchorName,
-          top: `calc(anchor(top) + ${styles().activeBoxShrink}px)`,
-          right: `calc(anchor(right) + ${styles().activeBoxShrink}px)`,
-          bottom: `calc(anchor(bottom) + ${styles().activeBoxShrink}px)`,
-          left: `calc(anchor(left) + ${styles().activeBoxShrink}px)`,
+          top: `calc(anchor(top) + ${props.activeBoxShrink}px)`,
+          right: `calc(anchor(right) + ${props.activeBoxShrink}px)`,
+          bottom: `calc(anchor(bottom) + ${props.activeBoxShrink}px)`,
+          left: `calc(anchor(left) + ${props.activeBoxShrink}px)`,
         }}
       />
     </fieldset>

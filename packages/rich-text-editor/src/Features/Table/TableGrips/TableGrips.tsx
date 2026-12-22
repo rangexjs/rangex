@@ -1,8 +1,11 @@
+import { TableHandle } from "@rangex/solid";
 import { createUniqueId, onCleanup } from "solid-js";
 
 import { Icon, IconName } from "#ui";
-import { hidePopoverIfOpen } from "#utilities";
+import { finishTransitions, hidePopoverIfOpen, onOutsidePointerDown } from "#utilities";
 
+import { TableMenu } from "../TableMenu";
+import { createColGripMenu, createRowGripMenu } from "./GripMenuItems";
 import type { TableGripProps } from "./TableGrips-types";
 
 const gripLabel = {
@@ -10,10 +13,18 @@ const gripLabel = {
   col: "Drag to move, click to open column options",
 } as const;
 
+const createGripMenu = { row: createRowGripMenu, col: createColGripMenu } as const;
+
 export const TableGrip = (props: TableGripProps) => {
+  const $handle = TableHandle(props.handle);
+
+  const menuGroups = createGripMenu[props.axis]({ handle: props.handle, $handle });
+
   const popoverId = createUniqueId();
 
+  let grip: HTMLSpanElement | undefined;
   let subMenu: HTMLDivElement | undefined;
+  let outsidePointerDownController: AbortController | null = null;
 
   const closeSubMenu = () => {
     if (!subMenu) {
@@ -29,17 +40,66 @@ export const TableGrip = (props: TableGripProps) => {
     }
   });
 
-  onCleanup(() => {
-    unsubscribeGripsOpen();
+  const unsubscribeLockedGrip = props.handle.lockedGrip.subscribe((lockedGrip) => {
+    if (lockedGrip !== props.axis) {
+      closeSubMenu();
+    }
   });
 
-  // TODO: Bring (or copy) certain functionalities from TableContextMenu to the grip's menu.
+  const unsubscribeGripMove = props.handle.onGripMove(({ axis }) => {
+    if (axis !== props.axis) {
+      return;
+    }
+
+    if (!grip) {
+      throw new Error("Grip can't be undefined.");
+    }
+
+    closeSubMenu();
+
+    finishTransitions(grip, { subtree: true });
+  });
+
+  onCleanup(() => {
+    unsubscribeGripsOpen();
+    unsubscribeLockedGrip();
+    unsubscribeGripMove();
+    outsidePointerDownController?.abort();
+  });
+
   const onClick = () => {
-    // Not implemented yet
+    props.handle.gripSelect({ axis: props.axis });
   };
 
   const onDragStart = (event: DragEvent) => {
     props.handle.gripDragStart({ axis: props.axis, dragEvent: event });
+  };
+
+  const onSubMenuToggle = (event: ToggleEvent) => {
+    outsidePointerDownController?.abort();
+    outsidePointerDownController = null;
+
+    if (event.newState === "open") {
+      if (!grip || !subMenu) {
+        throw new Error("Grip and subMenu can't be undefined.");
+      }
+
+      outsidePointerDownController = new AbortController();
+
+      const openSubMenu = subMenu;
+
+      onOutsidePointerDown({
+        elements: [grip],
+        callback: () => hidePopoverIfOpen(openSubMenu),
+        signal: outsidePointerDownController.signal,
+      });
+
+      props.handle.lockedGrip.set(props.axis);
+
+      return;
+    }
+
+    props.handle.lockedGrip.set(null);
   };
 
   const iconName = (): IconName =>
@@ -47,6 +107,9 @@ export const TableGrip = (props: TableGripProps) => {
 
   return (
     <span
+      ref={(el) => {
+        grip = el;
+      }}
       class={[
         "absolute top-1/2 left-1/2 -translate-1/2",
         "overflow-visible bg-neutral-500",
@@ -84,14 +147,15 @@ export const TableGrip = (props: TableGripProps) => {
         id={popoverId}
         popover="auto"
         class={[
-          "rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-500 shadow-xs dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400",
+          "flex-col gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
           {
             "[position-area:left_span-all] [position-try:flip-inline]": props.axis === "row",
             "[position-area:top_span-all] [position-try:flip-block]": props.axis === "col",
           },
         ]}
+        onToggle={onSubMenuToggle}
       >
-        Coming soon
+        <TableMenu mainPopoverId={popoverId} groups={menuGroups} />
       </div>
     </span>
   );

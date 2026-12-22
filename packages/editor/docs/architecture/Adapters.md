@@ -88,9 +88,10 @@ No raw listener `Set`s anywhere. The building blocks (all `#utilities`):
   doesn't replay the current value. Reading something in `compute` doesn't make it a source, so `sources` must cover
   everything the value depends on. A state derived from another state lists it as its source and reads its `get()`,
   passing on the params its own `compute` receives, so `get({ fresh: true })` reaches the parent too (Formatting's
-  groups, Table's context menu groups): the expensive `compute` runs once per change.
-- **Public state** — `createReadableState({ state })` (`get`, `subscribe`) or `createWritableState({ state, set })`
-  (adds `set`) (`_Utilities/CreatePublicState`). A public port exposes these objects, never the derived state itself.
+  groups, Table's action groups): the expensive `compute` runs once per change.
+- **Exposed state** — `createReadableState({ state })` (`get`, `subscribe`) or `createWritableState({ state, set })`
+  (adds `set`) (`_Utilities/CreateExposedState`). A public port exposes these objects, never the derived state itself.
+  A configPort exposes a readable one when the configure phase reads the state (Table grips' `lockedGrip`).
 - **Command emitter** — `createEmitter<CallbackFn>()` (`_Utilities/CreateEmitter`), no stored value:
   `onXxx(callback) { return xxxEmitter.subscribe(callback); }` and `xxxEmitter.emit(value)`.
 - **Provider** — `createProvider<Fn>(name)` (`_Utilities/CreateProvider`): `register` in the configPort's

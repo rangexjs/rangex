@@ -2,9 +2,9 @@ import { getComponentTable } from "../../_Utilities";
 import type { HandleTableWidthModeParams } from "./HandleTableWidthMode-types";
 
 /*
- * Binds one table's widthMode to its Table and wires widthMode changes to it, registering a snapshot boundary on change.
- * Resizing a column can change the widthMode too: every resize that does registers a snapshot, so it's picked up
- * through the snapshot index, along with undo/redo. Returns a cleanup function.
+ * Binds one table's widthMode to its Table and wires widthMode changes to it, registering a snapshot boundary and
+ * refocusing the editor on change. Resizing a column can change the widthMode too: every resize that does registers a
+ * snapshot, so it's picked up through the snapshot index, along with undo/redo. Returns a cleanup function.
  */
 export const handleTableWidthMode = ({
   configHandle,
@@ -33,6 +33,8 @@ export const handleTableWidthMode = ({
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
+
+    editorAPI.focus();
   });
 
   return () => {

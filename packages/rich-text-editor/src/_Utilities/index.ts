@@ -4,3 +4,4 @@ export * from "./ErrorHandling";
 export * from "./FinishTransitions";
 export * from "./HidePopoverIfOpen";
 export * from "./IsDeepEqual";
+export * from "./OnOutsidePointerDown";

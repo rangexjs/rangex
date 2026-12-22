@@ -16,61 +16,80 @@ import type {
 } from "../_Utilities";
 import type { TableConfigHandle, TablePublicHandle } from "./CreateTableHandle";
 
-export interface TableActionButtonState {
+export interface TableActionButtonState<Reason extends string> {
   disabled: boolean;
   checked?: boolean;
-  info?: string;
+  reason?: Reason;
 }
 
+export type TableMergeSelectedReason = "notMultipleCells" | "differentSections";
+export type TableMergeVerticalReason =
+  | "notSingleCell"
+  | "noNeighbor"
+  | "spanMismatch"
+  | "differentSections";
+export type TableMergeHorizontalReason = "notSingleCell" | "noNeighbor" | "spanMismatch";
+export type TableSplitHorizontallyReason = "notSingleCell" | "maxCols";
+export type TableSplitVerticallyReason = "notSingleCell" | "maxRows";
+export type TableSplitFullyReason = "notSpanned";
+export type TableInsertRowReason = "insertNotAllowed" | "maxRows";
+export type TableInsertColumnReason = "insertNotAllowed" | "maxCols";
+export type TableDeleteReason = "deleteNotAllowed";
+export type TableSectionTypeReason = "alreadyInSection";
+export type TableHeaderColumnReason = "noBodyRows" | "notFirstColumn";
+
 export interface TableSectionTypeState {
-  header: TableActionButtonState;
-  body: TableActionButtonState;
-  footer: TableActionButtonState;
+  header: TableActionButtonState<TableSectionTypeReason>;
+  body: TableActionButtonState<TableSectionTypeReason>;
+  footer: TableActionButtonState<TableSectionTypeReason>;
 }
 
 export interface TableMergeSplitState {
-  mergeSelected: TableActionButtonState;
-  mergeUp: TableActionButtonState;
-  mergeDown: TableActionButtonState;
-  mergeLeft: TableActionButtonState;
-  mergeRight: TableActionButtonState;
-  splitHorizontally: TableActionButtonState;
-  splitVertically: TableActionButtonState;
-  splitFully: TableActionButtonState;
+  mergeSelected: TableActionButtonState<TableMergeSelectedReason>;
+  mergeUp: TableActionButtonState<TableMergeVerticalReason>;
+  mergeDown: TableActionButtonState<TableMergeVerticalReason>;
+  mergeLeft: TableActionButtonState<TableMergeHorizontalReason>;
+  mergeRight: TableActionButtonState<TableMergeHorizontalReason>;
+  splitHorizontally: TableActionButtonState<TableSplitHorizontallyReason>;
+  splitVertically: TableActionButtonState<TableSplitVerticallyReason>;
+  splitFully: TableActionButtonState<TableSplitFullyReason>;
 }
 
 export interface TableInsertDeleteState {
-  insertRowAbove: TableActionButtonState;
-  insertRowBelow: TableActionButtonState;
-  insertColumnLeft: TableActionButtonState;
-  insertColumnRight: TableActionButtonState;
-  deleteRow: TableActionButtonState;
-  deleteColumn: TableActionButtonState;
+  insertRowAbove: TableActionButtonState<TableInsertRowReason>;
+  insertRowBelow: TableActionButtonState<TableInsertRowReason>;
+  insertColumnLeft: TableActionButtonState<TableInsertColumnReason>;
+  insertColumnRight: TableActionButtonState<TableInsertColumnReason>;
+  deleteRow: TableActionButtonState<TableDeleteReason>;
+  deleteColumn: TableActionButtonState<TableDeleteReason>;
 }
 
 export interface TableCellTypeState {
-  header: TableActionButtonState;
-  data: TableActionButtonState;
+  header: TableActionButtonState<never>;
+  data: TableActionButtonState<never>;
 }
 
 export interface TableVerticalAlignmentState {
-  start: TableActionButtonState;
-  center: TableActionButtonState;
-  end: TableActionButtonState;
+  start: TableActionButtonState<never>;
+  center: TableActionButtonState<never>;
+  end: TableActionButtonState<never>;
 }
 
 export interface TableCellResizingState {
-  equalizeColumns: TableActionButtonState;
-  minimizeRows: TableActionButtonState;
+  equalizeColumns: TableActionButtonState<never>;
+  minimizeRows: TableActionButtonState<never>;
 }
 
-export interface TableClearContentsState extends TableActionButtonState {}
+export interface TableHeaderColumnState extends TableActionButtonState<TableHeaderColumnReason> {}
 
-export interface TableContextMenuButtonsState {
+export interface TableClearContentsState extends TableActionButtonState<never> {}
+
+export interface TableActionsState {
   sectionType: TableSectionTypeState;
   mergeSplit: TableMergeSplitState;
   insertDelete: TableInsertDeleteState;
   cellType: TableCellTypeState;
+  headerColumn: TableHeaderColumnState;
   verticalAlignment: TableVerticalAlignmentState;
   cellResizing: TableCellResizingState;
   clearContents: TableClearContentsState;
@@ -99,6 +118,8 @@ export type TableCellResizingAction = "equalizeColumns" | "minimizeRows";
 
 export type TableAxis = "row" | "col";
 
+export type TableLimitReachedState = Record<TableAxis, boolean>;
+
 export type TableAxisElements = Record<TableAxis, HTMLDivElement>;
 
 export type QuickActionsElementContext = HandleElementContext<TablePublicHandle>;
@@ -123,10 +144,25 @@ export interface GripDragStartParams {
 
 export type OnGripDragStartCallbackFn = (params: GripDragStartParams) => void;
 
+export interface GripSelectParams {
+  axis: TableAxis;
+}
+
+export type OnGripSelectCallbackFn = (params: GripSelectParams) => void;
+
+export type OnSetLockedGripCallbackFn = (lockedGrip: TableAxis | null) => void;
+
+export interface GripMoveParams {
+  axis: TableAxis;
+}
+
+export type OnGripMoveCallbackFn = (params: GripMoveParams) => void;
+
 export type OnChangeSectionTypeCallbackFn = (action: TableSectionTypeAction) => void;
 export type OnChangeMergeSplitCallbackFn = (action: TableMergeSplitAction) => void;
 export type OnChangeInsertDeleteCallbackFn = (action: TableInsertDeleteAction) => void;
 export type OnChangeCellTypeCallbackFn = (action: TableCellTypeAction) => void;
+export type OnChangeHeaderColumnCallbackFn = (isHeader: boolean) => void;
 export type OnChangeVerticalAlignmentCallbackFn = (action: TableVerticalAlignmentAction) => void;
 export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) => void;
 export type OnClearContentsCallbackFn = () => void;
@@ -181,6 +217,7 @@ export interface GripElementOptions {
 
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
+  readonly headerColumnMode: TableHeaderColumnMode;
 
   bindCanInsert(params: BindDerivedStateParams<boolean>): () => void;
   bindSelectionActive(params: BindDerivedStateParams<boolean>): () => void;
@@ -221,7 +258,11 @@ export interface TableAdapter {
   publicPort: TablePublicPort;
 }
 
-export interface TableSettings {}
+export type TableHeaderColumnMode = "first" | "selected";
+
+export interface TableSettings {
+  headerColumnMode?: TableHeaderColumnMode;
+}
 
 export interface CreateTableAdapterParams extends CreateAdapterParams<TableSettings> {}
 
