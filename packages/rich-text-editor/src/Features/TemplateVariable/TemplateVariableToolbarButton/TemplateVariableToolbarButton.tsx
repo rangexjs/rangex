@@ -30,7 +30,7 @@ export const TemplateVariableToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const disabled = createMemo(() => !$templateVariable.canInsert() || !!$readOnly?.enabled());
+  const disabled = createMemo(() => !!$readOnly?.enabled());
 
   const popoverId = createUniqueId();
 
@@ -42,18 +42,23 @@ export const TemplateVariableToolbarButton = () => {
     }
   }
 
-  const list: ToolbarDropdownList = options.dropdown.map((item) => ({
-    text: item.label,
-    button: {
-      onClick: () => {
-        templateVariable.insert({ fieldName: item.fieldName });
+  const list = createMemo<ToolbarDropdownList>(() => {
+    const insertDisabled = !$templateVariable.canInsert();
+
+    return options.dropdown.map<ToolbarDropdownList[number]>((item) => ({
+      text: item.label,
+      button: {
+        disabled: insertDisabled,
+        onClick: () => {
+          templateVariable.insert({ fieldName: item.fieldName });
+        },
       },
-    },
-    settings: {
-      commandfor: modalIds.get(item.settings),
-      command: "show-modal",
-    },
-  }));
+      settings: {
+        commandfor: modalIds.get(item.settings),
+        command: "show-modal",
+      },
+    }));
+  });
 
   const onPopoverToggle = (event: ToggleEvent) => {
     setChecked(event.newState === "open");
@@ -73,7 +78,7 @@ export const TemplateVariableToolbarButton = () => {
 
       <ToolbarDropdown
         id={popoverId}
-        list={list}
+        list={list()}
         class="[position-area:bottom_center]"
         onToggle={onPopoverToggle}
       />
