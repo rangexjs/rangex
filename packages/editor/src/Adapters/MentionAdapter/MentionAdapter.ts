@@ -14,7 +14,8 @@ import type {
   QuickActionsElementContext,
   QuickActionsElementOptions,
   SelectParams,
-  ValidateDisplayTextProviderFn,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./MentionAdapter-types";
 
 export const createMentionAdapter = (
@@ -26,8 +27,8 @@ export const createMentionAdapter = (
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
   // Providers
-  const validateDisplayTextProvider =
-    createProvider<ValidateDisplayTextProviderFn>("ValidateDisplayText");
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
 
   const caretMenuPort = createCaretMenuPort({
     floatingContainer,
@@ -51,8 +52,12 @@ export const createMentionAdapter = (
       return selectEmitter.subscribe(callback);
     },
 
-    registerValidateDisplayText(provider) {
-      validateDisplayTextProvider.register(provider);
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     createHandle(component) {
@@ -71,8 +76,14 @@ export const createMentionAdapter = (
       selectEmitter.emit(params);
     },
 
-    validateDisplayText(displayText) {
-      const result = validateDisplayTextProvider.call(displayText);
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
 
       return result;
     },

@@ -1,6 +1,6 @@
 import { createContentLine } from "@rangex/core";
 
-import { createMention, validateMentionPlacement } from "#components/Mention";
+import { createMention, validateMentionParams } from "#components/Mention";
 
 import { getMentionQuery } from "../_Utilities";
 import type {
@@ -47,10 +47,10 @@ export const handleMentionSelect = ({ configPort, editorAPI }: HandleMentionSele
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribe = configPort.onSelect(({ userId, displayText }) => {
-    const placementMismatch = validateMentionPlacement({ userId, displayText });
+    const mismatches = validateMentionParams({ userId, displayText });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleMentionSelect: params are invalid.", mismatches);
       return;
     }
 

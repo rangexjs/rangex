@@ -1,4 +1,4 @@
-import { validateMentionDisplayText } from "#components/Mention";
+import { validateMentionParams, validateMentionPartialParams } from "#components/Mention";
 
 import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
 import { getMentionQuery } from "./_Utilities";
@@ -7,7 +7,7 @@ import { handleMentionSelect } from "./HandleMentionSelect";
 import { watchMentionHandles } from "./WatchMentionHandles";
 
 /*
- * Wires up the mention feature: handles mention selection, registers the displayText's validator, manages the caret
+ * Wires up the mention feature: handles mention selection, registers the params' validation, manages the caret
  * menu's appearance while typing an @-query, and gives every mention a handle with its states, unwrap and quick actions.
  * Returns a cleanup function.
  */
@@ -16,8 +16,12 @@ export const configureMention = ({
   editorAPI,
   editorStore,
 }: ConfigureMentionParams) => {
-  configPort.registerValidateDisplayText((displayText) =>
-    validateMentionDisplayText({ displayText }),
+  configPort.registerValidate(({ userId, displayText }) =>
+    validateMentionParams({ userId, displayText }),
+  );
+
+  configPort.registerValidatePartial(({ userId, displayText }) =>
+    validateMentionPartialParams({ userId, displayText }),
   );
 
   const selectCleanup = handleMentionSelect({
