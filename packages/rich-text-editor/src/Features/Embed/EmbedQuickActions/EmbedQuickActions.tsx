@@ -14,18 +14,10 @@ import {
 } from "#ui";
 import { hidePopoverIfOpen } from "#utilities";
 
-import {
-  aspectRatioAttrName,
-  type AspectRatioValue,
-  BlockAlign,
-  isAspectRatioValue,
-  OptionDropdown,
-  type OptionDropdownOption,
-  SourceUrl,
-} from "../../_Utilities";
+import { BlockAlign, OptionDropdown, type OptionDropdownOption, SourceUrl } from "../../_Utilities";
 import type { EmbedQuickActionsProps } from "./EmbedQuickActions-types";
 
-const aspectRatioOptions: OptionDropdownOption<AspectRatioValue | null>[] = [
+const aspectRatioOptions: OptionDropdownOption<string | null>[] = [
   { label: "Auto", value: null },
   { label: "1:1", value: "1 / 1" },
   { label: "4:3", value: "4 / 3" },
@@ -45,12 +37,7 @@ export const EmbedQuickActions = (props: EmbedQuickActionsProps) => {
 
   const iframeAttrs = () => $handle.domAttrs()?.iframe ?? null;
 
-  // An invalid aspect ratio (e.g. from an old snapshot) is shown as "Auto"
-  const aspectRatio = (): AspectRatioValue | null => {
-    const value = iframeAttrs()?.[aspectRatioAttrName] ?? null;
-
-    return isAspectRatioValue(value) ? value : null;
-  };
+  const aspectRatio = () => iframeAttrs()?.["data-aspect-ratio"] ?? null;
 
   const [titleHandle, titleControls] = createTextFieldController<HTMLInputElement>({
     defaultValue: "",
@@ -80,8 +67,8 @@ export const EmbedQuickActions = (props: EmbedQuickActionsProps) => {
     }
   };
 
-  const onAspectRatioSelect = (value: AspectRatioValue | null) => {
-    changeEmbedAttrs({ [aspectRatioAttrName]: value });
+  const onAspectRatioSelect = (value: string | null) => {
+    changeEmbedAttrs({ "data-aspect-ratio": value });
   };
 
   const onTitleCommit = () => {

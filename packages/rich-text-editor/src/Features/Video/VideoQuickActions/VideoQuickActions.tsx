@@ -14,27 +14,16 @@ import {
 } from "#ui";
 import { hidePopoverIfOpen } from "#utilities";
 
-import {
-  aspectRatioAttrName,
-  type AspectRatioValue,
-  BlockAlign,
-  isAspectRatioValue,
-  isObjectFitValue,
-  objectFitAttrName,
-  type ObjectFitValue,
-  OptionDropdown,
-  type OptionDropdownOption,
-  SourceUrl,
-} from "../../_Utilities";
+import { BlockAlign, OptionDropdown, type OptionDropdownOption, SourceUrl } from "../../_Utilities";
 import type { VideoQuickActionsProps } from "./VideoQuickActions-types";
 
-const objectFitOptions: OptionDropdownOption<ObjectFitValue>[] = [
+const objectFitOptions: OptionDropdownOption<string>[] = [
   { label: "Cover", value: "cover" },
   { label: "Contain", value: "contain" },
   { label: "Fill", value: "fill" },
 ];
 
-const aspectRatioOptions: OptionDropdownOption<AspectRatioValue | null>[] = [
+const aspectRatioOptions: OptionDropdownOption<string | null>[] = [
   { label: "Auto", value: null },
   { label: "1:1", value: "1 / 1" },
   { label: "4:3", value: "4 / 3" },
@@ -54,18 +43,9 @@ export const VideoQuickActions = (props: VideoQuickActionsProps) => {
 
   const videoAttrs = () => $handle.domAttrs()?.video ?? null;
 
-  const objectFit = (): ObjectFitValue => {
-    const value = videoAttrs()?.[objectFitAttrName] ?? null;
+  const objectFit = () => videoAttrs()?.["data-object-fit"] ?? "cover";
 
-    return isObjectFitValue(value) ? value : "cover";
-  };
-
-  // An invalid aspect ratio (e.g. from an old snapshot) is shown as "Auto"
-  const aspectRatio = (): AspectRatioValue | null => {
-    const value = videoAttrs()?.[aspectRatioAttrName] ?? null;
-
-    return isAspectRatioValue(value) ? value : null;
-  };
+  const aspectRatio = () => videoAttrs()?.["data-aspect-ratio"] ?? null;
 
   const hasVideoAttr = (attrName: "controls" | "autoplay" | "loop" | "muted") => {
     const value = videoAttrs()?.[attrName] ?? null;
@@ -122,12 +102,12 @@ export const VideoQuickActions = (props: VideoQuickActionsProps) => {
     }
   };
 
-  const onObjectFitSelect = (value: ObjectFitValue) => {
-    changeVideoAttrs({ [objectFitAttrName]: value });
+  const onObjectFitSelect = (value: string) => {
+    changeVideoAttrs({ "data-object-fit": value });
   };
 
-  const onAspectRatioSelect = (value: AspectRatioValue | null) => {
-    changeVideoAttrs({ [aspectRatioAttrName]: value });
+  const onAspectRatioSelect = (value: string | null) => {
+    changeVideoAttrs({ "data-aspect-ratio": value });
   };
 
   const onControlsToggle = () => {
@@ -281,6 +261,7 @@ export const VideoQuickActions = (props: VideoQuickActionsProps) => {
             label="Object fit"
             value={objectFit()}
             options={objectFitOptions}
+            notFoundLabel="Custom"
             onSelect={onObjectFitSelect}
           />
 
