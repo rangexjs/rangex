@@ -39,6 +39,8 @@ lists each allowed component by name, never `null`, so a new component isn't all
 
 What several components share, alias `#components/_Utilities`:
 
+- `CollectMismatches/`: `collectMismatches`, which puts the failed params' mismatches in one object, for `validate<C>Params`
+  and `validate<C>PartialParams`.
 - `ComponentDefinition/`: `BlockComponentDefinition`, `InlineComponentDefinition` and `NestedEditableDefinition`, the
   types of a definition's nodes.
 - `ComponentSchema/`: `ComponentSchema`, the base of every `<C>Schema`.

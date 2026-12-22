@@ -1,8 +1,7 @@
+import { collectMismatches } from "../../_Utilities";
 import { isCodeBlockLanguage, isCodeBlockTheme, maxCodeBlockNameLength } from "../CodeBlockStorage";
 import type {
   CodeBlockParamsMismatches,
-  CollectMismatchesParams,
-  CollectMismatchesResult,
   ValidateCodeBlockLanguageParams,
   ValidateCodeBlockLanguageResult,
   ValidateCodeBlockParamsParams,
@@ -12,32 +11,6 @@ import type {
   ValidateCodeBlockThemeParams,
   ValidateCodeBlockThemeResult,
 } from "./ValidateCodeBlockParams-types";
-
-/*
- * Puts the failed params' mismatches in one object by the param's name. Returns null when none of them failed.
- */
-const collectMismatches = ({
-  languageMismatch,
-  themeMismatch,
-}: CollectMismatchesParams): CollectMismatchesResult => {
-  const mismatches: CodeBlockParamsMismatches = {};
-
-  if (languageMismatch) {
-    mismatches.language = languageMismatch;
-  }
-
-  if (themeMismatch) {
-    mismatches.theme = themeMismatch;
-  }
-
-  const failedParamNames = Object.keys(mismatches);
-
-  if (failedParamNames.length > 0) {
-    return mismatches;
-  }
-
-  return null;
-};
 
 /*
  * Validates a language by the storage's rule (see isCodeBlockLanguage). Returns the mismatch, or null when it's valid.
@@ -81,7 +54,10 @@ export const validateCodeBlockParams = ({
   const languageMismatch = validateCodeBlockLanguage({ language });
   const themeMismatch = validateCodeBlockTheme({ theme });
 
-  const mismatches = collectMismatches({ languageMismatch, themeMismatch });
+  const mismatches = collectMismatches<CodeBlockParamsMismatches>({
+    language: languageMismatch,
+    theme: themeMismatch,
+  });
 
   return mismatches;
 };
@@ -97,7 +73,10 @@ export const validateCodeBlockPartialParams = ({
   const languageMismatch = language === undefined ? null : validateCodeBlockLanguage({ language });
   const themeMismatch = theme === undefined ? null : validateCodeBlockTheme({ theme });
 
-  const mismatches = collectMismatches({ languageMismatch, themeMismatch });
+  const mismatches = collectMismatches<CodeBlockParamsMismatches>({
+    language: languageMismatch,
+    theme: themeMismatch,
+  });
 
   return mismatches;
 };

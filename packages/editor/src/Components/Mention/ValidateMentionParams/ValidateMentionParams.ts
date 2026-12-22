@@ -1,7 +1,6 @@
+import { collectMismatches } from "../../_Utilities";
 import { isUserId } from "../MentionStorage";
 import type {
-  CollectMismatchesParams,
-  CollectMismatchesResult,
   MentionParamsMismatches,
   ValidateMentionDisplayTextParams,
   ValidateMentionDisplayTextResult,
@@ -12,32 +11,6 @@ import type {
   ValidateMentionUserIdParams,
   ValidateMentionUserIdResult,
 } from "./ValidateMentionParams-types";
-
-/*
- * Puts the failed params' mismatches in one object by the param's name. Returns null when none of them failed.
- */
-const collectMismatches = ({
-  userIdMismatch,
-  displayTextMismatch,
-}: CollectMismatchesParams): CollectMismatchesResult => {
-  const mismatches: MentionParamsMismatches = {};
-
-  if (userIdMismatch) {
-    mismatches.userId = userIdMismatch;
-  }
-
-  if (displayTextMismatch) {
-    mismatches.displayText = displayTextMismatch;
-  }
-
-  const failedParamNames = Object.keys(mismatches);
-
-  if (failedParamNames.length > 0) {
-    return mismatches;
-  }
-
-  return null;
-};
 
 /*
  * Validates a user id by the storage's rule (see isUserId). Returns the mismatch, or null when it's valid.
@@ -76,7 +49,10 @@ export const validateMentionParams = ({
   const userIdMismatch = validateMentionUserId({ userId });
   const displayTextMismatch = validateMentionDisplayText({ displayText });
 
-  const mismatches = collectMismatches({ userIdMismatch, displayTextMismatch });
+  const mismatches = collectMismatches<MentionParamsMismatches>({
+    userId: userIdMismatch,
+    displayText: displayTextMismatch,
+  });
 
   return mismatches;
 };
@@ -94,7 +70,10 @@ export const validateMentionPartialParams = ({
   const displayTextMismatch =
     displayText === undefined ? null : validateMentionDisplayText({ displayText });
 
-  const mismatches = collectMismatches({ userIdMismatch, displayTextMismatch });
+  const mismatches = collectMismatches<MentionParamsMismatches>({
+    userId: userIdMismatch,
+    displayText: displayTextMismatch,
+  });
 
   return mismatches;
 };

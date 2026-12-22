@@ -14,13 +14,6 @@ export interface LinkParamsMismatches {
   attrs?: LinkAttrsMismatch;
 }
 
-export interface CollectMismatchesParams {
-  displayTextMismatch: LinkDisplayTextMismatch | null;
-  attrsMismatch: LinkAttrsMismatch | null;
-}
-
-export type CollectMismatchesResult = LinkParamsMismatches | null;
-
 export interface ValidateLinkDisplayTextParams {
   displayText: string;
 }

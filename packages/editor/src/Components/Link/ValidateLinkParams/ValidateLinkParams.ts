@@ -1,10 +1,9 @@
 import { validateComponentAttrsPatch } from "#dom-attrs";
 
+import { collectMismatches } from "../../_Utilities";
 import { linkAttrsShape, normalizeLinkAttrs } from "../LinkDOMAttrs";
 import { validateLinkPlacement } from "../ValidateLinkPlacement";
 import type {
-  CollectMismatchesParams,
-  CollectMismatchesResult,
   LinkParamsMismatches,
   ValidateLinkDisplayTextParams,
   ValidateLinkDisplayTextResult,
@@ -13,32 +12,6 @@ import type {
   ValidateLinkPartialParamsParams,
   ValidateLinkPartialParamsResult,
 } from "./ValidateLinkParams-types";
-
-/*
- * Puts the failed params' mismatches in one object by the param's name. Returns null when none of them failed.
- */
-const collectMismatches = ({
-  displayTextMismatch,
-  attrsMismatch,
-}: CollectMismatchesParams): CollectMismatchesResult => {
-  const mismatches: LinkParamsMismatches = {};
-
-  if (displayTextMismatch) {
-    mismatches.displayText = displayTextMismatch;
-  }
-
-  if (attrsMismatch) {
-    mismatches.attrs = attrsMismatch;
-  }
-
-  const failedParamNames = Object.keys(mismatches);
-
-  if (failedParamNames.length > 0) {
-    return mismatches;
-  }
-
-  return null;
-};
 
 /*
  * A display text is valid if it isn't empty. Returns the mismatch, or null when it's valid.
@@ -65,7 +38,10 @@ export const validateLinkParams = ({
   const displayTextMismatch = validateLinkDisplayText({ displayText });
   const attrsMismatch = validateLinkPlacement({ attrValidators, attrs });
 
-  const mismatches = collectMismatches({ displayTextMismatch, attrsMismatch });
+  const mismatches = collectMismatches<LinkParamsMismatches>({
+    displayText: displayTextMismatch,
+    attrs: attrsMismatch,
+  });
 
   return mismatches;
 };
@@ -92,7 +68,10 @@ export const validateLinkPartialParams = ({
           componentAttrValidators: attrValidators,
         });
 
-  const mismatches = collectMismatches({ displayTextMismatch, attrsMismatch });
+  const mismatches = collectMismatches<LinkParamsMismatches>({
+    displayText: displayTextMismatch,
+    attrs: attrsMismatch,
+  });
 
   return mismatches;
 };

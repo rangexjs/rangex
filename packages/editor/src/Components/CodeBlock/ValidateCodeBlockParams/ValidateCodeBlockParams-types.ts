@@ -9,13 +9,6 @@ export interface CodeBlockParamsMismatches {
   theme?: CodeBlockParamMismatch;
 }
 
-export interface CollectMismatchesParams {
-  languageMismatch: CodeBlockParamMismatch | null;
-  themeMismatch: CodeBlockParamMismatch | null;
-}
-
-export type CollectMismatchesResult = CodeBlockParamsMismatches | null;
-
 export interface ValidateCodeBlockLanguageParams {
   language: string | null;
 }

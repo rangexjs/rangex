@@ -7,13 +7,6 @@ export interface MentionParamsMismatches {
   displayText?: MentionParamMismatch;
 }
 
-export interface CollectMismatchesParams {
-  userIdMismatch: MentionParamMismatch | null;
-  displayTextMismatch: MentionParamMismatch | null;
-}
-
-export type CollectMismatchesResult = MentionParamsMismatches | null;
-
 export interface ValidateMentionUserIdParams {
   userId: string;
 }
