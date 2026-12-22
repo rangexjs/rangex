@@ -1,5 +1,7 @@
+import { SourcePlaceholderHandle } from "@rangex/solid";
+import { onCleanup } from "solid-js";
+
 import { detectMediaFileType } from "../_Utilities";
-import { createFileDropzone } from "./CreateFileDropzone";
 import { createSourceResolver } from "./CreateSourceResolver";
 import { NoSupportedSourceTypes } from "./NoSupportedSourceTypes";
 import { SourcePicker } from "./SourcePicker";
@@ -24,6 +26,8 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
     return <NoSupportedSourceTypes />;
   }
 
+  const $handle = SourcePlaceholderHandle(props.handle);
+
   const sourceResolver = createSourceResolver({
     editor: props.editor,
     sourcePlaceholder,
@@ -31,16 +35,18 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
     settings: props.settings,
   });
 
-  const fileDropzone = createFileDropzone({
-    onFile: (file) => {
-      const type = detectMediaFileType({ file, supportedSourceTypes });
+  const unsubscribeFileDrop = props.handle.onFileDrop((file) => {
+    const type = detectMediaFileType({ file, supportedSourceTypes });
 
-      if (!type) {
-        return;
-      }
+    if (!type) {
+      return;
+    }
 
-      sourceResolver.resolveFile(type, file);
-    },
+    sourceResolver.resolveFile(type, file);
+  });
+
+  onCleanup(() => {
+    unsubscribeFileDrop();
   });
 
   const errorMessage = () => {
@@ -53,31 +59,16 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
     return status === "idle" || status === "error";
   };
 
-  const stopEditorPropagation = (event: Event) => {
-    event.stopPropagation();
-  };
-
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- drag-and-drop dropzone container; the keydown/paste/copy/cut handlers only stop propagation into the editor underneath, they aren't a real interactive control
     <div
       class={[
         "flex flex-col rounded-lg border border-dashed p-4",
         {
-          "border-blue-400 bg-blue-50 dark:bg-blue-950": fileDropzone.dragActive(),
+          "border-blue-400 bg-blue-50 dark:bg-blue-950": $handle.dragActive(),
           "border-neutral-300 bg-neutral-50/5 dark:border-neutral-700 dark:bg-neutral-950/5":
-            !fileDropzone.dragActive(),
+            !$handle.dragActive(),
         },
       ]}
-      onDragEnter={fileDropzone.onDragEnter}
-      onDragOver={fileDropzone.onDragOver}
-      onDragLeave={fileDropzone.onDragLeave}
-      onDrop={fileDropzone.onDrop}
-      onKeyDown={stopEditorPropagation}
-      onBeforeInput={stopEditorPropagation}
-      onPointerDown={stopEditorPropagation}
-      onPaste={stopEditorPropagation}
-      onCopy={stopEditorPropagation}
-      onCut={stopEditorPropagation}
     >
       <SourcePicker
         supportedSourceTypes={supportedSourceTypes}

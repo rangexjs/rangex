@@ -1,9 +1,15 @@
-import { createEmitter, extendObjectProperties } from "#utilities";
+import {
+  createDerivedState,
+  createEmitter,
+  createReadableState,
+  extendObjectProperties,
+} from "#utilities";
 
 import { createRemovePort } from "../../_Utilities";
 import type {
   CreateSourcePlaceholderHandleParams,
   CreateSourcePlaceholderHandleResult,
+  OnFileDropCallbackFn,
   OnResolveCallbackFn,
   SourcePlaceholderConfigHandle,
   SourcePlaceholderConfigHandleProps,
@@ -19,16 +25,23 @@ import type {
  */
 export const createSourcePlaceholderHandle = ({
   component,
+  scheduler,
   slottedElementRegistry,
 }: CreateSourcePlaceholderHandleParams): CreateSourcePlaceholderHandleResult => {
   const internals: SourcePlaceholderHandleInternals = {
     slottedElement: null,
   };
 
+  // States
+  const dragActiveState = createDerivedState({ initialState: false, scheduler });
+
+  const dragActive = createReadableState({ state: dragActiveState });
+
   const removePort = createRemovePort();
 
   // CommandListeners
   const resolveEmitter = createEmitter<OnResolveCallbackFn>();
+  const fileDropEmitter = createEmitter<OnFileDropCallbackFn>();
 
   const configHandle: SourcePlaceholderConfigHandle = extendObjectProperties(
     removePort.configPort,
@@ -37,8 +50,18 @@ export const createSourcePlaceholderHandle = ({
         return component;
       },
 
+      bindDragActive(params) {
+        const unbind = dragActiveState.bind(params);
+
+        return unbind;
+      },
+
       onResolve(callback) {
         return resolveEmitter.subscribe(callback);
+      },
+
+      notifyFileDrop(file) {
+        fileDropEmitter.emit(file);
       },
 
       createSlottedElement() {
@@ -68,6 +91,14 @@ export const createSourcePlaceholderHandle = ({
   const publicHandle: SourcePlaceholderPublicHandle = extendObjectProperties(
     removePort.publicPort,
     {
+      get dragActive() {
+        return dragActive;
+      },
+
+      onFileDrop(callback) {
+        return fileDropEmitter.subscribe(callback);
+      },
+
       resolve(detail) {
         resolveEmitter.emit(detail);
       },

@@ -9,6 +9,8 @@ import { watchComponents } from "#engine-links";
 import { assertNever } from "#utilities";
 
 import { handleLineRemove } from "../../_Utilities";
+import { handleFileDrop } from "./HandleFileDrop";
+import { isolateSlottedElementEvents } from "./IsolateSlottedElementEvents";
 import type {
   FinalizeResolveParams,
   InsertSourceComponentParams,
@@ -140,7 +142,7 @@ const insertSourceComponent = ({
 
 /*
  * Gives every source placeholder in the RootEditable a handle while it's there: creates its slotted element, assigned to
- * the placeholder's DetachedContext, and wires its resolve and its removal. A resolve replaces the placeholder with the
+ * the placeholder's DetachedContext, and wires its events, its file drop, its resolve and its removal. A resolve replaces the placeholder with the
  * source if the editor has its component and its attributes are valid. All of them are removed when the placeholder
  * leaves. Returns a cleanup function.
  */
@@ -222,9 +224,14 @@ export const watchSourcePlaceholderHandles = ({
     const detachedContext = getPlaceholderDetachedContext(component);
     const slottedElement = configHandle.createSlottedElement();
 
+    const eventIsolationCleanup = isolateSlottedElementEvents({ slottedElement });
+    const fileDropCleanup = handleFileDrop({ configHandle, slottedElement });
+
     detachedContext.assign(slottedElement);
 
     placeholderCleanups.set(component, () => {
+      eventIsolationCleanup();
+      fileDropCleanup();
       detachedContext.assign();
       configHandle.removeSlottedElement();
       removeCleanup();
