@@ -64,24 +64,33 @@ const insertAtCaret = ({ editorAPI, text, attrs, inlineMenuTriggers }: InsertAtC
 };
 
 /*
- * Wraps each of the given wrappable segments with a link and opens the last one's inline menu once it's attached.
+ * Wraps each of the given wrappable segments with a link and opens the last one's inline menu once it's attached. A
+ * single segment's content is replaced by the given text, several segments keep their own.
  */
-const wrapWithLink = ({ editorAPI, segments, attrs, inlineMenuTriggers }: WrapWithLinkParams) => {
+const wrapWithLink = ({
+  editorAPI,
+  segments,
+  text,
+  attrs,
+  inlineMenuTriggers,
+}: WrapWithLinkParams) => {
   const selection = editorAPI.getEditorSelection();
+
+  const isSingleSegment = segments.length === 1;
 
   let currentLink: InlineComponent | null = null;
 
   for (const segment of segments) {
     const { startText, startOffset, endText, endOffset } = segment.getBoundaryPoints();
 
-    const plainText = editorAPI.getPlainText({
+    const segmentText = editorAPI.getPlainText({
       fromNode: startText,
       fromOffset: startOffset,
       toNode: endText,
       toOffset: endOffset,
     });
 
-    const link = createLink({ text: plainText, attrs });
+    const link = createLink({ text: isSingleSegment ? text : segmentText, attrs });
 
     currentLink = link;
 
@@ -155,10 +164,12 @@ export const handleLinkInsertion = ({
 
     const normalizedAttrs = normalizeLinkAttrs(attrs);
 
+    const text = displayText || normalizedAttrs.anchor.href;
+
     if (mode.type === "insert") {
       insertAtCaret({
         editorAPI,
-        text: displayText || normalizedAttrs.anchor.href,
+        text,
         attrs: normalizedAttrs,
         inlineMenuTriggers,
       });
@@ -169,6 +180,7 @@ export const handleLinkInsertion = ({
       wrapWithLink({
         editorAPI,
         segments: mode.segments,
+        text,
         attrs: normalizedAttrs,
         inlineMenuTriggers,
       });

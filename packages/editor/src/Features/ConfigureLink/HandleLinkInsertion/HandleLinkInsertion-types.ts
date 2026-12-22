@@ -34,6 +34,7 @@ export interface InsertAtCaretParams {
 export interface WrapWithLinkParams {
   editorAPI: EditorAPI;
   segments: GetInlineWrappableSegmentsResult;
+  text: string;
   attrs: LinkAttrs;
   inlineMenuTriggers: InlineMenuTriggers;
 }
