@@ -23,7 +23,7 @@ export const TableActionButton = (props: TableActionButtonProps) => {
       commandfor={props.commandfor}
       command={props.command}
       class={[
-        "btn-table-item flex w-full items-center gap-1.5 rounded-sm p-1 text-start text-sm font-medium whitespace-nowrap",
+        "btn-neutral-ghost flex w-full items-center gap-1.5 rounded-sm p-1 text-start text-sm font-medium whitespace-nowrap",
         props.class,
       ]}
       data-checked={`${!!props.checked()}`}

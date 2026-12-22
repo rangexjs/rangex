@@ -93,3 +93,47 @@
     background-color: var(--color-neutral-400);
   }
 }
+
+.btn-neutral-ghost {
+  color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
+
+  & > svg {
+    color: light-dark(var(--color-neutral-400), var(--color-neutral-600));
+    transition-property: color;
+    transition-duration: 100ms;
+  }
+
+  transition-property: background-color, color;
+  transition-duration: 100ms;
+
+  &[data-checked="true"] {
+    background-color: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+    color: light-dark(var(--color-neutral-800), var(--color-neutral-100));
+
+    & > svg {
+      color: light-dark(
+        color(from var(--color-primary-500) srgb r g b / 0.8),
+        color(from var(--color-primary-600) srgb r g b / 0.8)
+      );
+    }
+  }
+
+  &:hover {
+    background-color: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+    color: light-dark(var(--color-neutral-800), var(--color-neutral-200));
+  }
+
+  &:active {
+    background-color: light-dark(
+      color(from var(--color-neutral-200) srgb r g b / 0.6),
+      color(from var(--color-neutral-700) srgb r g b / 0.6)
+    );
+    color: light-dark(var(--color-neutral-900), var(--color-neutral-100));
+  }
+
+  &:disabled {
+    cursor: default;
+    pointer-events: none;
+    color: light-dark(var(--color-neutral-400), var(--color-neutral-600));
+  }
+}

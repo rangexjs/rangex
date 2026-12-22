@@ -65,7 +65,7 @@ const MenuButton = (props: MenuButtonProps) => {
           type="button"
           commandfor={infoPopoverId}
           command="toggle-popover"
-          class="btn-table-item absolute top-1/2 right-1 flex -translate-y-1/2 items-center justify-center rounded-sm p-0.5"
+          class="btn-neutral-ghost absolute top-1/2 right-1 flex -translate-y-1/2 items-center justify-center rounded-sm p-0.5"
           aria-label={`About ${props.item.label.toLowerCase()}`}
         >
           <Icon name="Info" class="size-4" />
