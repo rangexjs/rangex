@@ -130,10 +130,14 @@ export interface AxisElementContext extends HandleElementContext<TablePublicHand
   axis: TableAxis;
 }
 
-export interface InsertParams {
+export interface TablePlacementOption {
   row: number;
   column: number;
 }
+
+export interface InsertParams extends TablePlacementOption {}
+
+export interface ValidateParams extends TablePlacementOption {}
 
 export interface ValidatePartialParams {
   row?: number;
@@ -143,7 +147,7 @@ export interface ValidatePartialParams {
 export type ValidateResult = TableParamsMismatches | null;
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
-export type ValidateProviderFn = (params: InsertParams) => ValidateResult;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
 export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export interface GripDragStartParams {
@@ -248,7 +252,7 @@ export interface TablePublicPortProps {
 
   insert(params: InsertParams): void;
 
-  validate(params: InsertParams): ValidateResult;
+  validate(params: ValidateParams): ValidateResult;
   validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(

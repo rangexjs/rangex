@@ -13,10 +13,14 @@ import type {
 } from "../_Utilities";
 import type { MentionConfigHandle, MentionPublicHandle } from "./CreateMentionHandle";
 
-export interface SelectParams {
+export interface MentionPlacementOption {
   userId: string;
   displayText: string;
 }
+
+export interface SelectParams extends MentionPlacementOption {}
+
+export interface ValidateParams extends MentionPlacementOption {}
 
 export interface ValidatePartialParams {
   userId?: string;
@@ -26,7 +30,7 @@ export interface ValidatePartialParams {
 export type ValidateResult = MentionParamsMismatches | null;
 
 export type OnSelectCallbackFn = (params: SelectParams) => void;
-export type ValidateProviderFn = (params: SelectParams) => ValidateResult;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
 export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<MentionPublicHandle>;
@@ -57,7 +61,7 @@ export interface MentionPublicPortProps {
 
   select(params: SelectParams): void;
 
-  validate(params: SelectParams): ValidateResult;
+  validate(params: ValidateParams): ValidateResult;
   validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(

@@ -20,10 +20,10 @@ import type {
   OnSetFieldsCallbackFn,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  SelectParams,
   TemplateVariableConfigPort,
   TemplateVariableConfigPortProps,
   TemplateVariableInternals,
-  TemplateVariableItem,
   TemplateVariablePublicPort,
   TemplateVariablePublicPortProps,
   ValidateFieldValueProviderFn,
@@ -162,8 +162,8 @@ export const createTemplateVariableAdapter = (
       insertEmitter.emit(params);
     },
 
-    select(item: TemplateVariableItem) {
-      selectEmitter.emit(item);
+    select(params: SelectParams) {
+      selectEmitter.emit(params);
     },
 
     validate(params) {

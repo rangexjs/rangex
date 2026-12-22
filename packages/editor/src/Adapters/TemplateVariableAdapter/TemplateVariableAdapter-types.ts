@@ -37,9 +37,15 @@ export interface TemplateVariableItem {
 
 export type TemplateVariableItems = TemplateVariableItem[];
 
-export interface InsertParams {
+export interface TemplateVariablePlacementOption {
   fieldName: string;
 }
+
+export interface InsertParams extends TemplateVariablePlacementOption {}
+
+export interface SelectParams extends TemplateVariablePlacementOption {}
+
+export interface ValidateParams extends TemplateVariablePlacementOption {}
 
 export interface ValidatePartialParams {
   fieldName?: string;
@@ -55,8 +61,8 @@ export type ValidateFieldValueResult = FieldMismatch | null;
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type OnSetFieldsCallbackFn = (fields: TemplateVariableFields) => void;
-export type OnSelectCallbackFn = (item: TemplateVariableItem) => void;
-export type ValidateProviderFn = (params: InsertParams) => ValidateResult;
+export type OnSelectCallbackFn = (params: SelectParams) => void;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
 export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 export type ValidateFieldValueProviderFn = (value: string) => ValidateFieldValueResult;
 
@@ -98,9 +104,9 @@ export interface TemplateVariablePublicPortProps {
   readonly items: TemplateVariableItems;
 
   insert(params: InsertParams): void;
-  select(item: TemplateVariableItem): void;
+  select(params: SelectParams): void;
 
-  validate(params: InsertParams): ValidateResult;
+  validate(params: ValidateParams): ValidateResult;
   validatePartial(params: ValidatePartialParams): ValidateResult;
   validateFieldValue(value: string): ValidateFieldValueResult;
 

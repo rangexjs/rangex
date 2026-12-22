@@ -175,18 +175,21 @@ Handles are built from the shared handle ports, merged with `extendObjectPropert
 ## `-types.ts` order
 
 1. Value/union types unique to the Adapter (`CodeBlockTheme`, `CodeBlockPlacementOption`).
-2. Command param/callback types (`OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
-3. `XxxProviderFn` types and their result types.
+2. Command param/callback types (`InsertParams`, `OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
+3. `XxxProviderFn` types, their param types (`ValidateParams`) and their result types.
 4. Element context, mount and options types (`QuickActionsElementContext`, `QuickActionsAnchorName`,
    `QuickActionsAnchorStyleFn`, `MountQuickActionsElementFn`, `QuickActionsElementOptions`).
 5. `XxxConfigPortProps` + `XxxConfigPort`.
-6. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
-7. `XxxPublicPortProps` + `XxxPublicPort`.
-8. `XxxInternals` (only if the Adapter has `internals`).
-9. `XxxAdapter`.
-10. `XxxSettings`.
-11. `CreateXxxAdapterParams`.
-12. `CreateXxxAdapterResult`.
+6. `XxxPublicPortProps` + `XxxPublicPort`.
+7. `XxxInternals` (only if the Adapter has `internals`).
+8. `XxxAdapter`.
+9. `XxxSettings`.
+10. `CreateXxxAdapterParams`.
+11. `CreateXxxAdapterResult`.
+
+The values a component is placed with are declared once, as `XxxPlacementOption`. The params of every method that takes
+them extend it (`InsertParams`, `WrapParams`, `SelectParams`, `ValidateParams`), and a command's callback type takes the
+command's own params (`OnInsertCallbackFn = (params: InsertParams) => void`).
 
 The handle's own types live in `Create<Xxx>Handle/Create<Xxx>Handle-types.ts`. `CodeBlockAdapter-types.ts` is the
 reference layout.

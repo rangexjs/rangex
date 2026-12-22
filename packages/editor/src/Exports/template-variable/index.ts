@@ -5,6 +5,7 @@ export type {
   QuickActionsAnchorStyleFn,
   MountQuickActionsElementFn,
   QuickActionsElementOptions,
+  SelectParams,
   TemplateVariableFieldConfig,
   TemplateVariableFieldsConfig,
   TemplateVariableItem,
@@ -13,6 +14,7 @@ export type {
   TemplateVariablePublicPort,
   TemplateVariableSettings,
   ValidateFieldValueResult,
+  ValidateParams,
   ValidatePartialParams,
   ValidateResult,
 } from "#adapters/TemplateVariable";

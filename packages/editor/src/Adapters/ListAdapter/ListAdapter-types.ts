@@ -18,13 +18,12 @@ export interface ListPlacementOption {
   localName: ListLocalName;
 }
 
-export interface OnInsertCallbackParams extends ListPlacementOption {}
+export interface InsertParams extends ListPlacementOption {}
 
-export type OnInsertCallbackFn = (params: OnInsertCallbackParams) => void;
+export interface WrapParams extends ListPlacementOption {}
 
-export interface OnWrapCallbackParams extends ListPlacementOption {}
-
-export type OnWrapCallbackFn = (params: OnWrapCallbackParams) => void;
+export type OnInsertCallbackFn = (params: InsertParams) => void;
+export type OnWrapCallbackFn = (params: WrapParams) => void;
 
 export type OnSetLocalNameCallbackFn = (localName: ListLocalName) => void;
 
@@ -52,10 +51,6 @@ export interface ListConfigPortProps {
 }
 
 export interface ListConfigPort extends ListConfigPortProps, UnwrapConfigPort {}
-
-export interface InsertParams extends ListPlacementOption {}
-
-export interface WrapParams extends ListPlacementOption {}
 
 export interface ListPublicPortProps {
   readonly canInsert: ReadableState<boolean>;

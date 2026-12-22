@@ -8,6 +8,7 @@ export type {
   MountQuickActionsElementFn,
   QuickActionsElementOptions,
   SelectParams,
+  ValidateParams,
   ValidatePartialParams,
   ValidateResult,
 } from "#adapters/Mention";

@@ -57,6 +57,7 @@ export type {
   TableSplitVerticallyReason,
   TableVerticalAlignmentAction,
   TableVerticalAlignmentState,
+  ValidateParams,
   ValidatePartialParams,
   ValidateResult,
 } from "#adapters/Table";

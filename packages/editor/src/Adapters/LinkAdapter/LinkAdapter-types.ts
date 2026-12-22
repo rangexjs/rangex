@@ -38,10 +38,14 @@ export type LinkDisplayText =
   | MultipleWrapDisplayText
   | null;
 
-export interface InsertParams {
+export interface LinkPlacementOption {
   displayText: string;
   attrs: LinkAttrs;
 }
+
+export interface InsertParams extends LinkPlacementOption {}
+
+export interface ValidateParams extends LinkPlacementOption {}
 
 export interface ValidatePartialParams {
   displayText?: string;
@@ -52,7 +56,7 @@ export type ValidateResult = LinkParamsMismatches | null;
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type DisplayTextProviderFn = () => LinkDisplayText;
-export type ValidateProviderFn = (params: InsertParams) => ValidateResult;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
 export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type InlineMenuElementContext = HandleElementContext<LinkPublicHandle>;
@@ -89,7 +93,7 @@ export interface LinkPublicPortProps {
 
   insert(params: InsertParams): void;
 
-  validate(params: InsertParams): ValidateResult;
+  validate(params: ValidateParams): ValidateResult;
   validatePartial(params: ValidatePartialParams): ValidateResult;
 
   getDisplayText(): LinkDisplayText;

@@ -49,13 +49,12 @@ export interface CodeBlockPlacementOption {
   theme: CodeBlockTheme | null;
 }
 
-export interface OnInsertCallbackParams extends CodeBlockPlacementOption {}
+export interface InsertParams extends CodeBlockPlacementOption {}
 
-export type OnInsertCallbackFn = (params: OnInsertCallbackParams) => void;
+export interface WrapParams extends CodeBlockPlacementOption {}
 
-export interface OnWrapCallbackParams extends CodeBlockPlacementOption {}
-
-export type OnWrapCallbackFn = (params: OnWrapCallbackParams) => void;
+export type OnInsertCallbackFn = (params: InsertParams) => void;
+export type OnWrapCallbackFn = (params: WrapParams) => void;
 
 export type OnSetLanguageCallbackFn = (language: string | null) => void;
 export type OnSetThemeCallbackFn = (theme: CodeBlockTheme | null) => void;
@@ -100,10 +99,6 @@ export interface CodeBlockConfigPortProps {
 }
 
 export interface CodeBlockConfigPort extends CodeBlockConfigPortProps, UnwrapConfigPort {}
-
-export interface InsertParams extends CodeBlockPlacementOption {}
-
-export interface WrapParams extends CodeBlockPlacementOption {}
 
 export interface CodeBlockPublicPortProps {
   readonly canHighlight: boolean;

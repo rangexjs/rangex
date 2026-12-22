@@ -9,6 +9,7 @@ export type {
   LinkPublicPort,
   LinkSettings,
   MountInlineMenuElementFn,
+  ValidateParams,
   ValidatePartialParams,
   ValidateResult,
 } from "#adapters/Link";
