@@ -23,12 +23,12 @@ share link to its embed URL, which repairs a stored snapshot. The dev view's `sr
 
 A source is inserted with every attribute of its component, as Link is: `sourcePlaceholder.resolve({ element, detail })` takes
 `{ type, attrs }` (`SourceResolveDetail`), with the source element's `src` as a URL: uploading a file and checking that
-^the source loads are the consumer's, before they call `resolve`. An image, video or audio also takes `fileId`, the
+the source loads are the consumer's, before they call `resolve`. An image, video or audio also takes `fileId`, the
 uploaded file's id in the consumer's storage (null for media from a link), which the component's storage keeps and
 `getFileSources` returns with its `src`. SourcePlaceholder validates the attributes by the component's
-validators (`componentsStore.get(name).attrValidators`), and only then replaces the placeholder: invalid attributes are
-ignored, so the consumer should check them first (`validateDOMAttrs` of the component's port, `validate` for Embed) to
-report why. The component's `create*` takes the complete attributes, with no defaults of its own.
+validators (`componentsStore.get(name).attrValidators`) and the `fileId` by the storage's rule, and only then replaces
+the placeholder: an invalid source is ignored, so the consumer should check it first (`validate` of the component's port)
+to report why. The component's `create*` takes the complete attributes, with no defaults of its own.
 
 ## Rules
 
@@ -154,8 +154,8 @@ Used by everything that writes into a live editor: `changeDOMAttrs` (see
 is refused instead of silently changing it.
 
 `validateComponentAttrsPatch` / `validateElementAttrsPatch` check only the given attributes: `unknown-attr` and
-`invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs` and
-the `validatePartial` of Link, AccordionItem and Embed, so the UI can validate a single field (e.g. the `href`) without
+`invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by the
+`validatePartial` of every component with attributes, so the UI can validate a single field (e.g. the `href`) without
 passing every required attribute.
 
 **Snapshot path — resolving.** `resolveElementAttrs` (`ResolveElementAttrs/`) returns the attributes the
@@ -176,9 +176,9 @@ stored snapshot that breaks a rule is repaired instead of rejected, unless a val
 
 A component can normalize its attributes before they're validated and written, e.g. `normalizeLinkAttrs` trims the
 `href` and turns `example.com` into `https://example.com`. It only runs on the write paths (`changeDOMAttrs`,
-`validateDOMAttrs`, Link's `validate` and `validatePartial`, insert, Markdown), so the validators receive the normalized
-values. A normalizer takes a patch too (an attribute left out stays left out), as `validateDOMAttrs` and
-`validatePartial` get one. The snapshot path never normalizes: a stored value is validated as it is.
+Link's `validate` and `validatePartial`, insert, Markdown), so the validators receive the normalized
+values. A normalizer takes a patch too (an attribute left out stays left out), as
+`changeDOMAttrs` and `validatePartial` get one. The snapshot path never normalizes: a stored value is validated as it is.
 
 ## Reading and writing
 
@@ -200,8 +200,8 @@ a component, so they live on its handle; validation doesn't need a component, so
   the component is out of the editor) and `changeDOMAttrs`, which throws until its provider is registered.
 - **`ValidateDOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/ValidateDOMAttrsPort/`), merged into the Adapter.
   `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
-  registered. Image, Video and Audio use it. The Adapters of Link, AccordionItem and Embed have their own `validate` and
-  `validatePartial` instead, which take every param the component is placed with (Link's `displayText` too).
+  registered. No Adapter uses it: each has its own `validate` and `validatePartial`, which take every param the
+  component is placed with (e.g. Link's `displayText` and Image's `fileId` too).
 - **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
   the component: recomputed through a `MutationObserver` on its subtree (`childList`, plus
   the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes

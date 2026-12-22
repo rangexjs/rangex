@@ -5,4 +5,5 @@ export * from "./GetLineBlockComponent";
 export * from "./GetSourceComponentParts";
 export * from "./SourceCaption";
 export * from "./SourceCaptionDefinition";
+export * from "./ValidateFileId";
 export * from "./ValidateSourceComponentDraft";

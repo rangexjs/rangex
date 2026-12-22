@@ -1,5 +1,7 @@
 import type { FileId, ValidateStorageCallbackFn } from "./Utilities-types";
 
+export const maxFileIdLength = 1024;
+
 /*
  * Runs the given storage check and warns when the value has an unexpected shape.
  */
@@ -15,11 +17,9 @@ export const validateStorage = (storage: unknown, isStorage: ValidateStorageCall
 
 /*
  * A media file's id in the app's storage is valid if it's null (the media isn't an uploaded file) or a string that isn't
- * empty and is at most 1024 characters long.
+ * empty and is at most maxFileIdLength characters long.
  */
 export const isFileId = (value: unknown): value is FileId => {
-  const maxFileIdLength = 1024;
-
   if (value === null) {
     return true;
   }

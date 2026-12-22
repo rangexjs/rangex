@@ -1,7 +1,12 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { VideoAttrsShape } from "#components/Video";
-import type { GetVideoPartsResult } from "#components/Video";
+import type {
+  GetVideoPartsResult,
+  VideoAttrs,
+  VideoAttrsPatch,
+  VideoParamsMismatches,
+} from "#components/Video";
+import type { FileId } from "#storage";
 
 import type {
   BlockResizeConfigPort,
@@ -13,10 +18,25 @@ import type {
   MountElementFn,
   QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { VideoConfigHandle, VideoPublicHandle } from "./CreateVideoHandle";
+
+export interface VideoPlacementOption {
+  attrs: VideoAttrs;
+  fileId: FileId;
+}
+
+export interface ValidateParams extends VideoPlacementOption {}
+
+export interface ValidatePartialParams {
+  attrs?: VideoAttrsPatch;
+  fileId?: FileId;
+}
+
+export type ValidateResult = VideoParamsMismatches | null;
+
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<VideoPublicHandle>;
 
@@ -38,15 +58,20 @@ export interface VideoConfigPortProps {
   readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): VideoConfigHandle;
 }
 
-export interface VideoConfigPort
-  extends VideoConfigPortProps, ValidateDOMAttrsConfigPort<VideoAttrsShape> {}
+export interface VideoConfigPort extends VideoConfigPortProps {}
 
 export interface VideoPublicPortProps {
   readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
@@ -54,8 +79,7 @@ export interface VideoPublicPortProps {
   ): void;
 }
 
-export interface VideoPublicPort
-  extends VideoPublicPortProps, ValidateDOMAttrsPublicPort<VideoAttrsShape> {}
+export interface VideoPublicPort extends VideoPublicPortProps {}
 
 export interface VideoAdapter {
   configPort: VideoConfigPort;

@@ -1,17 +1,13 @@
-import { audioAttrsShape, getAudioParts } from "#components/Audio";
+import { getAudioParts, validateAudioParams, validateAudioPartialParams } from "#components/Audio";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  handleBlockResizeAppearance,
-  handleCaptionPlaceholder,
-  handleValidateDOMAttrs,
-} from "../_Utilities";
+import { handleBlockResizeAppearance, handleCaptionPlaceholder } from "../_Utilities";
 import type { ConfigureAudioParams } from "./ConfigureAudio-types";
 import { watchAudioHandles } from "./WatchAudioHandles";
 
 /*
- * Wires up the audio feature: attribute validation, resize, caption placeholders and a handle per audio. Returns a
+ * Wires up the audio feature: the params' validation, resize, caption placeholders and a handle per audio. Returns a
  * cleanup function that tears down all of it.
  */
 export const configureAudio = ({
@@ -21,11 +17,13 @@ export const configureAudio = ({
 }: ConfigureAudioParams) => {
   const { attrValidators } = componentsStore.get(componentsName.audio);
 
-  handleValidateDOMAttrs({
-    configPort,
-    componentAttrsShape: audioAttrsShape,
-    componentAttrValidators: attrValidators,
-  });
+  configPort.registerValidate(({ attrs, fileId }) =>
+    validateAudioParams({ attrValidators, attrs, fileId }),
+  );
+
+  configPort.registerValidatePartial(({ attrs, fileId }) =>
+    validateAudioPartialParams({ attrValidators, attrs, fileId }),
+  );
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

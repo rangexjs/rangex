@@ -10,6 +10,9 @@ export type {
   VideoPublicHandle,
   VideoPublicPort,
   VideoSettings,
+  ValidateParams,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/Video";
 export type {
   CreateVideoAttrValidatorsParams,
@@ -18,6 +21,7 @@ export type {
   VideoAttrsPatch,
   VideoAttrsShape,
   VideoAttrValidators,
+  VideoParamsMismatches,
 } from "#components/Video";
 export { Video } from "#rangex-editor";
 export type { CreateVideoSchemaParams, VideoSchema } from "#components/Video";

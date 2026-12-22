@@ -20,8 +20,7 @@ Each folder is the component's name prefixed, so its exports are unique across t
 | `Get<C>Parts/` | `get<C>Parts`: its line, block and fixed inner nodes, named as its attributes' shape names them, throwing on an unexpected structure |
 | `Insert<C>/` | `insert<C>`: inserts the component at the selection and returns its parts (see [Placing a component](#placing-a-component)) |
 | `Wrap<C>/` | `wrap<C>`: wraps the lines of a range into the component and returns its parts (see [Placing a component](#placing-a-component)) |
-| `Validate<C>Placement/` | `validate<C>Placement`: whether it can be placed with the given values, returning the mismatch or `null` |
-| `Validate<C>Params/` | `validate<C>Params`: every value it's placed with, and `validate<C>PartialParams`: only the given ones, both returning the failed ones' mismatches by name or `null` (every component placed with values, except Image, Video and Audio) |
+| `Validate<C>Params/` | `validate<C>Params`: every value it's placed with, and `validate<C>PartialParams`: only the given ones, both returning the failed ones' mismatches by name or `null` (every component placed with values). Link also has `ValidateLinkPlacement/`, which checks only its attributes, for Markdown |
 | `Validate<C>Draft/` | `validate<C>Draft`: its snapshot validator, checking a stored component by its settings (see [SnapshotValidation](SnapshotValidation.md#component-validators)) |
 | `<C>Schema/` | `create<C>Schema`: the component's `ComponentSchema`, its entry in the `SnapshotSchema` (see [ComponentsStore](#componentsstore)) |
 
@@ -41,6 +40,7 @@ What several components share, alias `#components/_Utilities`:
 
 - `CollectMismatches/`: `collectMismatches`, which puts the failed params' mismatches in one object, for `validate<C>Params`
   and `validate<C>PartialParams`.
+- `ValidateFileId/`: `validateFileId`, the check of an uploaded file's id for Image, Video and Audio.
 - `ComponentDefinition/`: `BlockComponentDefinition`, `InlineComponentDefinition` and `NestedEditableDefinition`, the
   types of a definition's nodes.
 - `ComponentSchema/`: `ComponentSchema`, the base of every `<C>Schema`.
@@ -62,7 +62,7 @@ A block component the editor inserts or wraps has an `insert<C>` and, if it can 
   wraps the selection passes its boundary points.
 
 Both return the component's parts (`get<C>Parts`). They only change the document; the rest is the caller's, as each
-caller needs it (a Feature, Markdown, turn-into): checking the settings (`validate<C>Placement`) and whether the component
+caller needs it (a Feature, Markdown, turn-into): checking the settings (`validate<C>Params`) and whether the component
 can be placed there (`canInsert` / `canWrap`) first, then registering the snapshot boundary, placing the caret by the
 parts and focusing the editor.
 

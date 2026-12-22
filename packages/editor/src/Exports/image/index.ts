@@ -10,6 +10,9 @@ export type {
   QuickActionsAnchorStyleFn,
   MountQuickActionsElementFn,
   QuickActionsElementOptions,
+  ValidateParams,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/Image";
 export type {
   CreateImageAttrValidatorsParams,
@@ -18,6 +21,7 @@ export type {
   ImageAttrsPatch,
   ImageAttrsShape,
   ImageAttrValidators,
+  ImageParamsMismatches,
 } from "#components/Image";
 export { Image } from "#rangex-editor";
 export type { CreateImageSchemaParams, ImageSchema } from "#components/Image";

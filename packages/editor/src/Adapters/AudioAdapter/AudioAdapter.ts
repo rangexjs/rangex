@@ -1,13 +1,7 @@
-import type { AudioAttrsShape } from "#components/Audio";
 import { componentsName } from "#constants";
-import { extendObjectProperties } from "#utilities";
+import { createProvider, extendObjectProperties } from "#utilities";
 
-import {
-  createBlockResize,
-  createElementRegistry,
-  createValidateDOMAttrsPort,
-  defaultCaptionPlaceholder,
-} from "../_Utilities";
+import { createBlockResize, createElementRegistry, defaultCaptionPlaceholder } from "../_Utilities";
 import { defaultBlockResizeOptions } from "./AudioAdapter-default";
 import type {
   AudioConfigPort,
@@ -19,6 +13,8 @@ import type {
   CreateAudioAdapterResult,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./AudioAdapter-types";
 import { createAudioHandle } from "./CreateAudioHandle";
 
@@ -30,12 +26,14 @@ export const createAudioAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
+  // Providers
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
+
   const blockResizePort = createBlockResize<BlockResizeAnchorName>({
     floatingContainer,
     defaultOptions: defaultBlockResizeOptions,
   });
-
-  const validateDOMAttrsPort = createValidateDOMAttrsPort<AudioAttrsShape>();
 
   const quickActionsRegistry = createElementRegistry<
     QuickActionsElementContext,
@@ -44,13 +42,21 @@ export const createAudioAdapter = (
     container: floatingContainer,
   });
 
-  const configPort: AudioConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+  const configPort: AudioConfigPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
       return captionPlaceholder;
+    },
+
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     createHandle(component) {
@@ -64,13 +70,25 @@ export const createAudioAdapter = (
     },
   } satisfies AudioConfigPortProps);
 
-  const publicPort: AudioPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+  const publicPort: AudioPublicPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.publicPort;
     },
 
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
+
+      return result;
     },
 
     registerQuickActionsElement(mount, options) {

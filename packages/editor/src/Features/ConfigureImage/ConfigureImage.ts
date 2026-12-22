@@ -1,17 +1,13 @@
-import { getImageParts, imageAttrsShape } from "#components/Image";
+import { getImageParts, validateImageParams, validateImagePartialParams } from "#components/Image";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  handleBlockResizeAppearance,
-  handleCaptionPlaceholder,
-  handleValidateDOMAttrs,
-} from "../_Utilities";
+import { handleBlockResizeAppearance, handleCaptionPlaceholder } from "../_Utilities";
 import type { ConfigureImageParams } from "./ConfigureImage-types";
 import { watchImageHandles } from "./WatchImageHandles";
 
 /*
- * Wires up the image feature: attribute validation, resize, caption placeholders and a handle per image. Returns a
+ * Wires up the image feature: the params' validation, resize, caption placeholders and a handle per image. Returns a
  * cleanup function that tears down all of it.
  */
 export const configureImage = ({
@@ -21,11 +17,13 @@ export const configureImage = ({
 }: ConfigureImageParams) => {
   const { attrValidators } = componentsStore.get(componentsName.image);
 
-  handleValidateDOMAttrs({
-    configPort,
-    componentAttrsShape: imageAttrsShape,
-    componentAttrValidators: attrValidators,
-  });
+  configPort.registerValidate(({ attrs, fileId }) =>
+    validateImageParams({ attrValidators, attrs, fileId }),
+  );
+
+  configPort.registerValidatePartial(({ attrs, fileId }) =>
+    validateImagePartialParams({ attrValidators, attrs, fileId }),
+  );
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

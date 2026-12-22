@@ -5,7 +5,7 @@ import type { InsertAudioParams, InsertAudioResult } from "./InsertAudio-types";
 
 /*
  * Inserts an audio component with the given attributes and file id at the selection, in place of an empty ContentLine,
- * and returns its parts. The attributes must be valid (see validateAudioPlacement).
+ * and returns its parts. They must be valid (see validateAudioParams).
  */
 export const insertAudio = ({
   blockComponentPlacement,

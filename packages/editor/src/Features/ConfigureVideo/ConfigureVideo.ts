@@ -1,17 +1,13 @@
-import { getVideoParts, videoAttrsShape } from "#components/Video";
+import { getVideoParts, validateVideoParams, validateVideoPartialParams } from "#components/Video";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  handleBlockResizeAppearance,
-  handleCaptionPlaceholder,
-  handleValidateDOMAttrs,
-} from "../_Utilities";
+import { handleBlockResizeAppearance, handleCaptionPlaceholder } from "../_Utilities";
 import type { ConfigureVideoParams } from "./ConfigureVideo-types";
 import { watchVideoHandles } from "./WatchVideoHandles";
 
 /*
- * Wires up the video feature: attribute validation, resize, caption placeholders and a handle per video. Returns a
+ * Wires up the video feature: the params' validation, resize, caption placeholders and a handle per video. Returns a
  * cleanup function that tears down all of it.
  */
 export const configureVideo = ({
@@ -21,11 +17,13 @@ export const configureVideo = ({
 }: ConfigureVideoParams) => {
   const { attrValidators } = componentsStore.get(componentsName.video);
 
-  handleValidateDOMAttrs({
-    configPort,
-    componentAttrsShape: videoAttrsShape,
-    componentAttrValidators: attrValidators,
-  });
+  configPort.registerValidate(({ attrs, fileId }) =>
+    validateVideoParams({ attrValidators, attrs, fileId }),
+  );
+
+  configPort.registerValidatePartial(({ attrs, fileId }) =>
+    validateVideoPartialParams({ attrValidators, attrs, fileId }),
+  );
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

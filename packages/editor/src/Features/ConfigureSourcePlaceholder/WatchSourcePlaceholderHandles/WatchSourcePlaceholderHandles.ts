@@ -1,9 +1,9 @@
 import { type BlockComponent, detachedContextRole } from "@rangex/core";
 
-import { insertAudio, validateAudioPlacement } from "#components/Audio";
+import { insertAudio, validateAudioParams } from "#components/Audio";
 import { insertEmbed, validateEmbedParams } from "#components/Embed";
-import { insertImage, validateImagePlacement } from "#components/Image";
-import { insertVideo, validateVideoPlacement } from "#components/Video";
+import { insertImage, validateImageParams } from "#components/Image";
+import { insertVideo, validateVideoParams } from "#components/Video";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { assertNever } from "#utilities";
@@ -35,17 +35,18 @@ const getPlaceholderDetachedContext = (blockComponent: BlockComponent) => {
 };
 
 /*
- * Validates whether the source can be placed, by its component's validators. Returns the mismatch, or null when it's
- * valid.
+ * Validates whether the source can be placed, by its component's validators. Returns every failed param's mismatch by the
+ * param's name, or null when it's valid.
  */
 const validateSourcePlacement = ({
   componentsStore,
   detail,
 }: ValidateSourcePlacementParams): ValidateSourcePlacementResult => {
   if (detail.type === "image") {
-    const imageFailed = validateImagePlacement({
+    const imageFailed = validateImageParams({
       attrValidators: componentsStore.get(componentsName.image).attrValidators,
       attrs: detail.attrs,
+      fileId: detail.fileId,
     });
 
     if (imageFailed) {
@@ -56,9 +57,10 @@ const validateSourcePlacement = ({
   }
 
   if (detail.type === "video") {
-    const videoFailed = validateVideoPlacement({
+    const videoFailed = validateVideoParams({
       attrValidators: componentsStore.get(componentsName.video).attrValidators,
       attrs: detail.attrs,
+      fileId: detail.fileId,
     });
 
     if (videoFailed) {
@@ -69,9 +71,10 @@ const validateSourcePlacement = ({
   }
 
   if (detail.type === "audio") {
-    const audioFailed = validateAudioPlacement({
+    const audioFailed = validateAudioParams({
       attrValidators: componentsStore.get(componentsName.audio).attrValidators,
       attrs: detail.attrs,
+      fileId: detail.fileId,
     });
 
     if (audioFailed) {
@@ -143,7 +146,7 @@ const insertSourceComponent = ({
 /*
  * Gives every source placeholder in the RootEditable a handle while it's there: creates its slotted element, assigned to
  * the placeholder's DetachedContext, and wires its events, its file drop, its resolve and its removal. A resolve replaces the placeholder with the
- * source if the editor has its component and its attributes are valid. All of them are removed when the placeholder
+ * source if the editor has its component and its params are valid. All of them are removed when the placeholder
  * leaves. Returns a cleanup function.
  */
 export const watchSourcePlaceholderHandles = ({
@@ -201,10 +204,10 @@ export const watchSourcePlaceholderHandles = ({
         return;
       }
 
-      const placementMismatch = validateSourcePlacement({ componentsStore, detail });
+      const mismatches = validateSourcePlacement({ componentsStore, detail });
 
-      if (placementMismatch) {
-        console.warn(placementMismatch);
+      if (mismatches) {
+        console.warn("watchSourcePlaceholderHandles: params are invalid.", mismatches);
         return;
       }
 

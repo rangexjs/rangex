@@ -5,7 +5,7 @@ import type { InsertImageParams, InsertImageResult } from "./InsertImage-types";
 
 /*
  * Inserts an image with the given attributes and file id at the selection, in place of an empty ContentLine, and
- * returns its parts. The attributes must be valid (see validateImagePlacement).
+ * returns its parts. They must be valid (see validateImageParams).
  */
 export const insertImage = ({
   blockComponentPlacement,
