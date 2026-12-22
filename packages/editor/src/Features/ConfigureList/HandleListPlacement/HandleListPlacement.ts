@@ -1,11 +1,11 @@
 import { insertList, wrapList } from "#components/List";
 import { componentsName } from "#constants";
-import type { CanPlaceOptions } from "#engine-links";
+import type { CanPlaceOption } from "#engine-links";
 
 import { getLastListItemNestedEditable } from "../../_Utilities";
 import type { HandleListPlacementParams } from "./HandleListPlacement-types";
 
-const placementOptions: CanPlaceOptions = {
+const placementOptions: CanPlaceOption = {
   scope: "nearest-multi-line",
   allowedComponents: [componentsName.list],
 };

@@ -4,7 +4,7 @@ import {
   wrapAccordionItem,
 } from "#components/AccordionItem";
 import { componentsName } from "#constants";
-import type { CanPlaceOptions } from "#engine-links";
+import type { CanPlaceOption } from "#engine-links";
 
 import type {
   CanPlaceAccordionItemParams,
@@ -12,7 +12,7 @@ import type {
   HandleAccordionItemPlacementParams,
 } from "./HandleAccordionItemPlacement-types";
 
-const placementOptions: CanPlaceOptions = {
+const placementOptions: CanPlaceOption = {
   scope: "nearest-multi-line",
   allowedComponents: [componentsName.accordionItem],
 };

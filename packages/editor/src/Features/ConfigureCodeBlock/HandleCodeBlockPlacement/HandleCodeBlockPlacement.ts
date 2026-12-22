@@ -1,6 +1,6 @@
 import { insertCodeBlock, validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
 import { componentsName } from "#constants";
-import type { CanPlaceOptions } from "#engine-links";
+import type { CanPlaceOption } from "#engine-links";
 
 import { getLastListItemNestedEditable } from "../../_Utilities";
 import type {
@@ -9,7 +9,7 @@ import type {
   HandleCodeBlockPlacementParams,
 } from "./HandleCodeBlockPlacement-types";
 
-const placementOptions: CanPlaceOptions = {
+const placementOptions: CanPlaceOption = {
   scope: "nearest-multi-line",
   allowedComponents: [componentsName.codeBlock],
 };

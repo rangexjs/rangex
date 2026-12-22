@@ -1,8 +1,8 @@
 import type { ContentFlowNode, EditorAPI } from "@rangex/core";
 
-import type { CanPlaceOptions } from "../BlockComponentPlacement-types";
+import type { CanPlaceOption } from "../BlockComponentPlacement-types";
 
-export interface CanWrapBlockComponentParams extends CanPlaceOptions {
+export interface CanWrapBlockComponentParams extends CanPlaceOption {
   editorAPI: EditorAPI;
   fromNode: ContentFlowNode;
   fromOffset: number;
