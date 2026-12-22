@@ -20,7 +20,6 @@ export type {
   SelectionMenuOptions,
   SelectionMenuPublicPort,
   SourceType,
-  ValidateDOMAttrsResult,
 } from "#adapters";
 export type {
   CaptionPosition,

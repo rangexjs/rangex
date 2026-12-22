@@ -198,19 +198,14 @@ a component, so they live on its handle; validation doesn't need a component, so
 - **`DOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/DOMAttrsPort/`), merged into each handle. `configPort`:
   `bindDOMAttrs`, `registerChangeDOMAttrs`. `publicPort`: `domAttrs` (a `ReadableState`, `null` while unbound and while
   the component is out of the editor) and `changeDOMAttrs`, which throws until its provider is registered.
-- **`ValidateDOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/ValidateDOMAttrsPort/`), merged into the Adapter.
-  `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
-  registered. No Adapter uses it: each has its own `validate` and `validatePartial`, which take every param the
-  component is placed with (e.g. Link's `displayText` and Image's `fileId` too).
+- **`validate` and `validatePartial`**, on each component's Adapter. They take every param the component is placed with,
+  not only its attributes (e.g. Link's `displayText` and Image's `fileId` too).
 - **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
   the component: recomputed through a `MutationObserver` on its subtree (`childList`, plus
   the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes
   only), so undo/redo updates it too. It registers `changeDOMAttrs(patch)`: it merges the patch into the current
   attributes, normalizes, validates, writes the valid attributes and registers a snapshot boundary. Returns the
   mismatch, or `null`.
-- **`handleValidateDOMAttrs`** (`src/Features/_Utilities/HandleValidateDOMAttrs/`), called once in `configure*`. It
-  registers `validateDOMAttrs(patch)`: normalizes, then validates only the given attributes
-  (`validateComponentAttrsPatch`).
 
 `resolveElements` tells `handleDOMAttrs` which `EditorElement` each element name is; a component provides it through
 its `getXParts` (`src/Components/X/GetXParts/`), e.g. `getLinkParts({ link })` → `{ anchor }`.

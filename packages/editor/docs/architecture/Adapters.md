@@ -214,7 +214,7 @@ an Adapter's ports or a handle one of two ways:
 
 - **Flat-merge** — `extendObjectProperties(xxxPort.configPort, ..., { own props })`; the port's members land directly
   on the port or handle. For a singleton capability it can only ever have one of (`Remove`, `Unwrap`, `Duplicate`,
-  `InsertRootLine`, `ValidateDOMAttrs` on an Adapter; `QuickActions`, `DOMAttrs`, `BlockAlign`, `Caption`,
+  `InsertRootLine` on an Adapter; `QuickActions`, `DOMAttrs`, `BlockAlign`, `Caption`,
   `SwapToSourcePlaceholder` on a handle) — no collision risk, by construction. `BlockAlignPort` is the reference.
 - **Nest** — `{ xxx: xxxPort.configPort, ...own props }`, reached as `adapterPort.xxx`. For a port that's one instance
   of a reusable widget that could need more than one differently-named copy on the same Adapter — the smell to watch
@@ -238,8 +238,8 @@ Naming inside a SharedPort follows the same rules as an Adapter (Member shapes a
 Once nested, interior members drop the port-name prefix — the key already gives that context: `caretMenu.open`, not
 `caretMenu.caretMenuOpen`. Rename any field that would otherwise collide with the port's own composed key.
 
-`DOMAttrsPort` holds a handle's `domAttrs` state and its change slot; `ValidateDOMAttrsPort` holds the Adapter's
-validation slot. The logic is in `handleDOMAttrs` and `handleValidateDOMAttrs` — see [DOMAttrs](DOMAttrs.md).
+`DOMAttrsPort` holds a handle's `domAttrs` state and its change slot. The logic is in `handleDOMAttrs` — see
+[DOMAttrs](DOMAttrs.md).
 
 ## Shared options and the two phases
 
