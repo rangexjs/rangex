@@ -5,6 +5,7 @@ import { Icon } from "#ui";
 import { assertNever, finishTransitions, hidePopoverIfOpen } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
+import { TableMenuSeparator } from "../TableMenuSeparator";
 import { TableSegmentedControl } from "../TableSegmentedControl";
 import { type ContextMenuItem, createContextMenuItems } from "./ContextMenuItems";
 import type { TableContextMenuProps } from "./TableContextMenu-types";
@@ -74,7 +75,7 @@ const MenuItems = (props: MenuItemsProps) => {
         if (item.type === "group") {
           return (
             <Show when={isItemAvailable(item)}>
-              <hr class="my-0.5 border-neutral-100 first:hidden dark:border-neutral-800" />
+              <TableMenuSeparator />
               <MenuItems mainPopoverId={props.mainPopoverId} items={item.items} />
             </Show>
           );

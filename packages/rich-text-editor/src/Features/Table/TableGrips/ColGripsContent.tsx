@@ -4,6 +4,7 @@ import { For, Show } from "solid-js";
 import type { IconName } from "#ui";
 
 import { TableActionButton } from "../TableActionButton";
+import { TableMenuSeparator } from "../TableMenuSeparator";
 import { FullWidthAction } from "./FullWidthAction";
 import type { GripsContentProps } from "./TableGrips-types";
 
@@ -38,7 +39,7 @@ interface ActionGroupProps extends GripsContentProps {
 const ActionGroup = (props: ActionGroupProps) => {
   return (
     <Show when={props.actions.some((action) => !props.$handle.insertDelete()[action].disabled)}>
-      <hr class="my-0.5 border-neutral-100 first:hidden dark:border-neutral-800" />
+      <TableMenuSeparator />
       <For each={props.actions}>
         {(action) => (
           <Show when={!props.$handle.insertDelete()[action].disabled}>
