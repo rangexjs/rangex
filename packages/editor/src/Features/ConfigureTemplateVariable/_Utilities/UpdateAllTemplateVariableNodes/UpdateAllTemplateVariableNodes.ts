@@ -2,7 +2,7 @@ import { createContentLine, createFormattableTexts, inlineComponentRole } from "
 
 import {
   getTemplateVariableParts,
-  validateTemplateVariablePlacement,
+  validateTemplateVariableParams,
   validateTemplateVariableStorage,
 } from "#components/TemplateVariable";
 import { componentsName, createComponentSelector } from "#constants";
@@ -35,13 +35,13 @@ export const updateAllTemplateVariableNodes = ({
 
     const { fieldName } = nodeStorage;
 
-    const placementMismatch = validateTemplateVariablePlacement({
+    const mismatches = validateTemplateVariableParams({
       fieldName,
       fieldsConfig,
       storage,
     });
 
-    if (placementMismatch) {
+    if (mismatches) {
       continue;
     }
 

@@ -1,7 +1,9 @@
 import {
-  validateTemplateVariableFieldName,
   validateTemplateVariableFieldValue,
+  validateTemplateVariableParams,
+  validateTemplateVariablePartialParams,
 } from "#components/TemplateVariable";
+import { getRootStorage } from "#root";
 import { createEmitter } from "#utilities";
 
 import { handleCaretMenuAppearance, handleCaretMenuNavigation } from "../_Utilities";
@@ -16,18 +18,40 @@ import { handleTemplateVariableUpdate } from "./HandleTemplateVariableUpdate";
 import { watchTemplateVariableHandles } from "./WatchTemplateVariableHandles";
 
 /*
- * Wires up the template variable feature: the field validators, initial values, the fields and placement states,
- * insertion, value updates, caret-menu selection, the caret menu's appearance while typing a {{query, and a handle for
- * every template variable with its states, unwrap and quick actions. Returns a cleanup function.
+ * Wires up the template variable feature: the validators, initial values, the fields and placement states, insertion,
+ * value updates, caret-menu selection, the caret menu's appearance while typing a {{query, and a handle for every
+ * template variable with its states, unwrap and quick actions. Returns a cleanup function.
  */
 export const configureTemplateVariable = ({
   configPort,
   editorAPI,
   editorStore,
 }: ConfigureTemplateVariableParams) => {
-  configPort.registerValidateFieldName((fieldName) =>
-    validateTemplateVariableFieldName({ fieldName }),
-  );
+  const { rootEditable } = editorAPI;
+
+  configPort.registerValidate(({ fieldName }) => {
+    const { templateVariable: storage } = getRootStorage({ rootEditable });
+
+    const mismatches = validateTemplateVariableParams({
+      fieldName,
+      fieldsConfig: configPort.fieldsConfig,
+      storage,
+    });
+
+    return mismatches;
+  });
+
+  configPort.registerValidatePartial(({ fieldName }) => {
+    const { templateVariable: storage } = getRootStorage({ rootEditable });
+
+    const mismatches = validateTemplateVariablePartialParams({
+      fieldName,
+      fieldsConfig: configPort.fieldsConfig,
+      storage,
+    });
+
+    return mismatches;
+  });
 
   configPort.registerValidateFieldValue((value) => validateTemplateVariableFieldValue({ value }));
 

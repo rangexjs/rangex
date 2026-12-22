@@ -21,7 +21,7 @@ Each folder is the component's name prefixed, so its exports are unique across t
 | `Insert<C>/` | `insert<C>`: inserts the component at the selection and returns its parts (see [Placing a component](#placing-a-component)) |
 | `Wrap<C>/` | `wrap<C>`: wraps the lines of a range into the component and returns its parts (see [Placing a component](#placing-a-component)) |
 | `Validate<C>Placement/` | `validate<C>Placement`: whether it can be placed with the given values, returning the mismatch or `null` |
-| `Validate<C>Params/` | `validate<C>Params`: every value it's placed with, and `validate<C>PartialParams`: only the given ones, both returning the failed ones' mismatches by name or `null` (Link, Mention, CodeBlock and Table) |
+| `Validate<C>Params/` | `validate<C>Params`: every value it's placed with, and `validate<C>PartialParams`: only the given ones, both returning the failed ones' mismatches by name or `null` (Link, Mention, CodeBlock, Table and TemplateVariable) |
 | `Validate<C>Draft/` | `validate<C>Draft`: its snapshot validator, checking a stored component by its settings (see [SnapshotValidation](SnapshotValidation.md#component-validators)) |
 | `<C>Schema/` | `create<C>Schema`: the component's `ComponentSchema`, its entry in the `SnapshotSchema` (see [ComponentsStore](#componentsstore)) |
 

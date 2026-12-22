@@ -211,7 +211,7 @@ A field with no value leaves its node as it is. A field that isn't declared in `
 field from the settings must not invalidate saved documents. Both are the consumer's call, through `validateStorage`.
 
 A failed snapshot isn't loaded, so the editor must never save what `rootStoragePattern` rejects. `validateTemplateVariableField`
-guards every write to the Root's storage, and `validateTemplateVariablePlacement` every insertion.
+guards every write to the Root's storage, and `validateTemplateVariableParams` every insertion.
 
 ## In the editor
 

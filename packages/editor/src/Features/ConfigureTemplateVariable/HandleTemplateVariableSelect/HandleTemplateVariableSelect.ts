@@ -2,7 +2,7 @@ import { createContentLine } from "@rangex/core";
 
 import {
   createTemplateVariable,
-  validateTemplateVariablePlacement,
+  validateTemplateVariableParams,
 } from "#components/TemplateVariable";
 import { getRootStorage } from "#root";
 
@@ -61,14 +61,14 @@ export const handleTemplateVariableSelect = ({
   const unsubscribe = configPort.onSelect(({ fieldName }) => {
     const { templateVariable: storage } = getRootStorage({ rootEditable });
 
-    const placementMismatch = validateTemplateVariablePlacement({
+    const mismatches = validateTemplateVariableParams({
       fieldName,
       fieldsConfig: configPort.fieldsConfig,
       storage,
     });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTemplateVariableSelect: params are invalid.", mismatches);
       return;
     }
 

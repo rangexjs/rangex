@@ -12,10 +12,7 @@ export const handleTemplateVariablePlacementState = ({
 }: HandleTemplateVariablePlacementStateParams) => {
   const canInsertCleanup = configPort.bindCanInsert({
     compute: () => {
-      const selection = editorAPI.getEditorSelection();
-      const { fromText } = selection.getBoundaryPoints();
-
-      const canInsert = canInsertTemplateVariable({ fromText });
+      const canInsert = canInsertTemplateVariable({ editorAPI });
 
       return canInsert;
     },

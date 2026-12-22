@@ -1,8 +1,9 @@
+import { validateTemplateVariableFieldValue } from "#components/TemplateVariable";
 import {
-  validateTemplateVariableFieldName,
-  validateTemplateVariableFieldValue,
-} from "#components/TemplateVariable";
-import { maxTemplateVariableFieldCount } from "#storage";
+  isTemplateVariableFieldName,
+  maxTemplateVariableFieldCount,
+  maxTemplateVariableFieldNameLength,
+} from "#storage";
 
 import type {
   ValidateTemplateVariableFieldParams,
@@ -19,10 +20,11 @@ export const validateTemplateVariableField = ({
   value,
   storage,
 }: ValidateTemplateVariableFieldParams): ValidateTemplateVariableFieldResult => {
-  const fieldNameFailed = validateTemplateVariableFieldName({ fieldName });
-
-  if (fieldNameFailed) {
-    return { field: "fieldName", reason: fieldNameFailed.reason };
+  if (!isTemplateVariableFieldName(fieldName)) {
+    return {
+      field: "fieldName",
+      reason: `must not be empty, and at most ${maxTemplateVariableFieldNameLength} characters long`,
+    };
   }
 
   const valueFailed = validateTemplateVariableFieldValue({ value });

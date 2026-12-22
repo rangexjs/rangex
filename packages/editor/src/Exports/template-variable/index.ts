@@ -12,13 +12,16 @@ export type {
   TemplateVariablePublicHandle,
   TemplateVariablePublicPort,
   TemplateVariableSettings,
-  ValidateFieldNameResult,
   ValidateFieldValueResult,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/TemplateVariable";
 export { TemplateVariable } from "#rangex-editor";
 export type { TemplateVariableFields } from "#storage";
 export type {
   CreateTemplateVariableSchemaParams,
+  TemplateVariableParamMismatch,
+  TemplateVariableParamsMismatches,
   TemplateVariableSchema,
 } from "#components/TemplateVariable";
 export { createTemplateVariableSchema } from "#components/TemplateVariable";
