@@ -15,28 +15,22 @@ import {
 import { hidePopoverIfOpen } from "#utilities";
 
 import {
-  aspectRatioAttrName,
-  type AspectRatioValue,
   BlockAlign,
   createImageAltAttrs,
   getImageAltText,
-  isAspectRatioValue,
-  isObjectFitValue,
-  objectFitAttrName,
-  type ObjectFitValue,
   OptionDropdown,
   type OptionDropdownOption,
   SourceUrl,
 } from "../../_Utilities";
 import type { ImageQuickActionsProps } from "./ImageQuickActions-types";
 
-const objectFitOptions: OptionDropdownOption<ObjectFitValue>[] = [
+const objectFitOptions: OptionDropdownOption<string>[] = [
   { label: "Cover", value: "cover" },
   { label: "Contain", value: "contain" },
   { label: "Fill", value: "fill" },
 ];
 
-const aspectRatioOptions: OptionDropdownOption<AspectRatioValue | null>[] = [
+const aspectRatioOptions: OptionDropdownOption<string | null>[] = [
   { label: "Auto", value: null },
   { label: "1:1", value: "1 / 1" },
   { label: "4:3", value: "4 / 3" },
@@ -56,18 +50,9 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
 
   const imgAttrs = () => $handle.domAttrs()?.img ?? null;
 
-  const objectFit = (): ObjectFitValue => {
-    const value = imgAttrs()?.[objectFitAttrName] ?? null;
+  const objectFit = () => imgAttrs()?.["data-object-fit"] ?? "cover";
 
-    return isObjectFitValue(value) ? value : "cover";
-  };
-
-  // An invalid aspect ratio (e.g. from an old snapshot) is shown as "Auto"
-  const aspectRatio = (): AspectRatioValue | null => {
-    const value = imgAttrs()?.[aspectRatioAttrName] ?? null;
-
-    return isAspectRatioValue(value) ? value : null;
-  };
+  const aspectRatio = () => imgAttrs()?.["data-aspect-ratio"] ?? null;
 
   const [altHandle, altControls] = createTextFieldController<HTMLInputElement>({
     defaultValue: "",
@@ -97,12 +82,12 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
     }
   };
 
-  const onObjectFitSelect = (value: ObjectFitValue) => {
-    changeImgAttrs({ [objectFitAttrName]: value });
+  const onObjectFitSelect = (value: string) => {
+    changeImgAttrs({ "data-object-fit": value });
   };
 
-  const onAspectRatioSelect = (value: AspectRatioValue | null) => {
-    changeImgAttrs({ [aspectRatioAttrName]: value });
+  const onAspectRatioSelect = (value: string | null) => {
+    changeImgAttrs({ "data-aspect-ratio": value });
   };
 
   const onAltTextCommit = () => {
@@ -212,6 +197,7 @@ export const ImageQuickActions = (props: ImageQuickActionsProps) => {
             label="Object fit"
             value={objectFit()}
             options={objectFitOptions}
+            notFoundLabel="Custom"
             onSelect={onObjectFitSelect}
           />
 

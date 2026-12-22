@@ -1,4 +1,4 @@
-import type { CaretMenuQuery } from "@rangex/editor";
+import type { CaretMenuQuery } from "#adapters";
 
 export type GetFilterKeysFn<T> = (item: T) => string[];
 

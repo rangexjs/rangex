@@ -39,7 +39,8 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
 
 - **Not floating** — the same registry with another container. SourcePlaceholder's slotted element is created with
   `createElementRegistry({ container: editorHost })` (`AdapterOptions.editorHost`) and assigned to the component's
-  DetachedContext by its Feature: `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`.
+  DetachedContext by its Feature: `Features/ConfigureSourcePlaceholder/WatchSourcePlaceholderHandles/`. The Feature
+  also keeps the input events of the UI in it from reaching the engine (`isolateSlottedElementEvents`).
 - **Several kinds of elements** — one registry per kind. Elements that come in pairs share one registry and get the
   axis in their context: Table's edge handles and grips use `AxisElementContext` (`{ handle, axis }`), and their
   registrations take `getRowAnchorStyle`, `getColAnchorStyle` (the editor sets `position`) and `hideDelayMs`, read

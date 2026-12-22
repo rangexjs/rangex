@@ -42,7 +42,11 @@ export const createSourcePlaceholderAdapter = (
     },
 
     createHandle(component) {
-      const configHandle = createSourcePlaceholderHandle({ component, slottedElementRegistry });
+      const configHandle = createSourcePlaceholderHandle({
+        component,
+        scheduler,
+        slottedElementRegistry,
+      });
 
       return configHandle;
     },

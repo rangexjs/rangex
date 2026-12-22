@@ -1,14 +1,12 @@
 import { createEmitter, extendObjectProperties } from "#utilities";
 
 import { createCaretMenuPort } from "../_Utilities";
-import { defaultCaretMenuOptions, defaultEmojiItems } from "./EmojiAdapter-default";
+import { defaultCaretMenuOptions, defaultResolveShortcode } from "./EmojiAdapter-default";
 import type {
   CreateEmojiAdapterParams,
   CreateEmojiAdapterResult,
   EmojiConfigPort,
   EmojiConfigPortProps,
-  EmojiInternals,
-  EmojiItem,
   EmojiPublicPort,
   EmojiPublicPortProps,
   OnSelectCallbackFn,
@@ -17,12 +15,7 @@ import type {
 export const createEmojiAdapter = (
   ...params: CreateEmojiAdapterParams
 ): CreateEmojiAdapterResult => {
-  const [{ items = defaultEmojiItems }, { floatingContainer, scheduler }] = params;
-
-  const internals: EmojiInternals = {
-    // Rest
-    items,
-  };
+  const [{ resolveShortcode = defaultResolveShortcode }, { floatingContainer, scheduler }] = params;
 
   // CommandListeners
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
@@ -38,12 +31,12 @@ export const createEmojiAdapter = (
       return caretMenuPort.configPort;
     },
 
-    onSelect(callback) {
-      return selectEmitter.subscribe(callback);
+    get resolveShortcode() {
+      return resolveShortcode;
     },
 
-    findByName(name) {
-      return internals.items.find((item) => item.name === name.toLowerCase());
+    onSelect(callback) {
+      return selectEmitter.subscribe(callback);
     },
   } satisfies EmojiConfigPortProps);
 
@@ -52,12 +45,8 @@ export const createEmojiAdapter = (
       return caretMenuPort.publicPort;
     },
 
-    get items() {
-      return internals.items;
-    },
-
-    select(item: EmojiItem) {
-      selectEmitter.emit(item);
+    select(emoji: string) {
+      selectEmitter.emit(emoji);
     },
   } satisfies EmojiPublicPortProps);
 
