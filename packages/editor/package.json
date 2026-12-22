@@ -92,6 +92,10 @@
     "#structured-style": {
       "@rangex/source": "./src/StructuredStyle/index.ts",
       "types": "./dist/StructuredStyle/index.d.ts"
+    },
+    "#helpers": {
+      "@rangex/source": "./src/Helpers/index.ts",
+      "types": "./dist/Helpers/index.d.ts"
     }
   },
   "exports": {

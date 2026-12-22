@@ -20,3 +20,4 @@ touches it.
 | [SnapshotMigrations.md](SnapshotMigrations.md) | Breaking changes to stored snapshots, `customStorage` versioning, `*Storage` modules |
 | [StructuredStyle.md](StructuredStyle.md) | `#structured-style` — the structured styles' value types, creators and guards, DOM-free |
 | [Styles.md](Styles.md) | Engine and host style text, `EditorStyles`/`ViewStyles` |
+| [Helpers.md](Helpers.md) | `#helpers` — helpers for building a UI on the editor, unused by the editor itself |

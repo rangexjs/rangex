@@ -1,9 +1,10 @@
+import { filterCaretMenuItems } from "@rangex/editor/helpers";
 import { TemplateVariable } from "@rangex/solid";
 import { createMemo } from "solid-js";
 
 import { useEditorContext, useUIOptionsContext } from "#context";
 
-import { type CaretItemFn, CaretMenu, filterCaretMenuItems } from "../../_Utilities";
+import { type CaretItemFn, CaretMenu } from "../../_Utilities";
 
 export const TemplateVariableCaretMenu = () => {
   const editor = useEditorContext();
