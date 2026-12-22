@@ -10,7 +10,7 @@ import {
 
 import {
   createAccordionItem,
-  validateAccordionItemPlacement,
+  validateAccordionItemParams,
   wrapAccordionItem,
 } from "#components/AccordionItem";
 import { createBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
@@ -248,13 +248,13 @@ const validateTurnIntoPlacement = ({
   }
 
   if (turnIntoParams.name === componentsName.accordionItem) {
-    const placementMismatch = validateAccordionItemPlacement({
+    const mismatches = validateAccordionItemParams({
       attrValidators: componentsStore.get(componentsName.accordionItem).attrValidators,
       attrs: turnIntoParams.attrs,
     });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTurnInto: AccordionItem's params are invalid.", mismatches);
       return false;
     }
 

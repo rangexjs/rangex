@@ -5,7 +5,7 @@ import type { InsertEmbedParams, InsertEmbedResult } from "./InsertEmbed-types";
 
 /*
  * Inserts an embed with the given attributes at the selection, in place of an empty ContentLine, and returns its parts.
- * The attributes must be valid (see validateEmbedPlacement).
+ * The attributes must be valid (see validateEmbedParams).
  */
 export const insertEmbed = ({
   blockComponentPlacement,

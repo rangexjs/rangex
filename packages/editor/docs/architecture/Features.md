@@ -29,8 +29,8 @@ attach and detach for every component of that kind. On attach, in this order:
 
 On detach, undo it in reverse. The element is created last, because creating it renders the consumer's UI.
 
-`validateDOMAttrs` doesn't need a component, so it stays on the Adapter, registered with `handleValidateDOMAttrs` in
-`configure*`.
+Validating params doesn't need a component, so it stays on the Adapter, registered in `configure*`: `validate` and
+`validatePartial` with `registerValidate` and `registerValidatePartial`, `validateDOMAttrs` with `handleValidateDOMAttrs`.
 
 Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own states and commands,
 `Features/ConfigureCodeBlock/WatchCodeBlockHandles/`.

@@ -1,17 +1,13 @@
-import { embedAttrsShape, getEmbedParts } from "#components/Embed";
+import { getEmbedParts, validateEmbedParams, validateEmbedPartialParams } from "#components/Embed";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement } from "#engine-links";
 
-import {
-  handleBlockResizeAppearance,
-  handleCaptionPlaceholder,
-  handleValidateDOMAttrs,
-} from "../_Utilities";
+import { handleBlockResizeAppearance, handleCaptionPlaceholder } from "../_Utilities";
 import type { ConfigureEmbedParams } from "./ConfigureEmbed-types";
 import { watchEmbedHandles } from "./WatchEmbedHandles";
 
 /*
- * Wires up the embed feature: attribute validation, resize, caption placeholders and a handle per embed. Returns a
+ * Wires up the embed feature: the params' validation, resize, caption placeholders and a handle per embed. Returns a
  * cleanup function that tears down all of it.
  */
 export const configureEmbed = ({
@@ -21,11 +17,11 @@ export const configureEmbed = ({
 }: ConfigureEmbedParams) => {
   const { attrValidators } = componentsStore.get(componentsName.embed);
 
-  handleValidateDOMAttrs({
-    configPort,
-    componentAttrsShape: embedAttrsShape,
-    componentAttrValidators: attrValidators,
-  });
+  configPort.registerValidate(({ attrs }) => validateEmbedParams({ attrValidators, attrs }));
+
+  configPort.registerValidatePartial(({ attrs }) =>
+    validateEmbedPartialParams({ attrValidators, attrs }),
+  );
 
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,

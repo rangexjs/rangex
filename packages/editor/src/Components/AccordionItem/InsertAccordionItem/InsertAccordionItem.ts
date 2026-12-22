@@ -8,7 +8,7 @@ import type {
 
 /*
  * Inserts an AccordionItem with the given attributes at the selection, in place of an empty ContentLine, and returns
- * its parts. The attributes must be valid (see validateAccordionItemPlacement).
+ * its parts. The attributes must be valid (see validateAccordionItemParams).
  */
 export const insertAccordionItem = ({
   blockComponentPlacement,

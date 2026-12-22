@@ -1,7 +1,7 @@
 import { type BlockComponent, detachedContextRole } from "@rangex/core";
 
 import { insertAudio, validateAudioPlacement } from "#components/Audio";
-import { insertEmbed, validateEmbedPlacement } from "#components/Embed";
+import { insertEmbed, validateEmbedParams } from "#components/Embed";
 import { insertImage, validateImagePlacement } from "#components/Image";
 import { insertVideo, validateVideoPlacement } from "#components/Video";
 import { componentsName } from "#constants";
@@ -82,7 +82,7 @@ const validateSourcePlacement = ({
   }
 
   if (detail.type === "embed") {
-    const embedFailed = validateEmbedPlacement({
+    const embedFailed = validateEmbedParams({
       attrValidators: componentsStore.get(componentsName.embed).attrValidators,
       attrs: detail.attrs,
     });

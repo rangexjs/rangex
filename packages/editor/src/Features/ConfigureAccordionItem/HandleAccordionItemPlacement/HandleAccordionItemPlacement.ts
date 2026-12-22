@@ -1,6 +1,6 @@
 import {
   insertAccordionItem,
-  validateAccordionItemPlacement,
+  validateAccordionItemParams,
   wrapAccordionItem,
 } from "#components/AccordionItem";
 import { componentsName } from "#constants";
@@ -30,13 +30,10 @@ const canPlaceAccordionItem = ({
     return false;
   }
 
-  const placementMismatch = validateAccordionItemPlacement({
-    attrValidators,
-    attrs,
-  });
+  const mismatches = validateAccordionItemParams({ attrValidators, attrs });
 
-  if (placementMismatch) {
-    console.warn("handleAccordionItemPlacement: params are invalid.", placementMismatch);
+  if (mismatches) {
+    console.warn("handleAccordionItemPlacement: params are invalid.", mismatches);
     return false;
   }
 

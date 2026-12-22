@@ -27,8 +27,8 @@ A source is inserted with every attribute of its component, as Link is: `sourceP
 uploaded file's id in the consumer's storage (null for media from a link), which the component's storage keeps and
 `getFileSources` returns with its `src`. SourcePlaceholder validates the attributes by the component's
 validators (`componentsStore.get(name).attrValidators`), and only then replaces the placeholder: invalid attributes are
-ignored, so the consumer should check them first (`validateDOMAttrs` of the component's port) to report why. The
-component's `create*` takes the complete attributes, with no defaults of its own.
+ignored, so the consumer should check them first (`validateDOMAttrs` of the component's port, `validate` for Embed) to
+report why. The component's `create*` takes the complete attributes, with no defaults of its own.
 
 ## Rules
 
@@ -155,8 +155,8 @@ is refused instead of silently changing it.
 
 `validateComponentAttrsPatch` / `validateElementAttrsPatch` check only the given attributes: `unknown-attr` and
 `invalid-attr` as above, but a required attribute that isn't given isn't `missing-attr`. Used by `validateDOMAttrs` and
-Link's `validatePartial`, so the UI can validate a single field (e.g. the `href`) without passing every required
-attribute.
+the `validatePartial` of Link, AccordionItem and Embed, so the UI can validate a single field (e.g. the `href`) without
+passing every required attribute.
 
 **Snapshot path — resolving.** `resolveElementAttrs` (`ResolveElementAttrs/`) returns the attributes the
 element should have:
@@ -200,7 +200,8 @@ a component, so they live on its handle; validation doesn't need a component, so
   the component is out of the editor) and `changeDOMAttrs`, which throws until its provider is registered.
 - **`ValidateDOMAttrsPort`** (`src/Adapters/_Utilities/SharedPorts/ValidateDOMAttrsPort/`), merged into the Adapter.
   `configPort`: `registerValidateDOMAttrs`. `publicPort`: `validateDOMAttrs`, which throws until its provider is
-  registered. Link's Adapter has its own `validate` and `validatePartial` instead, which check its `displayText` too.
+  registered. Image, Video and Audio use it. The Adapters of Link, AccordionItem and Embed have their own `validate` and
+  `validatePartial` instead, which take every param the component is placed with (Link's `displayText` too).
 - **`handleDOMAttrs`** (`src/Features/_Utilities/HandleDOMAttrs/`), called per handle on attach. It binds `domAttrs` to
   the component: recomputed through a `MutationObserver` on its subtree (`childList`, plus
   the shape's attributes as `attributeFilter`) and on each of its elements outside it (e.g. the `line`, attributes

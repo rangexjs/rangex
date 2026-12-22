@@ -19,7 +19,7 @@ export const validateSourceAttrs = ({ editor, detail }: ValidateSourceAttrsParam
   }
 
   if (detail.type === "embed") {
-    return !editor.embed?.validateDOMAttrs(detail.attrs);
+    return !editor.embed?.validate({ attrs: detail.attrs });
   }
 
   return assertNever(detail);
