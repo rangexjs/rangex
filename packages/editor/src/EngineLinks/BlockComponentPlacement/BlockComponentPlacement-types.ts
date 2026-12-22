@@ -18,10 +18,17 @@ import type { BlockComponentName } from "#constants";
  */
 export type PlacementScope = "current" | "nearest-multi-line";
 
-export interface CanInsertParams {
-  fromNode: EditorNode;
+/*
+ * What a `can*` check looks for: every one of the `allowedComponents` must be allowed by the ScopedEditable the
+ * `scope` resolves to.
+ */
+export interface CanPlaceOptions {
   scope: PlacementScope;
   allowedComponents: BlockComponentName[];
+}
+
+export interface CanInsertParams extends CanPlaceOptions {
+  fromNode: EditorNode;
 }
 
 export type CanInsertResult = boolean;
@@ -36,10 +43,7 @@ export interface InsertParams {
 
 export type InsertFn = (params: InsertParams) => void;
 
-export interface CanInsertBySelectionParams {
-  scope: PlacementScope;
-  allowedComponents: BlockComponentName[];
-}
+export interface CanInsertBySelectionParams extends CanPlaceOptions {}
 
 export type CanInsertBySelectionResult = boolean;
 
@@ -54,13 +58,11 @@ export interface InsertBySelectionParams {
 
 export type InsertBySelectionFn = (params: InsertBySelectionParams) => void;
 
-export interface CanWrapParams {
+export interface CanWrapParams extends CanPlaceOptions {
   fromNode: ContentFlowNode;
   fromOffset: number;
   toNode: ContentFlowNode;
   toOffset: number;
-  scope: PlacementScope;
-  allowedComponents: BlockComponentName[];
 }
 
 export type CanWrapResult = boolean;
@@ -80,10 +82,7 @@ export interface WrapParams {
 
 export type WrapFn = (params: WrapParams) => void;
 
-export interface CanWrapBySelectionParams {
-  scope: PlacementScope;
-  allowedComponents: BlockComponentName[];
-}
+export interface CanWrapBySelectionParams extends CanPlaceOptions {}
 
 export type CanWrapBySelectionResult = boolean;
 
