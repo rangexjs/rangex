@@ -5,7 +5,7 @@ import type { InsertTableParams, InsertTableResult } from "./InsertTable-types";
 
 /*
  * Inserts a table of the given size at the selection, in place of an empty ContentLine, and returns its parts. The size
- * must be within the table's limits (see validateTablePlacement).
+ * must be within the table's limits (see validateTableParams).
  */
 export const insertTable = ({
   blockComponentPlacement,

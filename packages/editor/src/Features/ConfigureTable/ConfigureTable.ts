@@ -1,3 +1,4 @@
+import { validateTableParams, validateTablePartialParams } from "#components/Table";
 import { componentsName } from "#constants";
 import { createBlockComponentPlacement, createComponentLookup } from "#engine-links";
 
@@ -9,8 +10,8 @@ import { handleTableSelectionState } from "./HandleTableSelectionState";
 import { watchTableHandles } from "./WatchTableHandles";
 
 /*
- * Wires up the table: toolbar button state, insertion, unwrap and a handle per table with its elements. Returns a
- * cleanup function.
+ * Wires up the table: the params' validation, toolbar button state, insertion, unwrap and a handle per table with its
+ * elements. Returns a cleanup function.
  */
 export const configureTable = ({
   componentsStore,
@@ -18,6 +19,14 @@ export const configureTable = ({
   editorAPI,
   editorStore,
 }: ConfigureTableParams) => {
+  const { limits } = configPort;
+
+  configPort.registerValidate(({ row, column }) => validateTableParams({ row, column, limits }));
+
+  configPort.registerValidatePartial(({ row, column }) =>
+    validateTablePartialParams({ row, column, limits }),
+  );
+
   const blockComponentPlacement = createBlockComponentPlacement({
     editorAPI,
     componentsStore,

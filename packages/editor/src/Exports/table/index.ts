@@ -57,8 +57,10 @@ export type {
   TableSplitVerticallyReason,
   TableVerticalAlignmentAction,
   TableVerticalAlignmentState,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/Table";
-export type { TableLimits } from "#components/Table";
+export type { TableLimits, TableParamMismatch, TableParamsMismatches } from "#components/Table";
 export { Table } from "#rangex-editor";
 export type { CreateTableSchemaParams, TableSchema } from "#components/Table";
 export { createTableSchema } from "#components/Table";

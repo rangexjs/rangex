@@ -1,4 +1,4 @@
-import { insertTable, validateTablePlacement } from "#components/Table";
+import { insertTable, validateTableParams } from "#components/Table";
 
 import type { HandleTableInsertionParams } from "./HandleTableInsertion-types";
 
@@ -15,14 +15,10 @@ export const handleTableInsertion = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribe = configPort.onInsert(({ row, column }) => {
-    const placementMismatch = validateTablePlacement({
-      row,
-      column,
-      limits: configPort.limits,
-    });
+    const mismatches = validateTableParams({ row, column, limits: configPort.limits });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTableInsertion: params are invalid.", mismatches);
       return;
     }
 

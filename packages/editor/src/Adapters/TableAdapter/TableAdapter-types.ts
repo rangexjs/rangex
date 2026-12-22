@@ -1,6 +1,6 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { TableLimits } from "#components/Table";
+import type { TableLimits, TableParamsMismatches } from "#components/Table";
 import type { GetTablePartsResult } from "#components/Table";
 import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
@@ -135,7 +135,16 @@ export interface InsertParams {
   column: number;
 }
 
+export interface ValidatePartialParams {
+  row?: number;
+  column?: number;
+}
+
+export type ValidateResult = TableParamsMismatches | null;
+
 export type OnInsertCallbackFn = (params: InsertParams) => void;
+export type ValidateProviderFn = (params: InsertParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export interface GripDragStartParams {
   axis: TableAxis;
@@ -224,6 +233,9 @@ export interface TableConfigPortProps {
 
   onInsert(callback: OnInsertCallbackFn): () => void;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): TableConfigHandle;
 }
 
@@ -235,6 +247,9 @@ export interface TablePublicPortProps {
   readonly selectionActive: ReadableState<boolean>;
 
   insert(params: InsertParams): void;
+
+  validate(params: InsertParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
