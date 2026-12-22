@@ -23,6 +23,18 @@ export interface CodeBlockUIOptions {
   defaultTheme?: CodeBlockTheme;
 }
 
+// Emoji
+export interface EmojiItem {
+  emoji: string;
+  name: string;
+}
+
+export type EmojiItems = EmojiItem[];
+
+export interface EmojiUIOptions {
+  items: EmojiItems;
+}
+
 // Formatting
 export interface FontFamilyOption {
   value: string;
@@ -85,6 +97,7 @@ export interface TemplateVariableUIOptions<FieldName extends string = string> {
 
 export interface UIOptions {
   codeBlock?: CodeBlockUIOptions;
+  emoji?: EmojiUIOptions;
   formatting?: FormattingUIOptions;
   mention?: MentionUIOptions;
   templateVariable?: TemplateVariableUIOptions;

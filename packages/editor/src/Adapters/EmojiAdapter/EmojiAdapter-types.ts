@@ -1,36 +1,28 @@
 import type { CaretMenuConfigPort, CaretMenuPublicPort, CreateAdapterParams } from "../_Utilities";
 
-export interface EmojiItem {
-  emoji: string;
-  name: string;
-}
+export type OnSelectCallbackFn = (emoji: string) => void;
 
-export type EmojiItems = EmojiItem[];
-
-export type OnSelectCallbackFn = (item: EmojiItem) => void;
+/*
+ * Returns the emoji of a shortcode's name (e.g. "sob" for ":sob:"), or null if there is none.
+ */
+export type ResolveShortcodeFn = (name: string) => string | null;
 
 export interface EmojiConfigPortProps {
   readonly caretMenu: CaretMenuConfigPort;
+  readonly resolveShortcode: ResolveShortcodeFn;
 
   onSelect(callback: OnSelectCallbackFn): () => void;
-
-  findByName(name: string): EmojiItem | undefined;
 }
 
 export interface EmojiConfigPort extends EmojiConfigPortProps {}
 
 export interface EmojiPublicPortProps {
   readonly caretMenu: CaretMenuPublicPort;
-  readonly items: EmojiItems;
 
-  select(item: EmojiItem): void;
+  select(emoji: string): void;
 }
 
 export interface EmojiPublicPort extends EmojiPublicPortProps {}
-
-export interface EmojiInternals {
-  items: EmojiItems;
-}
 
 export interface EmojiAdapter {
   configPort: EmojiConfigPort;
@@ -38,7 +30,7 @@ export interface EmojiAdapter {
 }
 
 export interface EmojiSettings {
-  items?: EmojiItems;
+  resolveShortcode?: ResolveShortcodeFn;
 }
 
 export interface CreateEmojiAdapterParams extends CreateAdapterParams<EmojiSettings> {}

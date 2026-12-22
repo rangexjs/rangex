@@ -5,7 +5,7 @@ import type { HandleEmojiAutoCompleteParams } from "./HandleEmojiAutoComplete-ty
 
 /*
  * Intercepts the closing ':' keystroke and, when the text immediately before the cursor forms a
- * completed :name: shortcode matching a known emoji, replaces the shortcode with that emoji.
+ * completed :name: shortcode that resolves to an emoji, replaces the shortcode with that emoji.
  */
 export const handleEmojiAutoComplete = ({
   configPort,
@@ -48,9 +48,9 @@ export const handleEmojiAutoComplete = ({
         return false;
       }
 
-      const match = configPort.findByName(emojiQuery.query);
+      const emoji = configPort.resolveShortcode(emojiQuery.query);
 
-      if (!match) {
+      if (!emoji) {
         return false;
       }
 
@@ -106,7 +106,7 @@ export const handleEmojiAutoComplete = ({
         lines: [
           createContentLine({
             localName: "p",
-            childNodes: [...createFormattableTexts({ data: match.emoji })],
+            childNodes: [...createFormattableTexts({ data: emoji })],
           }),
         ],
         breakBeforeInsert: false,
