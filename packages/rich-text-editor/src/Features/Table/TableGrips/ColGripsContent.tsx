@@ -4,6 +4,7 @@ import { For, Show } from "solid-js";
 import type { IconName } from "#ui";
 
 import { TableActionButton } from "../TableActionButton";
+import { FullWidthAction } from "./FullWidthAction";
 import type { GripsContentProps } from "./TableGrips-types";
 
 type ColInsertDeleteAction = Extract<
@@ -76,6 +77,8 @@ export const ColGripsContent = (props: GripsContentProps) => {
           onClick={onHeaderColumnClick}
         />
       </Show>
+
+      <FullWidthAction handle={props.handle} $handle={props.$handle} />
 
       <ActionGroup {...props} actions={insertActions} />
       <ActionGroup {...props} actions={deleteActions} />

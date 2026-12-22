@@ -11,6 +11,7 @@ export * from "./ArrowLeft";
 export * from "./ArrowRight";
 export * from "./ArrowsInLineHorizontal";
 export * from "./ArrowsInLineVertical";
+export * from "./ArrowsOutLineHorizontal";
 export * from "./ArrowsOutLineVertical";
 export * from "./BlockQuote";
 export * from "./Bold";

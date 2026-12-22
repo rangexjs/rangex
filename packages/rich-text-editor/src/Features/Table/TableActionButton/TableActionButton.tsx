@@ -7,6 +7,7 @@ export interface TableActionButtonProps {
   command?: JSX.ButtonHTMLAttributes<HTMLButtonElement>["command"];
   label: string;
   icon: IconName;
+  class?: JSX.ClassValue;
   disabled: () => boolean;
   checked: () => boolean | undefined;
   onClick: () => void;
@@ -21,7 +22,10 @@ export const TableActionButton = (props: TableActionButtonProps) => {
       type="button"
       commandfor={props.commandfor}
       command={props.command}
-      class="btn-table-item flex w-full items-center gap-1.5 rounded-sm p-1 text-start text-sm font-medium whitespace-nowrap"
+      class={[
+        "btn-table-item flex w-full items-center gap-1.5 rounded-sm p-1 text-start text-sm font-medium whitespace-nowrap",
+        props.class,
+      ]}
       data-checked={`${!!props.checked()}`}
       onClick={props.onClick}
       disabled={props.disabled()}
