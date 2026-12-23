@@ -12,13 +12,6 @@ import type { Emitter } from "#utilities";
 
 export type GripAnchorControllers = Record<TableAxis, AnchoredOverlayController>;
 
-export interface CreateGripAnchorControllersParams {
-  configHandle: TableConfigHandle;
-  onToggle: OnAnchoredOverlayToggleFn;
-}
-
-export type CreateGripAnchorControllersResult = GripAnchorControllers;
-
 export interface GripEdgeCells {
   firstCell: TableCell;
   lastCell: TableCell;
@@ -37,6 +30,13 @@ export interface GripsInternals {
   lock: GripLock | null;
   shownEdgeCells: GripsShownEdgeCells;
 }
+
+export interface CreateGripAnchorControllersParams {
+  configHandle: TableConfigHandle;
+  onToggle: OnAnchoredOverlayToggleFn;
+}
+
+export type CreateGripAnchorControllersResult = GripAnchorControllers;
 
 export interface GetFullAxisBoundsParams {
   table: Table;
