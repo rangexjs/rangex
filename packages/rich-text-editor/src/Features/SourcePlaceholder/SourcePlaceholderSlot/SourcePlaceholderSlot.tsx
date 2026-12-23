@@ -1,7 +1,7 @@
 import { SourcePlaceholderHandle } from "@rangex/solid";
 import { onCleanup } from "solid-js";
 
-import { detectMediaFileType } from "../_Utilities";
+import { detectFileMediaType } from "../_Utilities";
 import { createSourceResolver } from "./CreateSourceResolver";
 import { NoSupportedSourceTypes } from "./NoSupportedSourceTypes";
 import { SourcePicker } from "./SourcePicker";
@@ -35,9 +35,9 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
   });
 
   const unsubscribeFileDrop = props.handle.onFileDrop((file) => {
-    const type = detectMediaFileType({ file, supportedSourceTypes });
+    const type = detectFileMediaType(file);
 
-    if (!type) {
+    if (!type || !supportedSourceTypes.includes(type)) {
       return;
     }
 
