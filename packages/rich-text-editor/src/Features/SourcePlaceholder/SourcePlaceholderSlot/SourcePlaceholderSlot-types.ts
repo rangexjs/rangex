@@ -2,7 +2,7 @@ import type { RangeXEditor } from "@rangex/editor";
 import type { FileId } from "@rangex/editor/snapshot";
 import type { SourcePlaceholderPublicHandle } from "@rangex/editor/source-placeholder";
 
-import type { DetectSourceUrlTypeSettings } from "../_Utilities";
+import type { DetectSourceUrlTypeSettings, SourcePlacementParamsSettings } from "../_Utilities";
 
 export type SlotStatus =
   | { status: "idle" }
@@ -26,7 +26,8 @@ export type UploadMediaFileFn = (
   params: UploadMediaFileParams,
 ) => Promise<UploadedMediaFile | null>;
 
-export interface SourcePlaceholderSlotSettings extends DetectSourceUrlTypeSettings {
+export interface SourcePlaceholderSlotSettings
+  extends DetectSourceUrlTypeSettings, SourcePlacementParamsSettings {
   // Uploads a picked or dropped file (e.g. to the app's storage)
   uploadFile: UploadMediaFileFn;
 }

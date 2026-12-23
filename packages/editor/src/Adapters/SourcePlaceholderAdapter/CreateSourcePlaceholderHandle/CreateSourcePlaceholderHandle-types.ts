@@ -2,15 +2,13 @@ import type { BlockComponent } from "@rangex/core";
 
 import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
+import type { ElementRegistry, RemoveConfigPort, RemovePublicPort } from "../../_Utilities";
 import type {
-  ElementRegistry,
-  RemoveConfigPort,
-  RemovePublicPort,
-  SourceResolveDetail,
-} from "../../_Utilities";
-import type { SlottedElementContext } from "../SourcePlaceholderAdapter-types";
+  SlottedElementContext,
+  SourcePlacementParams,
+} from "../SourcePlaceholderAdapter-types";
 
-export type OnResolveCallbackFn = (detail: SourceResolveDetail) => void;
+export type OnInsertSourceCallbackFn = (params: SourcePlacementParams) => void;
 export type OnFileDropCallbackFn = (file: File) => void;
 
 export interface SourcePlaceholderConfigHandleProps {
@@ -18,7 +16,7 @@ export interface SourcePlaceholderConfigHandleProps {
 
   bindDragActive(params: BindDerivedStateParams<boolean>): () => void;
 
-  onResolve(callback: OnResolveCallbackFn): () => void;
+  onInsertSource(callback: OnInsertSourceCallbackFn): () => void;
 
   notifyFileDrop(file: File): void;
 
@@ -34,7 +32,7 @@ export interface SourcePlaceholderPublicHandleProps {
 
   onFileDrop(callback: OnFileDropCallbackFn): () => void;
 
-  resolve(detail: SourceResolveDetail): void;
+  insertSource(...params: SourcePlacementParams): void;
 }
 
 export interface SourcePlaceholderPublicHandle

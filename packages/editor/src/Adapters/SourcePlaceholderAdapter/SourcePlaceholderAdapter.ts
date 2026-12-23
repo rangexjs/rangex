@@ -1,4 +1,4 @@
-import { createDerivedState, createEmitter, createReadableState } from "#utilities";
+import { createDerivedState, createEmitter, createProvider, createReadableState } from "#utilities";
 
 import { createElementRegistry, sourceTypes } from "../_Utilities";
 import { createSourcePlaceholderHandle } from "./CreateSourcePlaceholderHandle";
@@ -11,6 +11,8 @@ import type {
   SourcePlaceholderConfigPortProps,
   SourcePlaceholderPublicPort,
   SourcePlaceholderPublicPortProps,
+  ValidatePartialSourceProviderFn,
+  ValidateSourceProviderFn,
 } from "./SourcePlaceholderAdapter-types";
 
 export const createSourcePlaceholderAdapter = (
@@ -22,6 +24,11 @@ export const createSourcePlaceholderAdapter = (
   const canInsertState = createDerivedState({ initialState: false, scheduler });
 
   const canInsert = createReadableState({ state: canInsertState });
+
+  // Providers
+  const validateSourceProvider = createProvider<ValidateSourceProviderFn>("ValidateSource");
+  const validatePartialSourceProvider =
+    createProvider<ValidatePartialSourceProviderFn>("ValidatePartialSource");
 
   // CommandListeners
   const insertEmitter = createEmitter<OnInsertCallbackFn>();
@@ -39,6 +46,14 @@ export const createSourcePlaceholderAdapter = (
 
     onInsert(callback) {
       return insertEmitter.subscribe(callback);
+    },
+
+    registerValidateSource(provider) {
+      validateSourceProvider.register(provider);
+    },
+
+    registerValidatePartialSource(provider) {
+      validatePartialSourceProvider.register(provider);
     },
 
     createHandle(component) {
@@ -63,6 +78,18 @@ export const createSourcePlaceholderAdapter = (
 
     insert() {
       insertEmitter.emit();
+    },
+
+    validateSource(...params) {
+      const result = validateSourceProvider.call(params);
+
+      return result;
+    },
+
+    validatePartialSource(...params) {
+      const result = validatePartialSourceProvider.call(params);
+
+      return result;
     },
 
     registerSlottedElement(mount) {

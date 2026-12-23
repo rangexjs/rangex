@@ -29,7 +29,6 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
   const $handle = SourcePlaceholderHandle(props.handle);
 
   const sourceResolver = createSourceResolver({
-    editor: props.editor,
     sourcePlaceholder,
     handle: props.handle,
     settings: props.settings,

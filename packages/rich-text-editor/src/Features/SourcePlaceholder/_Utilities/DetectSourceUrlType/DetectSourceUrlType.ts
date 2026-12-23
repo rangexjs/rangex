@@ -1,8 +1,7 @@
-import type { MediaType, RangeXEditor } from "@rangex/editor";
+import type { MediaType } from "@rangex/editor";
+import type { SourcePlaceholderPublicPort } from "@rangex/editor/source-placeholder";
 
-import { createSourceResolveDetail } from "../CreateSourceResolveDetail";
 import { probeMediaType } from "../ProbeMediaType";
-import { validateSourceDetail } from "../ValidateSourceDetail";
 import type {
   DetectSourceUrlTypeParams,
   DetectSourceUrlTypeResult,
@@ -58,7 +57,7 @@ const getMediaTypeByExtension = (url: string): MediaType | null => {
 };
 
 interface GetEmbedSrcParams {
-  editor: RangeXEditor;
+  sourcePlaceholder: SourcePlaceholderPublicPort;
   url: string;
   settings: DetectSourceUrlTypeSettings;
 }
@@ -66,13 +65,16 @@ interface GetEmbedSrcParams {
 /*
  * Returns the URL to frame if the link is one Embed accepts (after transformEmbedURL), by its validators, or null.
  */
-const getEmbedSrc = ({ editor, url, settings }: GetEmbedSrcParams) => {
+const getEmbedSrc = ({ sourcePlaceholder, url, settings }: GetEmbedSrcParams) => {
   const { transformEmbedURL = (value) => value } = settings;
 
   const src = transformEmbedURL(url);
-  const detail = createSourceResolveDetail({ type: "embed", src, fileId: null, settings });
 
-  return validateSourceDetail({ editor, detail }) ? src : null;
+  const mismatches = sourcePlaceholder.validatePartialSource("embed", {
+    attrs: { iframe: { src } },
+  });
+
+  return mismatches ? null : src;
 };
 
 /**
@@ -84,12 +86,13 @@ const getEmbedSrc = ({ editor, url, settings }: GetEmbedSrcParams) => {
  * The link is unknown if it's none of them.
  */
 export const detectSourceUrlType = async ({
-  editor,
+  sourcePlaceholder,
   url,
-  supportedSourceTypes,
   settings,
   signal,
 }: DetectSourceUrlTypeParams): DetectSourceUrlTypeResult => {
+  const { supportedSourceTypes } = sourcePlaceholder;
+
   const extensionType = getMediaTypeByExtension(url);
 
   if (extensionType && supportedSourceTypes.includes(extensionType)) {
@@ -97,7 +100,7 @@ export const detectSourceUrlType = async ({
   }
 
   if (supportedSourceTypes.includes("embed")) {
-    const embedSrc = getEmbedSrc({ editor, url, settings });
+    const embedSrc = getEmbedSrc({ sourcePlaceholder, url, settings });
 
     if (embedSrc !== null) {
       return { status: "found", type: "embed", src: embedSrc };

@@ -1,12 +1,10 @@
 import type { BlockComponent, BlockComponentLine, EditorAPI } from "@rangex/core";
 
-import type { SourceResolveDetail } from "#adapters";
-import type { SourcePlaceholderConfigPort } from "#adapters/SourcePlaceholder";
+import type {
+  SourcePlaceholderConfigPort,
+  SourcePlacementParams,
+} from "#adapters/SourcePlaceholder";
 import type { ComponentsStore } from "#components-store";
-import type { AudioParamsMismatches } from "#components/Audio";
-import type { EmbedParamsMismatches } from "#components/Embed";
-import type { ImageParamsMismatches } from "#components/Image";
-import type { VideoParamsMismatches } from "#components/Video";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface WatchSourcePlaceholderHandlesParams {
@@ -18,26 +16,14 @@ export interface WatchSourcePlaceholderHandlesParams {
 
 export type WatchSourcePlaceholderHandlesResult = () => void;
 
-export interface ValidateSourcePlacementParams {
-  componentsStore: ComponentsStore;
-  detail: SourceResolveDetail;
-}
-
-export type ValidateSourcePlacementResult =
-  | ImageParamsMismatches
-  | VideoParamsMismatches
-  | AudioParamsMismatches
-  | EmbedParamsMismatches
-  | null;
-
-export interface FinalizeResolveParams {
+export interface ReplacePlaceholderParams {
   blockComponent: BlockComponent;
-  detail: SourceResolveDetail;
+  sourcePlacementParams: SourcePlacementParams;
 }
 
 export interface InsertSourceComponentParams {
   blockComponentPlacement: BlockComponentPlacement;
-  detail: SourceResolveDetail;
+  sourcePlacementParams: SourcePlacementParams;
 }
 
 export type InsertSourceComponentResult = BlockComponentLine;
