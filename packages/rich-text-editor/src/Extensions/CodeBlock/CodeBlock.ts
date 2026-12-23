@@ -1,13 +1,13 @@
-import { CodeBlock as CodeBlockFactory } from "@rangex/editor/code-block";
+import { CodeBlock as CodeBlockFactory, type CodeBlockSettings } from "@rangex/editor/code-block";
 
 import { toolbarButtonsName } from "#constants";
 import { CodeBlockToolbarButton, registerCodeBlockQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { CodeBlockExtensionSettings, CodeBlockUISettings } from "./CodeBlock-types";
+import type { CodeBlockUISettings } from "./CodeBlock-types";
 
 export const CodeBlock = (
-  settings: CodeBlockExtensionSettings,
+  settings: CodeBlockSettings,
   uiSettings: CodeBlockUISettings = {},
 ): Extension => {
   return {

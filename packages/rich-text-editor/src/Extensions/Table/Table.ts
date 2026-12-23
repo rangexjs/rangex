@@ -1,12 +1,11 @@
-import { Table as TableFactory } from "@rangex/editor/table";
+import { Table as TableFactory, type TableSettings } from "@rangex/editor/table";
 
 import { toolbarButtonsName } from "#constants";
 import { registerTableElements, TableToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { TableExtensionSettings } from "./Table-types";
 
-export const Table = (settings: TableExtensionSettings): Extension => {
+export const Table = (settings: TableSettings): Extension => {
   return {
     createAdapter: () => TableFactory(settings),
     components: {

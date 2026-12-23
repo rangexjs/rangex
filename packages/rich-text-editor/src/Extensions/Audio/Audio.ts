@@ -1,11 +1,10 @@
-import { Audio as AudioFactory } from "@rangex/editor/audio";
+import { Audio as AudioFactory, type AudioSettings } from "@rangex/editor/audio";
 
 import { registerAudioQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { AudioExtensionSettings } from "./Audio-types";
 
-export const Audio = (settings: AudioExtensionSettings): Extension => {
+export const Audio = (settings: AudioSettings): Extension => {
   return {
     createAdapter: () => AudioFactory(settings),
     components: {

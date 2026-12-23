@@ -1,4 +1,7 @@
-import { Formatting as FormattingFactory } from "@rangex/editor/formatting";
+import {
+  Formatting as FormattingFactory,
+  type FormattingSettings,
+} from "@rangex/editor/formatting";
 
 import { toolbarButtonsName } from "#constants";
 import type { FontFamilyOption } from "#context";
@@ -24,7 +27,7 @@ import {
 } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { FormattingExtensionSettings, FormattingUISettings } from "./Formatting-types";
+import type { FormattingUISettings } from "./Formatting-types";
 
 // Generic CSS families and web-safe fonts — no loading required
 const defaultFontFamilyOptions: FontFamilyOption[] = [
@@ -41,7 +44,7 @@ const defaultFontFamilyOptions: FontFamilyOption[] = [
 ];
 
 export const Formatting = (
-  settings: FormattingExtensionSettings,
+  settings: FormattingSettings,
   uiSettings: FormattingUISettings = {},
 ): Extension => {
   const { fontFamilyOptions = defaultFontFamilyOptions } = uiSettings;

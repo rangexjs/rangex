@@ -1,10 +1,10 @@
-import { Emoji as EmojiFactory } from "@rangex/editor/emoji";
+import { Emoji as EmojiFactory, type EmojiSettings } from "@rangex/editor/emoji";
 
 import { EmojiCaretMenu } from "#features";
 
 import type { Extension } from "../_Utilities";
 import { defaultEmojiItems } from "./Emoji-default";
-import type { EmojiExtensionSettings, EmojiUISettings, FindEmojiByNameParams } from "./Emoji-types";
+import type { EmojiUISettings, FindEmojiByNameParams } from "./Emoji-types";
 
 const findEmojiByName = ({ items, name }: FindEmojiByNameParams): string | null => {
   const lowerCaseName = name.toLowerCase();
@@ -17,10 +17,7 @@ const findEmojiByName = ({ items, name }: FindEmojiByNameParams): string | null 
   return item.emoji;
 };
 
-export const Emoji = (
-  settings: EmojiExtensionSettings,
-  uiSettings: EmojiUISettings = {},
-): Extension => {
+export const Emoji = (settings: EmojiSettings, uiSettings: EmojiUISettings = {}): Extension => {
   const { resolveShortcode = (name) => findEmojiByName({ items, name }) } = settings;
   const { items = defaultEmojiItems } = uiSettings;
 

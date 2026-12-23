@@ -1,4 +1,5 @@
-export type { SourcePlaceholderExtensionSettings, SourcePlaceholderUISettings } from "#extensions";
+export type { SourcePlaceholderSettings } from "@rangex/editor/source-placeholder";
+export type { SourcePlaceholderUISettings } from "#extensions";
 export { SourcePlaceholder } from "#extensions";
 export type { UploadedMediaFile, UploadMediaFileFn, UploadMediaFileParams } from "#features";
 export type { EmbedAttrs } from "@rangex/editor/embed";

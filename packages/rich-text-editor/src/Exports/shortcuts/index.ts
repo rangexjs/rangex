@@ -1,2 +1,2 @@
-export type { ShortcutsExtensionSettings } from "#extensions";
+export type { ShortcutsSettings } from "@rangex/editor/shortcuts";
 export { Shortcuts } from "#extensions";

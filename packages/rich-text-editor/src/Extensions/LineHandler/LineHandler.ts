@@ -1,11 +1,13 @@
-import { LineHandler as LineHandlerFactory } from "@rangex/editor/line-handler";
+import {
+  LineHandler as LineHandlerFactory,
+  type LineHandlerSettings,
+} from "@rangex/editor/line-handler";
 
 import { LineHandlerOverlay } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { LineHandlerExtensionSettings } from "./LineHandler-types";
 
-export const LineHandler = (settings: LineHandlerExtensionSettings): Extension => {
+export const LineHandler = (settings: LineHandlerSettings): Extension => {
   return {
     createAdapter: () => LineHandlerFactory(settings),
     components: {

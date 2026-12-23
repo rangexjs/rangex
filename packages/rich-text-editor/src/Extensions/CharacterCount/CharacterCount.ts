@@ -1,11 +1,13 @@
-import { CharacterCount as CharacterCountFactory } from "@rangex/editor/character-count";
+import {
+  CharacterCount as CharacterCountFactory,
+  type CharacterCountSettings,
+} from "@rangex/editor/character-count";
 
 import { CharacterCountStatusBarItem } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { CharacterCountExtensionSettings } from "./CharacterCount-types";
 
-export const CharacterCount = (settings: CharacterCountExtensionSettings): Extension => {
+export const CharacterCount = (settings: CharacterCountSettings): Extension => {
   return {
     createAdapter: () => CharacterCountFactory(settings),
     components: {

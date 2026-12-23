@@ -1,11 +1,10 @@
-import { Video as VideoFactory } from "@rangex/editor/video";
+import { Video as VideoFactory, type VideoSettings } from "@rangex/editor/video";
 
 import { registerVideoQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { VideoExtensionSettings } from "./Video-types";
 
-export const Video = (settings: VideoExtensionSettings): Extension => {
+export const Video = (settings: VideoSettings): Extension => {
   return {
     createAdapter: () => VideoFactory(settings),
     components: {

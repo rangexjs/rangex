@@ -1,4 +1,4 @@
-import type { MarkdownExtensionSettings } from "@rangex/rich-text-editor/markdown";
+import type { MarkdownSettings } from "@rangex/rich-text-editor/markdown";
 
 import { defaultTheme } from "../CodeBlock";
 
@@ -12,6 +12,6 @@ const codeBlockTriggers = [
   { trigger: "json", language: "json" },
 ].map((codeBlockTrigger) => ({ ...codeBlockTrigger, theme: defaultTheme }));
 
-export const markdownSettings: MarkdownExtensionSettings = {
+export const markdownSettings: MarkdownSettings = {
   codeBlockTriggers,
 };

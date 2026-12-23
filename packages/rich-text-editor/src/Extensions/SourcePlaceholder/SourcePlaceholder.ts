@@ -1,16 +1,16 @@
-import { SourcePlaceholder as SourcePlaceholderFactory } from "@rangex/editor/source-placeholder";
+import {
+  SourcePlaceholder as SourcePlaceholderFactory,
+  type SourcePlaceholderSettings,
+} from "@rangex/editor/source-placeholder";
 
 import { toolbarButtonsName } from "#constants";
 import { registerSourcePlaceholder, SourcePlaceholderToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type {
-  SourcePlaceholderExtensionSettings,
-  SourcePlaceholderUISettings,
-} from "./SourcePlaceholder-types";
+import type { SourcePlaceholderUISettings } from "./SourcePlaceholder-types";
 
 export const SourcePlaceholder = (
-  settings: SourcePlaceholderExtensionSettings,
+  settings: SourcePlaceholderSettings,
   uiSettings: SourcePlaceholderUISettings,
 ): Extension => {
   return {

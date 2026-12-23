@@ -1,11 +1,10 @@
-import { Image as ImageFactory } from "@rangex/editor/image";
+import { Image as ImageFactory, type ImageSettings } from "@rangex/editor/image";
 
 import { registerImageQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { ImageExtensionSettings } from "./Image-types";
 
-export const Image = (settings: ImageExtensionSettings): Extension => {
+export const Image = (settings: ImageSettings): Extension => {
   return {
     createAdapter: () => ImageFactory(settings),
     components: {

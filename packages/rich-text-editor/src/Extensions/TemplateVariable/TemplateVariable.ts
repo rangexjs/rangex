@@ -1,16 +1,16 @@
-import { TemplateVariable as TemplateVariableFactory } from "@rangex/editor/template-variable";
+import {
+  TemplateVariable as TemplateVariableFactory,
+  type TemplateVariableSettings,
+} from "@rangex/editor/template-variable";
 
 import { toolbarButtonsName } from "#constants";
 import { TemplateVariableCaretMenu, TemplateVariableToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type {
-  TemplateVariableExtensionSettings,
-  TemplateVariableUISettings,
-} from "./TemplateVariable-types";
+import type { TemplateVariableUISettings } from "./TemplateVariable-types";
 
 export const TemplateVariable = <FieldName extends string>(
-  settings: TemplateVariableExtensionSettings<FieldName>,
+  settings: TemplateVariableSettings<FieldName>,
   uiSettings: TemplateVariableUISettings<NoInfer<FieldName>>,
 ): Extension => {
   return {

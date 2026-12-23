@@ -1,7 +1,4 @@
-import type {
-  CodeBlockExtensionSettings,
-  CodeBlockUISettings,
-} from "@rangex/rich-text-editor/code-block";
+import type { CodeBlockSettings, CodeBlockUISettings } from "@rangex/rich-text-editor/code-block";
 import { createEditorHighlighter } from "@rangex/syntax-highlighter-shiki";
 
 import {
@@ -38,7 +35,7 @@ export const defaultTheme = (() => {
   return { light, dark };
 })();
 
-export const codeBlockSettings: CodeBlockExtensionSettings = {
+export const codeBlockSettings: CodeBlockSettings = {
   getHighlightInfo,
 };
 

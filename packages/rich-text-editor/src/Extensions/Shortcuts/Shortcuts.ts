@@ -1,9 +1,8 @@
-import { Shortcuts as ShortcutsFactory } from "@rangex/editor/shortcuts";
+import { Shortcuts as ShortcutsFactory, type ShortcutsSettings } from "@rangex/editor/shortcuts";
 
 import type { Extension } from "../_Utilities";
-import type { ShortcutsExtensionSettings } from "./Shortcuts-types";
 
-export const Shortcuts = (settings: ShortcutsExtensionSettings): Extension => {
+export const Shortcuts = (settings: ShortcutsSettings): Extension => {
   return {
     createAdapter: () => ShortcutsFactory(settings),
     components: {

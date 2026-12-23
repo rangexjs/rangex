@@ -15,7 +15,7 @@ The framework-agnostic layer over the RangeX engine (`@rangex/core`), written in
 The package has one entry point per feature plus a root entry:
 
 - `src/Exports/index.ts` is `@rangex/editor`: what isn't specific to one feature (`createEditor`, engine types, types shared by several features). The snapshot tools (views, validation, `getFileSources`) are in `@rangex/editor/snapshot`, and the sanitizer's setup (`configureSanitizer` and its policy types) in `@rangex/editor/sanitizer`, as it applies to the running editor too. `@rangex/editor/helpers` has the helpers for building a UI on the editor, which the editor itself doesn't use.
-- `src/Exports/<feature>/index.ts` is `@rangex/editor/<feature>`: the feature's adapter factory, its settings type (`<Feature>Settings`) and its other public types. `@rangex/rich-text-editor` mirrors this, with `<Feature>ExtensionSettings` for each extension: the adapter's settings, its first argument. An extension with configurable UI takes `<Feature>UISettings` as its second argument; never mix the two.
+- `src/Exports/<feature>/index.ts` is `@rangex/editor/<feature>`: the feature's adapter factory, its settings type (`<Feature>Settings`) and its other public types. `@rangex/rich-text-editor` mirrors this: each extension takes the adapter's own `<Feature>Settings` as its first argument, and its entry re-exports that type. An extension with configurable UI takes `<Feature>UISettings` as its second argument; never mix the two.
 
 Feature folders in `src/Exports/` are named in kebab-case (`code-block/`, unlike the PascalCase folders elsewhere), because the folder name is the subpath: the single `"./*"` entry in `package.json`'s `exports` maps `@rangex/editor/code-block` to `src/Exports/code-block/`.
 

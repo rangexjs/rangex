@@ -1,11 +1,10 @@
-import { Embed as EmbedFactory } from "@rangex/editor/embed";
+import { Embed as EmbedFactory, type EmbedSettings } from "@rangex/editor/embed";
 
 import { registerEmbedQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { EmbedExtensionSettings } from "./Embed-types";
 
-export const Embed = (settings: EmbedExtensionSettings): Extension => {
+export const Embed = (settings: EmbedSettings): Extension => {
   return {
     createAdapter: () => EmbedFactory(settings),
     components: {

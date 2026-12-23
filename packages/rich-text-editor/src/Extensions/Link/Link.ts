@@ -1,12 +1,11 @@
-import { Link as LinkFactory } from "@rangex/editor/link";
+import { Link as LinkFactory, type LinkSettings } from "@rangex/editor/link";
 
 import { toolbarButtonsName } from "#constants";
 import { LinkSelectionMenu, LinkToolbarButton, registerLinkMenu } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { LinkExtensionSettings } from "./Link-types";
 
-export const Link = (settings: LinkExtensionSettings): Extension => {
+export const Link = (settings: LinkSettings): Extension => {
   return {
     createAdapter: () => LinkFactory(settings),
     components: {

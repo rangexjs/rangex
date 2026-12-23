@@ -1,6 +1,6 @@
 import type {
-  TemplateVariableExtensionSettings,
   TemplateVariableModalSettings,
+  TemplateVariableSettings,
   TemplateVariableUISettings,
 } from "@rangex/rich-text-editor/template-variable";
 
@@ -33,7 +33,7 @@ const nameModalSettings: TemplateVariableModalSettings<FieldName> = {
   },
 };
 
-export const templateVariableSettings: TemplateVariableExtensionSettings<FieldName> = {
+export const templateVariableSettings: TemplateVariableSettings<FieldName> = {
   fieldsConfig: {
     fullName: { placeholder: "{{Full name}}" },
     firstName: { placeholder: "{{First name}}" },
