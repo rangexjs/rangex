@@ -9,23 +9,18 @@ import type { UIOptions } from "#context";
 import { accordionItemAttrs, lineFormats, lineLabels } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
 
-interface CreateTurnIntoItemsParams {
+interface CreateLineFormatItemsParams {
   lineHandler: LineHandlerPublicPort;
-  uiOptions: UIOptions;
-  componentAvailability: ComponentAvailability;
   lineLocalNameAvailability: LineLocalNameAvailability;
 }
 
 /*
- * Returns the "Turn into" submenu's items: the line formats, then the components. Only the ones
- * available for the current line are included, so the array can be empty.
+ * Returns an item for each line format available for the current line.
  */
-const createTurnIntoItems = ({
+const createLineFormatItems = ({
   lineHandler,
-  uiOptions,
-  componentAvailability,
   lineLocalNameAvailability,
-}: CreateTurnIntoItemsParams): MenuItem[] => {
+}: CreateLineFormatItemsParams): MenuItem[] => {
   const items: MenuItem[] = [];
 
   for (const { localName, label, icon } of lineFormats) {
@@ -40,6 +35,25 @@ const createTurnIntoItems = ({
       onClick: () => lineHandler.setLineLocalName(localName),
     });
   }
+
+  return items;
+};
+
+interface CreateComponentItemsParams {
+  lineHandler: LineHandlerPublicPort;
+  uiOptions: UIOptions;
+  componentAvailability: ComponentAvailability;
+}
+
+/*
+ * Returns an item for each component the current line can be converted to.
+ */
+const createComponentItems = ({
+  lineHandler,
+  uiOptions,
+  componentAvailability,
+}: CreateComponentItemsParams): MenuItem[] => {
+  const items: MenuItem[] = [];
 
   if (componentAvailability["accordion-item"]) {
     items.push({
@@ -96,6 +110,29 @@ const createTurnIntoItems = ({
   }
 
   return items;
+};
+
+interface CreateTurnIntoItemsParams
+  extends CreateLineFormatItemsParams, CreateComponentItemsParams {}
+
+/*
+ * Returns the "Turn into" submenu's items: the line formats and the components, with a separator between them. Empty
+ * when nothing is available for the current line.
+ */
+const createTurnIntoItems = ({
+  lineHandler,
+  uiOptions,
+  componentAvailability,
+  lineLocalNameAvailability,
+}: CreateTurnIntoItemsParams): MenuItem[] => {
+  const lineFormatItems = createLineFormatItems({ lineHandler, lineLocalNameAvailability });
+  const componentItems = createComponentItems({ lineHandler, uiOptions, componentAvailability });
+
+  if (!lineFormatItems.length || !componentItems.length) {
+    return [...lineFormatItems, ...componentItems];
+  }
+
+  return [...lineFormatItems, { type: "separator" }, ...componentItems];
 };
 
 export interface CreateLineDragMenuItemsParams {

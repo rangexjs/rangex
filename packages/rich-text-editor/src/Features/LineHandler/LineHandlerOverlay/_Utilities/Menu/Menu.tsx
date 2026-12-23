@@ -18,7 +18,11 @@ export interface MenuSubmenuItem {
   items: MenuItem[];
 }
 
-export type MenuItem = MenuButtonItem | MenuSubmenuItem;
+export interface MenuSeparatorItem {
+  type: "separator";
+}
+
+export type MenuItem = MenuButtonItem | MenuSubmenuItem | MenuSeparatorItem;
 
 interface ActionTriggerProps extends Omit<MenuButtonItem, "type"> {
   mainPopoverId: string;
@@ -84,7 +88,7 @@ const MenuBase = (props: MenuBaseProps) => (
     id={props.popoverId}
     popover="auto"
     class={[
-      "flex-col gap-0.5 rounded-lg border border-neutral-200 bg-white p-1 shadow-xs [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
+      "min-w-34 flex-col gap-0.5 rounded-lg border border-neutral-200 bg-white p-1 shadow-xs [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
       props.class,
     ]}
   >
@@ -102,6 +106,10 @@ const MenuBase = (props: MenuBaseProps) => (
 
         if (item.type === "submenu") {
           return <SubmenuTrigger mainPopoverId={props.mainPopoverId} {...item} />;
+        }
+
+        if (item.type === "separator") {
+          return <hr class="my-0.5 border-neutral-200 dark:border-neutral-800" />;
         }
 
         return assertNever(item);
