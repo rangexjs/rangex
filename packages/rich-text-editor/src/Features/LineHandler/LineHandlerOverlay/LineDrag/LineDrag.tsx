@@ -21,7 +21,7 @@ export const LineDrag = (props: LineDragProps) => {
     createLineDragMenuItems({
       lineHandler: props.lineHandler,
       uiOptions,
-      turnIntoAvailability: props.$lineHandler.turnIntoAvailability(),
+      componentAvailability: props.$lineHandler.componentAvailability(),
       lineLocalNameAvailability: props.$lineHandler.lineLocalNameAvailability(),
       canRemove: props.$lineHandler.canRemove(),
       canDuplicate: props.$lineHandler.canDuplicate(),

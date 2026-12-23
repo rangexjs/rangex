@@ -1,8 +1,8 @@
 import type { BlockContentLineLocalName } from "@rangex/editor";
 import type {
+  ComponentAvailability,
   LineHandlerPublicPort,
   LineLocalNameAvailability,
-  TurnIntoAvailability,
 } from "@rangex/editor/line-handler";
 
 import type { UIOptions } from "#context";
@@ -30,7 +30,7 @@ const lineFormats: LineFormat[] = [
 interface CreateTurnIntoItemsParams {
   lineHandler: LineHandlerPublicPort;
   uiOptions: UIOptions;
-  turnIntoAvailability: TurnIntoAvailability;
+  componentAvailability: ComponentAvailability;
   lineLocalNameAvailability: LineLocalNameAvailability;
 }
 
@@ -41,7 +41,7 @@ interface CreateTurnIntoItemsParams {
 const createTurnIntoItems = ({
   lineHandler,
   uiOptions,
-  turnIntoAvailability,
+  componentAvailability,
   lineLocalNameAvailability,
 }: CreateTurnIntoItemsParams): MenuItem[] => {
   const items: MenuItem[] = [];
@@ -59,35 +59,35 @@ const createTurnIntoItems = ({
     });
   }
 
-  if (turnIntoAvailability["accordion-item"]) {
+  if (componentAvailability["accordion-item"]) {
     items.push({
       type: "button",
       label: "Accordion Item",
       icon: "CaretCircleRight",
       onClick: () =>
-        lineHandler.turnInto({
+        lineHandler.convertToComponent({
           name: "accordion-item",
           attrs: accordionItemAttrs,
         }),
     });
   }
 
-  if (turnIntoAvailability["block-quote"]) {
+  if (componentAvailability["block-quote"]) {
     items.push({
       type: "button",
       label: "Blockquote",
       icon: "BlockQuote",
-      onClick: () => lineHandler.turnInto({ name: "block-quote" }),
+      onClick: () => lineHandler.convertToComponent({ name: "block-quote" }),
     });
   }
 
-  if (turnIntoAvailability["code-block"]) {
+  if (componentAvailability["code-block"]) {
     items.push({
       type: "button",
       label: "Codeblock",
       icon: "CodeBlock",
       onClick: () =>
-        lineHandler.turnInto({
+        lineHandler.convertToComponent({
           name: "code-block",
           language: uiOptions.codeBlock?.defaultLanguage ?? null,
           theme: uiOptions.codeBlock?.defaultTheme ?? null,
@@ -95,21 +95,21 @@ const createTurnIntoItems = ({
     });
   }
 
-  if (turnIntoAvailability.list) {
+  if (componentAvailability.list) {
     items.push({
       type: "button",
       label: "List",
       icon: "ListBullets",
-      onClick: () => lineHandler.turnInto({ name: "list", localName: "ul" }),
+      onClick: () => lineHandler.convertToComponent({ name: "list", localName: "ul" }),
     });
   }
 
-  if (turnIntoAvailability["todo-list"]) {
+  if (componentAvailability["todo-list"]) {
     items.push({
       type: "button",
       label: "Todo List",
       icon: "ListChecks",
-      onClick: () => lineHandler.turnInto({ name: "todo-list" }),
+      onClick: () => lineHandler.convertToComponent({ name: "todo-list" }),
     });
   }
 
@@ -119,7 +119,7 @@ const createTurnIntoItems = ({
 export interface CreateLineDragMenuItemsParams {
   lineHandler: LineHandlerPublicPort;
   uiOptions: UIOptions;
-  turnIntoAvailability: TurnIntoAvailability;
+  componentAvailability: ComponentAvailability;
   lineLocalNameAvailability: LineLocalNameAvailability;
   canRemove: boolean;
   canDuplicate: boolean;
@@ -129,7 +129,7 @@ export interface CreateLineDragMenuItemsParams {
 export const createLineDragMenuItems = ({
   lineHandler,
   uiOptions,
-  turnIntoAvailability,
+  componentAvailability,
   lineLocalNameAvailability,
   canRemove,
   canDuplicate,
@@ -140,7 +140,7 @@ export const createLineDragMenuItems = ({
   const turnIntoItems = createTurnIntoItems({
     lineHandler,
     uiOptions,
-    turnIntoAvailability,
+    componentAvailability,
     lineLocalNameAvailability,
   });
 

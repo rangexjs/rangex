@@ -62,9 +62,9 @@ A block component the editor inserts or wraps has an `insert<C>` and, if it can 
   wraps the selection passes its boundary points.
 
 Both return the component's parts (`get<C>Parts`). They only change the document; the rest is the caller's, as each
-caller needs it (a Feature, Markdown, turn-into): checking the settings (`validate<C>Params`) and whether the component
-can be placed there (`canInsert` / `canWrap`) first, then registering the snapshot boundary, placing the caret by the
-parts and focusing the editor.
+caller needs it (a Feature, Markdown, component conversion): checking the settings (`validate<C>Params`) and whether the
+component can be placed there (`canInsert` / `canWrap`) first, then registering the snapshot boundary, placing the caret
+by the parts and focusing the editor.
 
 ## Rules
 

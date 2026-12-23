@@ -14,6 +14,7 @@ import {
 } from "../_Utilities";
 import { defaultLineHandlerOptions } from "./LineHandlerAdapter-default";
 import type {
+  ComponentAvailability,
   CreateLineHandlerAdapterParams,
   CreateLineHandlerAdapterResult,
   LineHandlerAdapterInternals,
@@ -22,10 +23,9 @@ import type {
   LineHandlerPublicPort,
   LineHandlerPublicPortProps,
   LineLocalNameAvailability,
+  OnConvertToComponentCallbackFn,
   OnDragStartCallbackFn,
   OnSetLineLocalNameCallbackFn,
-  OnTurnIntoCallbackFn,
-  TurnIntoAvailability,
 } from "./LineHandlerAdapter-types";
 
 export const createLineHandlerAdapter = (
@@ -41,7 +41,7 @@ export const createLineHandlerAdapter = (
   };
 
   // States
-  const turnIntoAvailabilityState = createDerivedState<TurnIntoAvailability>({
+  const componentAvailabilityState = createDerivedState<ComponentAvailability>({
     initialState: {
       [componentsName.accordionItem]: false,
       [componentsName.blockQuote]: false,
@@ -67,7 +67,7 @@ export const createLineHandlerAdapter = (
   const canDuplicateState = createDerivedState({ initialState: false, scheduler });
   const canUnwrapState = createDerivedState({ initialState: false, scheduler });
 
-  const turnIntoAvailability = createReadableState({ state: turnIntoAvailabilityState });
+  const componentAvailability = createReadableState({ state: componentAvailabilityState });
   const lineLocalNameAvailability = createReadableState({ state: lineLocalNameAvailabilityState });
   const canRemove = createReadableState({ state: canRemoveState });
   const canDuplicate = createReadableState({ state: canDuplicateState });
@@ -75,7 +75,7 @@ export const createLineHandlerAdapter = (
 
   // CommandListeners
   const dragStartEmitter = createEmitter<OnDragStartCallbackFn>();
-  const turnIntoEmitter = createEmitter<OnTurnIntoCallbackFn>();
+  const convertToComponentEmitter = createEmitter<OnConvertToComponentCallbackFn>();
   const setLineLocalNameEmitter = createEmitter<OnSetLineLocalNameCallbackFn>();
 
   const removePort = createRemovePort();
@@ -103,8 +103,8 @@ export const createLineHandlerAdapter = (
         return lineHandlerOptions;
       },
 
-      bindTurnIntoAvailability(params) {
-        const unbind = turnIntoAvailabilityState.bind(params);
+      bindComponentAvailability(params) {
+        const unbind = componentAvailabilityState.bind(params);
 
         return unbind;
       },
@@ -137,8 +137,8 @@ export const createLineHandlerAdapter = (
         return dragStartEmitter.subscribe(callback);
       },
 
-      onTurnInto(callback) {
-        return turnIntoEmitter.subscribe(callback);
+      onConvertToComponent(callback) {
+        return convertToComponentEmitter.subscribe(callback);
       },
 
       onSetLineLocalName(callback) {
@@ -159,8 +159,8 @@ export const createLineHandlerAdapter = (
         return element;
       },
 
-      get turnIntoAvailability() {
-        return turnIntoAvailability;
+      get componentAvailability() {
+        return componentAvailability;
       },
 
       get lineLocalNameAvailability() {
@@ -187,8 +187,8 @@ export const createLineHandlerAdapter = (
         dragStartEmitter.emit(dragEvent);
       },
 
-      turnInto(params) {
-        turnIntoEmitter.emit(params);
+      convertToComponent(params) {
+        convertToComponentEmitter.emit(params);
       },
 
       setLineLocalName(localName) {

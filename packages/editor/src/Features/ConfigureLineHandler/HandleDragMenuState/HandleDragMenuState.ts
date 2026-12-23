@@ -5,7 +5,7 @@ import {
   contentLineRole,
 } from "@rangex/core";
 
-import type { LineLocalNameAvailability, TurnIntoAvailability } from "#adapters/LineHandler";
+import type { ComponentAvailability, LineLocalNameAvailability } from "#adapters/LineHandler";
 import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
@@ -13,10 +13,10 @@ import { canSetLineLocalName } from "../_Utilities";
 import type {
   ComputeCanUnwrapParams,
   ComputeCanUnwrapResult,
+  ComputeComponentAvailabilityParams,
+  ComputeComponentAvailabilityResult,
   ComputeLineLocalNameAvailabilityParams,
   ComputeLineLocalNameAvailabilityResult,
-  ComputeTurnIntoAvailabilityParams,
-  ComputeTurnIntoAvailabilityResult,
   GetLineBlockComponentNameParams,
   GetLineBlockComponentNameResult,
   HandleDragMenuStateParams,
@@ -26,7 +26,7 @@ import type {
 
 const { accordionItem, blockQuote, codeBlock, list, table, todoList } = componentsName;
 
-const turnableComponents: BlockComponentName[] = [
+const convertibleComponents: BlockComponentName[] = [
   accordionItem,
   blockQuote,
   codeBlock,
@@ -43,7 +43,7 @@ const unwrappableComponents: BlockComponentName[] = [
   todoList,
 ];
 
-const emptyTurnIntoAvailability: TurnIntoAvailability = {
+const emptyComponentAvailability: ComponentAvailability = {
   [accordionItem]: false,
   [blockQuote]: false,
   [codeBlock]: false,
@@ -98,23 +98,23 @@ const getLineBlockComponentName = ({
 };
 
 /*
- * Which "Turn Into" targets are valid for line. A target is only offered when the line's ScopedEditable allows that
+ * Which components line can be converted to. A component is only offered when the line's ScopedEditable allows that
  * component; a BlockComponentLine additionally hides its own component, and offers nothing when its component isn't
- * turnable at all.
+ * convertible at all.
  */
-const computeTurnIntoAvailability = ({
+const computeComponentAvailability = ({
   blockComponentPlacement,
   line,
-}: ComputeTurnIntoAvailabilityParams): ComputeTurnIntoAvailabilityResult => {
+}: ComputeComponentAvailabilityParams): ComputeComponentAvailabilityResult => {
   if (!line) {
-    return emptyTurnIntoAvailability;
+    return emptyComponentAvailability;
   }
 
   if (line.$$editorRole === contentLineRole) {
     const isVisible = (name: BlockComponentName) =>
       isAllowedAtLine({ blockComponentPlacement, line, name });
 
-    const availability: TurnIntoAvailability = {
+    const availability: ComponentAvailability = {
       [accordionItem]: isVisible(accordionItem),
       [blockQuote]: isVisible(blockQuote),
       [codeBlock]: isVisible(codeBlock),
@@ -130,10 +130,10 @@ const computeTurnIntoAvailability = ({
 
     const isVisible = (name: BlockComponentName) =>
       lineComponentName !== name &&
-      turnableComponents.some((turnableName) => turnableName === lineComponentName) &&
+      convertibleComponents.some((convertibleName) => convertibleName === lineComponentName) &&
       isAllowedAtLine({ blockComponentPlacement, line, name });
 
-    const availability: TurnIntoAvailability = {
+    const availability: ComponentAvailability = {
       [accordionItem]: isVisible(accordionItem),
       [blockQuote]: isVisible(blockQuote),
       [codeBlock]: isVisible(codeBlock),
@@ -186,8 +186,9 @@ const computeCanUnwrap = ({ line }: ComputeCanUnwrapParams): ComputeCanUnwrapRes
 };
 
 /*
- * Binds the drag menu's states to the hovered line: its "Turn Into" targets, the formats it can be changed to, and
- * whether it can be removed, duplicated or unwrapped. Recomputed when the hovered line or the document structure changes. Returns a cleanup function.
+ * Binds the drag menu's states to the hovered line: the components it can be converted to, the formats it can be
+ * changed to, and whether it can be removed, duplicated or unwrapped. Recomputed when the hovered line or the document
+ * structure changes. Returns a cleanup function.
  */
 export const handleDragMenuState = ({
   configPort,
@@ -198,9 +199,9 @@ export const handleDragMenuState = ({
 }: HandleDragMenuStateParams) => {
   const sources = [lineChange, editorStore.structureChange];
 
-  const turnIntoAvailabilityCleanup = configPort.bindTurnIntoAvailability({
+  const componentAvailabilityCleanup = configPort.bindComponentAvailability({
     compute: () => {
-      const availability = computeTurnIntoAvailability({
+      const availability = computeComponentAvailability({
         blockComponentPlacement,
         line: getCurrentLine(),
       });
@@ -243,6 +244,6 @@ export const handleDragMenuState = ({
     canDuplicateCleanup();
     canRemoveCleanup();
     lineLocalNameAvailabilityCleanup();
-    turnIntoAvailabilityCleanup();
+    componentAvailabilityCleanup();
   };
 };
