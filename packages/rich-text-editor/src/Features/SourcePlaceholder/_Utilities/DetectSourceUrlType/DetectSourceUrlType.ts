@@ -1,5 +1,8 @@
-import type { MediaType } from "@rangex/editor";
-import { probeMediaType } from "@rangex/editor/helpers";
+import {
+  detectURLMediaType,
+  type MediaTypeExtensions,
+  probeMediaType,
+} from "@rangex/editor/helpers";
 import type { SourcePlaceholderPublicPort } from "@rangex/editor/source-placeholder";
 
 import type {
@@ -12,48 +15,10 @@ import type {
  * The extensions that tell a media file's type. An extension shared by several types (e.g. `ogg`, audio or video) isn't
  * listed: the link is probed instead.
  */
-const extensionsByMediaType: Record<MediaType, string[]> = {
+const mediaTypeExtensions: MediaTypeExtensions = {
   image: ["apng", "avif", "bmp", "gif", "ico", "jpeg", "jpg", "png", "svg", "webp"],
   video: ["m4v", "mov", "mp4", "ogv", "webm"],
   audio: ["aac", "flac", "m4a", "mp3", "oga", "opus", "wav"],
-};
-
-const mediaTypeEntries = Object.entries(extensionsByMediaType) as [MediaType, string[]][];
-
-const mediaTypeByExtension = new Map<string, MediaType>();
-
-for (const [type, extensions] of mediaTypeEntries) {
-  for (const extension of extensions) {
-    mediaTypeByExtension.set(extension, type);
-  }
-}
-
-/*
- * Returns the media type the extension of the URL's last path segment tells, or null if it tells none. The query and
- * the hash aren't part of the path, so they're ignored. E.g.:
- * - `https://example.com/photos/cat.PNG?w=200` → "image"
- * - `https://example.com/song.mp3#t=30` → "audio"
- * - `https://example.com/clip.ogg` → null (`ogg` isn't listed, see extensionsByMediaType)
- * - `https://images.example.com/photo-123?fm=jpg` → null (no extension)
- * - `https://www.youtube.com/watch?v=abc` → null (no extension)
- */
-const getMediaTypeByExtension = (url: string): MediaType | null => {
-  const parsedUrl = URL.parse(url);
-
-  if (!parsedUrl) {
-    return null;
-  }
-
-  const fileName = parsedUrl.pathname.split("/").at(-1) ?? "";
-  const dotIndex = fileName.lastIndexOf(".");
-
-  if (dotIndex === -1) {
-    return null;
-  }
-
-  const extension = fileName.slice(dotIndex + 1).toLowerCase();
-
-  return mediaTypeByExtension.get(extension) ?? null;
 };
 
 interface GetEmbedSrcParams {
@@ -93,7 +58,7 @@ export const detectSourceUrlType = async ({
 }: DetectSourceUrlTypeParams): DetectSourceUrlTypeResult => {
   const { supportedSourceTypes } = sourcePlaceholder;
 
-  const extensionType = getMediaTypeByExtension(url);
+  const extensionType = detectURLMediaType(url, mediaTypeExtensions);
 
   if (extensionType && supportedSourceTypes.includes(extensionType)) {
     return { status: "found", type: extensionType, src: url };

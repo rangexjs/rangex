@@ -5,6 +5,7 @@ Helpers for building a UI on the editor. `src/Helpers/` (alias `#helpers`), expo
 
 | Folder | What it holds |
 |---|---|
+| `DetectURLMediaType/` | `detectURLMediaType`: tells if a URL is an image, a video or an audio by its file extension, from the given ones |
 | `FilterCaretMenuItems/` | `filterCaretMenuItems`: filters and ranks a caret menu's items against its query |
 | `ProbeMediaType/` | `probeMediaType`: finds out if a link is an image, a video or an audio by loading it |
 
