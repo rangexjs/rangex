@@ -45,7 +45,6 @@ export const configureSourcePlaceholder = ({
     componentsStore,
     configPort,
     editorAPI,
-    blockComponentPlacement,
   });
 
   return () => {

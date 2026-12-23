@@ -1,9 +1,15 @@
-import { type BlockComponent, detachedContextRole } from "@rangex/core";
+import {
+  type BlockComponent,
+  type BlockComponentLine,
+  detachedContextRole,
+  EditorRange,
+} from "@rangex/core";
 
-import { insertAudio } from "#components/Audio";
-import { insertEmbed } from "#components/Embed";
-import { insertImage } from "#components/Image";
-import { insertVideo } from "#components/Video";
+import type { SourcePlacementParams } from "#adapters/SourcePlaceholder";
+import { createAudio } from "#components/Audio";
+import { createEmbed } from "#components/Embed";
+import { createImage } from "#components/Image";
+import { createVideo } from "#components/Video";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { assertNever } from "#utilities";
@@ -13,8 +19,6 @@ import { validateSource } from "../_Utilities";
 import { handleFileDrop } from "./HandleFileDrop";
 import { isolateSlottedElementEvents } from "./IsolateSlottedElementEvents";
 import type {
-  InsertSourceComponentParams,
-  InsertSourceComponentResult,
   ReplacePlaceholderParams,
   WatchSourcePlaceholderHandlesParams,
   WatchSourcePlaceholderHandlesResult,
@@ -33,49 +37,102 @@ const getPlaceholderDetachedContext = (blockComponent: BlockComponent) => {
   return detachedContext;
 };
 
-const insertSourceComponent = ({
-  blockComponentPlacement,
-  sourcePlacementParams,
-}: InsertSourceComponentParams): InsertSourceComponentResult => {
+const createSourceLine = (sourcePlacementParams: SourcePlacementParams): BlockComponentLine => {
   const [type, option] = sourcePlacementParams;
 
   if (type === "image") {
-    const { line: imageLine } = insertImage({
-      blockComponentPlacement,
-      attrs: option.attrs,
-      fileId: option.fileId,
-    });
+    const imageLine = createImage({ attrs: option.attrs, fileId: option.fileId });
 
     return imageLine;
   }
 
   if (type === "video") {
-    const { line: videoLine } = insertVideo({
-      blockComponentPlacement,
-      attrs: option.attrs,
-      fileId: option.fileId,
-    });
+    const videoLine = createVideo({ attrs: option.attrs, fileId: option.fileId });
 
     return videoLine;
   }
 
   if (type === "audio") {
-    const { line: audioLine } = insertAudio({
-      blockComponentPlacement,
-      attrs: option.attrs,
-      fileId: option.fileId,
-    });
+    const audioLine = createAudio({ attrs: option.attrs, fileId: option.fileId });
 
     return audioLine;
   }
 
   if (type === "embed") {
-    const { line: embedLine } = insertEmbed({ blockComponentPlacement, attrs: option.attrs });
+    const embedLine = createEmbed({ attrs: option.attrs });
 
     return embedLine;
   }
 
   return assertNever(type);
+};
+
+/*
+ * Whether nothing on the page has the focus, including inside shadow roots.
+ */
+const isNothingFocused = () => {
+  const { activeElement, body } = document;
+
+  return !activeElement || activeElement === body;
+};
+
+/*
+ * Replaces the placeholder's line with the source's and registers a snapshot boundary. The caret is placed after the
+ * source if the user is still at the placeholder: it has the focus or an end of the selection, or nothing has the focus.
+ * Otherwise the selection is left as it is. The editor is focused along with it, unless the focus is outside the editor.
+ */
+const replacePlaceholder = ({
+  component,
+  editorAPI,
+  sourcePlacementParams,
+}: ReplacePlaceholderParams) => {
+  const placeholderLine = component.$$parentElement;
+
+  if (!placeholderLine) {
+    return;
+  }
+
+  const selection = editorAPI.getEditorSelection();
+  const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+  const range = new EditorRange({ fromNode: fromText, fromOffset, toNode: toText, toOffset });
+
+  const isStartSelected = range.isDescendant({
+    container: placeholderLine,
+    start: true,
+    end: false,
+  });
+  const isEndSelected = range.isDescendant({ container: placeholderLine, start: false, end: true });
+  const isSelected = isStartSelected || isEndSelected;
+
+  const isEditorFocused = editorAPI.getIsFocused();
+  const isPlaceholderFocused = component.matches(":focus-within");
+
+  // A UI that hides its focused control (e.g. while it uploads) leaves nothing focused
+  const isWaiting = isPlaceholderFocused || isNothingFocused();
+
+  const sourceLine = createSourceLine(sourcePlacementParams);
+
+  placeholderLine.$$replaceWith(sourceLine);
+
+  const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.registerSnapshotBoundary();
+
+  if (!isSelected && !isWaiting) {
+    return;
+  }
+
+  selection.setBoundaryPoints({
+    fromNode: sourceLine,
+    fromOffset: sourceLine.$$childNodes.length,
+    toNode: sourceLine,
+    toOffset: sourceLine.$$childNodes.length,
+  });
+
+  if (isWaiting || isEditorFocused) {
+    editorAPI.focus();
+  }
 };
 
 /*
@@ -88,53 +145,8 @@ export const watchSourcePlaceholderHandles = ({
   componentsStore,
   configPort,
   editorAPI,
-  blockComponentPlacement,
 }: WatchSourcePlaceholderHandlesParams): WatchSourcePlaceholderHandlesResult => {
   const placeholderCleanups = new Map<BlockComponent, () => void>();
-
-  /**
-   * Removes the placeholder block via `removeNodesInRange`, then inserts the source's component at the now-collapsed
-   * selection, placing the caret after it.
-   */
-  const replacePlaceholder = ({
-    blockComponent,
-    sourcePlacementParams,
-  }: ReplacePlaceholderParams) => {
-    const blockComponentLine = blockComponent.$$parentElement;
-
-    if (!blockComponentLine) {
-      return;
-    }
-
-    editorAPI.removeNodesInRange({
-      fromNode: blockComponentLine,
-      fromOffset: 0,
-      toNode: blockComponentLine,
-      toOffset: blockComponentLine.$$childNodes.length,
-    });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
-
-    snapshotTimeline.registerSnapshotBoundary();
-
-    const sourceComponentLine = insertSourceComponent({
-      blockComponentPlacement,
-      sourcePlacementParams,
-    });
-
-    snapshotTimeline.registerSnapshotBoundary();
-
-    const selection = editorAPI.getEditorSelection();
-
-    selection.setBoundaryPoints({
-      fromNode: sourceComponentLine,
-      fromOffset: sourceComponentLine.$$childNodes.length,
-      toNode: sourceComponentLine,
-      toOffset: sourceComponentLine.$$childNodes.length,
-    });
-
-    editorAPI.focus();
-  };
 
   const attachPlaceholder = (component: BlockComponent) => {
     const configHandle = configPort.createHandle(component);
@@ -154,7 +166,7 @@ export const watchSourcePlaceholderHandles = ({
         return;
       }
 
-      replacePlaceholder({ blockComponent: component, sourcePlacementParams });
+      replacePlaceholder({ component, editorAPI, sourcePlacementParams });
     });
 
     const removeCleanup = handleLineRemove({
