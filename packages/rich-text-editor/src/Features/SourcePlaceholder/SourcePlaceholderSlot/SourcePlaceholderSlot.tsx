@@ -1,7 +1,6 @@
 import { SourcePlaceholderHandle } from "@rangex/solid";
 import { onCleanup } from "solid-js";
 
-import { detectFileMediaType } from "../_Utilities";
 import { createSourceResolver } from "./CreateSourceResolver";
 import { NoSupportedSourceTypes } from "./NoSupportedSourceTypes";
 import { SourcePicker } from "./SourcePicker";
@@ -34,20 +33,6 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
     settings: props.settings,
   });
 
-  const unsubscribeFileDrop = props.handle.onFileDrop((file) => {
-    const type = detectFileMediaType(file);
-
-    if (!type || !supportedSourceTypes.includes(type)) {
-      return;
-    }
-
-    sourceResolver.resolveFile(type, file);
-  });
-
-  onCleanup(() => {
-    unsubscribeFileDrop();
-  });
-
   const errorMessage = () => {
     const state = sourceResolver.status();
     return state.status === "error" ? state.message : null;
@@ -57,6 +42,19 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
     const { status } = sourceResolver.status();
     return status === "idle" || status === "error";
   };
+
+  // A file dropped while another source is being resolved is ignored
+  const unsubscribeFileDrop = props.handle.onFileDrop((file) => {
+    if (!pickerVisible()) {
+      return;
+    }
+
+    sourceResolver.resolveFile(file);
+  });
+
+  onCleanup(() => {
+    unsubscribeFileDrop();
+  });
 
   return (
     <div
@@ -73,8 +71,8 @@ export const SourcePlaceholderSlot = (props: SourcePlaceholderSlotProps) => {
         supportedSourceTypes={supportedSourceTypes}
         visible={pickerVisible()}
         errorMessage={errorMessage()}
-        onSubmitFile={(type, file) => {
-          sourceResolver.resolveFile(type, file);
+        onSubmitFile={(file) => {
+          sourceResolver.resolveFile(file);
         }}
         onSubmitUrl={(url) => {
           sourceResolver.resolveUrl(url);

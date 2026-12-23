@@ -9,9 +9,8 @@ import {
   TextFieldWrapper,
 } from "#ui";
 
-import { detectFileMediaType } from "../../_Utilities";
 import { getSourceTabControls } from "./GetSourceTabControls";
-import type { SelectedFile, SourcePickerProps, SourceTab } from "./SourcePicker-types";
+import type { SourcePickerProps, SourceTab } from "./SourcePicker-types";
 
 /*
  * A SegmentedControl between an Upload tab (file picker) and a Link tab, whose source type is detected once it's
@@ -32,8 +31,8 @@ export const SourcePicker = (props: SourcePickerProps) => {
     error: { required: { value: true, message: "Field can't be empty." } },
   });
 
-  const [selectedFile, setSelectedFile] = createSignal<SelectedFile | null>(null);
-  const selectedFileName = createMemo(() => selectedFile()?.file.name ?? null);
+  const [selectedFile, setSelectedFile] = createSignal<File | null>(null);
+  const selectedFileName = createMemo(() => selectedFile()?.name ?? null);
 
   let fileInput: HTMLInputElement | undefined;
 
@@ -56,26 +55,20 @@ export const SourcePicker = (props: SourcePickerProps) => {
       return;
     }
 
-    const type = detectFileMediaType(file);
-
-    if (!type || !props.supportedSourceTypes.includes(type)) {
-      return;
-    }
-
-    setSelectedFile({ type, file });
+    setSelectedFile(file);
   };
 
   const onApply = () => {
     const tab = activeTab();
 
     if (tab === "upload") {
-      const selected = selectedFile();
+      const file = selectedFile();
 
-      if (!selected) {
+      if (!file) {
         return;
       }
 
-      props.onSubmitFile(selected.type, selected.file);
+      props.onSubmitFile(file);
       return;
     }
 

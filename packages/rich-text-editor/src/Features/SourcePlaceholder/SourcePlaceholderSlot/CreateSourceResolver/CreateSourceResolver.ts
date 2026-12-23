@@ -4,8 +4,8 @@ import { createSignal, onCleanup } from "solid-js";
 
 import {
   createSourcePlacementParams,
+  detectFileMediaType,
   detectSourceUrlType,
-  isWellFormedUrl,
 } from "../../_Utilities";
 import type { SlotStatus } from "../SourcePlaceholderSlot-types";
 import type {
@@ -20,6 +20,14 @@ const sourceTypeNouns: Record<SourceType, string> = {
   embed: "an embeddable page",
 };
 
+const mediaTypes: MediaType[] = ["image", "video", "audio"];
+
+const mediaTypePlurals: Record<MediaType, string> = {
+  image: "Images",
+  video: "Videos",
+  audio: "Audio files",
+};
+
 const listFormat = new Intl.ListFormat("en", {
   style: "long",
   type: "disjunction",
@@ -32,6 +40,29 @@ const createUnknownLinkMessage = (supportedSourceTypes: SourceType[]) => {
   const nouns = supportedSourceTypes.map((type) => sourceTypeNouns[type]);
 
   return `Couldn't find ${listFormat.format(nouns)} at that link.`;
+};
+
+/*
+ * The error of a file that can't be added: the editor takes no files, it's not a media file, or the editor doesn't
+ * support its type.
+ */
+const createUnsupportedFileMessage = (
+  fileType: MediaType | null,
+  supportedSourceTypes: SourceType[],
+) => {
+  const supportedMediaTypes = mediaTypes.filter((type) => supportedSourceTypes.includes(type));
+
+  if (!supportedMediaTypes.length) {
+    return "Files can't be added here. Use a link instead.";
+  }
+
+  if (!fileType) {
+    const nouns = supportedMediaTypes.map((type) => sourceTypeNouns[type]);
+
+    return `This file isn't ${listFormat.format(nouns)}.`;
+  }
+
+  return `${mediaTypePlurals[fileType]} can't be added here. Try a different file.`;
 };
 
 /*
@@ -108,7 +139,18 @@ export const createSourceResolver = ({
   /*
    * An uploaded file's URL isn't checked: it comes from uploadFile, and it can be a relative one.
    */
-  const resolveFile = async (type: MediaType, file: File) => {
+  const resolveFile = async (file: File) => {
+    const { supportedSourceTypes } = sourcePlaceholder;
+
+    const type = detectFileMediaType(file);
+
+    if (!type || !supportedSourceTypes.includes(type)) {
+      const message = createUnsupportedFileMessage(type, supportedSourceTypes);
+
+      setStatus({ status: "error", message });
+      return;
+    }
+
     const uploadedFile = await uploadMediaFile(file);
 
     if (uploadedFile === null) {
@@ -119,7 +161,7 @@ export const createSourceResolver = ({
   };
 
   const resolveUrl = async (url: string) => {
-    if (!isWellFormedUrl(url)) {
+    if (!URL.canParse(url)) {
       setStatus({ status: "error", message: "Enter a valid URL." });
       return;
     }

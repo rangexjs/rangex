@@ -1,4 +1,3 @@
-import type { MediaType } from "@rangex/editor";
 import type {
   SourcePlaceholderPublicHandle,
   SourcePlaceholderPublicPort,
@@ -15,6 +14,6 @@ export interface CreateSourceResolverParams {
 
 export interface CreateSourceResolverResult {
   status: Accessor<SlotStatus>;
-  resolveFile(type: MediaType, file: File): Promise<void>;
+  resolveFile(file: File): Promise<void>;
   resolveUrl(url: string): Promise<void>;
 }
