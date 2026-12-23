@@ -3,6 +3,7 @@ import { LineLocalName, ReadOnly } from "@rangex/solid";
 import { createMemo, createSignal, createUniqueId } from "solid-js";
 
 import { useEditorContext } from "#context";
+import type { IconName } from "#ui";
 
 import {
   lineLabels,
@@ -10,6 +11,16 @@ import {
   ToolbarDropdown,
   type ToolbarDropdownList,
 } from "../../_Utilities";
+
+const icons: Record<FormattingLineLocalNameValue, IconName> = {
+  p: "Paragraph",
+  h1: "TextHOne",
+  h2: "TextHTwo",
+  h3: "TextHThree",
+  h4: "TextHFour",
+  h5: "TextHFive",
+  h6: "TextHSix",
+};
 
 export const LineLocalNameToolbarButton = () => {
   const editor = useEditorContext();
@@ -55,13 +66,13 @@ export const LineLocalNameToolbarButton = () => {
 
     return localNames.map<ToolbarDropdownList[number]>((localName) => {
       return {
+        icon: icons[localName],
         text: lineLabels[localName],
         checked: activeValues.has(localName),
         button: {
           onClick: () => {
             formatting.lineLocalName.set(localName);
           },
-          class: "justify-center",
         },
       };
     });
