@@ -4,9 +4,15 @@ import { toolbarButtonsName } from "#constants";
 import { registerSourcePlaceholder, SourcePlaceholderToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { SourcePlaceholderExtensionSettings } from "./SourcePlaceholder-types";
+import type {
+  SourcePlaceholderExtensionSettings,
+  SourcePlaceholderUISettings,
+} from "./SourcePlaceholder-types";
 
-export const SourcePlaceholder = (settings: SourcePlaceholderExtensionSettings): Extension => {
+export const SourcePlaceholder = (
+  settings: SourcePlaceholderExtensionSettings,
+  uiSettings: SourcePlaceholderUISettings,
+): Extension => {
   return {
     createAdapter: () => SourcePlaceholderFactory(settings),
     components: {
@@ -17,7 +23,7 @@ export const SourcePlaceholder = (settings: SourcePlaceholderExtensionSettings):
       statusBarComponents: [],
     },
     register: (editor) => {
-      registerSourcePlaceholder({ editor, settings });
+      registerSourcePlaceholder({ editor, settings: uiSettings });
     },
   };
 };

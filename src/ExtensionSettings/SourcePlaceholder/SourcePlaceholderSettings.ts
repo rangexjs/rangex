@@ -1,5 +1,5 @@
 import type {
-  SourcePlaceholderExtensionSettings,
+  SourcePlaceholderUISettings,
   UploadedMediaFile,
   UploadMediaFileFn,
 } from "@rangex/rich-text-editor/source-placeholder";
@@ -72,7 +72,7 @@ const transformEmbedURL = (url: string) => {
 /*
  * Demo-only policy every Embed is inserted with: the sandbox and the browser features its iframe may use.
  */
-const embedIframeAttrs: SourcePlaceholderExtensionSettings["embedIframeAttrs"] = {
+const embedIframeAttrs: SourcePlaceholderUISettings["embedIframeAttrs"] = {
   title: "Embedded content",
   sandbox:
     "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation",
@@ -80,7 +80,7 @@ const embedIframeAttrs: SourcePlaceholderExtensionSettings["embedIframeAttrs"] =
   loading: "lazy",
 };
 
-export const sourcePlaceholderSettings: SourcePlaceholderExtensionSettings = {
+export const sourcePlaceholderUISettings: SourcePlaceholderUISettings = {
   uploadFile,
   transformEmbedURL,
   embedIframeAttrs,

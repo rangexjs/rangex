@@ -4,15 +4,17 @@ import { toolbarButtonsName } from "#constants";
 import { TemplateVariableCaretMenu, TemplateVariableToolbarButton } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { TemplateVariableExtensionSettings } from "./TemplateVariable-types";
+import type {
+  TemplateVariableExtensionSettings,
+  TemplateVariableUISettings,
+} from "./TemplateVariable-types";
 
 export const TemplateVariable = <FieldName extends string>(
   settings: TemplateVariableExtensionSettings<FieldName>,
+  uiSettings: TemplateVariableUISettings<NoInfer<FieldName>>,
 ): Extension => {
-  const { fieldsConfig, dropdown } = settings;
-
   return {
-    createAdapter: () => TemplateVariableFactory({ fieldsConfig }),
+    createAdapter: () => TemplateVariableFactory(settings),
     components: {
       toolbarButtons: {
         [toolbarButtonsName.templateVariable]: TemplateVariableToolbarButton,
@@ -21,7 +23,7 @@ export const TemplateVariable = <FieldName extends string>(
       statusBarComponents: [],
     },
     uiOptions: {
-      templateVariable: { dropdown },
+      templateVariable: uiSettings,
     },
   };
 };

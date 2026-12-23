@@ -1,6 +1,7 @@
 import type {
   TemplateVariableExtensionSettings,
   TemplateVariableModalSettings,
+  TemplateVariableUISettings,
 } from "@rangex/rich-text-editor/template-variable";
 
 type FieldName = "fullName" | "firstName" | "lastName" | "email" | "date";
@@ -40,6 +41,9 @@ export const templateVariableSettings: TemplateVariableExtensionSettings<FieldNa
     email: { placeholder: "{{Email}}" },
     date: { placeholder: "{{Date}}" },
   },
+};
+
+export const templateVariableUISettings: TemplateVariableUISettings<FieldName> = {
   dropdown: [
     {
       label: "Full name",

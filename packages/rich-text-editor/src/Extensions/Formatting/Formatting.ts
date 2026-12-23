@@ -24,7 +24,7 @@ import {
 } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { FormattingExtensionSettings } from "./Formatting-types";
+import type { FormattingExtensionSettings, FormattingUISettings } from "./Formatting-types";
 
 // Generic CSS families and web-safe fonts — no loading required
 const defaultFontFamilyOptions: FontFamilyOption[] = [
@@ -40,11 +40,14 @@ const defaultFontFamilyOptions: FontFamilyOption[] = [
   { value: "monospace", group: "monospace" },
 ];
 
-export const Formatting = (settings: FormattingExtensionSettings): Extension => {
-  const { fontFamilyOptions = defaultFontFamilyOptions, ...adapterSettings } = settings;
+export const Formatting = (
+  settings: FormattingExtensionSettings,
+  uiSettings: FormattingUISettings = {},
+): Extension => {
+  const { fontFamilyOptions = defaultFontFamilyOptions } = uiSettings;
 
   return {
-    createAdapter: () => FormattingFactory(adapterSettings),
+    createAdapter: () => FormattingFactory(settings),
     components: {
       toolbarButtons: {
         [toolbarButtonsName.backgroundColor]: BackgroundColorToolbarButton,

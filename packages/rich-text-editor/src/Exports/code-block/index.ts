@@ -5,7 +5,7 @@ export type {
   GetHighlightInfoParams,
   HighlightInfo,
 } from "@rangex/editor/code-block";
-export type { CodeBlockExtensionSettings } from "#extensions";
+export type { CodeBlockExtensionSettings, CodeBlockUISettings } from "#extensions";
 export { CodeBlock } from "#extensions";
 export type { CodeBlockLanguageOption, CodeBlockThemeOption } from "#context";
 export type { CreateCodeBlockSchemaParams, CodeBlockSchema } from "@rangex/editor/code-block";

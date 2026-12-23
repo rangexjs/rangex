@@ -3,7 +3,7 @@ export type {
   TemplateVariableModalInput,
   TemplateVariableModalSettings,
 } from "#context";
-export type { TemplateVariableExtensionSettings } from "#extensions";
+export type { TemplateVariableExtensionSettings, TemplateVariableUISettings } from "#extensions";
 export { TemplateVariable } from "#extensions";
 export type {
   TemplateVariableFieldConfig,

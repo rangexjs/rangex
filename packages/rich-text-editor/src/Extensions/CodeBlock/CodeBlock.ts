@@ -4,15 +4,14 @@ import { toolbarButtonsName } from "#constants";
 import { CodeBlockToolbarButton, registerCodeBlockQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { CodeBlockExtensionSettings } from "./CodeBlock-types";
+import type { CodeBlockExtensionSettings, CodeBlockUISettings } from "./CodeBlock-types";
 
-export const CodeBlock = (settings: CodeBlockExtensionSettings): Extension => {
-  const { languages, themes, defaultLanguage, defaultTheme, ...adapterSettings } = settings;
-
-  const options = { languages, themes, defaultLanguage, defaultTheme };
-
+export const CodeBlock = (
+  settings: CodeBlockExtensionSettings,
+  uiSettings: CodeBlockUISettings = {},
+): Extension => {
   return {
-    createAdapter: () => CodeBlockFactory(adapterSettings),
+    createAdapter: () => CodeBlockFactory(settings),
     components: {
       toolbarButtons: {
         [toolbarButtonsName.codeBlock]: CodeBlockToolbarButton,
@@ -21,10 +20,10 @@ export const CodeBlock = (settings: CodeBlockExtensionSettings): Extension => {
       statusBarComponents: [],
     },
     uiOptions: {
-      codeBlock: options,
+      codeBlock: uiSettings,
     },
     register: (editor) => {
-      registerCodeBlockQuickActions({ editor, options });
+      registerCodeBlockQuickActions({ editor, options: uiSettings });
     },
   };
 };

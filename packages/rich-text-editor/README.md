@@ -41,11 +41,11 @@ document.querySelector("#editor")?.append(richTextEditor.editorHost);
 document.adoptedStyleSheets.push(richTextEditor.editorStyle);
 ```
 
-Some extensions need settings from your app, e.g. where to upload files or where to look up users:
+An extension's first argument is the settings of the `@rangex/editor` adapter it's built on, so they can move between the two packages unchanged. Extensions whose UI can be configured take its settings as a second argument. Some of these come from your app, e.g. where to upload files or where to look up users:
 
 ```ts
-SourcePlaceholder({ uploadFile: ({ file, onProgress, signal }) => uploadToYourStorage(file, onProgress, signal) });
-Mention({ getItems: ({ query, signal }) => searchYourUsers(query, signal) });
+SourcePlaceholder({}, { uploadFile: ({ file, onProgress, signal }) => uploadToYourStorage(file, onProgress, signal) });
+Mention({}, { getItems: ({ query, signal }) => searchYourUsers(query, signal) });
 ```
 
 Syntax highlighting for code blocks comes from a separate package, [`@rangex/syntax-highlighter-shiki`](https://www.npmjs.com/package/@rangex/syntax-highlighter-shiki); pass its result to `CodeBlock`.

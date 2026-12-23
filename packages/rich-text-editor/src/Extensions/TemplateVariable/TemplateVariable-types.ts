@@ -1,8 +1,11 @@
-import type { TemplateVariableFieldsConfig } from "@rangex/editor/template-variable";
+import type { TemplateVariableSettings } from "@rangex/editor/template-variable";
 
-import type { TemplateVariableDropdownItem } from "#context";
+import type { TemplateVariableUIOptions } from "#context";
 
-export interface TemplateVariableExtensionSettings<FieldName extends string> {
-  fieldsConfig: TemplateVariableFieldsConfig<FieldName>;
-  dropdown: TemplateVariableDropdownItem<NoInfer<FieldName>>[];
-}
+export interface TemplateVariableExtensionSettings<
+  FieldName extends string,
+> extends TemplateVariableSettings<FieldName> {}
+
+export interface TemplateVariableUISettings<
+  FieldName extends string,
+> extends TemplateVariableUIOptions<FieldName> {}
