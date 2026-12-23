@@ -5,7 +5,7 @@ import type { WrapAccordionItemParams, WrapAccordionItemResult } from "./WrapAcc
 
 /*
  * Wraps the lines of the given range into a new AccordionItem's body, and returns its parts. The attributes must be
- * valid (see validateAccordionItemPlacement).
+ * valid (see validateAccordionItemParams).
  */
 export const wrapAccordionItem = ({
   blockComponentPlacement,

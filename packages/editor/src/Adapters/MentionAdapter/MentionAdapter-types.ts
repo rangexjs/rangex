@@ -1,6 +1,6 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { GetMentionPartsResult } from "#components/Mention";
+import type { GetMentionPartsResult, MentionParamsMismatches } from "#components/Mention";
 
 import type {
   CaretMenuConfigPort,
@@ -13,19 +13,25 @@ import type {
 } from "../_Utilities";
 import type { MentionConfigHandle, MentionPublicHandle } from "./CreateMentionHandle";
 
-export interface SelectParams {
+export interface MentionPlacementOption {
   userId: string;
   displayText: string;
 }
 
-export interface DisplayTextMismatch {
-  reason: string;
+export interface SelectParams extends MentionPlacementOption {}
+
+export interface ValidateParams extends MentionPlacementOption {}
+
+export interface ValidatePartialParams {
+  userId?: string;
+  displayText?: string;
 }
 
-export type ValidateDisplayTextResult = DisplayTextMismatch | null;
+export type ValidateResult = MentionParamsMismatches | null;
 
 export type OnSelectCallbackFn = (params: SelectParams) => void;
-export type ValidateDisplayTextProviderFn = (displayText: string) => ValidateDisplayTextResult;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<MentionPublicHandle>;
 
@@ -42,7 +48,8 @@ export interface MentionConfigPortProps {
 
   onSelect(callback: OnSelectCallbackFn): () => void;
 
-  registerValidateDisplayText(provider: ValidateDisplayTextProviderFn): void;
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
 
   createHandle(component: InlineComponent): MentionConfigHandle;
 }
@@ -54,7 +61,8 @@ export interface MentionPublicPortProps {
 
   select(params: SelectParams): void;
 
-  validateDisplayText(displayText: string): ValidateDisplayTextResult;
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,

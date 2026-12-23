@@ -21,8 +21,8 @@ directly.
 
 An Adapter holds what exists before or outside any component: insertion (`canInsert`, `insert`), the toolbar's view of
 the selection (`selectionActive`, `unwrap`, List's `localName`), and values that don't depend on a component
-(`validateDOMAttrs`, `canSwap`, Table's `limits`). Everything a component's own elements show or do belongs to that
-component's handle (see [Handles](#handles)).
+(`validate` and `validatePartial`, `canSwap`, Table's `limits`). Everything a component's own
+elements show or do belongs to that component's handle (see [Handles](#handles)).
 
 ## Adapter construction
 
@@ -175,18 +175,21 @@ Handles are built from the shared handle ports, merged with `extendObjectPropert
 ## `-types.ts` order
 
 1. Value/union types unique to the Adapter (`CodeBlockTheme`, `CodeBlockPlacementOption`).
-2. Command param/callback types (`OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
-3. `XxxProviderFn` types and their result types.
+2. Command param/callback types (`InsertParams`, `OnInsertCallbackFn`, `OnSetLanguageCallbackFn`, ...).
+3. `XxxProviderFn` types, their param types (`ValidateParams`) and their result types.
 4. Element context, mount and options types (`QuickActionsElementContext`, `QuickActionsAnchorName`,
    `QuickActionsAnchorStyleFn`, `MountQuickActionsElementFn`, `QuickActionsElementOptions`).
 5. `XxxConfigPortProps` + `XxxConfigPort`.
-6. Param types only `XxxPublicPort` needs (`InsertParams`, `WrapParams`).
-7. `XxxPublicPortProps` + `XxxPublicPort`.
-8. `XxxInternals` (only if the Adapter has `internals`).
-9. `XxxAdapter`.
-10. `XxxSettings`.
-11. `CreateXxxAdapterParams`.
-12. `CreateXxxAdapterResult`.
+6. `XxxPublicPortProps` + `XxxPublicPort`.
+7. `XxxInternals` (only if the Adapter has `internals`).
+8. `XxxAdapter`.
+9. `XxxSettings`.
+10. `CreateXxxAdapterParams`.
+11. `CreateXxxAdapterResult`.
+
+The values a component is placed with are declared once, as `XxxPlacementOption`. The params of every method that takes
+them extend it (`InsertParams`, `WrapParams`, `SelectParams`, `ValidateParams`), and a command's callback type takes the
+command's own params (`OnInsertCallbackFn = (params: InsertParams) => void`).
 
 The handle's own types live in `Create<Xxx>Handle/Create<Xxx>Handle-types.ts`. `CodeBlockAdapter-types.ts` is the
 reference layout.
@@ -211,7 +214,7 @@ an Adapter's ports or a handle one of two ways:
 
 - **Flat-merge** — `extendObjectProperties(xxxPort.configPort, ..., { own props })`; the port's members land directly
   on the port or handle. For a singleton capability it can only ever have one of (`Remove`, `Unwrap`, `Duplicate`,
-  `InsertRootLine`, `ValidateDOMAttrs` on an Adapter; `QuickActions`, `DOMAttrs`, `BlockAlign`, `Caption`,
+  `InsertRootLine` on an Adapter; `QuickActions`, `DOMAttrs`, `BlockAlign`, `Caption`,
   `SwapToSourcePlaceholder` on a handle) — no collision risk, by construction. `BlockAlignPort` is the reference.
 - **Nest** — `{ xxx: xxxPort.configPort, ...own props }`, reached as `adapterPort.xxx`. For a port that's one instance
   of a reusable widget that could need more than one differently-named copy on the same Adapter — the smell to watch
@@ -235,8 +238,8 @@ Naming inside a SharedPort follows the same rules as an Adapter (Member shapes a
 Once nested, interior members drop the port-name prefix — the key already gives that context: `caretMenu.open`, not
 `caretMenu.caretMenuOpen`. Rename any field that would otherwise collide with the port's own composed key.
 
-`DOMAttrsPort` holds a handle's `domAttrs` state and its change slot; `ValidateDOMAttrsPort` holds the Adapter's
-validation slot. The logic is in `handleDOMAttrs` and `handleValidateDOMAttrs` — see [DOMAttrs](DOMAttrs.md).
+`DOMAttrsPort` holds a handle's `domAttrs` state and its change slot. The logic is in `handleDOMAttrs` — see
+[DOMAttrs](DOMAttrs.md).
 
 ## Shared options and the two phases
 

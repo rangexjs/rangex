@@ -1,13 +1,7 @@
-import type { EmbedAttrsShape } from "#components/Embed";
 import { componentsName } from "#constants";
-import { extendObjectProperties } from "#utilities";
+import { createProvider, extendObjectProperties } from "#utilities";
 
-import {
-  createBlockResize,
-  createElementRegistry,
-  createValidateDOMAttrsPort,
-  defaultCaptionPlaceholder,
-} from "../_Utilities";
+import { createBlockResize, createElementRegistry, defaultCaptionPlaceholder } from "../_Utilities";
 import { createEmbedHandle } from "./CreateEmbedHandle";
 import { defaultBlockResizeOptions } from "./EmbedAdapter-default";
 import type {
@@ -20,6 +14,8 @@ import type {
   EmbedPublicPortProps,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./EmbedAdapter-types";
 
 export const createEmbedAdapter = (
@@ -30,12 +26,14 @@ export const createEmbedAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
+  // Providers
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
+
   const blockResizePort = createBlockResize<BlockResizeAnchorName>({
     floatingContainer,
     defaultOptions: defaultBlockResizeOptions,
   });
-
-  const validateDOMAttrsPort = createValidateDOMAttrsPort<EmbedAttrsShape>();
 
   const quickActionsRegistry = createElementRegistry<
     QuickActionsElementContext,
@@ -44,13 +42,21 @@ export const createEmbedAdapter = (
     container: floatingContainer,
   });
 
-  const configPort: EmbedConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+  const configPort: EmbedConfigPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
       return captionPlaceholder;
+    },
+
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     createHandle(component) {
@@ -64,13 +70,25 @@ export const createEmbedAdapter = (
     },
   } satisfies EmbedConfigPortProps);
 
-  const publicPort: EmbedPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+  const publicPort: EmbedPublicPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.publicPort;
     },
 
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
+
+      return result;
     },
 
     registerQuickActionsElement(mount, options) {

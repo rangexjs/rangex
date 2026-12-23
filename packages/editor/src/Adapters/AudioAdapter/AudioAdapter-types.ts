@@ -1,7 +1,12 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AudioAttrsShape } from "#components/Audio";
-import type { GetAudioPartsResult } from "#components/Audio";
+import type {
+  AudioAttrs,
+  AudioAttrsPatch,
+  AudioParamsMismatches,
+  GetAudioPartsResult,
+} from "#components/Audio";
+import type { FileId } from "#storage";
 
 import type {
   BlockResizeConfigPort,
@@ -13,10 +18,25 @@ import type {
   MountElementFn,
   QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { AudioConfigHandle, AudioPublicHandle } from "./CreateAudioHandle";
+
+export interface AudioPlacementOption {
+  attrs: AudioAttrs;
+  fileId: FileId;
+}
+
+export interface ValidateParams extends AudioPlacementOption {}
+
+export interface ValidatePartialParams {
+  attrs?: AudioAttrsPatch;
+  fileId?: FileId;
+}
+
+export type ValidateResult = AudioParamsMismatches | null;
+
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<AudioPublicHandle>;
 
@@ -38,15 +58,20 @@ export interface AudioConfigPortProps {
   readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): AudioConfigHandle;
 }
 
-export interface AudioConfigPort
-  extends AudioConfigPortProps, ValidateDOMAttrsConfigPort<AudioAttrsShape> {}
+export interface AudioConfigPort extends AudioConfigPortProps {}
 
 export interface AudioPublicPortProps {
   readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
@@ -54,8 +79,7 @@ export interface AudioPublicPortProps {
   ): void;
 }
 
-export interface AudioPublicPort
-  extends AudioPublicPortProps, ValidateDOMAttrsPublicPort<AudioAttrsShape> {}
+export interface AudioPublicPort extends AudioPublicPortProps {}
 
 export interface AudioAdapter {
   configPort: AudioConfigPort;

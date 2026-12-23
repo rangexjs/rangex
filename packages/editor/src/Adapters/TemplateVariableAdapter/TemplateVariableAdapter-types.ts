@@ -1,6 +1,9 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { GetTemplateVariablePartsResult } from "#components/TemplateVariable";
+import type {
+  GetTemplateVariablePartsResult,
+  TemplateVariableParamsMismatches,
+} from "#components/TemplateVariable";
 import type { TemplateVariableFields } from "#storage";
 import type { BindDerivedStateParams, ReadableState, WritableState } from "#utilities";
 
@@ -34,21 +37,33 @@ export interface TemplateVariableItem {
 
 export type TemplateVariableItems = TemplateVariableItem[];
 
-export interface InsertParams {
+export interface TemplateVariablePlacementOption {
   fieldName: string;
 }
+
+export interface InsertParams extends TemplateVariablePlacementOption {}
+
+export interface SelectParams extends TemplateVariablePlacementOption {}
+
+export interface ValidateParams extends TemplateVariablePlacementOption {}
+
+export interface ValidatePartialParams {
+  fieldName?: string;
+}
+
+export type ValidateResult = TemplateVariableParamsMismatches | null;
 
 export interface FieldMismatch {
   reason: string;
 }
 
-export type ValidateFieldNameResult = FieldMismatch | null;
 export type ValidateFieldValueResult = FieldMismatch | null;
 
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type OnSetFieldsCallbackFn = (fields: TemplateVariableFields) => void;
-export type OnSelectCallbackFn = (item: TemplateVariableItem) => void;
-export type ValidateFieldNameProviderFn = (fieldName: string) => ValidateFieldNameResult;
+export type OnSelectCallbackFn = (params: SelectParams) => void;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 export type ValidateFieldValueProviderFn = (value: string) => ValidateFieldValueResult;
 
 export type QuickActionsElementContext = HandleElementContext<TemplateVariablePublicHandle>;
@@ -72,7 +87,8 @@ export interface TemplateVariableConfigPortProps {
   onSetFields(callback: OnSetFieldsCallbackFn): () => void;
   onSelect(callback: OnSelectCallbackFn): () => void;
 
-  registerValidateFieldName(provider: ValidateFieldNameProviderFn): void;
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
   registerValidateFieldValue(provider: ValidateFieldValueProviderFn): void;
 
   createHandle(component: InlineComponent): TemplateVariableConfigHandle;
@@ -88,9 +104,10 @@ export interface TemplateVariablePublicPortProps {
   readonly items: TemplateVariableItems;
 
   insert(params: InsertParams): void;
-  select(item: TemplateVariableItem): void;
+  select(params: SelectParams): void;
 
-  validateFieldName(fieldName: string): ValidateFieldNameResult;
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
   validateFieldValue(value: string): ValidateFieldValueResult;
 
   registerQuickActionsElement(

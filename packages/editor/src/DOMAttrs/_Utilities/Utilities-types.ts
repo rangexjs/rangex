@@ -175,9 +175,17 @@ export interface InvalidAttrMismatch {
 export type ElementAttrsMismatch = UnknownAttrMismatch | MissingAttrMismatch | InvalidAttrMismatch;
 
 /*
- * A component's failed attributes: the element they belong to, and the mismatch
+ * An element's failed attributes: each one's mismatch, by attribute name
  */
-export interface ComponentAttrsMismatch<TComponentAttrsShape extends ComponentAttrsShape> {
-  elementName: keyof TComponentAttrsShape & string;
-  mismatch: ElementAttrsMismatch;
-}
+export type ElementAttrsMismatches<TElementAttrsShape extends ElementAttrsShape> = {
+  [AttrName in keyof TElementAttrsShape]?: ElementAttrsMismatch;
+};
+
+/*
+ * A component's failed attributes: each one's mismatch, by element and attribute name
+ */
+export type ComponentAttrsMismatch<TComponentAttrsShape extends ComponentAttrsShape> = {
+  [ElementName in keyof TComponentAttrsShape]?: ElementAttrsMismatches<
+    TComponentAttrsShape[ElementName]
+  >;
+};

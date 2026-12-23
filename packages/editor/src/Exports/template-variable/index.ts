@@ -5,6 +5,7 @@ export type {
   QuickActionsAnchorStyleFn,
   MountQuickActionsElementFn,
   QuickActionsElementOptions,
+  SelectParams,
   TemplateVariableFieldConfig,
   TemplateVariableFieldsConfig,
   TemplateVariableItem,
@@ -12,13 +13,17 @@ export type {
   TemplateVariablePublicHandle,
   TemplateVariablePublicPort,
   TemplateVariableSettings,
-  ValidateFieldNameResult,
   ValidateFieldValueResult,
+  ValidateParams,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/TemplateVariable";
 export { TemplateVariable } from "#rangex-editor";
 export type { TemplateVariableFields } from "#storage";
 export type {
   CreateTemplateVariableSchemaParams,
+  TemplateVariableParamMismatch,
+  TemplateVariableParamsMismatches,
   TemplateVariableSchema,
 } from "#components/TemplateVariable";
 export { createTemplateVariableSchema } from "#components/TemplateVariable";

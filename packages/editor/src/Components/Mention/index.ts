@@ -4,4 +4,4 @@ export * from "./MentionDefinition";
 export * from "./MentionSchema";
 export * from "./MentionStorage";
 export * from "./ValidateMentionDraft";
-export * from "./ValidateMentionPlacement";
+export * from "./ValidateMentionParams";

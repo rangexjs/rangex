@@ -1,7 +1,11 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { AccordionItemAttrs, AccordionItemAttrsShape } from "#components/AccordionItem";
-import type { GetAccordionItemPartsResult } from "#components/AccordionItem";
+import type {
+  AccordionItemAttrs,
+  AccordionItemAttrsPatch,
+  AccordionItemParamsMismatches,
+  GetAccordionItemPartsResult,
+} from "#components/AccordionItem";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -12,8 +16,6 @@ import type {
   QuickActionsRegistryOptions,
   UnwrapConfigPort,
   UnwrapPublicPort,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type {
   AccordionItemConfigHandle,
@@ -28,8 +30,18 @@ export interface InsertParams extends AccordionItemPlacementOption {}
 
 export interface WrapParams extends AccordionItemPlacementOption {}
 
+export interface ValidateParams extends AccordionItemPlacementOption {}
+
+export interface ValidatePartialParams {
+  attrs?: AccordionItemAttrsPatch;
+}
+
+export type ValidateResult = AccordionItemParamsMismatches | null;
+
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type OnWrapCallbackFn = (params: WrapParams) => void;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<AccordionItemPublicHandle>;
 
@@ -49,14 +61,13 @@ export interface AccordionItemConfigPortProps {
   onInsert(callback: OnInsertCallbackFn): () => void;
   onWrap(callback: OnWrapCallbackFn): () => void;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): AccordionItemConfigHandle;
 }
 
-export interface AccordionItemConfigPort
-  extends
-    AccordionItemConfigPortProps,
-    UnwrapConfigPort,
-    ValidateDOMAttrsConfigPort<AccordionItemAttrsShape> {}
+export interface AccordionItemConfigPort extends AccordionItemConfigPortProps, UnwrapConfigPort {}
 
 export interface AccordionItemPublicPortProps {
   readonly canInsert: ReadableState<boolean>;
@@ -66,17 +77,16 @@ export interface AccordionItemPublicPortProps {
   insert(params: InsertParams): void;
   wrap(params: WrapParams): void;
 
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
+
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
     options?: QuickActionsElementOptions,
   ): void;
 }
 
-export interface AccordionItemPublicPort
-  extends
-    AccordionItemPublicPortProps,
-    UnwrapPublicPort,
-    ValidateDOMAttrsPublicPort<AccordionItemAttrsShape> {}
+export interface AccordionItemPublicPort extends AccordionItemPublicPortProps, UnwrapPublicPort {}
 
 export interface AccordionItemAdapter {
   configPort: AccordionItemConfigPort;

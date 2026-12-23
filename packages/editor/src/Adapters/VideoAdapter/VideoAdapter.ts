@@ -1,13 +1,7 @@
-import type { VideoAttrsShape } from "#components/Video";
 import { componentsName } from "#constants";
-import { extendObjectProperties } from "#utilities";
+import { createProvider, extendObjectProperties } from "#utilities";
 
-import {
-  createBlockResize,
-  createElementRegistry,
-  createValidateDOMAttrsPort,
-  defaultCaptionPlaceholder,
-} from "../_Utilities";
+import { createBlockResize, createElementRegistry, defaultCaptionPlaceholder } from "../_Utilities";
 import { createVideoHandle } from "./CreateVideoHandle";
 import { defaultBlockResizeOptions } from "./VideoAdapter-default";
 import type {
@@ -16,6 +10,8 @@ import type {
   CreateVideoAdapterResult,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
   VideoConfigPort,
   VideoConfigPortProps,
   VideoPublicPort,
@@ -30,12 +26,14 @@ export const createVideoAdapter = (
     { componentsStore, floatingContainer, scheduler },
   ] = params;
 
+  // Providers
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
+
   const blockResizePort = createBlockResize<BlockResizeAnchorName>({
     floatingContainer,
     defaultOptions: defaultBlockResizeOptions,
   });
-
-  const validateDOMAttrsPort = createValidateDOMAttrsPort<VideoAttrsShape>();
 
   const quickActionsRegistry = createElementRegistry<
     QuickActionsElementContext,
@@ -44,13 +42,21 @@ export const createVideoAdapter = (
     container: floatingContainer,
   });
 
-  const configPort: VideoConfigPort = extendObjectProperties(validateDOMAttrsPort.configPort, {
+  const configPort: VideoConfigPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.configPort;
     },
 
     get captionPlaceholder() {
       return captionPlaceholder;
+    },
+
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     createHandle(component) {
@@ -64,13 +70,25 @@ export const createVideoAdapter = (
     },
   } satisfies VideoConfigPortProps);
 
-  const publicPort: VideoPublicPort = extendObjectProperties(validateDOMAttrsPort.publicPort, {
+  const publicPort: VideoPublicPort = extendObjectProperties({}, {
     get blockResize() {
       return blockResizePort.publicPort;
     },
 
     get canSwap() {
       return componentsStore.has(componentsName.sourcePlaceholder);
+    },
+
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
+
+      return result;
     },
 
     registerQuickActionsElement(mount, options) {

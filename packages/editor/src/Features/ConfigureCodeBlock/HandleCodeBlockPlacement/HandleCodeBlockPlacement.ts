@@ -1,17 +1,36 @@
-import { insertCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { insertCodeBlock, validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
+import { componentsName } from "#constants";
+import type { CanPlaceOption } from "#engine-links";
 
 import { getLastListItemNestedEditable } from "../../_Utilities";
 import type {
+  CanPlaceCodeBlockParams,
+  CanPlaceCodeBlockResult,
   HandleCodeBlockPlacementParams,
-  IsValidPlacementParams,
-  IsValidPlacementResult,
 } from "./HandleCodeBlockPlacement-types";
 
-const isValidPlacement = ({ language, theme }: IsValidPlacementParams): IsValidPlacementResult => {
-  const placementMismatch = validateCodeBlockPlacement({ language, theme });
+const placementOptions: CanPlaceOption = {
+  scope: "nearest-multi-line",
+  allowedComponents: [componentsName.codeBlock],
+};
 
-  if (placementMismatch) {
-    console.warn(placementMismatch);
+/*
+ * Returns true if the selection can take a code block and its params are valid, otherwise warns with the reason.
+ */
+const canPlaceCodeBlock = ({
+  selectionAllowed,
+  language,
+  theme,
+}: CanPlaceCodeBlockParams): CanPlaceCodeBlockResult => {
+  if (!selectionAllowed) {
+    console.warn("handleCodeBlockPlacement: selection can't take a code block.");
+    return false;
+  }
+
+  const mismatches = validateCodeBlockParams({ language, theme });
+
+  if (mismatches) {
+    console.warn("handleCodeBlockPlacement: params are invalid.", mismatches);
     return false;
   }
 
@@ -20,8 +39,8 @@ const isValidPlacement = ({ language, theme }: IsValidPlacementParams): IsValidP
 
 /*
  * Handles inserting and wrapping code block components by selection, placing the caret
- * inside the newly created line and registering a snapshot boundary. An invalid language or theme
- * is ignored. Returns a cleanup function.
+ * inside the newly created line and registering a snapshot boundary. A selection that can't take
+ * one, or an invalid language or theme, is ignored. Returns a cleanup function.
  */
 export const handleCodeBlockPlacement = ({
   configPort,
@@ -32,7 +51,9 @@ export const handleCodeBlockPlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(({ language, theme }) => {
-    if (!isValidPlacement({ language, theme })) {
+    const selectionAllowed = blockComponentPlacement.canInsertBySelection(placementOptions);
+
+    if (!canPlaceCodeBlock({ selectionAllowed, language, theme })) {
       return;
     }
 
@@ -53,7 +74,9 @@ export const handleCodeBlockPlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(({ language, theme }) => {
-    if (!isValidPlacement({ language, theme })) {
+    const selectionAllowed = blockComponentPlacement.canWrapBySelection(placementOptions);
+
+    if (!canPlaceCodeBlock({ selectionAllowed, language, theme })) {
       return;
     }
 

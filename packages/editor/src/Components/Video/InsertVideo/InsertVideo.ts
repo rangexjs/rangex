@@ -5,7 +5,7 @@ import type { InsertVideoParams, InsertVideoResult } from "./InsertVideo-types";
 
 /*
  * Inserts a video with the given attributes and file id at the selection, in place of an empty ContentLine, and
- * returns its parts. The attributes must be valid (see validateVideoPlacement).
+ * returns its parts. They must be valid (see validateVideoParams).
  */
 export const insertVideo = ({
   blockComponentPlacement,

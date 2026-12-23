@@ -1,10 +1,18 @@
 import { insertBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
+import { componentsName } from "#constants";
+import type { CanPlaceOption } from "#engine-links";
 
 import type { HandleBlockQuotePlacementParams } from "./HandleBlockQuotePlacement-types";
 
+const placementOptions: CanPlaceOption = {
+  scope: "nearest-multi-line",
+  allowedComponents: [componentsName.blockQuote],
+};
+
 /*
  * Listens for insert and wrap requests and creates a block quote at the current selection,
- * placing the caret inside it. Returns a cleanup function that unsubscribes both listeners.
+ * placing the caret inside it. A selection that can't take one is ignored. Returns a cleanup function
+ * that unsubscribes both listeners.
  */
 export const handleBlockQuotePlacement = ({
   configPort,
@@ -15,6 +23,13 @@ export const handleBlockQuotePlacement = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(() => {
+    const canInsert = blockComponentPlacement.canInsertBySelection(placementOptions);
+
+    if (!canInsert) {
+      console.warn("handleBlockQuotePlacement: selection can't take a block quote.");
+      return;
+    }
+
     const { nestedEditable } = insertBlockQuote({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();
@@ -30,6 +45,13 @@ export const handleBlockQuotePlacement = ({
   });
 
   const unsubscribeWrap = configPort.onWrap(() => {
+    const canWrap = blockComponentPlacement.canWrapBySelection(placementOptions);
+
+    if (!canWrap) {
+      console.warn("handleBlockQuotePlacement: selection can't take a block quote.");
+      return;
+    }
+
     const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
 
     const { nestedEditable } = wrapBlockQuote({

@@ -41,6 +41,7 @@ export const ToolbarDropdown = (props: ToolbarDropdownProps) => {
                 type="button"
                 class={[
                   "flex w-full items-center gap-2 rounded-xs border border-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap transition-colors",
+                  "disabled:pointer-events-none disabled:text-neutral-400 dark:disabled:text-neutral-600",
                   item().button.class,
                   {
                     "text-neutral-700 hover:border-neutral-200 hover:bg-neutral-100 hover:text-neutral-800 active:border-neutral-300 active:bg-neutral-100 active:text-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:border-neutral-600 dark:active:bg-neutral-800 dark:active:text-white":

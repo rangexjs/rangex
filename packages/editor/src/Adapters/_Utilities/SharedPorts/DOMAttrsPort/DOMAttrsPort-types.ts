@@ -6,15 +6,8 @@ import type {
 } from "#dom-attrs";
 import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilities";
 
-export type ValidateDOMAttrsResult<TShape extends ComponentAttrsShape> =
-  ComponentAttrsMismatch<TShape> | null;
-
 export type ChangeDOMAttrsResult<TShape extends ComponentAttrsShape> =
   ComponentAttrsMismatch<TShape> | null;
-
-export type ValidateDOMAttrsProviderFn<TShape extends ComponentAttrsShape> = (
-  patch: ComponentAttrsPatch<TShape>,
-) => ValidateDOMAttrsResult<TShape>;
 
 export type ChangeDOMAttrsProviderFn<TShape extends ComponentAttrsShape> = (
   patch: ComponentAttrsPatch<TShape>,

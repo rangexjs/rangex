@@ -16,5 +16,4 @@ export * from "./HandleLineRemove";
 export * from "./HandleQuickActionsAppearance";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";
-export * from "./HandleValidateDOMAttrs";
 export * from "./Utilities-types";

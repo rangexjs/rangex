@@ -1,7 +1,11 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { EmbedAttrsShape } from "#components/Embed";
-import type { GetEmbedPartsResult } from "#components/Embed";
+import type {
+  EmbedAttrs,
+  EmbedAttrsPatch,
+  EmbedParamsMismatches,
+  GetEmbedPartsResult,
+} from "#components/Embed";
 
 import type {
   BlockResizeConfigPort,
@@ -13,10 +17,23 @@ import type {
   MountElementFn,
   QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { EmbedConfigHandle, EmbedPublicHandle } from "./CreateEmbedHandle";
+
+export interface EmbedPlacementOption {
+  attrs: EmbedAttrs;
+}
+
+export interface ValidateParams extends EmbedPlacementOption {}
+
+export interface ValidatePartialParams {
+  attrs?: EmbedAttrsPatch;
+}
+
+export type ValidateResult = EmbedParamsMismatches | null;
+
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<EmbedPublicHandle>;
 
@@ -38,15 +55,20 @@ export interface EmbedConfigPortProps {
   readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): EmbedConfigHandle;
 }
 
-export interface EmbedConfigPort
-  extends EmbedConfigPortProps, ValidateDOMAttrsConfigPort<EmbedAttrsShape> {}
+export interface EmbedConfigPort extends EmbedConfigPortProps {}
 
 export interface EmbedPublicPortProps {
   readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
@@ -54,8 +76,7 @@ export interface EmbedPublicPortProps {
   ): void;
 }
 
-export interface EmbedPublicPort
-  extends EmbedPublicPortProps, ValidateDOMAttrsPublicPort<EmbedAttrsShape> {}
+export interface EmbedPublicPort extends EmbedPublicPortProps {}
 
 export interface EmbedAdapter {
   configPort: EmbedConfigPort;

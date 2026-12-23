@@ -1,30 +1,12 @@
-import { componentsName } from "#constants";
-import { getClosestScopedEditable } from "#engine-links";
-
 import type { GetCaretMenuQueryFn } from "../../../_Utilities";
-import type { CanInsertMentionParams } from "./GetMentionQuery-types";
-
-/*
- * Returns true if the closest ScopedEditable from fromText allows the mention component.
- */
-export const canInsertMention = ({ fromText }: CanInsertMentionParams): boolean => {
-  const scopedEditable = getClosestScopedEditable({ fromNode: fromText });
-
-  if (!scopedEditable) {
-    throw new Error("ScopedEditable can't be null.");
-  }
-
-  const { $$allowedComponents } = scopedEditable;
-
-  return $$allowedComponents === null || $$allowedComponents.includes(componentsName.mention);
-};
+import { canInsertMention } from "../CanInsertMention";
 
 /*
  * Scans backward from the cursor to find an @-triggered mention query. Returns null if the
- * surrounding ScopedEditable doesn't allow mentions, or @ isn't found within the char limit.
+ * selection can't take a mention, or @ isn't found within the char limit.
  */
 export const getMentionQuery: GetCaretMenuQueryFn = ({ editorAPI, fromText, fromOffset }) => {
-  if (!canInsertMention({ fromText })) {
+  if (!canInsertMention({ editorAPI })) {
     return null;
   }
 

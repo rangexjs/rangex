@@ -2,6 +2,7 @@ import { componentsName } from "#constants";
 import {
   createDerivedState,
   createEmitter,
+  createProvider,
   createReadableState,
   extendObjectProperties,
 } from "#utilities";
@@ -23,6 +24,8 @@ import type {
   TableConfigPortProps,
   TablePublicPort,
   TablePublicPortProps,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./TableAdapter-types";
 
 export const createTableAdapter = (
@@ -33,6 +36,10 @@ export const createTableAdapter = (
   const { limits: tableLimits } = componentsStore.get(componentsName.table);
 
   const headerColumnMode = settings.headerColumnMode ?? "first";
+
+  // Providers
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
 
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
@@ -90,6 +97,14 @@ export const createTableAdapter = (
       return insertEmitter.subscribe(callback);
     },
 
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
+    },
+
     createHandle(component) {
       const configHandle = createTableHandle({
         component,
@@ -119,6 +134,18 @@ export const createTableAdapter = (
 
     insert(params) {
       insertEmitter.emit(params);
+    },
+
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
+
+      return result;
     },
 
     registerQuickActionsElement(mount, options) {

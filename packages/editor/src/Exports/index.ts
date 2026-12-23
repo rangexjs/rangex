@@ -20,9 +20,13 @@ export type {
   SelectionMenuOptions,
   SelectionMenuPublicPort,
   SourceType,
-  ValidateDOMAttrsResult,
 } from "#adapters";
-export type { CaptionPosition, CaptionState, ComponentSchema } from "#components/_Utilities";
+export type {
+  CaptionPosition,
+  CaptionState,
+  ComponentSchema,
+  FileIdMismatch,
+} from "#components/_Utilities";
 export type {
   AttrRequirement,
   AttrValidationFailed,
@@ -37,6 +41,7 @@ export type {
   ComponentAttrValidators,
   ElementAttrs,
   ElementAttrsMismatch,
+  ElementAttrsMismatches,
   ElementAttrsPatch,
   ElementAttrsShape,
   ElementAttrValidators,

@@ -1,10 +1,11 @@
 import { insertSourcePlaceholder } from "#components/SourcePlaceholder";
+import { componentsName } from "#constants";
 
 import type { HandleSourcePlaceholderInsertionParams } from "./HandleSourcePlaceholderInsertion-types";
 
 /*
  * Inserts a source placeholder at the selection, placing the caret after it and registering a snapshot boundary.
- * Returns a cleanup function.
+ * A selection that can't take one is ignored. Returns a cleanup function.
  */
 export const handleSourcePlaceholderInsertion = ({
   configPort,
@@ -15,6 +16,16 @@ export const handleSourcePlaceholderInsertion = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribeInsert = configPort.onInsert(() => {
+    const canInsert = blockComponentPlacement.canInsertBySelection({
+      scope: "nearest-multi-line",
+      allowedComponents: [componentsName.sourcePlaceholder],
+    });
+
+    if (!canInsert) {
+      console.warn("handleSourcePlaceholderInsertion: selection can't take a source placeholder.");
+      return;
+    }
+
     const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();

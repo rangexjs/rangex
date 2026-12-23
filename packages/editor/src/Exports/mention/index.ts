@@ -1,5 +1,4 @@
 export type {
-  DisplayTextMismatch,
   MentionPublicHandle,
   MentionPublicPort,
   MentionSettings,
@@ -9,8 +8,15 @@ export type {
   MountQuickActionsElementFn,
   QuickActionsElementOptions,
   SelectParams,
-  ValidateDisplayTextResult,
+  ValidateParams,
+  ValidatePartialParams,
+  ValidateResult,
 } from "#adapters/Mention";
 export { Mention } from "#rangex-editor";
-export type { CreateMentionSchemaParams, MentionSchema } from "#components/Mention";
+export type {
+  CreateMentionSchemaParams,
+  MentionParamMismatch,
+  MentionParamsMismatches,
+  MentionSchema,
+} from "#components/Mention";
 export { createMentionSchema } from "#components/Mention";

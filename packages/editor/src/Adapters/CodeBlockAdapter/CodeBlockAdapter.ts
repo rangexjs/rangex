@@ -19,8 +19,8 @@ import type {
   OnWrapCallbackFn,
   QuickActionsElementContext,
   QuickActionsElementOptions,
-  ValidateLanguageProviderFn,
-  ValidateThemeProviderFn,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./CodeBlockAdapter-types";
 import { createCodeBlockHandle } from "./CreateCodeBlockHandle";
 
@@ -34,8 +34,8 @@ export const createCodeBlockAdapter = (
   };
 
   // Providers
-  const validateLanguageProvider = createProvider<ValidateLanguageProviderFn>("ValidateLanguage");
-  const validateThemeProvider = createProvider<ValidateThemeProviderFn>("ValidateTheme");
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
 
   // States
   const canInsertState = createDerivedState({ initialState: false, scheduler });
@@ -90,12 +90,12 @@ export const createCodeBlockAdapter = (
       return wrapEmitter.subscribe(callback);
     },
 
-    registerValidateLanguage(provider) {
-      validateLanguageProvider.register(provider);
+    registerValidate(provider) {
+      validateProvider.register(provider);
     },
 
-    registerValidateTheme(provider) {
-      validateThemeProvider.register(provider);
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     createHandle(component) {
@@ -134,14 +134,14 @@ export const createCodeBlockAdapter = (
       wrapEmitter.emit(params);
     },
 
-    validateLanguage(language) {
-      const result = validateLanguageProvider.call(language);
+    validate(params) {
+      const result = validateProvider.call(params);
 
       return result;
     },
 
-    validateTheme(theme) {
-      const result = validateThemeProvider.call(theme);
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
 
       return result;
     },

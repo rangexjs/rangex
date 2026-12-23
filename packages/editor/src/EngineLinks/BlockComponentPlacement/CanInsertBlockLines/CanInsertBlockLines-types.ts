@@ -1,13 +1,9 @@
 import type { EditorNode } from "@rangex/core";
 
-import type { BlockComponentName } from "#constants";
+import type { CanPlaceOption } from "../BlockComponentPlacement-types";
 
-import type { PlacementScope } from "../BlockComponentPlacement-types";
-
-export interface CanInsertBlockLinesParams {
+export interface CanInsertBlockLinesParams extends CanPlaceOption {
   fromNode: EditorNode;
-  scope: PlacementScope;
-  allowedComponents: BlockComponentName[];
 }
 
 export type CanInsertBlockLinesResult = boolean;

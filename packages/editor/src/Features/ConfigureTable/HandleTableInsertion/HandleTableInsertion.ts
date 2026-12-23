@@ -1,10 +1,12 @@
-import { insertTable, validateTablePlacement } from "#components/Table";
+import { insertTable, validateTableParams } from "#components/Table";
+import { componentsName } from "#constants";
 
 import type { HandleTableInsertionParams } from "./HandleTableInsertion-types";
 
 /*
  * Inserts a new table at the current selection on insert requests, then places the
- * selection inside it and focuses the editor. A size past the table's limits is ignored.
+ * selection inside it and focuses the editor. A selection that can't take one, or a size past the
+ * table's limits, is ignored.
  */
 export const handleTableInsertion = ({
   configPort,
@@ -15,14 +17,20 @@ export const handleTableInsertion = ({
   const selection = editorAPI.getEditorSelection();
 
   const unsubscribe = configPort.onInsert(({ row, column }) => {
-    const placementMismatch = validateTablePlacement({
-      row,
-      column,
-      limits: configPort.limits,
+    const canInsert = blockComponentPlacement.canInsertBySelection({
+      scope: "nearest-multi-line",
+      allowedComponents: [componentsName.table],
     });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (!canInsert) {
+      console.warn("handleTableInsertion: selection can't take a table.");
+      return;
+    }
+
+    const mismatches = validateTableParams({ row, column, limits: configPort.limits });
+
+    if (mismatches) {
+      console.warn("handleTableInsertion: params are invalid.", mismatches);
       return;
     }
 

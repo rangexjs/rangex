@@ -176,7 +176,7 @@ The highlighter sets them, so they aren't placement params. They must be hex col
 without the DOM. Any other value is dropped, and the styles' defaults apply until the next highlight.
 
 A language or theme is `null` or a non-empty name. A snapshot isn't loaded if its storage breaks that, so
-`validateCodeBlockPlacement` guards every creation (insert, wrap, turn into, Markdown), and `validateCodeBlockLanguage`
+`validateCodeBlockParams` guards every creation (insert, wrap, turn into, Markdown), and `validateCodeBlockLanguage`
 and `validateCodeBlockTheme` guard `changeLanguage` and `changeTheme`. Which names exist is the consumer's call, through
 `createCodeBlockSchema({ validateStorage })`.
 
@@ -211,7 +211,7 @@ A field with no value leaves its node as it is. A field that isn't declared in `
 field from the settings must not invalidate saved documents. Both are the consumer's call, through `validateStorage`.
 
 A failed snapshot isn't loaded, so the editor must never save what `rootStoragePattern` rejects. `validateTemplateVariableField`
-guards every write to the Root's storage, and `validateTemplateVariablePlacement` every insertion.
+guards every write to the Root's storage, and `validateTemplateVariableParams` every insertion.
 
 ## In the editor
 

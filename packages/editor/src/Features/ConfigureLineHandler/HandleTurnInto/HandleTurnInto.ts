@@ -10,11 +10,11 @@ import {
 
 import {
   createAccordionItem,
-  validateAccordionItemPlacement,
+  validateAccordionItemParams,
   wrapAccordionItem,
 } from "#components/AccordionItem";
 import { createBlockQuote, wrapBlockQuote } from "#components/BlockQuote";
-import { createCodeBlock, validateCodeBlockPlacement, wrapCodeBlock } from "#components/CodeBlock";
+import { createCodeBlock, validateCodeBlockParams, wrapCodeBlock } from "#components/CodeBlock";
 import { createList, wrapList } from "#components/List";
 import { createTodoList, wrapTodoList } from "#components/TodoList";
 import { type BlockComponentName, componentsName } from "#constants";
@@ -237,10 +237,10 @@ const validateTurnIntoPlacement = ({
   if (turnIntoParams.name === componentsName.codeBlock) {
     const { language, theme } = turnIntoParams;
 
-    const placementMismatch = validateCodeBlockPlacement({ language, theme });
+    const mismatches = validateCodeBlockParams({ language, theme });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTurnInto: CodeBlock's params are invalid.", mismatches);
       return false;
     }
 
@@ -248,13 +248,13 @@ const validateTurnIntoPlacement = ({
   }
 
   if (turnIntoParams.name === componentsName.accordionItem) {
-    const placementMismatch = validateAccordionItemPlacement({
+    const mismatches = validateAccordionItemParams({
       attrValidators: componentsStore.get(componentsName.accordionItem).attrValidators,
       attrs: turnIntoParams.attrs,
     });
 
-    if (placementMismatch) {
-      console.warn(placementMismatch);
+    if (mismatches) {
+      console.warn("handleTurnInto: AccordionItem's params are invalid.", mismatches);
       return false;
     }
 

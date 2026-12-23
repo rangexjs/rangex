@@ -1,6 +1,11 @@
 import type { InlineComponent } from "@rangex/core";
 
-import type { GetLinkPartsResult, LinkAttrs, LinkAttrsShape } from "#components/Link";
+import type {
+  GetLinkPartsResult,
+  LinkAttrs,
+  LinkAttrsPatch,
+  LinkParamsMismatches,
+} from "#components/Link";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
 
 import type {
@@ -11,8 +16,6 @@ import type {
   MountElementFn,
   SelectionMenuConfigPort,
   SelectionMenuPublicPort,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { LinkConfigHandle, LinkPublicHandle } from "./CreateLinkHandle";
 
@@ -35,13 +38,26 @@ export type LinkDisplayText =
   | MultipleWrapDisplayText
   | null;
 
-export interface InsertParams {
+export interface LinkPlacementOption {
   displayText: string;
   attrs: LinkAttrs;
 }
 
+export interface InsertParams extends LinkPlacementOption {}
+
+export interface ValidateParams extends LinkPlacementOption {}
+
+export interface ValidatePartialParams {
+  displayText?: string;
+  attrs?: LinkAttrsPatch;
+}
+
+export type ValidateResult = LinkParamsMismatches | null;
+
 export type OnInsertCallbackFn = (params: InsertParams) => void;
 export type DisplayTextProviderFn = () => LinkDisplayText;
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type InlineMenuElementContext = HandleElementContext<LinkPublicHandle>;
 
@@ -62,12 +78,13 @@ export interface LinkConfigPortProps {
   onInsert(callback: OnInsertCallbackFn): () => void;
 
   registerDisplayText(provider: DisplayTextProviderFn): void;
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
 
   createHandle(component: InlineComponent): LinkConfigHandle;
 }
 
-export interface LinkConfigPort
-  extends LinkConfigPortProps, ValidateDOMAttrsConfigPort<LinkAttrsShape> {}
+export interface LinkConfigPort extends LinkConfigPortProps {}
 
 export interface LinkPublicPortProps {
   readonly canInsert: ReadableState<boolean>;
@@ -75,6 +92,9 @@ export interface LinkPublicPortProps {
   readonly selectionMenu: SelectionMenuPublicPort;
 
   insert(params: InsertParams): void;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   getDisplayText(): LinkDisplayText;
 
@@ -84,8 +104,7 @@ export interface LinkPublicPortProps {
   ): void;
 }
 
-export interface LinkPublicPort
-  extends LinkPublicPortProps, ValidateDOMAttrsPublicPort<LinkAttrsShape> {}
+export interface LinkPublicPort extends LinkPublicPortProps {}
 
 export interface LinkAdapter {
   configPort: LinkConfigPort;

@@ -6,7 +6,12 @@ import {
   type InlineComponent,
 } from "@rangex/core";
 
-import { getLinkParts, linkAttrsShape, normalizeLinkAttrs } from "#components/Link";
+import {
+  getLinkParts,
+  linkAttrsShape,
+  normalizeLinkAttrs,
+  validateLinkDisplayText,
+} from "#components/Link";
 import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 import { createEmitter } from "#utilities";
@@ -34,8 +39,8 @@ const getLinkContentLine = (link: InlineComponent) => {
 
 /*
  * Binds a link handle's displayText to the link's own content, recomputed whenever its content changes. Registers its
- * set: it replaces the link's content in place, moves the caret to the end of it and registers a snapshot boundary.
- * Returns a cleanup function.
+ * set: it replaces the link's content in place, moves the caret to the end of it and registers a snapshot boundary. An
+ * invalid display text is ignored. Returns a cleanup function.
  */
 const handleLinkDisplayText = ({
   configHandle,
@@ -73,6 +78,13 @@ const handleLinkDisplayText = ({
   const unsubscribeSetDisplayText = configHandle.onSetDisplayText((displayText) => {
     if (!component.$$rootEditable) {
       console.warn("The link isn't in the editor.");
+      return;
+    }
+
+    const displayTextMismatch = validateLinkDisplayText({ displayText });
+
+    if (displayTextMismatch) {
+      console.warn("handleLinkDisplayText: displayText is invalid.", displayTextMismatch);
       return;
     }
 

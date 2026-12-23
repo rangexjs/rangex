@@ -14,8 +14,9 @@ export interface HandleAccordionItemPlacementParams {
   attrValidators: AccordionItemAttrValidators;
 }
 
-export interface IsValidPlacementParams extends AccordionItemPlacementOption {
+export interface CanPlaceAccordionItemParams extends AccordionItemPlacementOption {
+  selectionAllowed: boolean;
   attrValidators: AccordionItemAttrValidators;
 }
 
-export type IsValidPlacementResult = boolean;
+export type CanPlaceAccordionItemResult = boolean;

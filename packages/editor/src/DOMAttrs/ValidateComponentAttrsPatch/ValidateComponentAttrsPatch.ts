@@ -1,4 +1,4 @@
-import type { ComponentAttrsShape } from "../_Utilities";
+import type { ComponentAttrsMismatch, ComponentAttrsShape } from "../_Utilities";
 import { validateElementAttrsPatch } from "../ValidateElementAttrsPatch";
 import type {
   ValidateComponentAttrsPatchParams,
@@ -7,13 +7,15 @@ import type {
 
 /*
  * Validates only the given attributes of a component (see validateElementAttrsPatch): an element left out isn't checked.
- * Returns the first mismatch with its element's name, or null when the attributes are valid.
+ * Returns every failed attribute's mismatch by its element's and its own name, or null when the attributes are valid.
  */
 export const validateComponentAttrsPatch = <TComponentAttrsShape extends ComponentAttrsShape>({
   componentAttrsPatch,
   componentAttrsShape,
   componentAttrValidators,
 }: ValidateComponentAttrsPatchParams<TComponentAttrsShape>): ValidateComponentAttrsPatchResult<TComponentAttrsShape> => {
+  const componentMismatch: ComponentAttrsMismatch<TComponentAttrsShape> = {};
+
   for (const elementName in componentAttrsShape) {
     const elementAttrsPatch = componentAttrsPatch[elementName];
 
@@ -21,15 +23,21 @@ export const validateComponentAttrsPatch = <TComponentAttrsShape extends Compone
       continue;
     }
 
-    const mismatch = validateElementAttrsPatch({
+    const elementMismatches = validateElementAttrsPatch({
       elementAttrsPatch,
       elementAttrsShape: componentAttrsShape[elementName],
       elementAttrValidators: componentAttrValidators[elementName],
     });
 
-    if (mismatch) {
-      return { elementName, mismatch };
+    if (elementMismatches) {
+      componentMismatch[elementName] = elementMismatches;
     }
+  }
+
+  const failedElementNames = Object.keys(componentMismatch);
+
+  if (failedElementNames.length > 0) {
+    return componentMismatch;
   }
 
   return null;

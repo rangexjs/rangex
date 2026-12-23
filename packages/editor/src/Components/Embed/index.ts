@@ -6,4 +6,4 @@ export * from "./EmbedStorage";
 export * from "./GetEmbedParts";
 export * from "./InsertEmbed";
 export * from "./ValidateEmbedDraft";
-export * from "./ValidateEmbedPlacement";
+export * from "./ValidateEmbedParams";

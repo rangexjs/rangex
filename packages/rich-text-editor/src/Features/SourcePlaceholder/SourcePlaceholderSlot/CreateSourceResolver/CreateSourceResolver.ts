@@ -6,7 +6,7 @@ import {
   createSourceResolveDetail,
   detectSourceUrlType,
   isWellFormedUrl,
-  validateSourceAttrs,
+  validateSourceDetail,
 } from "../../_Utilities";
 import type { SlotStatus } from "../SourcePlaceholderSlot-types";
 import type {
@@ -37,7 +37,7 @@ const createUnknownLinkMessage = (supportedSourceTypes: SourceType[]) => {
 
 /*
  * Takes a capture from a file or a link down to the placeholder handle's `resolve`, which replaces the placeholder: a file is uploaded
- * first (see uploadMediaFile), and a link's source type is detected (see detectSourceUrlType). The source's attributes
+ * first (see uploadMediaFile), and a link's source type is detected (see detectSourceUrlType). The source
  * must be valid. Holds the status of the attempt. The upload and the detection are aborted once the placeholder is removed
  * (the slot is disposed with it).
  */
@@ -89,12 +89,12 @@ export const createSourceResolver = ({
   };
 
   /*
-   * Replaces the placeholder with the source, if its attributes are valid.
+   * Replaces the placeholder with the source, if its attributes and file id are valid.
    */
   const insertSource = (type: SourceType, src: string, fileId: FileId) => {
     const detail = createSourceResolveDetail({ type, src, fileId, settings });
 
-    if (!validateSourceAttrs({ editor, detail })) {
+    if (!validateSourceDetail({ editor, detail })) {
       const message =
         detail.type === "embed"
           ? "This site can't be embedded."

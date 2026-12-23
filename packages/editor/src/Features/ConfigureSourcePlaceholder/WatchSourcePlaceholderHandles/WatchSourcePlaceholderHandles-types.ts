@@ -3,10 +3,10 @@ import type { BlockComponent, BlockComponentLine, EditorAPI } from "@rangex/core
 import type { SourceResolveDetail } from "#adapters";
 import type { SourcePlaceholderConfigPort } from "#adapters/SourcePlaceholder";
 import type { ComponentsStore } from "#components-store";
-import type { AudioAttrsMismatch } from "#components/Audio";
-import type { EmbedAttrsMismatch } from "#components/Embed";
-import type { ImageAttrsMismatch } from "#components/Image";
-import type { VideoAttrsMismatch } from "#components/Video";
+import type { AudioParamsMismatches } from "#components/Audio";
+import type { EmbedParamsMismatches } from "#components/Embed";
+import type { ImageParamsMismatches } from "#components/Image";
+import type { VideoParamsMismatches } from "#components/Video";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export interface WatchSourcePlaceholderHandlesParams {
@@ -24,10 +24,10 @@ export interface ValidateSourcePlacementParams {
 }
 
 export type ValidateSourcePlacementResult =
-  | ImageAttrsMismatch
-  | VideoAttrsMismatch
-  | AudioAttrsMismatch
-  | EmbedAttrsMismatch
+  | ImageParamsMismatches
+  | VideoParamsMismatches
+  | AudioParamsMismatches
+  | EmbedParamsMismatches
   | null;
 
 export interface FinalizeResolveParams {

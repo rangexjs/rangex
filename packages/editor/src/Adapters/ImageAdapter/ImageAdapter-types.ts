@@ -1,7 +1,12 @@
 import type { BlockComponent } from "@rangex/core";
 
-import type { ImageAttrsShape } from "#components/Image";
-import type { GetImagePartsResult } from "#components/Image";
+import type {
+  GetImagePartsResult,
+  ImageAttrs,
+  ImageAttrsPatch,
+  ImageParamsMismatches,
+} from "#components/Image";
+import type { FileId } from "#storage";
 
 import type {
   BlockResizeConfigPort,
@@ -13,10 +18,25 @@ import type {
   MountElementFn,
   QuickActionsRegistryAnchorStyleFn,
   QuickActionsRegistryOptions,
-  ValidateDOMAttrsConfigPort,
-  ValidateDOMAttrsPublicPort,
 } from "../_Utilities";
 import type { ImageConfigHandle, ImagePublicHandle } from "./CreateImageHandle";
+
+export interface ImagePlacementOption {
+  attrs: ImageAttrs;
+  fileId: FileId;
+}
+
+export interface ValidateParams extends ImagePlacementOption {}
+
+export interface ValidatePartialParams {
+  attrs?: ImageAttrsPatch;
+  fileId?: FileId;
+}
+
+export type ValidateResult = ImageParamsMismatches | null;
+
+export type ValidateProviderFn = (params: ValidateParams) => ValidateResult;
+export type ValidatePartialProviderFn = (params: ValidatePartialParams) => ValidateResult;
 
 export type QuickActionsElementContext = HandleElementContext<ImagePublicHandle>;
 
@@ -38,15 +58,20 @@ export interface ImageConfigPortProps {
   readonly blockResize: BlockResizeConfigPort<BlockResizeAnchorName>;
   readonly captionPlaceholder: string;
 
+  registerValidate(provider: ValidateProviderFn): void;
+  registerValidatePartial(provider: ValidatePartialProviderFn): void;
+
   createHandle(component: BlockComponent): ImageConfigHandle;
 }
 
-export interface ImageConfigPort
-  extends ImageConfigPortProps, ValidateDOMAttrsConfigPort<ImageAttrsShape> {}
+export interface ImageConfigPort extends ImageConfigPortProps {}
 
 export interface ImagePublicPortProps {
   readonly blockResize: BlockResizePublicPort<BlockResizeAnchorName>;
   readonly canSwap: boolean;
+
+  validate(params: ValidateParams): ValidateResult;
+  validatePartial(params: ValidatePartialParams): ValidateResult;
 
   registerQuickActionsElement(
     mount: MountQuickActionsElementFn,
@@ -54,8 +79,7 @@ export interface ImagePublicPortProps {
   ): void;
 }
 
-export interface ImagePublicPort
-  extends ImagePublicPortProps, ValidateDOMAttrsPublicPort<ImageAttrsShape> {}
+export interface ImagePublicPort extends ImagePublicPortProps {}
 
 export interface ImageAdapter {
   configPort: ImageConfigPort;

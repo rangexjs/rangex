@@ -20,14 +20,15 @@ import type {
   OnSetFieldsCallbackFn,
   QuickActionsElementContext,
   QuickActionsElementOptions,
+  SelectParams,
   TemplateVariableConfigPort,
   TemplateVariableConfigPortProps,
   TemplateVariableInternals,
-  TemplateVariableItem,
   TemplateVariablePublicPort,
   TemplateVariablePublicPortProps,
-  ValidateFieldNameProviderFn,
   ValidateFieldValueProviderFn,
+  ValidatePartialProviderFn,
+  ValidateProviderFn,
 } from "./TemplateVariableAdapter-types";
 
 export const createTemplateVariableAdapter = (
@@ -54,8 +55,8 @@ export const createTemplateVariableAdapter = (
   const selectEmitter = createEmitter<OnSelectCallbackFn>();
 
   // Providers
-  const validateFieldNameProvider =
-    createProvider<ValidateFieldNameProviderFn>("ValidateFieldName");
+  const validateProvider = createProvider<ValidateProviderFn>("Validate");
+  const validatePartialProvider = createProvider<ValidatePartialProviderFn>("ValidatePartial");
   const validateFieldValueProvider =
     createProvider<ValidateFieldValueProviderFn>("ValidateFieldValue");
 
@@ -113,8 +114,12 @@ export const createTemplateVariableAdapter = (
       return selectEmitter.subscribe(callback);
     },
 
-    registerValidateFieldName(provider) {
-      validateFieldNameProvider.register(provider);
+    registerValidate(provider) {
+      validateProvider.register(provider);
+    },
+
+    registerValidatePartial(provider) {
+      validatePartialProvider.register(provider);
     },
 
     registerValidateFieldValue(provider) {
@@ -157,12 +162,18 @@ export const createTemplateVariableAdapter = (
       insertEmitter.emit(params);
     },
 
-    select(item: TemplateVariableItem) {
-      selectEmitter.emit(item);
+    select(params: SelectParams) {
+      selectEmitter.emit(params);
     },
 
-    validateFieldName(fieldName) {
-      const result = validateFieldNameProvider.call(fieldName);
+    validate(params) {
+      const result = validateProvider.call(params);
+
+      return result;
+    },
+
+    validatePartial(params) {
+      const result = validatePartialProvider.call(params);
 
       return result;
     },

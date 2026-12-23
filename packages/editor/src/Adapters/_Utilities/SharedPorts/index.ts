@@ -10,4 +10,3 @@ export * from "./RemovePort";
 export * from "./SelectionMenuPort";
 export * from "./SwapToSourcePlaceholderPort";
 export * from "./UnwrapPort";
-export * from "./ValidateDOMAttrsPort";

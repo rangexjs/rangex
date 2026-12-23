@@ -2,7 +2,7 @@ import type { MediaType, RangeXEditor } from "@rangex/editor";
 
 import { createSourceResolveDetail } from "../CreateSourceResolveDetail";
 import { probeMediaType } from "../ProbeMediaType";
-import { validateSourceAttrs } from "../ValidateSourceAttrs";
+import { validateSourceDetail } from "../ValidateSourceDetail";
 import type {
   DetectSourceUrlTypeParams,
   DetectSourceUrlTypeResult,
@@ -72,7 +72,7 @@ const getEmbedSrc = ({ editor, url, settings }: GetEmbedSrcParams) => {
   const src = transformEmbedURL(url);
   const detail = createSourceResolveDetail({ type: "embed", src, fileId: null, settings });
 
-  return validateSourceAttrs({ editor, detail }) ? src : null;
+  return validateSourceDetail({ editor, detail }) ? src : null;
 };
 
 /**
