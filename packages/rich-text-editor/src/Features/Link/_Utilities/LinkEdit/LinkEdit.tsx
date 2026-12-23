@@ -44,7 +44,7 @@ export const LinkEdit = (props: LinkEditProps) => {
         <FormField
           class="mb-2"
           for={props.displayTextHandle.id}
-          label="Display Text"
+          label="Display text"
           state={props.displayTextHandle.state()}
         >
           <TextFieldWrapper appearance="primary-outline" size="medium">
