@@ -3,10 +3,9 @@ import type { FileId } from "@rangex/editor/snapshot";
 import { createSignal, onCleanup } from "solid-js";
 
 import {
-  createSourceResolveDetail,
+  createSourcePlacementParams,
+  detectFileMediaType,
   detectSourceUrlType,
-  isWellFormedUrl,
-  validateSourceDetail,
 } from "../../_Utilities";
 import type { SlotStatus } from "../SourcePlaceholderSlot-types";
 import type {
@@ -19,6 +18,14 @@ const sourceTypeNouns: Record<SourceType, string> = {
   video: "a video",
   audio: "an audio file",
   embed: "an embeddable page",
+};
+
+const mediaTypes: MediaType[] = ["image", "video", "audio"];
+
+const mediaTypePlurals: Record<MediaType, string> = {
+  image: "Images",
+  video: "Videos",
+  audio: "Audio files",
 };
 
 const listFormat = new Intl.ListFormat("en", {
@@ -36,13 +43,35 @@ const createUnknownLinkMessage = (supportedSourceTypes: SourceType[]) => {
 };
 
 /*
- * Takes a capture from a file or a link down to the placeholder handle's `resolve`, which replaces the placeholder: a file is uploaded
- * first (see uploadMediaFile), and a link's source type is detected (see detectSourceUrlType). The source
- * must be valid. Holds the status of the attempt. The upload and the detection are aborted once the placeholder is removed
- * (the slot is disposed with it).
+ * The error of a file that can't be added: the editor takes no files, it's not a media file, or the editor doesn't
+ * support its type.
+ */
+const createUnsupportedFileMessage = (
+  fileType: MediaType | null,
+  supportedSourceTypes: SourceType[],
+) => {
+  const supportedMediaTypes = mediaTypes.filter((type) => supportedSourceTypes.includes(type));
+
+  if (!supportedMediaTypes.length) {
+    return "Files can't be added here. Use a link instead.";
+  }
+
+  if (!fileType) {
+    const nouns = supportedMediaTypes.map((type) => sourceTypeNouns[type]);
+
+    return `This file isn't ${listFormat.format(nouns)}.`;
+  }
+
+  return `${mediaTypePlurals[fileType]} can't be added here. Try a different file.`;
+};
+
+/*
+ * Takes a capture from a file or a link down to the placeholder handle's `insertSource`, which replaces the placeholder:
+ * a file is uploaded first (see uploadMediaFile), and a link's source type is detected (see detectSourceUrlType). The
+ * source must be valid. Holds the status of the attempt. The upload and the detection are aborted once the placeholder is
+ * removed (the slot is disposed with it).
  */
 export const createSourceResolver = ({
-  editor,
   sourcePlaceholder,
   handle,
   settings,
@@ -92,25 +121,36 @@ export const createSourceResolver = ({
    * Replaces the placeholder with the source, if its attributes and file id are valid.
    */
   const insertSource = (type: SourceType, src: string, fileId: FileId) => {
-    const detail = createSourceResolveDetail({ type, src, fileId, settings });
+    const sourcePlacementParams = createSourcePlacementParams({ type, src, fileId, settings });
 
-    if (!validateSourceDetail({ editor, detail })) {
+    const mismatches = sourcePlaceholder.validateSource(...sourcePlacementParams);
+
+    if (mismatches) {
       const message =
-        detail.type === "embed"
-          ? "This site can't be embedded."
-          : `This ${detail.type} can't be inserted.`;
+        type === "embed" ? "This site can't be embedded." : `This ${type} can't be inserted.`;
 
       setStatus({ status: "error", message });
       return;
     }
 
-    handle.resolve(detail);
+    handle.insertSource(...sourcePlacementParams);
   };
 
   /*
    * An uploaded file's URL isn't checked: it comes from uploadFile, and it can be a relative one.
    */
-  const resolveFile = async (type: MediaType, file: File) => {
+  const resolveFile = async (file: File) => {
+    const { supportedSourceTypes } = sourcePlaceholder;
+
+    const type = detectFileMediaType(file);
+
+    if (!type || !supportedSourceTypes.includes(type)) {
+      const message = createUnsupportedFileMessage(type, supportedSourceTypes);
+
+      setStatus({ status: "error", message });
+      return;
+    }
+
     const uploadedFile = await uploadMediaFile(file);
 
     if (uploadedFile === null) {
@@ -121,7 +161,7 @@ export const createSourceResolver = ({
   };
 
   const resolveUrl = async (url: string) => {
-    if (!isWellFormedUrl(url)) {
+    if (!URL.canParse(url)) {
       setStatus({ status: "error", message: "Enter a valid URL." });
       return;
     }
@@ -129,9 +169,8 @@ export const createSourceResolver = ({
     setStatus({ status: "checking" });
 
     const detection = await detectSourceUrlType({
-      editor,
+      sourcePlaceholder,
       url,
-      supportedSourceTypes: sourcePlaceholder.supportedSourceTypes,
       settings,
       signal,
     });

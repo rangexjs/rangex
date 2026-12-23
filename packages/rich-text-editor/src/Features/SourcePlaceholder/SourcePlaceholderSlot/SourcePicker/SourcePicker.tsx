@@ -9,7 +9,6 @@ import {
   TextFieldWrapper,
 } from "#ui";
 
-import { detectMediaFileType } from "../../_Utilities";
 import { getSourceTabControls } from "./GetSourceTabControls";
 import type { SourcePickerProps, SourceTab } from "./SourcePicker-types";
 
@@ -56,15 +55,6 @@ export const SourcePicker = (props: SourcePickerProps) => {
       return;
     }
 
-    const type = detectMediaFileType({
-      file,
-      supportedSourceTypes: props.supportedSourceTypes,
-    });
-
-    if (!type) {
-      return;
-    }
-
     setSelectedFile(file);
   };
 
@@ -78,16 +68,7 @@ export const SourcePicker = (props: SourcePickerProps) => {
         return;
       }
 
-      const type = detectMediaFileType({
-        file,
-        supportedSourceTypes: props.supportedSourceTypes,
-      });
-
-      if (!type) {
-        return;
-      }
-
-      props.onSubmitFile(type, file);
+      props.onSubmitFile(file);
       return;
     }
 

@@ -34,6 +34,8 @@ export const handleTableInsertion = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { line: tableLine } = insertTable({ blockComponentPlacement, rows: row, cols: column });
 
     snapshotTimeline.registerSnapshotBoundary();

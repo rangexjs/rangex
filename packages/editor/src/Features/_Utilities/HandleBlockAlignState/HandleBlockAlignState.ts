@@ -41,9 +41,11 @@ export const handleBlockAlignState = ({
   });
 
   const unsubscribeSetAlign = configPort.onSetAlign((align) => {
-    setBlockAlign({ blockComponentLine: line, align });
-
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    setBlockAlign({ blockComponentLine: line, align });
 
     snapshotTimeline.registerSnapshotBoundary();
   });

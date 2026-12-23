@@ -49,14 +49,16 @@ export const handleCodeBlockCommands = ({
 
     const hadHighlight = isHighlighted(storage);
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     codeHighlighter.update({ blockComponent: component, language, theme: storage.theme });
     onStorageChange();
 
     const hasHighlight = isHighlighted({ language, theme: storage.theme });
 
     if (hadHighlight || hasHighlight) {
-      const snapshotTimeline = editorAPI.getSnapshotTimeline();
-
       snapshotTimeline.registerSnapshotBoundary();
     }
   });
@@ -76,14 +78,16 @@ export const handleCodeBlockCommands = ({
 
     const hadHighlight = isHighlighted(storage);
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     codeHighlighter.update({ blockComponent: component, language: storage.language, theme });
     onStorageChange();
 
     const hasHighlight = isHighlighted({ language: storage.language, theme });
 
     if (hadHighlight || hasHighlight) {
-      const snapshotTimeline = editorAPI.getSnapshotTimeline();
-
       snapshotTimeline.registerSnapshotBoundary();
     }
   });

@@ -1,8 +1,7 @@
-import type { RangeXEditor, SourceType } from "@rangex/editor";
+import type { SourceType } from "@rangex/editor";
+import type { SourcePlaceholderPublicPort } from "@rangex/editor/source-placeholder";
 
-import type { SourceResolveDetailSettings } from "../CreateSourceResolveDetail";
-
-export interface DetectSourceUrlTypeSettings extends SourceResolveDetailSettings {
+export interface DetectSourceUrlTypeSettings {
   /*
    * Turns a pasted link into the URL to frame if it's one of an embed (e.g. a share link into its embed URL). Every
    * link that isn't a media file by its extension goes through it, so any other link must be returned as it is.
@@ -11,9 +10,8 @@ export interface DetectSourceUrlTypeSettings extends SourceResolveDetailSettings
 }
 
 export interface DetectSourceUrlTypeParams {
-  editor: RangeXEditor;
+  sourcePlaceholder: SourcePlaceholderPublicPort;
   url: string;
-  supportedSourceTypes: SourceType[];
   settings: DetectSourceUrlTypeSettings;
   signal?: AbortSignal;
 }

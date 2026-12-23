@@ -1,8 +1,10 @@
-import type { MediaType, RangeXEditor } from "@rangex/editor";
+import {
+  detectURLMediaType,
+  type MediaTypeExtensions,
+  probeMediaType,
+} from "@rangex/editor/helpers";
+import type { SourcePlaceholderPublicPort } from "@rangex/editor/source-placeholder";
 
-import { createSourceResolveDetail } from "../CreateSourceResolveDetail";
-import { probeMediaType } from "../ProbeMediaType";
-import { validateSourceDetail } from "../ValidateSourceDetail";
 import type {
   DetectSourceUrlTypeParams,
   DetectSourceUrlTypeResult,
@@ -13,52 +15,14 @@ import type {
  * The extensions that tell a media file's type. An extension shared by several types (e.g. `ogg`, audio or video) isn't
  * listed: the link is probed instead.
  */
-const extensionsByMediaType: Record<MediaType, string[]> = {
+const mediaTypeExtensions: MediaTypeExtensions = {
   image: ["apng", "avif", "bmp", "gif", "ico", "jpeg", "jpg", "png", "svg", "webp"],
   video: ["m4v", "mov", "mp4", "ogv", "webm"],
   audio: ["aac", "flac", "m4a", "mp3", "oga", "opus", "wav"],
 };
 
-const mediaTypeEntries = Object.entries(extensionsByMediaType) as [MediaType, string[]][];
-
-const mediaTypeByExtension = new Map<string, MediaType>();
-
-for (const [type, extensions] of mediaTypeEntries) {
-  for (const extension of extensions) {
-    mediaTypeByExtension.set(extension, type);
-  }
-}
-
-/*
- * Returns the media type the extension of the URL's last path segment tells, or null if it tells none. The query and
- * the hash aren't part of the path, so they're ignored. E.g.:
- * - `https://example.com/photos/cat.PNG?w=200` → "image"
- * - `https://example.com/song.mp3#t=30` → "audio"
- * - `https://example.com/clip.ogg` → null (`ogg` isn't listed, see extensionsByMediaType)
- * - `https://images.example.com/photo-123?fm=jpg` → null (no extension)
- * - `https://www.youtube.com/watch?v=abc` → null (no extension)
- */
-const getMediaTypeByExtension = (url: string): MediaType | null => {
-  const parsedUrl = URL.parse(url);
-
-  if (!parsedUrl) {
-    return null;
-  }
-
-  const fileName = parsedUrl.pathname.split("/").at(-1) ?? "";
-  const dotIndex = fileName.lastIndexOf(".");
-
-  if (dotIndex === -1) {
-    return null;
-  }
-
-  const extension = fileName.slice(dotIndex + 1).toLowerCase();
-
-  return mediaTypeByExtension.get(extension) ?? null;
-};
-
 interface GetEmbedSrcParams {
-  editor: RangeXEditor;
+  sourcePlaceholder: SourcePlaceholderPublicPort;
   url: string;
   settings: DetectSourceUrlTypeSettings;
 }
@@ -66,13 +30,16 @@ interface GetEmbedSrcParams {
 /*
  * Returns the URL to frame if the link is one Embed accepts (after transformEmbedURL), by its validators, or null.
  */
-const getEmbedSrc = ({ editor, url, settings }: GetEmbedSrcParams) => {
+const getEmbedSrc = ({ sourcePlaceholder, url, settings }: GetEmbedSrcParams) => {
   const { transformEmbedURL = (value) => value } = settings;
 
   const src = transformEmbedURL(url);
-  const detail = createSourceResolveDetail({ type: "embed", src, fileId: null, settings });
 
-  return validateSourceDetail({ editor, detail }) ? src : null;
+  const mismatches = sourcePlaceholder.validatePartialSource("embed", {
+    attrs: { iframe: { src } },
+  });
+
+  return mismatches ? null : src;
 };
 
 /**
@@ -84,20 +51,21 @@ const getEmbedSrc = ({ editor, url, settings }: GetEmbedSrcParams) => {
  * The link is unknown if it's none of them.
  */
 export const detectSourceUrlType = async ({
-  editor,
+  sourcePlaceholder,
   url,
-  supportedSourceTypes,
   settings,
   signal,
 }: DetectSourceUrlTypeParams): DetectSourceUrlTypeResult => {
-  const extensionType = getMediaTypeByExtension(url);
+  const { supportedSourceTypes } = sourcePlaceholder;
+
+  const extensionType = detectURLMediaType(url, mediaTypeExtensions);
 
   if (extensionType && supportedSourceTypes.includes(extensionType)) {
     return { status: "found", type: extensionType, src: url };
   }
 
   if (supportedSourceTypes.includes("embed")) {
-    const embedSrc = getEmbedSrc({ editor, url, settings });
+    const embedSrc = getEmbedSrc({ sourcePlaceholder, url, settings });
 
     if (embedSrc !== null) {
       return { status: "found", type: "embed", src: embedSrc };

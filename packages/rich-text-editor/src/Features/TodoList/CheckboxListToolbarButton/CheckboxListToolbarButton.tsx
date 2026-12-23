@@ -4,7 +4,7 @@ import { createMemo } from "solid-js";
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
 
-import { ToolbarButton } from "../../_Utilities";
+import { lineLabels, ToolbarButton } from "../../_Utilities";
 
 export const CheckboxListToolbarButton = () => {
   const editor = useEditorContext();
@@ -38,7 +38,7 @@ export const CheckboxListToolbarButton = () => {
         onClick={onClick}
         aria-pressed={`${$todoList.selectionActive()}`}
       >
-        <Icon name="ListChecks" title="Checklist" class="size-4" />
+        <Icon name="ListChecks" title={lineLabels["todo-list"]} class="size-4" />
       </ToolbarButton>
     </span>
   );

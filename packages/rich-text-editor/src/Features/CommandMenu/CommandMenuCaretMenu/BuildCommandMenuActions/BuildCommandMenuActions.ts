@@ -1,4 +1,4 @@
-import { accordionItemAttrs } from "../../../_Utilities";
+import { accordionItemAttrs, lineFormats, lineLabels } from "../../../_Utilities";
 import type {
   BuildCommandMenuActionsParams,
   BuildCommandMenuActionsResult,
@@ -31,41 +31,13 @@ export const buildCommandMenuActions = ({
   const actions: CommandActions = new Map();
 
   if (formatting) {
-    actions.set("p", {
-      label: "Text",
-      icon: "Paragraph",
-      onSelect: () => formatting.lineLocalName.set("p"),
-    });
-    actions.set("h1", {
-      label: "Heading 1",
-      icon: "TextHOne",
-      onSelect: () => formatting.lineLocalName.set("h1"),
-    });
-    actions.set("h2", {
-      label: "Heading 2",
-      icon: "TextHTwo",
-      onSelect: () => formatting.lineLocalName.set("h2"),
-    });
-    actions.set("h3", {
-      label: "Heading 3",
-      icon: "TextHThree",
-      onSelect: () => formatting.lineLocalName.set("h3"),
-    });
-    actions.set("h4", {
-      label: "Heading 4",
-      icon: "TextHFour",
-      onSelect: () => formatting.lineLocalName.set("h4"),
-    });
-    actions.set("h5", {
-      label: "Heading 5",
-      icon: "TextHFive",
-      onSelect: () => formatting.lineLocalName.set("h5"),
-    });
-    actions.set("h6", {
-      label: "Heading 6",
-      icon: "TextHSix",
-      onSelect: () => formatting.lineLocalName.set("h6"),
-    });
+    for (const { localName, label, icon } of lineFormats) {
+      actions.set(localName, {
+        label,
+        icon,
+        onSelect: () => formatting.lineLocalName.set(localName),
+      });
+    }
   }
 
   if (list) {
@@ -83,7 +55,7 @@ export const buildCommandMenuActions = ({
 
   if (todoList) {
     actions.set("todo-list", {
-      label: "Todo list",
+      label: lineLabels["todo-list"],
       icon: "ListChecks",
       onSelect: () => todoList.insert(),
     });
@@ -91,7 +63,8 @@ export const buildCommandMenuActions = ({
 
   if (blockQuote) {
     actions.set("block-quote", {
-      label: "Blockquote",
+      label: lineLabels["block-quote"],
+      keywords: ["blockquote"],
       icon: "BlockQuote",
       onSelect: () => blockQuote.insert(),
     });
@@ -99,7 +72,7 @@ export const buildCommandMenuActions = ({
 
   if (codeBlock) {
     actions.set("code-block", {
-      label: "Code block",
+      label: lineLabels["code-block"],
       icon: "CodeBlock",
       onSelect: () =>
         codeBlock.insert({
@@ -111,7 +84,7 @@ export const buildCommandMenuActions = ({
 
   if (table) {
     actions.set("table", {
-      label: "Table",
+      label: lineLabels.table,
       icon: "Table",
       onSelect: () =>
         table.insert({
@@ -123,7 +96,7 @@ export const buildCommandMenuActions = ({
 
   if (sourcePlaceholder) {
     actions.set("source-placeholder", {
-      label: "Media or embed",
+      label: lineLabels["source-placeholder"],
       keywords: ["image", "video", "audio", "embed", "media", "upload", "file", "link"],
       icon: "FileArrowUp",
       onSelect: () => sourcePlaceholder.insert(),
@@ -132,7 +105,7 @@ export const buildCommandMenuActions = ({
 
   if (accordionItem) {
     actions.set("accordion-item", {
-      label: "Accordion item",
+      label: lineLabels["accordion-item"],
       icon: "CaretCircleRight",
       onSelect: () => accordionItem.insert({ attrs: accordionItemAttrs }),
     });
@@ -140,7 +113,7 @@ export const buildCommandMenuActions = ({
 
   if (separator) {
     actions.set("separator", {
-      label: "Separator",
+      label: lineLabels.separator,
       icon: "Separator",
       onSelect: () => separator.insert(),
     });

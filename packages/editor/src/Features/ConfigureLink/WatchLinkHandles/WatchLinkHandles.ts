@@ -95,6 +95,10 @@ const handleLinkDisplayText = ({
       childNodes: [...createFormattableTexts({ data: displayText })],
     });
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     contentLine.$$replaceWith(createdContentLine);
 
     const selection = editorAPI.getEditorSelection();
@@ -105,8 +109,6 @@ const handleLinkDisplayText = ({
       toNode: createdContentLine,
       toOffset: createdContentLine.$$childNodes.length,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

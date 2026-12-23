@@ -1,58 +1,89 @@
-import type { LineHandlerPublicPort, TurnIntoAvailability } from "@rangex/editor/line-handler";
+import type {
+  ComponentAvailability,
+  LineHandlerPublicPort,
+  LineLocalNameAvailability,
+} from "@rangex/editor/line-handler";
 
 import type { UIOptions } from "#context";
 
-import { accordionItemAttrs } from "../../../_Utilities";
+import { accordionItemAttrs, lineFormats, lineLabels } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
 
-interface CreateTurnIntoItemsParams {
+interface CreateLineFormatItemsParams {
   lineHandler: LineHandlerPublicPort;
-  uiOptions: UIOptions;
-  turnIntoAvailability: TurnIntoAvailability;
+  lineLocalNameAvailability: LineLocalNameAvailability;
 }
 
 /*
- * Returns a single-entry array wrapping the "Turn Into" submenu, or an empty array when no
- * target is valid for the current line — so the submenu itself drops out of the menu entirely
- * instead of showing with nothing inside it. Grows by one `if` per component as more turn-into
- * targets become available.
+ * Returns an item for each line format available for the current line.
  */
-const createTurnIntoItems = ({
+const createLineFormatItems = ({
   lineHandler,
-  uiOptions,
-  turnIntoAvailability,
-}: CreateTurnIntoItemsParams): MenuItem[] => {
+  lineLocalNameAvailability,
+}: CreateLineFormatItemsParams): MenuItem[] => {
   const items: MenuItem[] = [];
 
-  if (turnIntoAvailability["accordion-item"]) {
+  for (const { localName, label, icon } of lineFormats) {
+    if (!lineLocalNameAvailability[localName]) {
+      continue;
+    }
+
     items.push({
       type: "button",
-      label: "Accordion Item",
+      label,
+      icon,
+      onClick: () => lineHandler.setLineLocalName(localName),
+    });
+  }
+
+  return items;
+};
+
+interface CreateComponentItemsParams {
+  lineHandler: LineHandlerPublicPort;
+  uiOptions: UIOptions;
+  componentAvailability: ComponentAvailability;
+}
+
+/*
+ * Returns an item for each component the current line can be converted to.
+ */
+const createComponentItems = ({
+  lineHandler,
+  uiOptions,
+  componentAvailability,
+}: CreateComponentItemsParams): MenuItem[] => {
+  const items: MenuItem[] = [];
+
+  if (componentAvailability["accordion-item"]) {
+    items.push({
+      type: "button",
+      label: lineLabels["accordion-item"],
       icon: "CaretCircleRight",
       onClick: () =>
-        lineHandler.turnInto({
+        lineHandler.convertToComponent({
           name: "accordion-item",
           attrs: accordionItemAttrs,
         }),
     });
   }
 
-  if (turnIntoAvailability["block-quote"]) {
+  if (componentAvailability["block-quote"]) {
     items.push({
       type: "button",
-      label: "Blockquote",
+      label: lineLabels["block-quote"],
       icon: "BlockQuote",
-      onClick: () => lineHandler.turnInto({ name: "block-quote" }),
+      onClick: () => lineHandler.convertToComponent({ name: "block-quote" }),
     });
   }
 
-  if (turnIntoAvailability["code-block"]) {
+  if (componentAvailability["code-block"]) {
     items.push({
       type: "button",
-      label: "Codeblock",
+      label: lineLabels["code-block"],
       icon: "CodeBlock",
       onClick: () =>
-        lineHandler.turnInto({
+        lineHandler.convertToComponent({
           name: "code-block",
           language: uiOptions.codeBlock?.defaultLanguage ?? null,
           theme: uiOptions.codeBlock?.defaultTheme ?? null,
@@ -60,31 +91,55 @@ const createTurnIntoItems = ({
     });
   }
 
-  if (turnIntoAvailability.list) {
+  if (componentAvailability.list) {
     items.push({
       type: "button",
-      label: "List",
+      label: lineLabels.list,
       icon: "ListBullets",
-      onClick: () => lineHandler.turnInto({ name: "list", localName: "ul" }),
+      onClick: () => lineHandler.convertToComponent({ name: "list", localName: "ul" }),
     });
   }
 
-  if (turnIntoAvailability["todo-list"]) {
+  if (componentAvailability["todo-list"]) {
     items.push({
       type: "button",
-      label: "Todo List",
+      label: lineLabels["todo-list"],
       icon: "ListChecks",
-      onClick: () => lineHandler.turnInto({ name: "todo-list" }),
+      onClick: () => lineHandler.convertToComponent({ name: "todo-list" }),
     });
   }
 
   return items;
 };
 
+interface CreateTurnIntoItemsParams
+  extends CreateLineFormatItemsParams, CreateComponentItemsParams {}
+
+/*
+ * Returns the "Turn into" submenu's items: the line formats and the components, with a separator between them. Empty
+ * when nothing is available for the current line.
+ */
+const createTurnIntoItems = ({
+  lineHandler,
+  uiOptions,
+  componentAvailability,
+  lineLocalNameAvailability,
+}: CreateTurnIntoItemsParams): MenuItem[] => {
+  const lineFormatItems = createLineFormatItems({ lineHandler, lineLocalNameAvailability });
+  const componentItems = createComponentItems({ lineHandler, uiOptions, componentAvailability });
+
+  if (!lineFormatItems.length || !componentItems.length) {
+    return [...lineFormatItems, ...componentItems];
+  }
+
+  return [...lineFormatItems, { type: "separator" }, ...componentItems];
+};
+
 export interface CreateLineDragMenuItemsParams {
   lineHandler: LineHandlerPublicPort;
   uiOptions: UIOptions;
-  turnIntoAvailability: TurnIntoAvailability;
+  componentAvailability: ComponentAvailability;
+  lineLocalNameAvailability: LineLocalNameAvailability;
   canRemove: boolean;
   canDuplicate: boolean;
   canUnwrap: boolean;
@@ -93,7 +148,8 @@ export interface CreateLineDragMenuItemsParams {
 export const createLineDragMenuItems = ({
   lineHandler,
   uiOptions,
-  turnIntoAvailability,
+  componentAvailability,
+  lineLocalNameAvailability,
   canRemove,
   canDuplicate,
   canUnwrap,
@@ -103,13 +159,14 @@ export const createLineDragMenuItems = ({
   const turnIntoItems = createTurnIntoItems({
     lineHandler,
     uiOptions,
-    turnIntoAvailability,
+    componentAvailability,
+    lineLocalNameAvailability,
   });
 
   if (turnIntoItems.length) {
     items.push({
       type: "submenu",
-      label: "Turn Into",
+      label: "Turn into",
       icon: "Swap",
       items: turnIntoItems,
     });

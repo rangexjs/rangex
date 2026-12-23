@@ -5,6 +5,7 @@ import { createMemo, createUniqueId } from "solid-js";
 import { useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
 
+import { lineLabels } from "../../../_Utilities";
 import { LineButton, Menu } from "../_Utilities";
 import { createLineDragMenuItems } from "./LineDragMenuItems";
 
@@ -17,11 +18,18 @@ export const LineDrag = (props: LineDragProps) => {
   const uiOptions = useUIOptionsContext();
   const popoverId = createUniqueId();
 
+  const title = createMemo(() => {
+    const lineName = props.$lineHandler.lineName();
+
+    return lineName && lineLabels[lineName];
+  });
+
   const items = createMemo(() =>
     createLineDragMenuItems({
       lineHandler: props.lineHandler,
       uiOptions,
-      turnIntoAvailability: props.$lineHandler.turnIntoAvailability(),
+      componentAvailability: props.$lineHandler.componentAvailability(),
+      lineLocalNameAvailability: props.$lineHandler.lineLocalNameAvailability(),
       canRemove: props.$lineHandler.canRemove(),
       canDuplicate: props.$lineHandler.canDuplicate(),
       canUnwrap: props.$lineHandler.canUnwrap(),
@@ -44,7 +52,7 @@ export const LineDrag = (props: LineDragProps) => {
         <Icon name="DotsSixVertical" class="size-3" />
       </LineButton>
 
-      <Menu mainPopoverId={popoverId} popoverId={popoverId} items={items()} />
+      <Menu mainPopoverId={popoverId} popoverId={popoverId} title={title()} items={items()} />
     </span>
   );
 };

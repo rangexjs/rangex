@@ -5,6 +5,7 @@ import { useEditorContext } from "#context";
 import { Icon } from "#ui";
 
 import { accordionItemAttrs } from "../AccordionItemAttrs";
+import { lineLabels } from "../LineLabels";
 import { ToolbarButton } from "../ToolbarButton";
 import { ToolbarDropdown, type ToolbarDropdownList } from "../ToolbarDropdown";
 
@@ -42,7 +43,7 @@ export const CustomComponentToolbarButton = () => {
 
       items.push({
         icon: "CaretCircleRight",
-        text: "Accordion",
+        text: lineLabels["accordion-item"],
         checked: $accordionItem.selectionActive(),
         button: {
           disabled,
@@ -63,7 +64,7 @@ export const CustomComponentToolbarButton = () => {
 
       items.push({
         icon: "Separator",
-        text: "Separator",
+        text: lineLabels.separator,
         button: {
           disabled,
           onClick: () => {

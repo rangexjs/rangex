@@ -1,3 +1,5 @@
+import type { BlockContentLineLocalName } from "@rangex/core";
+
 import type { BlockComponentName } from "#constants";
 import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
@@ -17,14 +19,21 @@ import type { AccordionItemPlacementOption } from "../AccordionItemAdapter";
 import type { CodeBlockPlacementOption } from "../CodeBlockAdapter";
 import type { ListPlacementOption } from "../ListAdapter";
 
-export type TurnableComponentName = Extract<
+export type ConvertibleComponentName = Extract<
   BlockComponentName,
   "accordion-item" | "block-quote" | "code-block" | "list" | "todo-list"
 >;
 
-export type TurnIntoAvailability = Record<TurnableComponentName, boolean>;
+export type ComponentAvailability = Record<ConvertibleComponentName, boolean>;
 
-export interface TurnIntoPlacementOptions {
+/*
+ * What a line is: a ContentLine's tag, or the name of the component a BlockComponentLine holds.
+ */
+export type LineName = BlockContentLineLocalName | BlockComponentName;
+
+export type LineLocalNameAvailability = Record<BlockContentLineLocalName, boolean>;
+
+export interface ComponentConversionOptions {
   "accordion-item": AccordionItemPlacementOption;
   "block-quote": object;
   "code-block": CodeBlockPlacementOption;
@@ -32,11 +41,11 @@ export interface TurnIntoPlacementOptions {
   "todo-list": object;
 }
 
-export type TurnIntoPlacementOption = {
-  [Name in TurnableComponentName]: {
+export type ComponentConversionOption = {
+  [Name in ConvertibleComponentName]: {
     name: Name;
-  } & TurnIntoPlacementOptions[Name];
-}[TurnableComponentName];
+  } & ComponentConversionOptions[Name];
+}[ConvertibleComponentName];
 
 export type LineHandlerAnchorName = "line" | "rootEditable";
 
@@ -50,20 +59,26 @@ export interface LineHandlerOptions {
 }
 
 export type OnDragStartCallbackFn = (dragEvent: DragEvent) => void;
-export type OnTurnIntoCallbackFn = (params: TurnIntoPlacementOption) => void;
+export type OnConvertToComponentCallbackFn = (params: ComponentConversionOption) => void;
+export type OnSetLineLocalNameCallbackFn = (localName: BlockContentLineLocalName) => void;
 
 export interface LineHandlerConfigPortProps {
   readonly element: HTMLDivElement;
 
   getLineHandlerOptions(): Required<LineHandlerOptions>;
 
-  bindTurnIntoAvailability(params: BindDerivedStateParams<TurnIntoAvailability>): () => void;
+  bindLineName(params: BindDerivedStateParams<LineName | null>): () => void;
+  bindComponentAvailability(params: BindDerivedStateParams<ComponentAvailability>): () => void;
+  bindLineLocalNameAvailability(
+    params: BindDerivedStateParams<LineLocalNameAvailability>,
+  ): () => void;
   bindCanRemove(params: BindDerivedStateParams<boolean>): () => void;
   bindCanDuplicate(params: BindDerivedStateParams<boolean>): () => void;
   bindCanUnwrap(params: BindDerivedStateParams<boolean>): () => void;
 
   onDragStart(callback: OnDragStartCallbackFn): () => void;
-  onTurnInto(callback: OnTurnIntoCallbackFn): () => void;
+  onConvertToComponent(callback: OnConvertToComponentCallbackFn): () => void;
+  onSetLineLocalName(callback: OnSetLineLocalNameCallbackFn): () => void;
 }
 
 export interface LineHandlerConfigPort
@@ -77,7 +92,9 @@ export interface LineHandlerConfigPort
 export interface LineHandlerPublicPortProps {
   readonly element: HTMLDivElement;
 
-  readonly turnIntoAvailability: ReadableState<TurnIntoAvailability>;
+  readonly lineName: ReadableState<LineName | null>;
+  readonly componentAvailability: ReadableState<ComponentAvailability>;
+  readonly lineLocalNameAvailability: ReadableState<LineLocalNameAvailability>;
   readonly canRemove: ReadableState<boolean>;
   readonly canDuplicate: ReadableState<boolean>;
   readonly canUnwrap: ReadableState<boolean>;
@@ -85,7 +102,8 @@ export interface LineHandlerPublicPortProps {
   setOptions(options: LineHandlerOptions): void;
 
   dragStart(dragEvent: DragEvent): void;
-  turnInto(params: TurnIntoPlacementOption): void;
+  convertToComponent(params: ComponentConversionOption): void;
+  setLineLocalName(localName: BlockContentLineLocalName): void;
 }
 
 export interface LineHandlerPublicPort

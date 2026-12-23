@@ -10,7 +10,7 @@ import type {
   CreateSourcePlaceholderHandleParams,
   CreateSourcePlaceholderHandleResult,
   OnFileDropCallbackFn,
-  OnResolveCallbackFn,
+  OnInsertSourceCallbackFn,
   SourcePlaceholderConfigHandle,
   SourcePlaceholderConfigHandleProps,
   SourcePlaceholderHandleInternals,
@@ -20,8 +20,8 @@ import type {
 
 /*
  * Creates the handle of one source placeholder: the config side holds the component and creates/removes its slotted
- * element, the public side sends resolve and remove to it without exposing the component. Returns the config side; the
- * public side reaches the consumer only with the slotted element.
+ * element, the public side sends insertSource and remove to it without exposing the component. Returns the config side;
+ * the public side reaches the consumer only with the slotted element.
  */
 export const createSourcePlaceholderHandle = ({
   component,
@@ -40,7 +40,7 @@ export const createSourcePlaceholderHandle = ({
   const removePort = createRemovePort();
 
   // CommandListeners
-  const resolveEmitter = createEmitter<OnResolveCallbackFn>();
+  const insertSourceEmitter = createEmitter<OnInsertSourceCallbackFn>();
   const fileDropEmitter = createEmitter<OnFileDropCallbackFn>();
 
   const configHandle: SourcePlaceholderConfigHandle = extendObjectProperties(
@@ -56,8 +56,8 @@ export const createSourcePlaceholderHandle = ({
         return unbind;
       },
 
-      onResolve(callback) {
-        return resolveEmitter.subscribe(callback);
+      onInsertSource(callback) {
+        return insertSourceEmitter.subscribe(callback);
       },
 
       notifyFileDrop(file) {
@@ -99,8 +99,8 @@ export const createSourcePlaceholderHandle = ({
         return fileDropEmitter.subscribe(callback);
       },
 
-      resolve(detail) {
-        resolveEmitter.emit(detail);
+      insertSource(...params) {
+        insertSourceEmitter.emit(params);
       },
     } satisfies SourcePlaceholderPublicHandleProps,
   );

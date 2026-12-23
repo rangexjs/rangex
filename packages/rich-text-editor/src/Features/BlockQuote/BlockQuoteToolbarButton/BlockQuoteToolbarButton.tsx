@@ -4,7 +4,7 @@ import { createMemo } from "solid-js";
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
 
-import { ToolbarButton } from "../../_Utilities";
+import { lineLabels, ToolbarButton } from "../../_Utilities";
 
 export const BlockQuoteToolbarButton = () => {
   const editor = useEditorContext();
@@ -38,7 +38,7 @@ export const BlockQuoteToolbarButton = () => {
         onClick={onClick}
         aria-pressed={`${$blockQuote.selectionActive()}`}
       >
-        <Icon name="BlockQuote" title="Block quote" class="size-4" />
+        <Icon name="BlockQuote" title={lineLabels["block-quote"]} class="size-4" />
       </ToolbarButton>
     </span>
   );

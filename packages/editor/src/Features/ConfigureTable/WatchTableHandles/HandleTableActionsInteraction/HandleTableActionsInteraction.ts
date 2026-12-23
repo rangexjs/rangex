@@ -261,6 +261,8 @@ const handleVerticalAlignment = ({
 
     const tableCells = getActiveTableCells({ editorAPI, table });
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     for (const tableCell of tableCells) {
       const nestedEditable = tableCell.$$querySelector(nestedEditableRoleSelector);
 
@@ -345,6 +347,8 @@ const handleClearContents = ({
     }
 
     const tableCells = getActiveTableCells({ editorAPI, table });
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
 
     for (const tableCell of tableCells) {
       const nestedEditable = tableCell.$$querySelector(nestedEditableRoleSelector);

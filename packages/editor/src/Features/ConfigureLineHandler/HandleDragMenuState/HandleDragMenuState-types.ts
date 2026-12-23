@@ -1,6 +1,11 @@
 import type { BlockComponentLine, Line } from "@rangex/core";
 
-import type { LineHandlerConfigPort, TurnIntoAvailability } from "#adapters/LineHandler";
+import type {
+  ComponentAvailability,
+  LineHandlerConfigPort,
+  LineLocalNameAvailability,
+  LineName,
+} from "#adapters/LineHandler";
 import type { BlockComponentName } from "#constants";
 import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
@@ -20,14 +25,26 @@ export interface GetLineBlockComponentNameParams {
   blockComponentLine: BlockComponentLine;
 }
 
-export type GetLineBlockComponentNameResult = string;
+export type GetLineBlockComponentNameResult = BlockComponentName;
 
-export interface ComputeTurnIntoAvailabilityParams {
+export interface ComputeLineNameParams {
+  line: Line | null;
+}
+
+export type ComputeLineNameResult = LineName | null;
+
+export interface ComputeComponentAvailabilityParams {
   blockComponentPlacement: BlockComponentPlacement;
   line: Line | null;
 }
 
-export type ComputeTurnIntoAvailabilityResult = TurnIntoAvailability;
+export type ComputeComponentAvailabilityResult = ComponentAvailability;
+
+export interface ComputeLineLocalNameAvailabilityParams {
+  line: Line | null;
+}
+
+export type ComputeLineLocalNameAvailabilityResult = LineLocalNameAvailability;
 
 export interface ComputeCanUnwrapParams {
   line: Line | null;

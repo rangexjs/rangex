@@ -17,18 +17,20 @@ Embed's `src` validator rejects every `src` by default: which sites an Embed fra
 Embed frames nothing until the consumer gives `createEmbedSchema({ attrValidators: { iframe: { src } } })`. Framing any page, e.g. one of the
 app's own, would let it reach the editor's page despite the sandbox, so the validator should only accept the `https:`
 embed URLs of trusted sites. Turning a pasted share link into its embed URL is the consumer's too, before they call
-SourcePlaceholder's `resolve` (the rich-text-editor's `transformEmbedURL` setting); the validator can still fall back from a
+SourcePlaceholder's `insertSource` (the rich-text-editor's `transformEmbedURL` setting); the validator can still fall back from a
 share link to its embed URL, which repairs a stored snapshot. The dev view's `src/ExtensionSettings/Embed/` is an example
 (YouTube, Vimeo, Spotify, Loom, Dailymotion, CodePen).
 
-A source is inserted with every attribute of its component, as Link is: `sourcePlaceholder.resolve({ element, detail })` takes
-`{ type, attrs }` (`SourceResolveDetail`), with the source element's `src` as a URL: uploading a file and checking that
-the source loads are the consumer's, before they call `resolve`. An image, video or audio also takes `fileId`, the
+A source is inserted with every attribute of its component, as Link is: `insertSource(type, { attrs })` of the
+placeholder's handle (`SourcePlacementParams`), with the source element's `src` as a URL: uploading a file and checking that the
+source loads are the consumer's, before they call `insertSource`. An image, video or audio also takes `fileId`, the
 uploaded file's id in the consumer's storage (null for media from a link), which the component's storage keeps and
 `getFileSources` returns with its `src`. SourcePlaceholder validates the attributes by the component's
 validators (`componentsStore.get(name).attrValidators`) and the `fileId` by the storage's rule, and only then replaces
-the placeholder: an invalid source is ignored, so the consumer should check it first (`validate` of the component's port)
-to report why. The component's `create*` takes the complete attributes, with no defaults of its own.
+the placeholder: an invalid source is ignored, so the consumer should check it first to report why, with the port's
+`validateSource(type, { attrs, fileId })`, or `validatePartialSource` for only some of the values. They take what the
+component's own `validate` and `validatePartial` do, after the type. The component's `create*` takes the complete
+attributes, with no defaults of its own.
 
 ## Rules
 

@@ -26,6 +26,8 @@ export const handleSourcePlaceholderInsertion = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { line: sourcePlaceholderLine } = insertSourcePlaceholder({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();

@@ -54,6 +54,10 @@ export const handleMentionSelect = ({ configPort, editorAPI }: HandleMentionSele
       return;
     }
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { queryFound } = removeMentionQueryText({ editorAPI });
 
     if (!queryFound) {
@@ -73,8 +77,6 @@ export const handleMentionSelect = ({ configPort, editorAPI }: HandleMentionSele
       lines: [createContentLine({ localName: "p", childNodes: [mention] })],
       breakBeforeInsert: false,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

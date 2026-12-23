@@ -27,6 +27,8 @@ export const handleSeparatorPlacement = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { line: separatorLine } = insertSeparator({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();

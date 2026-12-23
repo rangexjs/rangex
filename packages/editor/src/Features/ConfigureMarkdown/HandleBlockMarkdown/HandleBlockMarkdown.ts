@@ -343,6 +343,8 @@ export const handleBlockMarkdown = ({
         return false;
       }
 
+      snapshotTimeline.syncCurrentSnapshotSelection();
+
       // Materialize the triggering keystroke so the full marker (e.g. "### ", "```ts ")
       // lands in the DOM before conversion — a single undo afterwards restores it.
       editorAPI.insertNode({

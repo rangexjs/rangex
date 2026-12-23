@@ -178,6 +178,7 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
 
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
     snapshotTimeline.registerSnapshotBoundary();
   });
 

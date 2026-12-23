@@ -50,6 +50,8 @@ export const handleEmojiSelect = ({ configPort, editorAPI }: HandleEmojiSelectPa
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
   const unsubscribe = configPort.onSelect((emoji) => {
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { queryFound } = removeEmojiQueryText({ editorAPI });
 
     if (!queryFound) {

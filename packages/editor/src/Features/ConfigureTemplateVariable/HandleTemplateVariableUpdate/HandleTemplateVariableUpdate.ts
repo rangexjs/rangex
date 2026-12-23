@@ -53,13 +53,15 @@ export const handleTemplateVariableUpdate = ({
 
     onFieldsChange();
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     updateAllTemplateVariableNodes({
       rootEditable,
       storage,
       fieldsConfig: configPort.fieldsConfig,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

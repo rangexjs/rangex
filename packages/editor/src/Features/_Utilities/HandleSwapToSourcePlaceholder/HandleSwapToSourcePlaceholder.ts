@@ -25,14 +25,16 @@ export const handleSwapToSourcePlaceholder = ({
       return;
     }
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     editorAPI.removeNodesInRange({
       fromNode: line,
       fromOffset: 0,
       toNode: line,
       toOffset: line.$$childNodes.length,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

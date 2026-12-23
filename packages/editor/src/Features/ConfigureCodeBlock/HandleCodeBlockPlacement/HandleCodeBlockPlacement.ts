@@ -57,6 +57,8 @@ export const handleCodeBlockPlacement = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { list } = insertCodeBlock({ blockComponentPlacement, language, theme });
 
     const nestedEditable = getLastListItemNestedEditable({ list });
@@ -81,6 +83,8 @@ export const handleCodeBlockPlacement = ({
     }
 
     const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
 
     const { list } = wrapCodeBlock({
       blockComponentPlacement,

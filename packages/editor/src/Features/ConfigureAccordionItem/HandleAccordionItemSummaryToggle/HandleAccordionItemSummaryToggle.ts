@@ -63,9 +63,12 @@ const toggleDetails = ({ editorAPI, summary }: ToggleDetailsParams) => {
     throw new Error("Details element wasn't found.");
   }
 
+  const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.syncCurrentSnapshotSelection();
+
   details.open = !details.open;
 
-  const snapshotTimeline = editorAPI.getSnapshotTimeline();
   snapshotTimeline.registerSnapshotBoundary();
 };
 

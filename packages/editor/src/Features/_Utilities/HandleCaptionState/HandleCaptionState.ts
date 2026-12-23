@@ -60,17 +60,21 @@ export const handleCaptionState = ({
   const unsubscribeSetCaptionEnabled = configPort.onSetCaptionEnabled((enabled) => {
     const { captionPosition } = getCaption();
 
-    setSourceCaptionEnabled({ figure, enabled, position: captionPosition });
-
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    setSourceCaptionEnabled({ figure, enabled, position: captionPosition });
 
     snapshotTimeline.registerSnapshotBoundary();
   });
 
   const unsubscribeSetCaptionPosition = configPort.onSetCaptionPosition((position) => {
-    setSourceCaptionPosition({ figure, sourceElement, position });
-
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    setSourceCaptionPosition({ figure, sourceElement, position });
 
     snapshotTimeline.registerSnapshotBoundary();
   });

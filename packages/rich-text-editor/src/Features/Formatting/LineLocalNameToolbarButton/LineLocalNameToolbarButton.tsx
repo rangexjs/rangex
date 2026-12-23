@@ -1,10 +1,15 @@
-import type { FormattingLineLocalNameValue } from "@rangex/editor/formatting";
 import { LineLocalName, ReadOnly } from "@rangex/solid";
 import { createMemo, createSignal, createUniqueId } from "solid-js";
 
 import { useEditorContext } from "#context";
 
-import { ToolbarButton, ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import {
+  lineFormats,
+  lineLabels,
+  ToolbarButton,
+  ToolbarDropdown,
+  type ToolbarDropdownList,
+} from "../../_Utilities";
 
 export const LineLocalNameToolbarButton = () => {
   const editor = useEditorContext();
@@ -19,18 +24,6 @@ export const LineLocalNameToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const titles: Record<FormattingLineLocalNameValue, string> = {
-    p: "Paragraph",
-    h1: "Heading 1",
-    h2: "Heading 2",
-    h3: "Heading 3",
-    h4: "Heading 4",
-    h5: "Heading 5",
-    h6: "Heading 6",
-  };
-
-  const getTitle = (localName: FormattingLineLocalNameValue) => titles[localName];
-
   const title = createMemo(() => {
     const localNames = $lineLocalName.values();
 
@@ -44,7 +37,7 @@ export const LineLocalNameToolbarButton = () => {
 
     const [localName] = [...localNames];
 
-    return getTitle(localName);
+    return lineLabels[localName];
   });
 
   const popoverId = createUniqueId();
@@ -58,17 +51,15 @@ export const LineLocalNameToolbarButton = () => {
   const list = createMemo<ToolbarDropdownList>(() => {
     const activeValues = $lineLocalName.values();
 
-    const localNames: FormattingLineLocalNameValue[] = ["p", "h1", "h2", "h3", "h4", "h5", "h6"];
-
-    return localNames.map<ToolbarDropdownList[number]>((localName) => {
+    return lineFormats.map<ToolbarDropdownList[number]>(({ localName, label, icon }) => {
       return {
-        text: getTitle(localName),
+        icon,
+        text: label,
         checked: activeValues.has(localName),
         button: {
           onClick: () => {
             formatting.lineLocalName.set(localName);
           },
-          class: "justify-center",
         },
       };
     });

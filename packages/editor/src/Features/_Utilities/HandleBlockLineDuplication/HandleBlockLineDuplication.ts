@@ -36,6 +36,8 @@ export const handleBlockLineDuplication = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     blockLine.$$after(clonedLine);
 
     selection.setBoundaryPoints({

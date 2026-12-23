@@ -13,6 +13,8 @@ export const handleSymbolsInsertion = ({ configPort, editorAPI }: HandleSymbolsI
   const unsubscribe = configPort.onInsert((data) => {
     const { toText, toOffset } = selection.getBoundaryPoints();
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     editorAPI.insertNode({
       fromNode: toText,
       fromOffset: toOffset,

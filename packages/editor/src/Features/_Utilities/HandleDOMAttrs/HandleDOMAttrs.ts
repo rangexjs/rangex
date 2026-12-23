@@ -112,12 +112,14 @@ export const handleDOMAttrs = <TComponent extends Component, TShape extends Comp
 
     const componentElements = resolveElements(component);
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     writeComponentAttrs({
       componentElements,
       componentAttrs: normalizedDOMAttrs,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

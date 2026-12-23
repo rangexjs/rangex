@@ -48,6 +48,10 @@ export const handleCommandMenuBeforeSelect = ({
   editorAPI,
 }: HandleCommandMenuBeforeSelectParams) => {
   const unsubscribe = configPort.onBeforeSelect(() => {
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { queryFound } = removeCommandMenuQueryText({ editorAPI });
 
     if (!queryFound) {

@@ -3,16 +3,17 @@ import { createEmitter } from "#utilities";
 
 import { handleBlockLineDuplication, handleInsertRootLine, handleLineRemove } from "../_Utilities";
 import type { ConfigureLineHandlerParams } from "./ConfigureLineHandler-types";
+import { handleComponentConversion } from "./HandleComponentConversion";
 import { handleDragMenuState } from "./HandleDragMenuState";
 import { handleLineDragStart } from "./HandleLineDragStart";
 import { handleLineHover } from "./HandleLineHover";
+import { handleLineLocalName } from "./HandleLineLocalName";
 import { handleLineUnwrap } from "./HandleLineUnwrap";
-import { handleTurnInto } from "./HandleTurnInto";
 
 /*
- * Wires the line-handler drag handle to the engine: hover tracking, turn-into availability,
- * drag start, turn into, unwrap, duplicate, and remove. Returns a cleanup function that tears
- * down all of it.
+ * Wires the line-handler drag handle to the engine: hover tracking, the drag menu's states,
+ * drag start, component conversion, line format, unwrap, duplicate, and remove. Returns a cleanup
+ * function that tears down all of it.
  */
 export const configureLineHandler = ({
   componentsStore,
@@ -55,11 +56,17 @@ export const configureLineHandler = ({
     getCurrentLine,
   });
 
-  const turnIntoCleanup = handleTurnInto({
+  const componentConversionCleanup = handleComponentConversion({
     componentsStore,
     configPort,
     editorAPI,
     blockComponentPlacement,
+    getCurrentLine,
+  });
+
+  const lineLocalNameCleanup = handleLineLocalName({
+    configPort,
+    editorAPI,
     getCurrentLine,
   });
 
@@ -86,7 +93,8 @@ export const configureLineHandler = ({
     hoverCleanup();
     insertRootLineCleanup();
     dragStartCleanup();
-    turnIntoCleanup();
+    componentConversionCleanup();
+    lineLocalNameCleanup();
     lineUnwrapCleanup();
     duplicateCleanup();
     removeCleanup();

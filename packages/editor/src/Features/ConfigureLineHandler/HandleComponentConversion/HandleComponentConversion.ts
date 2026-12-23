@@ -21,17 +21,17 @@ import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
 import type {
+  ConvertLineToComponentParams,
   CreateBlockComponentParams,
   CreateBlockComponentResult,
-  HandleTurnIntoParams,
+  HandleComponentConversionParams,
   ReplaceBlockComponentLineParams,
   ShouldSkipFirstLineParams,
   ShouldSkipFirstLineResult,
-  TurnLineIntoParams,
-  ValidateTurnIntoPlacementParams,
-  ValidateTurnIntoPlacementResult,
+  ValidateComponentConversionParams,
+  ValidateComponentConversionResult,
   WrapContentLineParams,
-} from "./HandleTurnInto-types";
+} from "./HandleComponentConversion-types";
 
 /*
  * Builds the chosen component holding the given Lines.
@@ -82,12 +82,12 @@ const createBlockComponent = (params: CreateBlockComponentParams): CreateBlockCo
 const wrapContentLine = ({
   blockComponentPlacement,
   contentLine,
-  turnIntoParams,
+  conversionParams,
 }: WrapContentLineParams) => {
-  if (turnIntoParams.name === componentsName.accordionItem) {
+  if (conversionParams.name === componentsName.accordionItem) {
     wrapAccordionItem({
       blockComponentPlacement,
-      attrs: turnIntoParams.attrs,
+      attrs: conversionParams.attrs,
       fromNode: contentLine,
       fromOffset: 0,
       toNode: contentLine,
@@ -96,7 +96,7 @@ const wrapContentLine = ({
     return;
   }
 
-  if (turnIntoParams.name === componentsName.blockQuote) {
+  if (conversionParams.name === componentsName.blockQuote) {
     wrapBlockQuote({
       blockComponentPlacement,
       fromNode: contentLine,
@@ -107,11 +107,11 @@ const wrapContentLine = ({
     return;
   }
 
-  if (turnIntoParams.name === componentsName.codeBlock) {
+  if (conversionParams.name === componentsName.codeBlock) {
     wrapCodeBlock({
       blockComponentPlacement,
-      language: turnIntoParams.language,
-      theme: turnIntoParams.theme,
+      language: conversionParams.language,
+      theme: conversionParams.theme,
       fromNode: contentLine,
       fromOffset: 0,
       toNode: contentLine,
@@ -120,10 +120,10 @@ const wrapContentLine = ({
     return;
   }
 
-  if (turnIntoParams.name === componentsName.list) {
+  if (conversionParams.name === componentsName.list) {
     wrapList({
       blockComponentPlacement,
-      localName: turnIntoParams.localName,
+      localName: conversionParams.localName,
       fromNode: contentLine,
       fromOffset: 0,
       toNode: contentLine,
@@ -132,7 +132,7 @@ const wrapContentLine = ({
     return;
   }
 
-  if (turnIntoParams.name === componentsName.todoList) {
+  if (conversionParams.name === componentsName.todoList) {
     wrapTodoList({
       blockComponentPlacement,
       fromNode: contentLine,
@@ -143,7 +143,7 @@ const wrapContentLine = ({
     return;
   }
 
-  return assertNever(turnIntoParams);
+  return assertNever(conversionParams);
 };
 
 /*
@@ -184,7 +184,7 @@ const shouldSkipFirstLine = ({
 const replaceBlockComponentLine = ({
   editorAPI,
   blockComponentLine,
-  turnIntoParams,
+  conversionParams,
 }: ReplaceBlockComponentLineParams) => {
   const blockComponent = blockComponentLine.$$querySelector(blockComponentRoleSelector);
 
@@ -207,7 +207,7 @@ const replaceBlockComponentLine = ({
     }
 
     if (!childNodes.length) {
-      console.warn("TurnInto target has no Lines.");
+      console.warn("handleComponentConversion: the component has no Lines.");
 
       childNodes.push(
         createContentLine({
@@ -218,7 +218,7 @@ const replaceBlockComponentLine = ({
     }
 
     const replacementLine = createBlockComponent({
-      ...turnIntoParams,
+      ...conversionParams,
       childNodes,
     });
 
@@ -227,34 +227,34 @@ const replaceBlockComponentLine = ({
 };
 
 /*
- * Whether the component can be turned into with the given params. Only an AccordionItem's attributes and a CodeBlock's
- * language and theme have to be checked.
+ * Whether a line can be converted to the component with the given params. Only an AccordionItem's attributes and a
+ * CodeBlock's language and theme have to be checked.
  */
-const validateTurnIntoPlacement = ({
+const validateComponentConversion = ({
   componentsStore,
-  turnIntoParams,
-}: ValidateTurnIntoPlacementParams): ValidateTurnIntoPlacementResult => {
-  if (turnIntoParams.name === componentsName.codeBlock) {
-    const { language, theme } = turnIntoParams;
+  conversionParams,
+}: ValidateComponentConversionParams): ValidateComponentConversionResult => {
+  if (conversionParams.name === componentsName.codeBlock) {
+    const { language, theme } = conversionParams;
 
     const mismatches = validateCodeBlockParams({ language, theme });
 
     if (mismatches) {
-      console.warn("handleTurnInto: CodeBlock's params are invalid.", mismatches);
+      console.warn("handleComponentConversion: CodeBlock's params are invalid.", mismatches);
       return false;
     }
 
     return true;
   }
 
-  if (turnIntoParams.name === componentsName.accordionItem) {
+  if (conversionParams.name === componentsName.accordionItem) {
     const mismatches = validateAccordionItemParams({
       attrValidators: componentsStore.get(componentsName.accordionItem).attrValidators,
-      attrs: turnIntoParams.attrs,
+      attrs: conversionParams.attrs,
     });
 
     if (mismatches) {
-      console.warn("handleTurnInto: AccordionItem's params are invalid.", mismatches);
+      console.warn("handleComponentConversion: AccordionItem's params are invalid.", mismatches);
       return false;
     }
 
@@ -264,17 +264,17 @@ const validateTurnIntoPlacement = ({
   return true;
 };
 
-const turnLineInto = ({
+const convertLineToComponent = ({
   editorAPI,
   blockComponentPlacement,
   line,
-  turnIntoParams,
-}: TurnLineIntoParams) => {
+  conversionParams,
+}: ConvertLineToComponentParams) => {
   if (line.$$editorRole === contentLineRole) {
     wrapContentLine({
       blockComponentPlacement,
       contentLine: line,
-      turnIntoParams,
+      conversionParams,
     });
     return;
   }
@@ -283,7 +283,7 @@ const turnLineInto = ({
     replaceBlockComponentLine({
       editorAPI,
       blockComponentLine: line,
-      turnIntoParams,
+      conversionParams,
     });
     return;
   }
@@ -292,36 +292,38 @@ const turnLineInto = ({
 };
 
 /*
- * Turns the current line into the chosen component, keeping its content: a ContentLine is
+ * Converts the current line to the chosen component, keeping its content: a ContentLine is
  * wrapped into it, while a BlockComponentLine has its component replaced by it.
  */
-export const handleTurnInto = ({
+export const handleComponentConversion = ({
   componentsStore,
   configPort,
   editorAPI,
   blockComponentPlacement,
   getCurrentLine,
-}: HandleTurnIntoParams) => {
+}: HandleComponentConversionParams) => {
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
-  const unsubscribe = configPort.onTurnInto((turnIntoParams) => {
+  const unsubscribe = configPort.onConvertToComponent((conversionParams) => {
     const currentLine = getCurrentLine();
 
     if (!currentLine) {
       return;
     }
 
-    const isValid = validateTurnIntoPlacement({ componentsStore, turnIntoParams });
+    const isValid = validateComponentConversion({ componentsStore, conversionParams });
 
     if (!isValid) {
       return;
     }
 
-    turnLineInto({
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    convertLineToComponent({
       editorAPI,
       blockComponentPlacement,
       line: currentLine,
-      turnIntoParams,
+      conversionParams,
     });
 
     snapshotTimeline.registerSnapshotBoundary();

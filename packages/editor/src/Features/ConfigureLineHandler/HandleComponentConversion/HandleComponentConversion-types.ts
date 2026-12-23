@@ -1,12 +1,12 @@
 import type { BlockComponentLine, ContentLine, EditorAPI, Line } from "@rangex/core";
 
-import type { LineHandlerConfigPort, TurnIntoPlacementOption } from "#adapters/LineHandler";
+import type { ComponentConversionOption, LineHandlerConfigPort } from "#adapters/LineHandler";
 import type { ComponentsStore } from "#components-store";
 import type { BlockComponentPlacement } from "#engine-links";
 
 export type GetCurrentLineFn = () => Line | null;
 
-export type CreateBlockComponentParams = TurnIntoPlacementOption & {
+export type CreateBlockComponentParams = ComponentConversionOption & {
   childNodes?: Line[];
 };
 
@@ -15,7 +15,7 @@ export type CreateBlockComponentResult = BlockComponentLine;
 export interface WrapContentLineParams {
   blockComponentPlacement: BlockComponentPlacement;
   contentLine: ContentLine;
-  turnIntoParams: TurnIntoPlacementOption;
+  conversionParams: ComponentConversionOption;
 }
 
 export interface ShouldSkipFirstLineParams {
@@ -28,24 +28,24 @@ export type ShouldSkipFirstLineResult = boolean;
 export interface ReplaceBlockComponentLineParams {
   editorAPI: EditorAPI;
   blockComponentLine: BlockComponentLine;
-  turnIntoParams: TurnIntoPlacementOption;
+  conversionParams: ComponentConversionOption;
 }
 
-export interface TurnLineIntoParams {
+export interface ConvertLineToComponentParams {
   editorAPI: EditorAPI;
   blockComponentPlacement: BlockComponentPlacement;
   line: Line;
-  turnIntoParams: TurnIntoPlacementOption;
+  conversionParams: ComponentConversionOption;
 }
 
-export interface ValidateTurnIntoPlacementParams {
+export interface ValidateComponentConversionParams {
   componentsStore: ComponentsStore;
-  turnIntoParams: TurnIntoPlacementOption;
+  conversionParams: ComponentConversionOption;
 }
 
-export type ValidateTurnIntoPlacementResult = boolean;
+export type ValidateComponentConversionResult = boolean;
 
-export interface HandleTurnIntoParams {
+export interface HandleComponentConversionParams {
   componentsStore: ComponentsStore;
   configPort: LineHandlerConfigPort;
   editorAPI: EditorAPI;

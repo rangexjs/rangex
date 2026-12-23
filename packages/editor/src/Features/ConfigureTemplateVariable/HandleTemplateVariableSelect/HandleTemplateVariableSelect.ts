@@ -72,6 +72,10 @@ export const handleTemplateVariableSelect = ({
       return;
     }
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { queryFound } = removeTemplateVariableQueryText({ editorAPI });
 
     if (!queryFound) {
@@ -94,8 +98,6 @@ export const handleTemplateVariableSelect = ({
       lines: [createContentLine({ localName: "p", childNodes: [templateVariable] })],
       breakBeforeInsert: false,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

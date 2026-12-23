@@ -25,6 +25,10 @@ export const handleInsertRootLine = ({
       childNodes: [createBeamText({})],
     });
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     ({
       above: () => currentLine.$$before(contentLine),
       below: () => currentLine.$$after(contentLine),
@@ -37,7 +41,6 @@ export const handleInsertRootLine = ({
       toOffset: 0,
     });
 
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
     snapshotTimeline.registerSnapshotBoundary();
     editorAPI.focus();
   });

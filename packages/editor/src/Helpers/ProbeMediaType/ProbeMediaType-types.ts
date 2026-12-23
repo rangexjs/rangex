@@ -1,4 +1,4 @@
-import type { MediaType, SourceType } from "@rangex/editor";
+import type { MediaType, SourceType } from "#adapters";
 
 export interface ProbeMediaTypeParams {
   src: string;
