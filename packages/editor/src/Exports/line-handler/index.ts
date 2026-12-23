@@ -8,5 +8,6 @@ export type {
   LineHandlerPublicPort,
   LineHandlerSettings,
   LineLocalNameAvailability,
+  LineName,
 } from "#adapters/LineHandler";
 export { LineHandler } from "#rangex-editor";

@@ -7,6 +7,7 @@ import { Icon } from "#ui";
 
 import { LineButton, Menu } from "../_Utilities";
 import { createLineDragMenuItems } from "./LineDragMenuItems";
+import { lineLabels } from "./LineLabels";
 
 interface LineDragProps {
   lineHandler: LineHandlerPublicPort;
@@ -16,6 +17,12 @@ interface LineDragProps {
 export const LineDrag = (props: LineDragProps) => {
   const uiOptions = useUIOptionsContext();
   const popoverId = createUniqueId();
+
+  const title = createMemo(() => {
+    const lineName = props.$lineHandler.lineName();
+
+    return lineName && lineLabels[lineName];
+  });
 
   const items = createMemo(() =>
     createLineDragMenuItems({
@@ -45,7 +52,7 @@ export const LineDrag = (props: LineDragProps) => {
         <Icon name="DotsSixVertical" class="size-3" />
       </LineButton>
 
-      <Menu mainPopoverId={popoverId} popoverId={popoverId} items={items()} />
+      <Menu mainPopoverId={popoverId} popoverId={popoverId} title={title()} items={items()} />
     </span>
   );
 };

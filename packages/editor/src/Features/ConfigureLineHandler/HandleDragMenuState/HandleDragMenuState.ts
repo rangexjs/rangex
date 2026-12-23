@@ -17,6 +17,8 @@ import type {
   ComputeComponentAvailabilityResult,
   ComputeLineLocalNameAvailabilityParams,
   ComputeLineLocalNameAvailabilityResult,
+  ComputeLineNameParams,
+  ComputeLineNameResult,
   GetLineBlockComponentNameParams,
   GetLineBlockComponentNameResult,
   HandleDragMenuStateParams,
@@ -94,7 +96,36 @@ const getLineBlockComponentName = ({
     throw new Error("BlockComponent's type is invalid.");
   }
 
-  return blockComponent.$$name;
+  const { $$name } = blockComponent;
+
+  return $$name as BlockComponentName;
+};
+
+/*
+ * What line is: a ContentLine's tag, or the name of the component a BlockComponentLine holds. Null without a line.
+ */
+const computeLineName = ({ line }: ComputeLineNameParams): ComputeLineNameResult => {
+  if (!line) {
+    return null;
+  }
+
+  if (line.$$editorRole === contentLineRole) {
+    const { $$localName } = line;
+
+    if ($$localName === "span") {
+      throw new Error("A top-level ContentLine can't be a span.");
+    }
+
+    return $$localName;
+  }
+
+  if (line.$$editorRole === blockComponentLineRole) {
+    const lineComponentName = getLineBlockComponentName({ blockComponentLine: line });
+
+    return lineComponentName;
+  }
+
+  return assertNever(line);
 };
 
 /*
@@ -186,9 +217,9 @@ const computeCanUnwrap = ({ line }: ComputeCanUnwrapParams): ComputeCanUnwrapRes
 };
 
 /*
- * Binds the drag menu's states to the hovered line: the components it can be converted to, the formats it can be
- * changed to, and whether it can be removed, duplicated or unwrapped. Recomputed when the hovered line or the document
- * structure changes. Returns a cleanup function.
+ * Binds the drag menu's states to the hovered line: what it is, the components it can be converted to, the
+ * formats it can be changed to, and whether it can be removed, duplicated or unwrapped. Recomputed when the hovered line
+ * or the document structure changes. Returns a cleanup function.
  */
 export const handleDragMenuState = ({
   configPort,
@@ -198,6 +229,15 @@ export const handleDragMenuState = ({
   lineChange,
 }: HandleDragMenuStateParams) => {
   const sources = [lineChange, editorStore.structureChange];
+
+  const lineNameCleanup = configPort.bindLineName({
+    compute: () => {
+      const lineName = computeLineName({ line: getCurrentLine() });
+
+      return lineName;
+    },
+    sources,
+  });
 
   const componentAvailabilityCleanup = configPort.bindComponentAvailability({
     compute: () => {
@@ -245,5 +285,6 @@ export const handleDragMenuState = ({
     canRemoveCleanup();
     lineLocalNameAvailabilityCleanup();
     componentAvailabilityCleanup();
+    lineNameCleanup();
   };
 };

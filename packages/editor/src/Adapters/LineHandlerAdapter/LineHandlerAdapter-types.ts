@@ -26,6 +26,11 @@ export type ConvertibleComponentName = Extract<
 
 export type ComponentAvailability = Record<ConvertibleComponentName, boolean>;
 
+/*
+ * What a line is: a ContentLine's tag, or the name of the component a BlockComponentLine holds.
+ */
+export type LineName = BlockContentLineLocalName | BlockComponentName;
+
 export type LineLocalNameAvailability = Record<BlockContentLineLocalName, boolean>;
 
 export interface ComponentConversionOptions {
@@ -62,6 +67,7 @@ export interface LineHandlerConfigPortProps {
 
   getLineHandlerOptions(): Required<LineHandlerOptions>;
 
+  bindLineName(params: BindDerivedStateParams<LineName | null>): () => void;
   bindComponentAvailability(params: BindDerivedStateParams<ComponentAvailability>): () => void;
   bindLineLocalNameAvailability(
     params: BindDerivedStateParams<LineLocalNameAvailability>,
@@ -86,6 +92,7 @@ export interface LineHandlerConfigPort
 export interface LineHandlerPublicPortProps {
   readonly element: HTMLDivElement;
 
+  readonly lineName: ReadableState<LineName | null>;
   readonly componentAvailability: ReadableState<ComponentAvailability>;
   readonly lineLocalNameAvailability: ReadableState<LineLocalNameAvailability>;
   readonly canRemove: ReadableState<boolean>;

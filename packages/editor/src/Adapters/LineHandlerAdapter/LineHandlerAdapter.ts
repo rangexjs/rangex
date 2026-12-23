@@ -23,6 +23,7 @@ import type {
   LineHandlerPublicPort,
   LineHandlerPublicPortProps,
   LineLocalNameAvailability,
+  LineName,
   OnConvertToComponentCallbackFn,
   OnDragStartCallbackFn,
   OnSetLineLocalNameCallbackFn,
@@ -41,6 +42,7 @@ export const createLineHandlerAdapter = (
   };
 
   // States
+  const lineNameState = createDerivedState<LineName | null>({ initialState: null, scheduler });
   const componentAvailabilityState = createDerivedState<ComponentAvailability>({
     initialState: {
       [componentsName.accordionItem]: false,
@@ -67,6 +69,7 @@ export const createLineHandlerAdapter = (
   const canDuplicateState = createDerivedState({ initialState: false, scheduler });
   const canUnwrapState = createDerivedState({ initialState: false, scheduler });
 
+  const lineName = createReadableState({ state: lineNameState });
   const componentAvailability = createReadableState({ state: componentAvailabilityState });
   const lineLocalNameAvailability = createReadableState({ state: lineLocalNameAvailabilityState });
   const canRemove = createReadableState({ state: canRemoveState });
@@ -101,6 +104,12 @@ export const createLineHandlerAdapter = (
         };
 
         return lineHandlerOptions;
+      },
+
+      bindLineName(params) {
+        const unbind = lineNameState.bind(params);
+
+        return unbind;
       },
 
       bindComponentAvailability(params) {
@@ -157,6 +166,10 @@ export const createLineHandlerAdapter = (
     {
       get element() {
         return element;
+      },
+
+      get lineName() {
+        return lineName;
       },
 
       get componentAvailability() {

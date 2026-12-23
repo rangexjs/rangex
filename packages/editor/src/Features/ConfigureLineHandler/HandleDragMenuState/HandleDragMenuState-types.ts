@@ -4,6 +4,7 @@ import type {
   ComponentAvailability,
   LineHandlerConfigPort,
   LineLocalNameAvailability,
+  LineName,
 } from "#adapters/LineHandler";
 import type { BlockComponentName } from "#constants";
 import type { EditorStore } from "#editor-store";
@@ -24,7 +25,13 @@ export interface GetLineBlockComponentNameParams {
   blockComponentLine: BlockComponentLine;
 }
 
-export type GetLineBlockComponentNameResult = string;
+export type GetLineBlockComponentNameResult = BlockComponentName;
+
+export interface ComputeLineNameParams {
+  line: Line | null;
+}
+
+export type ComputeLineNameResult = LineName | null;
 
 export interface ComputeComponentAvailabilityParams {
   blockComponentPlacement: BlockComponentPlacement;

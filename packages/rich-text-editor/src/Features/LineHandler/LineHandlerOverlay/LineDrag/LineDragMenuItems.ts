@@ -10,6 +10,7 @@ import type { IconName } from "#ui";
 
 import { accordionItemAttrs } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
+import { lineLabels } from "./LineLabels";
 
 interface LineFormat {
   localName: BlockContentLineLocalName;
@@ -18,13 +19,13 @@ interface LineFormat {
 }
 
 const lineFormats: LineFormat[] = [
-  { localName: "p", label: "Text", icon: "Paragraph" },
-  { localName: "h1", label: "Heading 1", icon: "TextHOne" },
-  { localName: "h2", label: "Heading 2", icon: "TextHTwo" },
-  { localName: "h3", label: "Heading 3", icon: "TextHThree" },
-  { localName: "h4", label: "Heading 4", icon: "TextHFour" },
-  { localName: "h5", label: "Heading 5", icon: "TextHFive" },
-  { localName: "h6", label: "Heading 6", icon: "TextHSix" },
+  { localName: "p", label: lineLabels.p, icon: "Paragraph" },
+  { localName: "h1", label: lineLabels.h1, icon: "TextHOne" },
+  { localName: "h2", label: lineLabels.h2, icon: "TextHTwo" },
+  { localName: "h3", label: lineLabels.h3, icon: "TextHThree" },
+  { localName: "h4", label: lineLabels.h4, icon: "TextHFour" },
+  { localName: "h5", label: lineLabels.h5, icon: "TextHFive" },
+  { localName: "h6", label: lineLabels.h6, icon: "TextHSix" },
 ];
 
 interface CreateTurnIntoItemsParams {
@@ -62,7 +63,7 @@ const createTurnIntoItems = ({
   if (componentAvailability["accordion-item"]) {
     items.push({
       type: "button",
-      label: "Accordion Item",
+      label: lineLabels["accordion-item"],
       icon: "CaretCircleRight",
       onClick: () =>
         lineHandler.convertToComponent({
@@ -75,7 +76,7 @@ const createTurnIntoItems = ({
   if (componentAvailability["block-quote"]) {
     items.push({
       type: "button",
-      label: "Blockquote",
+      label: lineLabels["block-quote"],
       icon: "BlockQuote",
       onClick: () => lineHandler.convertToComponent({ name: "block-quote" }),
     });
@@ -84,7 +85,7 @@ const createTurnIntoItems = ({
   if (componentAvailability["code-block"]) {
     items.push({
       type: "button",
-      label: "Codeblock",
+      label: lineLabels["code-block"],
       icon: "CodeBlock",
       onClick: () =>
         lineHandler.convertToComponent({
@@ -98,7 +99,7 @@ const createTurnIntoItems = ({
   if (componentAvailability.list) {
     items.push({
       type: "button",
-      label: "List",
+      label: lineLabels.list,
       icon: "ListBullets",
       onClick: () => lineHandler.convertToComponent({ name: "list", localName: "ul" }),
     });
@@ -107,7 +108,7 @@ const createTurnIntoItems = ({
   if (componentAvailability["todo-list"]) {
     items.push({
       type: "button",
-      label: "Todo List",
+      label: lineLabels["todo-list"],
       icon: "ListChecks",
       onClick: () => lineHandler.convertToComponent({ name: "todo-list" }),
     });

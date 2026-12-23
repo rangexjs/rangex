@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createUniqueId, For } from "solid-js";
+import { createUniqueId, For, Show } from "solid-js";
 
 import { Icon, type IconName } from "#ui";
 import { assertNever } from "#utilities";
@@ -64,13 +64,18 @@ const SubmenuTrigger = (props: SubmenuTriggerProps) => {
   );
 };
 
-export interface MenuProps {
+interface SubmenuProps {
   mainPopoverId: string;
   popoverId: string;
   items: MenuItem[];
 }
 
-interface MenuBaseProps extends MenuProps {
+export interface MenuProps extends SubmenuProps {
+  title: string | null;
+}
+
+interface MenuBaseProps extends SubmenuProps {
+  title?: string | null;
   class: JSX.ClassValue;
 }
 
@@ -83,6 +88,12 @@ const MenuBase = (props: MenuBaseProps) => (
       props.class,
     ]}
   >
+    <Show when={props.title}>
+      <span class="px-1 py-0.5 text-xs font-medium whitespace-nowrap text-neutral-500 dark:text-neutral-400">
+        {props.title}
+      </span>
+    </Show>
+
     <For each={props.items}>
       {(item) => {
         if (item.type === "button") {
@@ -99,7 +110,7 @@ const MenuBase = (props: MenuBaseProps) => (
   </div>
 );
 
-const Submenu = (props: MenuProps) => (
+const Submenu = (props: SubmenuProps) => (
   <MenuBase {...props} class="[position-area:right_span-all]" />
 );
 
