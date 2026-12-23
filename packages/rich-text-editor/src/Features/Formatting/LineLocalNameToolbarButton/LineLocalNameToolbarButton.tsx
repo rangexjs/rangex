@@ -4,7 +4,12 @@ import { createMemo, createSignal, createUniqueId } from "solid-js";
 
 import { useEditorContext } from "#context";
 
-import { ToolbarButton, ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import {
+  lineLabels,
+  ToolbarButton,
+  ToolbarDropdown,
+  type ToolbarDropdownList,
+} from "../../_Utilities";
 
 export const LineLocalNameToolbarButton = () => {
   const editor = useEditorContext();
@@ -19,18 +24,6 @@ export const LineLocalNameToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const titles: Record<FormattingLineLocalNameValue, string> = {
-    p: "Paragraph",
-    h1: "Heading 1",
-    h2: "Heading 2",
-    h3: "Heading 3",
-    h4: "Heading 4",
-    h5: "Heading 5",
-    h6: "Heading 6",
-  };
-
-  const getTitle = (localName: FormattingLineLocalNameValue) => titles[localName];
-
   const title = createMemo(() => {
     const localNames = $lineLocalName.values();
 
@@ -44,7 +37,7 @@ export const LineLocalNameToolbarButton = () => {
 
     const [localName] = [...localNames];
 
-    return getTitle(localName);
+    return lineLabels[localName];
   });
 
   const popoverId = createUniqueId();
@@ -62,7 +55,7 @@ export const LineLocalNameToolbarButton = () => {
 
     return localNames.map<ToolbarDropdownList[number]>((localName) => {
       return {
-        text: getTitle(localName),
+        text: lineLabels[localName],
         checked: activeValues.has(localName),
         button: {
           onClick: () => {

@@ -5,9 +5,9 @@ import { createMemo, createUniqueId } from "solid-js";
 import { useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
 
+import { lineLabels } from "../../../_Utilities";
 import { LineButton, Menu } from "../_Utilities";
 import { createLineDragMenuItems } from "./LineDragMenuItems";
-import { lineLabels } from "./LineLabels";
 
 interface LineDragProps {
   lineHandler: LineHandlerPublicPort;

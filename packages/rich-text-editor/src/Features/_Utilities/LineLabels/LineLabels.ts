@@ -1,5 +1,8 @@
 import type { LineName } from "@rangex/editor/line-handler";
 
+/*
+ * How the UI calls each kind of line
+ */
 export const lineLabels: Record<LineName, string> = {
   p: "Text",
   h1: "Heading 1",
@@ -8,16 +11,16 @@ export const lineLabels: Record<LineName, string> = {
   h4: "Heading 4",
   h5: "Heading 5",
   h6: "Heading 6",
-  "accordion-item": "Accordion Item",
+  "accordion-item": "Accordion",
   audio: "Audio",
-  "block-quote": "Blockquote",
-  "code-block": "Codeblock",
+  "block-quote": "Quote",
+  "code-block": "Code block",
   embed: "Embed",
   image: "Image",
   list: "List",
   separator: "Separator",
-  "source-placeholder": "Media or Embed",
+  "source-placeholder": "Media or embed",
   table: "Table",
-  "todo-list": "Todo List",
+  "todo-list": "Todo list",
   video: "Video",
 };

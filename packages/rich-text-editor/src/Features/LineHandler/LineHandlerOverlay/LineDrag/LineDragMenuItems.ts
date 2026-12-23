@@ -8,9 +8,8 @@ import type {
 import type { UIOptions } from "#context";
 import type { IconName } from "#ui";
 
-import { accordionItemAttrs } from "../../../_Utilities";
+import { accordionItemAttrs, lineLabels } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
-import { lineLabels } from "./LineLabels";
 
 interface LineFormat {
   localName: BlockContentLineLocalName;
@@ -36,7 +35,7 @@ interface CreateTurnIntoItemsParams {
 }
 
 /*
- * Returns the "Turn Into" submenu's items: the line formats, then the components. Only the ones
+ * Returns the "Turn into" submenu's items: the line formats, then the components. Only the ones
  * available for the current line are included, so the array can be empty.
  */
 const createTurnIntoItems = ({
@@ -148,7 +147,7 @@ export const createLineDragMenuItems = ({
   if (turnIntoItems.length) {
     items.push({
       type: "submenu",
-      label: "Turn Into",
+      label: "Turn into",
       icon: "Swap",
       items: turnIntoItems,
     });

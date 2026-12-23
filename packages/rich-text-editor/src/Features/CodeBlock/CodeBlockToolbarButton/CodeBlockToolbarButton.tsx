@@ -4,7 +4,7 @@ import { createMemo } from "solid-js";
 import { useEditorContext, useUIOptionsContext } from "#context";
 import { Icon } from "#ui";
 
-import { ToolbarButton } from "../../_Utilities";
+import { lineLabels, ToolbarButton } from "../../_Utilities";
 
 export const CodeBlockToolbarButton = () => {
   const editor = useEditorContext();
@@ -49,7 +49,7 @@ export const CodeBlockToolbarButton = () => {
         onClick={onClick}
         aria-pressed={`${$codeBlock.selectionActive()}`}
       >
-        <Icon name="CodeBlock" title="Code block" class="size-4" />
+        <Icon name="CodeBlock" title={lineLabels["code-block"]} class="size-4" />
       </ToolbarButton>
     </span>
   );
