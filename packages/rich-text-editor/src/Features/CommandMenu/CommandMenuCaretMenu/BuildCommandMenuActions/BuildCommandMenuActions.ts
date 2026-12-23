@@ -1,4 +1,4 @@
-import { accordionItemAttrs, lineLabels } from "../../../_Utilities";
+import { accordionItemAttrs, lineFormats, lineLabels } from "../../../_Utilities";
 import type {
   BuildCommandMenuActionsParams,
   BuildCommandMenuActionsResult,
@@ -31,41 +31,13 @@ export const buildCommandMenuActions = ({
   const actions: CommandActions = new Map();
 
   if (formatting) {
-    actions.set("p", {
-      label: lineLabels.p,
-      icon: "Paragraph",
-      onSelect: () => formatting.lineLocalName.set("p"),
-    });
-    actions.set("h1", {
-      label: lineLabels.h1,
-      icon: "TextHOne",
-      onSelect: () => formatting.lineLocalName.set("h1"),
-    });
-    actions.set("h2", {
-      label: lineLabels.h2,
-      icon: "TextHTwo",
-      onSelect: () => formatting.lineLocalName.set("h2"),
-    });
-    actions.set("h3", {
-      label: lineLabels.h3,
-      icon: "TextHThree",
-      onSelect: () => formatting.lineLocalName.set("h3"),
-    });
-    actions.set("h4", {
-      label: lineLabels.h4,
-      icon: "TextHFour",
-      onSelect: () => formatting.lineLocalName.set("h4"),
-    });
-    actions.set("h5", {
-      label: lineLabels.h5,
-      icon: "TextHFive",
-      onSelect: () => formatting.lineLocalName.set("h5"),
-    });
-    actions.set("h6", {
-      label: lineLabels.h6,
-      icon: "TextHSix",
-      onSelect: () => formatting.lineLocalName.set("h6"),
-    });
+    for (const { localName, label, icon } of lineFormats) {
+      actions.set(localName, {
+        label,
+        icon,
+        onSelect: () => formatting.lineLocalName.set(localName),
+      });
+    }
   }
 
   if (list) {

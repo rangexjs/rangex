@@ -1,4 +1,3 @@
-import type { BlockContentLineLocalName } from "@rangex/editor";
 import type {
   ComponentAvailability,
   LineHandlerPublicPort,
@@ -6,26 +5,9 @@ import type {
 } from "@rangex/editor/line-handler";
 
 import type { UIOptions } from "#context";
-import type { IconName } from "#ui";
 
-import { accordionItemAttrs, lineLabels } from "../../../_Utilities";
+import { accordionItemAttrs, lineFormats, lineLabels } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
-
-interface LineFormat {
-  localName: BlockContentLineLocalName;
-  label: string;
-  icon: IconName;
-}
-
-const lineFormats: LineFormat[] = [
-  { localName: "p", label: lineLabels.p, icon: "Paragraph" },
-  { localName: "h1", label: lineLabels.h1, icon: "TextHOne" },
-  { localName: "h2", label: lineLabels.h2, icon: "TextHTwo" },
-  { localName: "h3", label: lineLabels.h3, icon: "TextHThree" },
-  { localName: "h4", label: lineLabels.h4, icon: "TextHFour" },
-  { localName: "h5", label: lineLabels.h5, icon: "TextHFive" },
-  { localName: "h6", label: lineLabels.h6, icon: "TextHSix" },
-];
 
 interface CreateTurnIntoItemsParams {
   lineHandler: LineHandlerPublicPort;

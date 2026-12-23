@@ -4,6 +4,7 @@ export * from "./CaretMenu";
 export * from "./CustomComponentToolbarButton";
 export * from "./FixedPosModal";
 export * from "./ImageAlt";
+export * from "./LineFormats";
 export * from "./LineLabels";
 export * from "./SourceUrl";
 export * from "./OptionDropdown";
