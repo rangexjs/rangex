@@ -1,7 +1,7 @@
 import type { MediaType } from "@rangex/editor";
+import { probeMediaType } from "@rangex/editor/helpers";
 import type { SourcePlaceholderPublicPort } from "@rangex/editor/source-placeholder";
 
-import { probeMediaType } from "../ProbeMediaType";
 import type {
   DetectSourceUrlTypeParams,
   DetectSourceUrlTypeResult,

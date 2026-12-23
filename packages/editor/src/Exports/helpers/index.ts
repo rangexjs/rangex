@@ -1,2 +1,2 @@
-export type { FilterCaretMenuItemsParams, GetFilterKeysFn } from "#helpers";
-export { filterCaretMenuItems } from "#helpers";
+export type { FilterCaretMenuItemsParams, GetFilterKeysFn, ProbeMediaTypeParams } from "#helpers";
+export { filterCaretMenuItems, probeMediaType } from "#helpers";

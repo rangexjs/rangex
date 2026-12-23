@@ -1,4 +1,4 @@
-import type { MediaType } from "@rangex/editor";
+import type { MediaType } from "#adapters";
 
 import type { ProbeMediaTypeParams, ProbeMediaTypeResult } from "./ProbeMediaType-types";
 
@@ -112,9 +112,9 @@ const findFirstType = (probes: Promise<MediaType | null>[]): Promise<MediaType |
   });
 
 /**
- * Finds which of the supported media types `src` loads as: it's loaded as an image and in a <video> at once, and the
- * <video> tells a video (it has a picture) from an audio. Resolves null if it loads as none of them, `signal` aborts or
- * `timeoutMs` elapses first. The other probe is stopped once one of them finds the type.
+ * Finds out if a link is an image, a video or an audio by loading it, e.g. when its URL has no file extension. Only the
+ * supported types are tried. Resolves to the type, or to null if it's none of them, it doesn't load within `timeoutMs`,
+ * or `signal` aborts.
  */
 export const probeMediaType = async ({
   src,
