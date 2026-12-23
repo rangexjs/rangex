@@ -12,6 +12,7 @@ export const LineHandler = <T extends LineHandlerPublicPort | undefined>(
 
   const port: ReactiveLineHandlerPort = {
     turnIntoAvailability: createStateAccessor(publicPort.turnIntoAvailability),
+    lineLocalNameAvailability: createStateAccessor(publicPort.lineLocalNameAvailability),
     canRemove: createStateAccessor(publicPort.canRemove),
     canDuplicate: createStateAccessor(publicPort.canDuplicate),
     canUnwrap: createStateAccessor(publicPort.canUnwrap),

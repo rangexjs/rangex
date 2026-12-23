@@ -5,13 +5,16 @@ import {
   contentLineRole,
 } from "@rangex/core";
 
-import type { TurnIntoAvailability } from "#adapters/LineHandler";
+import type { LineLocalNameAvailability, TurnIntoAvailability } from "#adapters/LineHandler";
 import { type BlockComponentName, componentsName } from "#constants";
 import { assertNever } from "#utilities";
 
+import { canSetLineLocalName } from "../_Utilities";
 import type {
   ComputeCanUnwrapParams,
   ComputeCanUnwrapResult,
+  ComputeLineLocalNameAvailabilityParams,
+  ComputeLineLocalNameAvailabilityResult,
   ComputeTurnIntoAvailabilityParams,
   ComputeTurnIntoAvailabilityResult,
   GetLineBlockComponentNameParams,
@@ -46,6 +49,16 @@ const emptyTurnIntoAvailability: TurnIntoAvailability = {
   [codeBlock]: false,
   [list]: false,
   [todoList]: false,
+};
+
+const emptyLineLocalNameAvailability: LineLocalNameAvailability = {
+  p: false,
+  h1: false,
+  h2: false,
+  h3: false,
+  h4: false,
+  h5: false,
+  h6: false,
 };
 
 /*
@@ -135,6 +148,29 @@ const computeTurnIntoAvailability = ({
 };
 
 /*
+ * Which formats (paragraph and headings) line can be changed to.
+ */
+const computeLineLocalNameAvailability = ({
+  line,
+}: ComputeLineLocalNameAvailabilityParams): ComputeLineLocalNameAvailabilityResult => {
+  if (!line) {
+    return emptyLineLocalNameAvailability;
+  }
+
+  const availability: LineLocalNameAvailability = {
+    p: canSetLineLocalName({ line, localName: "p" }),
+    h1: canSetLineLocalName({ line, localName: "h1" }),
+    h2: canSetLineLocalName({ line, localName: "h2" }),
+    h3: canSetLineLocalName({ line, localName: "h3" }),
+    h4: canSetLineLocalName({ line, localName: "h4" }),
+    h5: canSetLineLocalName({ line, localName: "h5" }),
+    h6: canSetLineLocalName({ line, localName: "h6" }),
+  };
+
+  return availability;
+};
+
+/*
  * Whether line is a BlockComponentLine whose component can be unwrapped into text.
  */
 const computeCanUnwrap = ({ line }: ComputeCanUnwrapParams): ComputeCanUnwrapResult => {
@@ -150,8 +186,8 @@ const computeCanUnwrap = ({ line }: ComputeCanUnwrapParams): ComputeCanUnwrapRes
 };
 
 /*
- * Binds the drag menu's states to the hovered line: its "Turn Into" targets, and whether it can be removed, duplicated
- * or unwrapped. Recomputed when the hovered line or the document structure changes. Returns a cleanup function.
+ * Binds the drag menu's states to the hovered line: its "Turn Into" targets, the formats it can be changed to, and
+ * whether it can be removed, duplicated or unwrapped. Recomputed when the hovered line or the document structure changes. Returns a cleanup function.
  */
 export const handleDragMenuState = ({
   configPort,
@@ -168,6 +204,15 @@ export const handleDragMenuState = ({
         blockComponentPlacement,
         line: getCurrentLine(),
       });
+
+      return availability;
+    },
+    sources,
+  });
+
+  const lineLocalNameAvailabilityCleanup = configPort.bindLineLocalNameAvailability({
+    compute: () => {
+      const availability = computeLineLocalNameAvailability({ line: getCurrentLine() });
 
       return availability;
     },
@@ -197,6 +242,7 @@ export const handleDragMenuState = ({
     canUnwrapCleanup();
     canDuplicateCleanup();
     canRemoveCleanup();
+    lineLocalNameAvailabilityCleanup();
     turnIntoAvailabilityCleanup();
   };
 };

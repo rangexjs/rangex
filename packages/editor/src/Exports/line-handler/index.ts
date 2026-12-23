@@ -4,6 +4,7 @@ export type {
   LineHandlerOptions,
   LineHandlerPublicPort,
   LineHandlerSettings,
+  LineLocalNameAvailability,
   TurnableComponentName,
   TurnIntoAvailability,
   TurnIntoPlacementOption,

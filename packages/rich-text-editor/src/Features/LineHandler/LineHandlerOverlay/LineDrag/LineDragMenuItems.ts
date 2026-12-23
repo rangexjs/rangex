@@ -1,28 +1,63 @@
-import type { LineHandlerPublicPort, TurnIntoAvailability } from "@rangex/editor/line-handler";
+import type { BlockContentLineLocalName } from "@rangex/editor";
+import type {
+  LineHandlerPublicPort,
+  LineLocalNameAvailability,
+  TurnIntoAvailability,
+} from "@rangex/editor/line-handler";
 
 import type { UIOptions } from "#context";
+import type { IconName } from "#ui";
 
 import { accordionItemAttrs } from "../../../_Utilities";
 import type { MenuItem } from "../_Utilities";
+
+interface LineFormat {
+  localName: BlockContentLineLocalName;
+  label: string;
+  icon: IconName;
+}
+
+const lineFormats: LineFormat[] = [
+  { localName: "p", label: "Text", icon: "Paragraph" },
+  { localName: "h1", label: "Heading 1", icon: "TextHOne" },
+  { localName: "h2", label: "Heading 2", icon: "TextHTwo" },
+  { localName: "h3", label: "Heading 3", icon: "TextHThree" },
+  { localName: "h4", label: "Heading 4", icon: "TextHFour" },
+  { localName: "h5", label: "Heading 5", icon: "TextHFive" },
+  { localName: "h6", label: "Heading 6", icon: "TextHSix" },
+];
 
 interface CreateTurnIntoItemsParams {
   lineHandler: LineHandlerPublicPort;
   uiOptions: UIOptions;
   turnIntoAvailability: TurnIntoAvailability;
+  lineLocalNameAvailability: LineLocalNameAvailability;
 }
 
 /*
- * Returns a single-entry array wrapping the "Turn Into" submenu, or an empty array when no
- * target is valid for the current line — so the submenu itself drops out of the menu entirely
- * instead of showing with nothing inside it. Grows by one `if` per component as more turn-into
- * targets become available.
+ * Returns the "Turn Into" submenu's items: the line formats, then the components. Only the ones
+ * available for the current line are included, so the array can be empty.
  */
 const createTurnIntoItems = ({
   lineHandler,
   uiOptions,
   turnIntoAvailability,
+  lineLocalNameAvailability,
 }: CreateTurnIntoItemsParams): MenuItem[] => {
   const items: MenuItem[] = [];
+
+  for (const { localName, label, icon } of lineFormats) {
+    if (!lineLocalNameAvailability[localName]) {
+      continue;
+    }
+
+    items.push({
+      type: "button",
+      label,
+      icon,
+      onClick: () => lineHandler.setLineLocalName(localName),
+    });
+  }
 
   if (turnIntoAvailability["accordion-item"]) {
     items.push({
@@ -85,6 +120,7 @@ export interface CreateLineDragMenuItemsParams {
   lineHandler: LineHandlerPublicPort;
   uiOptions: UIOptions;
   turnIntoAvailability: TurnIntoAvailability;
+  lineLocalNameAvailability: LineLocalNameAvailability;
   canRemove: boolean;
   canDuplicate: boolean;
   canUnwrap: boolean;
@@ -94,6 +130,7 @@ export const createLineDragMenuItems = ({
   lineHandler,
   uiOptions,
   turnIntoAvailability,
+  lineLocalNameAvailability,
   canRemove,
   canDuplicate,
   canUnwrap,
@@ -104,6 +141,7 @@ export const createLineDragMenuItems = ({
     lineHandler,
     uiOptions,
     turnIntoAvailability,
+    lineLocalNameAvailability,
   });
 
   if (turnIntoItems.length) {

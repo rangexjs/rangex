@@ -22,6 +22,7 @@ export const LineDrag = (props: LineDragProps) => {
       lineHandler: props.lineHandler,
       uiOptions,
       turnIntoAvailability: props.$lineHandler.turnIntoAvailability(),
+      lineLocalNameAvailability: props.$lineHandler.lineLocalNameAvailability(),
       canRemove: props.$lineHandler.canRemove(),
       canDuplicate: props.$lineHandler.canDuplicate(),
       canUnwrap: props.$lineHandler.canUnwrap(),

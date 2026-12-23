@@ -1,3 +1,5 @@
+import type { BlockContentLineLocalName } from "@rangex/core";
+
 import type { BlockComponentName } from "#constants";
 import type { AnchorNames, AnchorPositionStyle } from "#engine-links";
 import type { BindDerivedStateParams, ReadableState } from "#utilities";
@@ -23,6 +25,8 @@ export type TurnableComponentName = Extract<
 >;
 
 export type TurnIntoAvailability = Record<TurnableComponentName, boolean>;
+
+export type LineLocalNameAvailability = Record<BlockContentLineLocalName, boolean>;
 
 export interface TurnIntoPlacementOptions {
   "accordion-item": AccordionItemPlacementOption;
@@ -51,6 +55,7 @@ export interface LineHandlerOptions {
 
 export type OnDragStartCallbackFn = (dragEvent: DragEvent) => void;
 export type OnTurnIntoCallbackFn = (params: TurnIntoPlacementOption) => void;
+export type OnSetLineLocalNameCallbackFn = (localName: BlockContentLineLocalName) => void;
 
 export interface LineHandlerConfigPortProps {
   readonly element: HTMLDivElement;
@@ -58,12 +63,16 @@ export interface LineHandlerConfigPortProps {
   getLineHandlerOptions(): Required<LineHandlerOptions>;
 
   bindTurnIntoAvailability(params: BindDerivedStateParams<TurnIntoAvailability>): () => void;
+  bindLineLocalNameAvailability(
+    params: BindDerivedStateParams<LineLocalNameAvailability>,
+  ): () => void;
   bindCanRemove(params: BindDerivedStateParams<boolean>): () => void;
   bindCanDuplicate(params: BindDerivedStateParams<boolean>): () => void;
   bindCanUnwrap(params: BindDerivedStateParams<boolean>): () => void;
 
   onDragStart(callback: OnDragStartCallbackFn): () => void;
   onTurnInto(callback: OnTurnIntoCallbackFn): () => void;
+  onSetLineLocalName(callback: OnSetLineLocalNameCallbackFn): () => void;
 }
 
 export interface LineHandlerConfigPort
@@ -78,6 +87,7 @@ export interface LineHandlerPublicPortProps {
   readonly element: HTMLDivElement;
 
   readonly turnIntoAvailability: ReadableState<TurnIntoAvailability>;
+  readonly lineLocalNameAvailability: ReadableState<LineLocalNameAvailability>;
   readonly canRemove: ReadableState<boolean>;
   readonly canDuplicate: ReadableState<boolean>;
   readonly canUnwrap: ReadableState<boolean>;
@@ -86,6 +96,7 @@ export interface LineHandlerPublicPortProps {
 
   dragStart(dragEvent: DragEvent): void;
   turnInto(params: TurnIntoPlacementOption): void;
+  setLineLocalName(localName: BlockContentLineLocalName): void;
 }
 
 export interface LineHandlerPublicPort
