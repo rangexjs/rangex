@@ -54,6 +54,8 @@ export const handleEmojiAutoComplete = ({
         return false;
       }
 
+      snapshotTimeline.syncCurrentSnapshotSelection();
+
       // Materialize the closing ':' so the full shortcode (e.g. ":sob:") is what
       // a single undo later restores.
       editorAPI.insertNode({

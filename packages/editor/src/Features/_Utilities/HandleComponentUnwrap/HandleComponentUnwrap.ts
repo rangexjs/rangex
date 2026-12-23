@@ -17,9 +17,11 @@ export const handleComponentUnwrap = ({
       return;
     }
 
-    component.$$unwrap();
-
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    component.$$unwrap();
 
     snapshotTimeline.registerSnapshotBoundary();
 

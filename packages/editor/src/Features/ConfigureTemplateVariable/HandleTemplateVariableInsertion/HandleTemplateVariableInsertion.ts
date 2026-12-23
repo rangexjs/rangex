@@ -47,14 +47,16 @@ export const handleTemplateVariableInsertion = ({
     const selection = editorAPI.getEditorSelection();
     const { fromText, fromOffset } = selection.getBoundaryPoints();
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     editorAPI.insertNode({
       fromNode: fromText,
       fromOffset,
       lines: [createContentLine({ localName: "p", childNodes: [templateVariable] })],
       breakBeforeInsert: false,
     });
-
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
     snapshotTimeline.registerSnapshotBoundary();
 

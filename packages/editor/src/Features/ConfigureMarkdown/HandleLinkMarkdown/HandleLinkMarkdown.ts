@@ -147,6 +147,8 @@ export const handleLinkMarkdown = ({ componentsStore, editorAPI }: HandleLinkMar
         return false;
       }
 
+      snapshotTimeline.syncCurrentSnapshotSelection();
+
       // Materialize the triggering keystroke so the full marker (e.g.
       // "[text](url)") lands in the DOM before conversion — a single undo
       // afterwards restores it.

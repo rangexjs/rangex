@@ -16,9 +16,11 @@ export const changeListLocalName = ({
     return;
   }
 
-  list.$$changeLocalName({ toLocalName: localName });
-
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.syncCurrentSnapshotSelection();
+
+  list.$$changeLocalName({ toLocalName: localName });
 
   snapshotTimeline.registerSnapshotBoundary();
 

@@ -31,6 +31,8 @@ export const handleListPlacement = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { list } = insertList({ blockComponentPlacement, localName });
 
     const nestedEditable = getLastListItemNestedEditable({ list });
@@ -56,6 +58,8 @@ export const handleListPlacement = ({
     }
 
     const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
 
     const { list } = wrapList({
       blockComponentPlacement,

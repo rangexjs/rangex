@@ -44,6 +44,10 @@ const insertAtCaret = ({ editorAPI, text, attrs, inlineMenuTriggers }: InsertAtC
 
   const { fromText, fromOffset } = selection.getBoundaryPoints();
 
+  const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.syncCurrentSnapshotSelection();
+
   editorAPI.insertNode({
     fromNode: fromText,
     fromOffset,
@@ -52,8 +56,6 @@ const insertAtCaret = ({ editorAPI, text, attrs, inlineMenuTriggers }: InsertAtC
   });
 
   setSelectionToLinkEnd({ link, selection });
-
-  const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
   snapshotTimeline.registerSnapshotBoundary();
 
@@ -76,6 +78,10 @@ const wrapWithLink = ({
   const selection = editorAPI.getEditorSelection();
 
   const isSingleSegment = segments.length === 1;
+
+  const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.syncCurrentSnapshotSelection();
 
   let currentLink: InlineComponent | null = null;
 
@@ -115,8 +121,6 @@ const wrapWithLink = ({
   }
 
   setSelectionToLinkEnd({ link: currentLink, selection });
-
-  const snapshotTimeline = editorAPI.getSnapshotTimeline();
 
   snapshotTimeline.registerSnapshotBoundary();
 

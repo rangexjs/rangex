@@ -13,6 +13,10 @@ export const handleLineRemove = ({ port, editorAPI, getCurrentLine }: HandleLine
       return;
     }
 
+    const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { $$previousSibling, $$nextSibling } = currentLine;
 
     if ($$previousSibling) {
@@ -42,7 +46,6 @@ export const handleLineRemove = ({ port, editorAPI, getCurrentLine }: HandleLine
       });
     }
 
-    const snapshotTimeline = editorAPI.getSnapshotTimeline();
     snapshotTimeline.registerSnapshotBoundary();
     editorAPI.focus();
   });

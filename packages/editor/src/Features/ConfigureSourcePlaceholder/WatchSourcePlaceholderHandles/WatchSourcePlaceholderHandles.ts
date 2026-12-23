@@ -113,9 +113,11 @@ const replacePlaceholder = ({
 
   const sourceLine = createSourceLine(sourcePlacementParams);
 
-  placeholderLine.$$replaceWith(sourceLine);
-
   const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+  snapshotTimeline.syncCurrentSnapshotSelection();
+
+  placeholderLine.$$replaceWith(sourceLine);
 
   snapshotTimeline.registerSnapshotBoundary();
 

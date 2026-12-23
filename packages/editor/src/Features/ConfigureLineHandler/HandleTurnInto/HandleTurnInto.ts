@@ -317,6 +317,8 @@ export const handleTurnInto = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     turnLineInto({
       editorAPI,
       blockComponentPlacement,

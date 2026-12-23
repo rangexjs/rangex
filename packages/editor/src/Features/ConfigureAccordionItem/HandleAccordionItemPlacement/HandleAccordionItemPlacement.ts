@@ -61,6 +61,8 @@ export const handleAccordionItemPlacement = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { summaryNestedEditable } = insertAccordionItem({ blockComponentPlacement, attrs });
 
     snapshotTimeline.registerSnapshotBoundary();
@@ -83,6 +85,8 @@ export const handleAccordionItemPlacement = ({
     }
 
     const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
 
     const { bodyNestedEditable } = wrapAccordionItem({
       blockComponentPlacement,

@@ -28,9 +28,11 @@ export const handleTableWidthMode = ({
       return;
     }
 
-    table.$$widthMode = widthMode;
-
     const snapshotTimeline = editorAPI.getSnapshotTimeline();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
+    table.$$widthMode = widthMode;
 
     snapshotTimeline.registerSnapshotBoundary();
 

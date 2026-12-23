@@ -68,6 +68,8 @@ export const handleSeparatorMarkdown = ({
         return false;
       }
 
+      snapshotTimeline.syncCurrentSnapshotSelection();
+
       // Materialize the triggering keystroke so the full marker (e.g. "---") lands
       // in the DOM before conversion — a single undo afterwards restores it.
       editorAPI.insertNode({

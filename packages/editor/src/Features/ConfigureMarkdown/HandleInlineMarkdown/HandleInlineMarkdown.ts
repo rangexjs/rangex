@@ -165,6 +165,8 @@ export const handleInlineMarkdown = ({ editorAPI }: HandleInlineMarkdownParams) 
         return false;
       }
 
+      snapshotTimeline.syncCurrentSnapshotSelection();
+
       // Materialize the triggering keystroke so the full marker (e.g. "**bold**")
       // lands in the DOM before conversion — a single undo afterwards restores it.
       editorAPI.insertNode({

@@ -30,6 +30,8 @@ export const handleBlockQuotePlacement = ({
       return;
     }
 
+    snapshotTimeline.syncCurrentSnapshotSelection();
+
     const { nestedEditable } = insertBlockQuote({ blockComponentPlacement });
 
     snapshotTimeline.registerSnapshotBoundary();
@@ -53,6 +55,8 @@ export const handleBlockQuotePlacement = ({
     }
 
     const { fromText, fromOffset, toText, toOffset } = selection.getBoundaryPoints();
+
+    snapshotTimeline.syncCurrentSnapshotSelection();
 
     const { nestedEditable } = wrapBlockQuote({
       blockComponentPlacement,
