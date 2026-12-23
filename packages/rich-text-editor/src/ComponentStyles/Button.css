@@ -98,7 +98,7 @@
   color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
 
   & > svg {
-    color: light-dark(var(--color-neutral-400), var(--color-neutral-600));
+    color: light-dark(var(--color-neutral-500), var(--color-neutral-500));
     transition-property: color;
     transition-duration: 100ms;
   }

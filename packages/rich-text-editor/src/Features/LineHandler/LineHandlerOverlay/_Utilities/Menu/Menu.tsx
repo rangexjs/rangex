@@ -7,7 +7,7 @@ import { assertNever } from "#utilities";
 export interface MenuButtonItem {
   type: "button";
   label: string;
-  icon?: IconName;
+  icon: IconName;
   onClick: () => void;
 }
 
@@ -29,10 +29,10 @@ const ActionTrigger = (props: ActionTriggerProps) => (
     type="button"
     commandfor={props.mainPopoverId}
     command="hide-popover"
-    class="btn-menu-item flex w-full items-center gap-2 rounded-sm p-1 text-start text-xs font-semibold whitespace-nowrap"
+    class="btn-neutral-ghost flex w-full items-center gap-2 rounded-sm p-1 text-start text-sm font-medium whitespace-nowrap"
     onClick={props.onClick}
   >
-    {props.icon && <Icon name={props.icon} class="size-3 shrink-0" />}
+    <Icon name={props.icon} class="size-3 shrink-0" />
     {props.label}
   </button>
 );
@@ -45,19 +45,20 @@ const SubmenuTrigger = (props: SubmenuTriggerProps) => {
   const popoverId = createUniqueId();
 
   return (
-    <div>
+    <div class="relative">
       <button
         type="button"
         commandfor={popoverId}
         command="toggle-popover"
-        class="btn-menu-item flex w-full items-center justify-between gap-4 rounded-sm p-1 text-xs font-semibold whitespace-nowrap"
+        class="btn-neutral-ghost flex w-full items-center gap-2 rounded-sm p-1 pr-7 text-start text-sm font-medium whitespace-nowrap"
       >
-        <span class="flex items-center gap-2">
-          <Icon name={props.icon} class="size-3 shrink-0" />
-          {props.label}
-        </span>
-        <Icon name="CaretRight" class="size-2 shrink-0 text-neutral-700 dark:text-neutral-200" />
+        <Icon name={props.icon} class="size-3 shrink-0" />
+        {props.label}
       </button>
+      <Icon
+        name="CaretRight"
+        class="pointer-events-none absolute top-1/2 right-1 size-2 -translate-y-1/2 text-neutral-400 dark:text-neutral-600"
+      />
       <Submenu mainPopoverId={props.mainPopoverId} popoverId={popoverId} items={props.items} />
     </div>
   );
