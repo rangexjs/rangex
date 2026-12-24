@@ -3,6 +3,13 @@
   anchor-name: var(--rx-anchor-name);
 }
 
+/* Firefox only: the pseudo-element that takes over the table's anchor name */
+@supports (-moz-appearance: none) {
+  .editor-host::part(exposed)::before {
+    anchor-name: var(--rx-table-anchor-name, revert-layer);
+  }
+}
+
 [data-er-class~="hide-anchored"] {
   display: none !important;
 }

@@ -6,6 +6,22 @@
   --rx-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
 }
 
+/* Firefox measures a table wrong as an anchor: a pseudo-element covering the table takes over its anchor name */
+@supports (-moz-appearance: none) {
+  table[data-rx-anchor-name] {
+    position: relative;
+
+    &::before {
+      --rx-table-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
+
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+  }
+}
+
 /*
  * Everything below can be removed once anchor-name supports cross tree-scopes
  * https://issues.chromium.org/issues/450830785
