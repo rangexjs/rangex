@@ -1,5 +1,6 @@
 import { EditorRange } from "@rangex/core";
 
+import { getCaretRect } from "./GetCaretRect";
 import { getPositionBoundaryPoints } from "./GetPositionBoundaryPoints";
 import { getSelectedTextBoundaryPoints } from "./GetSelectedTextBoundaryPoints";
 import type {
@@ -10,7 +11,7 @@ import type {
 /*
  * Focuses, blurs and reads the editor's selection, and subscribes to its focus and changes. focus() keeps the current
  * selection unless a position is given. getText() joins the lines with "\n", and reads a table's cell selection like
- * the engine's copy does.
+ * the engine's copy does. getCaretRect() returns null unless the selection is collapsed.
  */
 export const createSelectionNamespace = ({
   editorAPI,
@@ -50,6 +51,12 @@ export const createSelectionNamespace = ({
       const text = editorAPI.getPlainText(boundaryPoints);
 
       return text;
+    },
+
+    getCaretRect() {
+      const caretRect = getCaretRect({ editorAPI });
+
+      return caretRect;
     },
 
     scrollIntoView(params) {

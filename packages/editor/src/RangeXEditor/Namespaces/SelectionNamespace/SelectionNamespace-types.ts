@@ -19,6 +19,7 @@ export interface SelectionNamespace {
   focus(params: FocusParams): void;
   blur(): void;
   getText(): string;
+  getCaretRect(): DOMRect | null;
   scrollIntoView(params: ScrollIntoViewParams): void;
   onFocusIn(callback: OnFocusInCallbackFn): () => void;
   onFocusOut(callback: OnFocusOutCallbackFn): () => void;

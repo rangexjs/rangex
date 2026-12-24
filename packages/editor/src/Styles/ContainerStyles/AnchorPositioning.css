@@ -1,5 +1,6 @@
+/* The custom properties are set in the editor's shadow root, by EngineStyles/Base/AnchorPositioning.editor.css */
 .editor-host::part(exposed) {
-  anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
+  anchor-name: var(--rx-anchor-name);
 }
 
 [data-er-class~="hide-anchored"] {
@@ -73,29 +74,29 @@
 	https://issues.chromium.org/issues/450830785
 */
 .editor-host::part(position-anchor) {
-  position-anchor: attr(data-rx-position-anchor type(<custom-ident>));
+  position-anchor: var(--rx-position-anchor);
 }
 
 .editor-host::part(top) {
-  top: attr(data-rx-top type(*));
+  top: var(--rx-top);
 }
 
 .editor-host::part(right) {
-  right: attr(data-rx-right type(*));
+  right: var(--rx-right);
 }
 
 .editor-host::part(bottom) {
-  bottom: attr(data-rx-bottom type(*));
+  bottom: var(--rx-bottom);
 }
 
 .editor-host::part(left) {
-  left: attr(data-rx-left type(*));
+  left: var(--rx-left);
 }
 
 .editor-host::part(width) {
-  width: attr(data-rx-width type(*));
+  width: var(--rx-width);
 }
 
 .editor-host::part(height) {
-  height: attr(data-rx-height type(*));
+  height: var(--rx-height);
 }

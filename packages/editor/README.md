@@ -56,6 +56,20 @@ const unsubscribe = editor.undoRedo?.onCanStepBackUpdate((canStepBack) => {
 });
 ```
 
+## Mobile bar
+
+On phones, `attachMobileBar` keeps an element of yours right above the virtual keyboard while the content is edited, e.g. a toolbar. It also scrolls so that the bar never covers the caret.
+
+```ts
+import { attachMobileBar } from "@rangex/editor/helpers";
+
+document.body.append(bar); // any element, styled as you like
+
+const detach = attachMobileBar({ editor, editorContainer, bar });
+```
+
+It turns the element into a popover that is open only while the keyboard is. Call `detach()` when you remove the bar or the editor.
+
 ## Save and restore
 
 ```ts

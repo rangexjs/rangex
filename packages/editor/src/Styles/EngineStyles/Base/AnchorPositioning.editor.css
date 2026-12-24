@@ -1,0 +1,39 @@
+/*
+ * Passes the anchor positioning attributes to the ::part() rules of the container's AnchorPositioning.css, which can't
+ * read them with attr() in Safari: WebKit resolves attr() in a ::part() rule against the shadow host, not the part.
+ */
+[data-rx-anchor-name] {
+  --rx-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
+}
+
+/*
+ * Everything below can be removed once anchor-name supports cross tree-scopes
+ * https://issues.chromium.org/issues/450830785
+ */
+[data-rx-position-anchor] {
+  --rx-position-anchor: attr(data-rx-position-anchor type(<custom-ident>));
+}
+
+[data-rx-top] {
+  --rx-top: attr(data-rx-top type(*));
+}
+
+[data-rx-right] {
+  --rx-right: attr(data-rx-right type(*));
+}
+
+[data-rx-bottom] {
+  --rx-bottom: attr(data-rx-bottom type(*));
+}
+
+[data-rx-left] {
+  --rx-left: attr(data-rx-left type(*));
+}
+
+[data-rx-width] {
+  --rx-width: attr(data-rx-width type(*));
+}
+
+[data-rx-height] {
+  --rx-height: attr(data-rx-height type(*));
+}

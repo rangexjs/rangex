@@ -1,3 +1,8 @@
 :host {
   --rx-mode: editor;
 }
+
+/* Keeps whatever the editor scrolls to, such as the caret, above the mobile bar */
+[data-rx-editor-role="root-editable"] * {
+  scroll-margin-block-end: var(--rx-mobile-bar-scroll-margin, 0px);
+}

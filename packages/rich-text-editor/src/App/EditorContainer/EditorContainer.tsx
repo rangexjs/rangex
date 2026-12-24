@@ -3,6 +3,7 @@ import { type ThemeValue, useAppStateContext } from "#context";
 import { EditorArea } from "../EditorArea";
 import { EditorToolbar } from "../EditorToolbar";
 import { MenuBar } from "../MenuBar";
+import { MobileBar } from "../MobileBar";
 import { StatusBar } from "../StatusBar";
 import type { EditorContainerProps } from "./EditorContainer-types";
 
@@ -31,6 +32,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
       />
       <EditorArea class="row-start-3">{props.editorContainer}</EditorArea>
       <StatusBar class="row-start-4" components={props.statusBarComponents} />
+      <MobileBar editorContainer={props.editorContainer} />
     </div>
   );
 };
