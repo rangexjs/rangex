@@ -1,10 +1,4 @@
-import type {
-  BrowserInfo,
-  BrowserName,
-  DeviceType,
-  OnPointerChangeFn,
-  OSName,
-} from "./Platform-types";
+import type { BrowserInfo, BrowserName, DeviceType, OSName } from "./Platform-types";
 
 // The first match wins
 const osPatterns: [OSName, RegExp][] = [
@@ -31,7 +25,7 @@ const minTabletScreenSize = 600;
 /*
  * Returns the operating system.
  */
-const os = (): OSName => {
+const getOS = (): OSName => {
   // Only supported on iOS
   if (CSS.supports("-webkit-touch-callout", "none")) {
     return "ios";
@@ -47,7 +41,7 @@ const os = (): OSName => {
 /*
  * Returns the browser and its major version.
  */
-const browser = (): BrowserInfo => {
+const getBrowser = (): BrowserInfo => {
   const { userAgent } = navigator;
 
   for (const [name, pattern] of browserPatterns) {
@@ -64,9 +58,9 @@ const browser = (): BrowserInfo => {
 /*
  * Returns the type of the device.
  */
-const device = (): DeviceType => {
+const getDevice = (): DeviceType => {
   const { userAgent } = navigator;
-  const osName = os();
+  const osName = getOS();
 
   if (osName === "android") {
     return userAgent.includes("Mobile") ? "phone" : "tablet";
@@ -81,36 +75,25 @@ const device = (): DeviceType => {
   return "desktop";
 };
 
-/*
- * The device's main pointer.
+/**
+ * Detects the operating system, the browser and the type of the device.
  */
-const pointer = {
-  isTouch() {
-    const { matches } = window.matchMedia("(pointer: coarse)");
+export const platform = {
+  get os() {
+    const osName = getOS();
 
-    return matches;
+    return osName;
   },
 
-  isFine() {
-    const { matches } = window.matchMedia("(pointer: fine)");
+  get browser() {
+    const browserInfo = getBrowser();
 
-    return matches;
+    return browserInfo;
   },
 
-  onChange(callback: OnPointerChangeFn) {
-    const mediaQueryList = window.matchMedia("(pointer: coarse)");
+  get device() {
+    const deviceType = getDevice();
 
-    const handleChange = (event: MediaQueryListEvent) => callback(event.matches);
-
-    mediaQueryList.addEventListener("change", handleChange);
-
-    return () => {
-      mediaQueryList.removeEventListener("change", handleChange);
-    };
+    return deviceType;
   },
 };
-
-/**
- * Detects the operating system, the browser, the type of the device and its main pointer.
- */
-export const platform = { os, browser, device, pointer };

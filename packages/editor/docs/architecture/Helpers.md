@@ -9,7 +9,7 @@ Helpers for building a UI on the editor. `src/Helpers/` (alias `#helpers`), expo
 | `FilterCaretMenuItems/` | `filterCaretMenuItems`: filters and ranks a caret menu's items against its query |
 | `ProbeMediaType/` | `probeMediaType`: finds out if a link is an image, a video or an audio by loading it |
 
-`platform` (operating system, browser, device type and main pointer) is exported from there too, from `_Utilities/Platform/`.
+`platform` (operating system, browser and device type) is exported from there too, from `_Utilities/Platform/`.
 
 ## Rules
 
