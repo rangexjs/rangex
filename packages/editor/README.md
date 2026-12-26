@@ -56,21 +56,6 @@ const unsubscribe = editor.undoRedo?.onCanStepBackUpdate((canStepBack) => {
 });
 ```
 
-## Mobile bar
-
-`createMobileBar` creates an empty bar for your own UI, e.g. a toolbar. On touch devices, it's shown while the content is edited: right above the virtual keyboard, or at the bottom of the screen if there's none, such as with a Bluetooth keyboard. It also scrolls to keep the caret above the bar.
-
-```ts
-import { createMobileBar } from "@rangex/editor/helpers";
-
-const { element } = createMobileBar({ editor, editorContainer });
-
-element.classList.add("my-mobile-bar"); // style it as you like, except for its position and width
-element.append(boldButton, linkButton);
-```
-
-The bar is added to `editorContainer`, as a popover that is open only while the focus is in the content or in the bar. Put the popovers you open from the bar inside it, so it stays open while they have the focus. Tapping the bar leaves the focus, and so the keyboard, as it is, except for form fields. The bar is removed when the editor is destroyed.
-
 ## Save and restore
 
 ```ts
