@@ -78,6 +78,7 @@ createRichTextEditor({
 			], // first row, two groups
 			[[BoldButton, ItalicButton]], // second row
 		],
+		narrow: [],
 	},
 });
 ```

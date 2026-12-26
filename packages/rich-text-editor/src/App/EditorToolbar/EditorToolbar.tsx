@@ -1,22 +1,24 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Match, onSettled, Show, Switch } from "solid-js";
+import { createMemo, onSettled } from "solid-js";
 
 import { useEditorContext } from "#context";
-import type { ToolbarLayout } from "#toolbar";
+import type { Toolbar } from "#toolbar";
 
-import { ComponentDropdownButton } from "./ComponentDropdownButton";
 import { getVisibleLayout } from "./GetVisibleLayout";
+import { WideToolbar } from "./WideToolbar";
 
 export interface EditorToolbarProps {
   class?: JSX.ClassValue;
-  layout: ToolbarLayout;
+  toolbar: Toolbar | undefined;
   onHeightChange: (height: number) => void;
 }
 
 export const EditorToolbar = (props: EditorToolbarProps) => {
   const editor = useEditorContext();
 
-  const visibleLayout = createMemo(() => getVisibleLayout({ layout: props.layout, editor }));
+  const visibleLayout = createMemo(() =>
+    getVisibleLayout({ layout: props.toolbar?.wide ?? [], editor }),
+  );
 
   let toolbar: HTMLDivElement;
 
@@ -52,38 +54,7 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
           },
         ]}
       >
-        <For each={visibleLayout()}>
-          {(row) => (
-            <div class="flex flex-wrap gap-1.5">
-              <For each={row}>
-                {(group, index) => (
-                  <>
-                    <span class="space-x-0.5">
-                      <For each={group}>
-                        {(item) => (
-                          <Switch>
-                            <Match when={item.type === "button" && item} keyed>
-                              {(button) => <button.component />}
-                            </Match>
-                            <Match when={item.type === "component-dropdown" && item} keyed>
-                              {(dropdown) => <ComponentDropdownButton dropdown={dropdown} />}
-                            </Match>
-                          </Switch>
-                        )}
-                      </For>
-                    </span>
-                    <Show when={index() < row.length - 1}>
-                      <hr
-                        aria-orientation="vertical"
-                        class="h-auto w-px border-0 bg-neutral-200 dark:bg-neutral-700"
-                      />
-                    </Show>
-                  </>
-                )}
-              </For>
-            </div>
-          )}
-        </For>
+        <WideToolbar layout={visibleLayout()} />
       </div>
     </div>
   );

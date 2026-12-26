@@ -76,6 +76,7 @@ export * from "./TableInsertBelow";
 export * from "./TableInsertLeft";
 export * from "./TableInsertRight";
 export * from "./TemplateVariable";
+export * from "./TextAa";
 export * from "./TextAlignCenter";
 export * from "./TextAlignJustify";
 export * from "./TextAlignLeft";

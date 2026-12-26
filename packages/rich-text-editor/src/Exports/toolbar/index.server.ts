@@ -39,4 +39,4 @@ export const UnorderedListButton = serverToolbarButton;
 
 export { componentDropdown } from "../../Toolbar/ComponentDropdown";
 
-export const defaultToolbar: Toolbar = { wide: [] };
+export const defaultToolbar: Toolbar = { wide: [], narrow: [] };

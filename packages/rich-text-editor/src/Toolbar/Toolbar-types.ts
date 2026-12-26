@@ -32,4 +32,5 @@ export type ToolbarLayout = ToolbarRow[];
 
 export interface Toolbar {
   wide: ToolbarLayout;
+  narrow: ToolbarRow;
 }

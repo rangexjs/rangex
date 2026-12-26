@@ -31,7 +31,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
       <EditorToolbar
         class="row-start-2 row-end-4"
         onHeightChange={setToolbarHeight}
-        layout={props.toolbar?.wide ?? []}
+        toolbar={props.toolbar}
       />
       <EditorArea class="isolate row-start-3">{props.editorContainer}</EditorArea>
       <StatusBar class="row-start-4" components={props.statusBarComponents} />

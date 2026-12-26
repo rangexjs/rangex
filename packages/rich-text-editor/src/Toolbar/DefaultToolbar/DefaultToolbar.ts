@@ -78,4 +78,5 @@ export const defaultToolbar: Toolbar = {
       [TextAlignButton, LineHeightButton, IndentationButton, LineSpacingButton],
     ],
   ],
+  narrow: [],
 };
