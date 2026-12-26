@@ -78,10 +78,12 @@ createRichTextEditor({
 			], // first row, two groups
 			[[BoldButton, ItalicButton]], // second row
 		],
-		narrow: [],
+		narrow: [[UndoButton, RedoButton], [BoldButton, ItalicButton]], // a single row, two groups
 	},
 });
 ```
+
+`narrow` is used while the page is narrower than 640px, `wide` otherwise. The narrow toolbar is a single row that scrolls sideways.
 
 `componentDropdown` is the "Insert component" button: it opens a dropdown with the given components. It only takes entries (`AccordionItemEntry`, `SeparatorEntry`), not buttons.
 
