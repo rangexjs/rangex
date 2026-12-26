@@ -1,3 +1,10 @@
+/* Keeps whatever the editor scrolls to, such as the caret, below the sticky toolbar */
+[data-rx-editor-role="root-editable"] * {
+  @container style(--rx-toolbar-covers-content: true) {
+    scroll-margin-block-start: calc(var(--rx-toolbar-height, 0px) + var(--rx-toolbar-offset, 0px));
+  }
+}
+
 ::highlight(range-x-editor-selection) {
   background-color: light-dark(var(--color-primary-100), var(--color-primary-900));
 }

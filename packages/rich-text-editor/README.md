@@ -50,6 +50,32 @@ Mention({}, { getItems: ({ query, signal }) => searchYourUsers(query, signal) })
 
 Syntax highlighting for code blocks comes from a separate package, [`@rangex/syntax-highlighter-shiki`](https://www.npmjs.com/package/@rangex/syntax-highlighter-shiki); pass its result to `CodeBlock`.
 
+## Height
+
+The editor fills the height of the element it's in. If that element has no height of its own, the editor grows with its content. Two CSS variables limit how much, set on the editor or any element around it:
+
+```css
+#editor {
+	--rx-content-min-height: 200px; /* 0px by default */
+	--rx-content-max-height: 60vh; /* the content scrolls inside the editor from here on; no limit by default */
+}
+```
+
+They apply to the content, without the toolbar, the menu bar and the status bar.
+
+## Sticky toolbar
+
+The toolbar stays at the top of the screen while the page scrolls through the editor, and leaves shortly before the editor ends. Two CSS variables control it, set on the editor or any element around it:
+
+```css
+#editor {
+	--rx-toolbar-offset: 64px; /* height of your page's own sticky header, so the toolbar stops below it; 0px by default */
+	--rx-toolbar-limit: 200px; /* how much of the editor's end the toolbar never covers; 100px by default */
+}
+```
+
+To turn the sticky toolbar off, set a limit larger than the editor, e.g. `999999px`.
+
 ## Save and restore
 
 ```ts

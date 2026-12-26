@@ -1,3 +1,5 @@
+import { createSignal } from "solid-js";
+
 import { type ThemeValue, useAppStateContext } from "#context";
 
 import { EditorArea } from "../EditorArea";
@@ -15,21 +17,24 @@ const colorSchemeMap: Record<ThemeValue, string> = {
 export const EditorContainer = (props: EditorContainerProps) => {
   const appState = useAppStateContext();
 
+  const [toolbarHeight, setToolbarHeight] = createSignal(0);
+
   const colorScheme = () => colorSchemeMap[appState.theme()];
 
   return (
     <div
-      class="grid h-full grid-rows-[auto_auto_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+      class="relative grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
       data-color-scheme={appState.theme()}
-      style={{ "color-scheme": colorScheme() }}
+      style={{ "color-scheme": colorScheme(), "--rx-toolbar-height": `${toolbarHeight()}px` }}
     >
       <MenuBar class="row-start-1" />
       <EditorToolbar
-        class="row-start-2"
+        class="row-start-2 row-end-4"
+        onHeightChange={setToolbarHeight}
         toolbarButtonsLayout={props.toolbarButtonsLayout}
         toolbarButtons={props.toolbarButtons}
       />
-      <EditorArea class="row-start-3">{props.editorContainer}</EditorArea>
+      <EditorArea class="isolate row-start-3">{props.editorContainer}</EditorArea>
       <StatusBar class="row-start-4" components={props.statusBarComponents} />
     </div>
   );

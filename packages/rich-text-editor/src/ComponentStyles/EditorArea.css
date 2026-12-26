@@ -1,0 +1,22 @@
+/*
+ * --rx-toolbar-covers-content tells if the sticky toolbar covers the top of the editor area: "true" or "false".
+ * Everything the editor scrolls to keeps clear of the toolbar then (see EngineGlobalStyles.editor.css).
+ */
+.editor-area {
+  --rx-toolbar-covers-content: false;
+  animation-name: rx-toolbar-covers-content;
+  animation-timing-function: linear;
+  animation-fill-mode: none;
+  animation-timeline: view(
+    block calc(var(--rx-toolbar-height, 0px) + var(--rx-toolbar-offset, 0px)) 0px
+  );
+  animation-range: exit-crossing 0% exit-crossing
+    calc(100% - var(--rx-toolbar-limit, 100px) + var(--rx-toolbar-height, 0px));
+}
+
+@keyframes rx-toolbar-covers-content {
+  from,
+  to {
+    --rx-toolbar-covers-content: true;
+  }
+}
