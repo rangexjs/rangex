@@ -1,4 +1,5 @@
 export * from "./_Utilities";
+export * from "./AccordionItem";
 export * from "./Audio";
 export * from "./BlockQuote";
 export * from "./CharacterCount";
@@ -14,6 +15,7 @@ export * from "./Link";
 export * from "./List";
 export * from "./Mention";
 export * from "./ReadOnly";
+export * from "./Separator";
 export * from "./SourcePlaceholder";
 export * from "./Symbols";
 export * from "./Table";

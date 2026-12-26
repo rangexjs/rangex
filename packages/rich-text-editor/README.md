@@ -54,23 +54,37 @@ Syntax highlighting for code blocks comes from a separate package, [`@rangex/syn
 
 ## Toolbar
 
-`defaultToolbar` has every built-in button. To choose and order them yourself, import the buttons you need and pass your own layout, as rows of button groups. Only the buttons you import end up in your bundle.
+`defaultToolbar` has every built-in button. To choose and order them yourself, import the buttons you need and pass your own layout: rows, each with one or more groups of buttons. Only the buttons you import end up in your bundle.
 
 ```ts
-import { BoldButton, ItalicButton, LinkButton, RedoButton, TableButton, UndoButton } from "@rangex/rich-text-editor/toolbar";
+import {
+	AccordionItemEntry,
+	BoldButton,
+	componentDropdown,
+	ItalicButton,
+	RedoButton,
+	SeparatorEntry,
+	TableButton,
+	UndoButton,
+} from "@rangex/rich-text-editor/toolbar";
 
 createRichTextEditor({
 	// ...
 	toolbar: {
 		wide: [
-			[[UndoButton, RedoButton], [TableButton, LinkButton]], // first row, two groups
+			[
+				[UndoButton, RedoButton],
+				[TableButton, componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] })],
+			], // first row, two groups
 			[[BoldButton, ItalicButton]], // second row
 		],
 	},
 });
 ```
 
-A button is only shown if its extension is in `extensions`, e.g. `TableButton` needs `Table`. Without `toolbar`, the editor has no toolbar.
+`componentDropdown` is the "Insert component" button: it opens a dropdown with the given components. It only takes entries (`AccordionItemEntry`, `SeparatorEntry`), not buttons.
+
+A button or entry is only shown if its extension is in `extensions`, e.g. `TableButton` needs `Table`. Without `toolbar`, the editor has no toolbar.
 
 ## Height
 

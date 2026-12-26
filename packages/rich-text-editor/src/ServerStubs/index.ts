@@ -1,3 +1,4 @@
 export * from "./CreateClientOnlyFn";
 export * from "./CreateServerExtension";
-export * from "./ServerToolbarItem";
+export * from "./ServerComponentDropdownEntry";
+export * from "./ServerToolbarButton";

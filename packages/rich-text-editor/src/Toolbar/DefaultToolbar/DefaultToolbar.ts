@@ -1,3 +1,5 @@
+import { componentDropdown } from "../ComponentDropdown";
+import { AccordionItemEntry, SeparatorEntry } from "../ComponentDropdownEntries";
 import type { Toolbar } from "../Toolbar-types";
 import {
   BackgroundColorButton,
@@ -7,7 +9,6 @@ import {
   CodeBlockButton,
   CodeButton,
   ColorButton,
-  CustomComponentButton,
   FindReplaceButton,
   FontFamilyButton,
   FontSizeButton,
@@ -33,7 +34,7 @@ import {
   UnderlineButton,
   UndoButton,
   UnorderedListButton,
-} from "../ToolbarItems";
+} from "../ToolbarButtons";
 
 /**
  * Every built-in button. The ones without their extension aren't shown.
@@ -50,7 +51,7 @@ export const defaultToolbar: Toolbar = {
         CodeBlockButton,
         BlockQuoteButton,
         SourcePlaceholderButton,
-        CustomComponentButton,
+        componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] }),
         SymbolsButton,
         LinkButton,
         TemplateVariableButton,

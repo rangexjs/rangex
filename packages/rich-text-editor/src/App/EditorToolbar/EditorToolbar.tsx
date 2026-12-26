@@ -1,8 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, onSettled, Show } from "solid-js";
+import { createMemo, For, Match, onSettled, Show, Switch } from "solid-js";
 
 import { useEditorContext } from "#context";
 import type { ToolbarLayout } from "#toolbar";
+
+import { ComponentDropdownButton } from "./ComponentDropdownButton";
+import { getVisibleLayout } from "./GetVisibleLayout";
 
 export interface EditorToolbarProps {
   class?: JSX.ClassValue;
@@ -13,16 +16,7 @@ export interface EditorToolbarProps {
 export const EditorToolbar = (props: EditorToolbarProps) => {
   const editor = useEditorContext();
 
-  // Drops buttons without their extension, then any group or row left empty.
-  const visibleLayout = createMemo(() => {
-    const rows = props.layout.map((row) => {
-      const groups = row.map((group) => group.filter((item) => item.isAvailable(editor)));
-
-      return groups.filter((group) => group.length > 0);
-    });
-
-    return rows.filter((row) => row.length > 0);
-  });
+  const visibleLayout = createMemo(() => getVisibleLayout({ layout: props.layout, editor }));
 
   let toolbar: HTMLDivElement;
 
@@ -65,7 +59,18 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
                 {(group, index) => (
                   <>
                     <span class="space-x-0.5">
-                      <For each={group}>{(item) => <item.component />}</For>
+                      <For each={group}>
+                        {(item) => (
+                          <Switch>
+                            <Match when={item.type === "button" && item} keyed>
+                              {(button) => <button.component />}
+                            </Match>
+                            <Match when={item.type === "component-dropdown" && item} keyed>
+                              {(dropdown) => <ComponentDropdownButton dropdown={dropdown} />}
+                            </Match>
+                          </Switch>
+                        )}
+                      </For>
                     </span>
                     <Show when={index() < row.length - 1}>
                       <hr

@@ -1,5 +1,16 @@
-export type { Toolbar, ToolbarGroup, ToolbarItem, ToolbarLayout, ToolbarRow } from "#toolbar";
+export type {
+  ComponentDropdown,
+  ComponentDropdownEntry,
+  ComponentDropdownParams,
+  Toolbar,
+  ToolbarItem,
+  ToolbarLayout,
+  ToolbarRow,
+  ToolbarButtonItem,
+  ToolbarGroup,
+} from "#toolbar";
 export {
+  AccordionItemEntry,
   BackgroundColorButton,
   BlockQuoteButton,
   BoldButton,
@@ -7,7 +18,6 @@ export {
   CodeBlockButton,
   CodeButton,
   ColorButton,
-  CustomComponentButton,
   FindReplaceButton,
   FontFamilyButton,
   FontSizeButton,
@@ -22,6 +32,7 @@ export {
   ReadOnlyButton,
   RedoButton,
   RemoveFormatButton,
+  SeparatorEntry,
   SourcePlaceholderButton,
   StrikethroughButton,
   SubscriptButton,
@@ -33,5 +44,6 @@ export {
   UnderlineButton,
   UndoButton,
   UnorderedListButton,
+  componentDropdown,
   defaultToolbar,
 } from "#toolbar";
