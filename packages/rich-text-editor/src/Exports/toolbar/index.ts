@@ -1,4 +1,9 @@
 export type {
+  NarrowToolbarGroup,
+  NarrowToolbarItem,
+  NarrowToolbarRow,
+  SubToolbar,
+  SubToolbarParams,
   ComponentDropdown,
   ComponentDropdownEntry,
   ComponentDropdownParams,
@@ -45,4 +50,6 @@ export {
   UnorderedListButton,
   componentDropdown,
   defaultToolbar,
+  subToolbar,
 } from "#toolbar";
+export type { IconName } from "#ui";

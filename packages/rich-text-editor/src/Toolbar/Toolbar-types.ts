@@ -2,6 +2,7 @@ import type { RangeXEditor } from "@rangex/editor";
 import type { Accessor, Component } from "solid-js";
 
 import type { ToolbarDropdownList } from "#features";
+import type { IconName } from "#ui";
 
 export interface ToolbarButtonItem {
   type: "button";
@@ -28,7 +29,23 @@ export type ToolbarGroup = ToolbarItem[];
 
 export type ToolbarRow = ToolbarGroup[];
 
+export interface SubToolbarParams {
+  label: string;
+  icon: IconName;
+  groups: ToolbarGroup[];
+}
+
+export interface SubToolbar extends SubToolbarParams {
+  type: "sub-toolbar";
+}
+
+export type NarrowToolbarItem = ToolbarItem | SubToolbar;
+
+export type NarrowToolbarGroup = NarrowToolbarItem[];
+
+export type NarrowToolbarRow = NarrowToolbarGroup[];
+
 export interface Toolbar {
   wide: ToolbarRow[];
-  narrow: ToolbarRow;
+  narrow: NarrowToolbarRow;
 }

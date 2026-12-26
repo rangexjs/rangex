@@ -1,5 +1,6 @@
 import { componentDropdown } from "../ComponentDropdown";
 import { AccordionItemEntry, SeparatorEntry } from "../ComponentDropdownEntries";
+import { subToolbar } from "../SubToolbar";
 import type { Toolbar } from "../Toolbar-types";
 import {
   BackgroundColorButton,
@@ -78,5 +79,43 @@ export const defaultToolbar: Toolbar = {
       [TextAlignButton, LineHeightButton, IndentationButton, LineSpacingButton],
     ],
   ],
-  narrow: [],
+  narrow: [
+    [UndoButton, RedoButton],
+    [
+      subToolbar({
+        label: "Formatting",
+        icon: "TextAa",
+        groups: [
+          [LineLocalNameButton],
+          [BoldButton, ItalicButton, UnderlineButton, StrikethroughButton],
+          [ColorButton, BackgroundColorButton],
+          [FontSizeButton, FontFamilyButton],
+          [SubscriptButton, SuperscriptButton, CodeButton, RemoveFormatButton],
+          [
+            TextAlignButton,
+            LineHeightButton,
+            IndentationButton,
+            LineSpacingButton,
+            LetterSpacingButton,
+          ],
+        ],
+      }),
+      subToolbar({
+        label: "Components",
+        icon: "Plus",
+        groups: [
+          [TableButton],
+          [UnorderedListButton, OrderedListButton, CheckboxListButton],
+          [BlockQuoteButton, CodeBlockButton],
+          [
+            SourcePlaceholderButton,
+            componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] }),
+          ],
+        ],
+      }),
+    ],
+    [BoldButton, ItalicButton],
+    [LinkButton, SymbolsButton, TemplateVariableButton],
+    [FindReplaceButton, ReadOnlyButton],
+  ],
 };

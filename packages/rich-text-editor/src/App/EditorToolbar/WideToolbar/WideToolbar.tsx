@@ -10,12 +10,14 @@ interface WideToolbarProps {
 
 export const WideToolbar = (props: WideToolbarProps) => {
   return (
-    <For each={props.rows}>
-      {(row) => (
-        <div class="flex flex-wrap gap-1.5">
-          <ToolbarGroups row={row} />
-        </div>
-      )}
-    </For>
+    <div class="flex flex-col gap-1 p-2">
+      <For each={props.rows}>
+        {(row) => (
+          <div class="flex flex-wrap gap-1.5">
+            <ToolbarGroups row={row} />
+          </div>
+        )}
+      </For>
+    </div>
   );
 };

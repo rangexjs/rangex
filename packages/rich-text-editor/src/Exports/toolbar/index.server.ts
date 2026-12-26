@@ -38,5 +38,6 @@ export const UndoButton = serverToolbarButton;
 export const UnorderedListButton = serverToolbarButton;
 
 export { componentDropdown } from "../../Toolbar/ComponentDropdown";
+export { subToolbar } from "../../Toolbar/SubToolbar";
 
 export const defaultToolbar: Toolbar = { wide: [], narrow: [] };

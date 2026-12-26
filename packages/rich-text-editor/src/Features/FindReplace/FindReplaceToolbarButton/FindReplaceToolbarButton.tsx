@@ -326,7 +326,7 @@ export const FindReplaceToolbarButton = () => {
         popover="manual"
         role="dialog"
         aria-labelledby={headingId}
-        class="max-h-dvh w-full max-w-80 rounded-lg border border-neutral-200 bg-white p-2 shadow-md dark:border-neutral-700 dark:bg-neutral-900"
+        class="visible max-h-dvh w-full max-w-80 rounded-lg border border-neutral-200 bg-white p-2 shadow-md dark:border-neutral-700 dark:bg-neutral-900"
         onToggle={onPopoverToggle}
         onBeforeToggle={setPopoverInitialPosition}
       >

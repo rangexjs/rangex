@@ -1,11 +1,13 @@
 import { For, Match, Show, Switch } from "solid-js";
 
-import type { ToolbarRow } from "#toolbar";
+import type { NarrowToolbarRow, SubToolbar } from "#toolbar";
 
 import { ComponentDropdownButton } from "../ComponentDropdownButton";
+import { SubToolbarButton } from "../SubToolbarButton";
 
 interface ToolbarGroupsProps {
-  row: ToolbarRow;
+  row: NarrowToolbarRow;
+  onSubToolbarOpen?: (subToolbar: SubToolbar) => void;
 }
 
 /*
@@ -25,6 +27,14 @@ export const ToolbarGroups = (props: ToolbarGroupsProps) => {
                   </Match>
                   <Match when={item.type === "component-dropdown" && item} keyed>
                     {(dropdown) => <ComponentDropdownButton dropdown={dropdown} />}
+                  </Match>
+                  <Match when={item.type === "sub-toolbar" && item} keyed>
+                    {(subToolbar) => (
+                      <SubToolbarButton
+                        subToolbar={subToolbar}
+                        onOpen={() => props.onSubToolbarOpen?.(subToolbar)}
+                      />
+                    )}
                   </Match>
                 </Switch>
               )}

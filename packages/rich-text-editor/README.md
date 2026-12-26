@@ -64,6 +64,7 @@ import {
 	ItalicButton,
 	RedoButton,
 	SeparatorEntry,
+	subToolbar,
 	TableButton,
 	UndoButton,
 } from "@rangex/rich-text-editor/toolbar";
@@ -78,12 +79,15 @@ createRichTextEditor({
 			], // first row, two groups
 			[[BoldButton, ItalicButton]], // second row
 		],
-		narrow: [[UndoButton, RedoButton], [BoldButton, ItalicButton]], // a single row, two groups
+		narrow: [
+			[UndoButton, RedoButton],
+			[subToolbar({ label: "Formatting", icon: "TextAa", groups: [[BoldButton, ItalicButton]] })],
+		], // a single row, two groups
 	},
 });
 ```
 
-`narrow` is used while the page is narrower than 640px, `wide` otherwise. The narrow toolbar is a single row that scrolls sideways.
+`narrow` is used while the page is narrower than 640px, `wide` otherwise. The narrow toolbar is a single row that scrolls sideways. `subToolbar`, which only works there, is a button that shows its own groups in place of the row, with a button to go back.
 
 `componentDropdown` is the "Insert component" button: it opens a dropdown with the given components. It only takes entries (`AccordionItemEntry`, `SeparatorEntry`), not buttons.
 

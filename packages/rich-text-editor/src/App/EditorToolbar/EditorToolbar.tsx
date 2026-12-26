@@ -5,7 +5,7 @@ import { useEditorContext } from "#context";
 import type { Toolbar } from "#toolbar";
 import { createMediaQuery } from "#utilities";
 
-import { getVisibleRow, getVisibleRows } from "./GetVisibleRows";
+import { getVisibleNarrowRow, getVisibleRows } from "./GetVisibleRows";
 import { NarrowToolbar } from "./NarrowToolbar";
 import { WideToolbar } from "./WideToolbar";
 
@@ -22,7 +22,9 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
 
   const wideRows = createMemo(() => getVisibleRows({ rows: props.toolbar?.wide ?? [], editor }));
 
-  const narrowRow = createMemo(() => getVisibleRow({ row: props.toolbar?.narrow ?? [], editor }));
+  const narrowRow = createMemo(() =>
+    getVisibleNarrowRow({ row: props.toolbar?.narrow ?? [], editor }),
+  );
 
   const isEmpty = createMemo(() => (isWide() ? wideRows().length === 0 : narrowRow().length === 0));
 
@@ -51,13 +53,8 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
     >
       <div
         ref={(el) => (toolbar = el)}
-        class={[
-          "pointer-events-auto sticky top-(--rx-toolbar-offset,0px) flex-col gap-1 border-b border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-950",
-          {
-            flex: !isEmpty(),
-            hidden: isEmpty(),
-          },
-        ]}
+        hidden={isEmpty()}
+        class="pointer-events-auto sticky top-(--rx-toolbar-offset,0px) border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
       >
         <Show when={isWide()} fallback={<NarrowToolbar row={narrowRow()} />}>
           <WideToolbar rows={wideRows()} />

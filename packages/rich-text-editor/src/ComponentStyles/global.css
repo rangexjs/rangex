@@ -6,6 +6,7 @@
 @import "./TextField.css";
 @import "./ToggleButton.css";
 @import "./ToolbarButton.css";
+@import "./ToolbarReveal.css";
 
 @custom-variant dark {
   &:where([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
