@@ -63,13 +63,13 @@ const unsubscribe = editor.undoRedo?.onCanStepBackUpdate((canStepBack) => {
 ```ts
 import { createMobileBar } from "@rangex/editor/helpers";
 
-const { element, cleanup } = createMobileBar({ editor, editorContainer });
+const { element } = createMobileBar({ editor, editorContainer });
 
 element.classList.add("my-mobile-bar"); // style it as you like, except for its position and width
 element.append(boldButton, linkButton);
 ```
 
-The bar is added to `editorContainer`, as a popover that is open only while the focus is in the content or in the bar. Put the popovers you open from the bar inside it, so it stays open while they have the focus. Tapping the bar leaves the focus, and so the keyboard, as it is, except for form fields. Call `cleanup()` to remove the bar, also when you remove the editor.
+The bar is added to `editorContainer`, as a popover that is open only while the focus is in the content or in the bar. Put the popovers you open from the bar inside it, so it stays open while they have the focus. Tapping the bar leaves the focus, and so the keyboard, as it is, except for form fields. The bar is removed when the editor is destroyed.
 
 ## Save and restore
 
@@ -84,7 +84,7 @@ A snapshot that doesn't match `snapshotSchema` isn't loaded: the editor starts e
 
 To open another snapshot in a running editor, use `editor.snapshot.load(storedSnapshot)`. It replaces the content and clears the undo history. An invalid snapshot leaves the editor unchanged and returns the failure, `null` otherwise.
 
-Call `editor.destroy()` when you remove the editor.
+Call `editor.destroy()` when you remove the editor. To clean up your own UI with it, subscribe with `editor.onDestroy(callback)`: the callback runs right before, while the editor can still be used.
 
 ## Snapshot schema and XSS rules
 

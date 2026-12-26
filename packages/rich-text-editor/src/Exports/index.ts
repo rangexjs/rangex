@@ -3,6 +3,7 @@ export type {
   FocusParams,
   FocusPosition,
   OnContentChangeCallbackFn,
+  OnDestroyCallbackFn,
   PlaceholderComponentName,
   PlaceholderContext,
   PlaceholderLine,

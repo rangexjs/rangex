@@ -94,7 +94,7 @@ const updateBar = ({
 /**
  * Creates an empty bar in the editor container. On touch devices, it's shown while the focus is in the content or in the
  * bar: right above the virtual keyboard, or at the bottom of the screen if there's none. Keeps the caret above the bar.
- * The returned cleanup removes it.
+ * It's removed when the editor is destroyed.
  */
 export const createMobileBar = ({
   editor,
@@ -187,7 +187,7 @@ export const createMobileBar = ({
 
   update();
 
-  const cleanup = () => {
+  editor.onDestroy(() => {
     abortController.abort();
     resizeObserver.disconnect();
     unsubscribeFocusIn();
@@ -198,7 +198,7 @@ export const createMobileBar = ({
     caretFollower?.cleanup();
     closeBar({ editorContainer, bar });
     bar.remove();
-  };
+  });
 
-  return { element: bar, cleanup };
+  return { element: bar };
 };

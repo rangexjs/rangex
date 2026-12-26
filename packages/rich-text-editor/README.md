@@ -62,7 +62,7 @@ A snapshot that doesn't match `snapshotSchema` isn't loaded: the editor starts e
 
 `uploadFile` resolves `{ src, fileId }`: the file's URL and its id in your storage. Each uploaded image, video and audio keeps that `fileId`, and `getFileSources({ storedSnapshot })` (from `@rangex/rich-text-editor/snapshot`) lists every file a stored snapshot uses as `{ type, src, fileId }` (`type` being `"image"`, `"video"` or `"audio"`), `fileId` being null for media inserted from a link. Use it e.g. to delete the files no saved content uses anymore; content copied within the editor keeps the same `fileId`, so several media can share a file.
 
-Call `richTextEditor.destroy()` when you remove the editor.
+Call `richTextEditor.destroy()` when you remove the editor. To clean up your own code with it, subscribe with `richTextEditor.onDestroy(callback)`: `richTextEditor` can still be used in the callback, e.g. to create a last snapshot.
 
 ## Snapshot schema and XSS rules
 

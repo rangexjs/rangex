@@ -61,6 +61,7 @@ export type {
   FocusParams,
   FocusPosition,
   OnContentChangeCallbackFn,
+  OnDestroyCallbackFn,
   OnFocusInCallbackFn,
   OnFocusOutCallbackFn,
   OnSelectionChangeCallbackFn,

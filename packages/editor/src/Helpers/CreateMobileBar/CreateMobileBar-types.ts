@@ -10,7 +10,6 @@ export interface CreateMobileBarParams {
 
 export interface CreateMobileBarResult {
   element: HTMLElement;
-  cleanup: () => void;
 }
 
 export interface UpdateBarParams extends CreateMobileBarParams {

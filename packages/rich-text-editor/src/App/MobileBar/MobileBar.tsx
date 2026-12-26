@@ -1,6 +1,5 @@
 import { createMobileBar } from "@rangex/editor/helpers";
 import { FloatingPortal } from "@rangex/solid";
-import { onCleanup } from "solid-js";
 
 import { useEditorContext } from "#context";
 
@@ -12,11 +11,7 @@ import type { MobileBarProps } from "./MobileBar-types";
 export const MobileBar = (props: MobileBarProps) => {
   const editor = useEditorContext();
 
-  const { element, cleanup } = createMobileBar({ editor, editorContainer: props.editorContainer });
-
-  onCleanup(() => {
-    cleanup();
-  });
+  const { element } = createMobileBar({ editor, editorContainer: props.editorContainer });
 
   return (
     <FloatingPortal

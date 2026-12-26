@@ -2,6 +2,7 @@ import type {
   FocusParams,
   InitialEditorSettings,
   OnContentChangeCallbackFn,
+  OnDestroyCallbackFn,
   ResolvePlaceholderFn,
 } from "@rangex/editor";
 import type {
@@ -45,6 +46,7 @@ export interface RichTextEditor {
   focus(params: FocusParams): void;
   readonly isDestroyed: boolean;
   destroy(): void;
+  onDestroy(callback: OnDestroyCallbackFn): () => void;
 }
 
 export interface CreateRichTextEditorParams {

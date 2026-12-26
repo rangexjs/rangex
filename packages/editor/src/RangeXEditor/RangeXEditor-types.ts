@@ -17,6 +17,8 @@ type OptionalPublicPorts = {
   [Key in keyof AdapterPublicPorts]+?: AdapterPublicPorts[Key];
 };
 
+export type OnDestroyCallbackFn = () => void;
+
 export interface RangeXEditor extends OptionalPublicPorts {
   readonly content: ContentNamespace;
   readonly selection: SelectionNamespace;
@@ -24,6 +26,7 @@ export interface RangeXEditor extends OptionalPublicPorts {
   readonly settings: SettingsNamespace;
   readonly isDestroyed: boolean;
   destroy(): void;
+  onDestroy(callback: OnDestroyCallbackFn): () => void;
 }
 
 export interface CreateEditorParams {
