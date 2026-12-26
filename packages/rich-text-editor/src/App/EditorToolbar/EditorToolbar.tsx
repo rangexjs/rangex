@@ -5,7 +5,7 @@ import { useEditorContext } from "#context";
 import type { Toolbar } from "#toolbar";
 import { createMediaQuery } from "#utilities";
 
-import { getVisibleLayout, getVisibleRow } from "./GetVisibleLayout";
+import { getVisibleRow, getVisibleRows } from "./GetVisibleRows";
 import { NarrowToolbar } from "./NarrowToolbar";
 import { WideToolbar } from "./WideToolbar";
 
@@ -20,15 +20,11 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
 
   const isWide = createMediaQuery("(min-width: 640px)");
 
-  const wideLayout = createMemo(() =>
-    getVisibleLayout({ layout: props.toolbar?.wide ?? [], editor }),
-  );
+  const wideRows = createMemo(() => getVisibleRows({ rows: props.toolbar?.wide ?? [], editor }));
 
   const narrowRow = createMemo(() => getVisibleRow({ row: props.toolbar?.narrow ?? [], editor }));
 
-  const isEmpty = createMemo(() =>
-    isWide() ? wideLayout().length === 0 : narrowRow().length === 0,
-  );
+  const isEmpty = createMemo(() => (isWide() ? wideRows().length === 0 : narrowRow().length === 0));
 
   let toolbar: HTMLDivElement;
 
@@ -47,7 +43,6 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
   });
 
   return (
-    // Lies over the content without taking up space. The sticky toolbar can't leave it, so it ends where the toolbar stops.
     <div
       class={[
         "pointer-events-none absolute inset-x-0 top-0 bottom-(--rx-toolbar-limit,100px) z-10",
@@ -65,7 +60,7 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
         ]}
       >
         <Show when={isWide()} fallback={<NarrowToolbar row={narrowRow()} />}>
-          <WideToolbar layout={wideLayout()} />
+          <WideToolbar rows={wideRows()} />
         </Show>
       </div>
     </div>

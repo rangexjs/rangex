@@ -1,11 +1,11 @@
-import type { ToolbarGroup, ToolbarLayout, ToolbarRow } from "#toolbar";
+import type { ToolbarGroup, ToolbarRow } from "#toolbar";
 import { assertNever } from "#utilities";
 
 import type {
   GetVisibleGroupParams,
-  GetVisibleLayoutParams,
   GetVisibleRowParams,
-} from "./GetVisibleLayout-types";
+  GetVisibleRowsParams,
+} from "./GetVisibleRows-types";
 
 const getVisibleGroup = ({ group, editor }: GetVisibleGroupParams): ToolbarGroup => {
   const visibleGroup: ToolbarGroup = [];
@@ -49,10 +49,10 @@ export const getVisibleRow = ({ row, editor }: GetVisibleRowParams): ToolbarRow 
 /*
  * Same as getVisibleRow for every row. Drops the rows left empty too.
  */
-export const getVisibleLayout = ({ layout, editor }: GetVisibleLayoutParams): ToolbarLayout => {
-  const rows = layout.map((row) => getVisibleRow({ row, editor }));
+export const getVisibleRows = ({ rows, editor }: GetVisibleRowsParams): ToolbarRow[] => {
+  const filteredRows = rows.map((row) => getVisibleRow({ row, editor }));
 
-  const visibleRows = rows.filter((row) => row.length > 0);
+  const visibleRows = filteredRows.filter((row) => row.length > 0);
 
   return visibleRows;
 };

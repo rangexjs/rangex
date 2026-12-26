@@ -4,7 +4,6 @@ export type {
   ComponentDropdownParams,
   Toolbar,
   ToolbarItem,
-  ToolbarLayout,
   ToolbarRow,
   ToolbarButtonItem,
   ToolbarGroup,

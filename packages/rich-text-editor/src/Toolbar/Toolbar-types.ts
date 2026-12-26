@@ -28,9 +28,7 @@ export type ToolbarGroup = ToolbarItem[];
 
 export type ToolbarRow = ToolbarGroup[];
 
-export type ToolbarLayout = ToolbarRow[];
-
 export interface Toolbar {
-  wide: ToolbarLayout;
+  wide: ToolbarRow[];
   narrow: ToolbarRow;
 }
