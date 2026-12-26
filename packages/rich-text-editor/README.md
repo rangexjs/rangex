@@ -12,7 +12,7 @@ npm install @rangex/rich-text-editor
 
 ## Create an editor
 
-Each extension enables one feature, with its toolbar buttons and menus. Features you don't list are left out of your bundle.
+Each extension enables one feature, with its menus and popovers. Features you don't list are left out of your bundle. Toolbar buttons are passed separately, see [Toolbar](#toolbar).
 
 Each extension has its own entry point, named after it in kebab-case (`@rangex/rich-text-editor/link`, `@rangex/rich-text-editor/code-block`…). The package root exports `createRichTextEditor` and the views.
 
@@ -23,6 +23,7 @@ import { Image } from "@rangex/rich-text-editor/image";
 import { Link } from "@rangex/rich-text-editor/link";
 import { List } from "@rangex/rich-text-editor/list";
 import { Table } from "@rangex/rich-text-editor/table";
+import { defaultToolbar } from "@rangex/rich-text-editor/toolbar";
 import { UndoRedo } from "@rangex/rich-text-editor/undo-redo";
 
 const richTextEditor = createRichTextEditor({
@@ -33,6 +34,7 @@ const richTextEditor = createRichTextEditor({
 		components: { image: {}, link: {}, list: {}, table: {} }, // every component the editor is built with
 	},
 	extensions: [Formatting({}), Image({}), Link({}), List({}), Table({}), UndoRedo({})],
+	toolbar: defaultToolbar,
 });
 
 document.querySelector("#editor")?.append(richTextEditor.editorHost);
@@ -49,6 +51,26 @@ Mention({}, { getItems: ({ query, signal }) => searchYourUsers(query, signal) })
 ```
 
 Syntax highlighting for code blocks comes from a separate package, [`@rangex/syntax-highlighter-shiki`](https://www.npmjs.com/package/@rangex/syntax-highlighter-shiki); pass its result to `CodeBlock`.
+
+## Toolbar
+
+`defaultToolbar` has every built-in button. To choose and order them yourself, import the buttons you need and pass your own layout, as rows of button groups. Only the buttons you import end up in your bundle.
+
+```ts
+import { BoldButton, ItalicButton, LinkButton, RedoButton, TableButton, UndoButton } from "@rangex/rich-text-editor/toolbar";
+
+createRichTextEditor({
+	// ...
+	toolbar: {
+		wide: [
+			[[UndoButton, RedoButton], [TableButton, LinkButton]], // first row, two groups
+			[[BoldButton, ItalicButton]], // second row
+		],
+	},
+});
+```
+
+A button is only shown if its extension is in `extensions`, e.g. `TableButton` needs `Table`. Without `toolbar`, the editor has no toolbar.
 
 ## Height
 

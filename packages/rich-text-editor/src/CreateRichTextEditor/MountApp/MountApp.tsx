@@ -42,7 +42,7 @@ export const mountApp = ({
   extensions,
   components,
   uiOptions,
-  toolbarButtonsLayout,
+  toolbar,
   stateEmitters,
 }: MountAppParams): MountAppResult => {
   const editorHost = document.createElement("div");
@@ -71,7 +71,7 @@ export const mountApp = ({
           appState={appState}
           components={components}
           uiOptions={uiOptions}
-          toolbarButtonsLayout={toolbarButtonsLayout}
+          toolbar={toolbar}
           editor={editor}
           editorContainer={editorContainer}
         />

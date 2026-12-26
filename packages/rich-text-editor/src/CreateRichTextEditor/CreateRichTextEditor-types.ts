@@ -12,9 +12,9 @@ import type {
   StoredSnapshot,
 } from "@rangex/editor/snapshot";
 
-import type { ToolbarButtonsLayout } from "#constants";
 import type { ThemeValue } from "#context";
 import type { Extension } from "#extensions";
+import type { Toolbar } from "#toolbar";
 
 export type OnThemeUpdateCallbackFn = (theme: ThemeValue) => void;
 
@@ -54,7 +54,7 @@ export interface CreateRichTextEditorParams {
   storedSnapshot?: StoredSnapshot;
   snapshotSchema: SnapshotSchema;
   extensions: Extension[];
-  toolbarButtonsLayout?: ToolbarButtonsLayout;
+  toolbar?: Toolbar;
   theme?: ThemeValue;
   placeholder?: ResolvePlaceholderFn;
   settings?: InitialEditorSettings;

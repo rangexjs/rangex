@@ -8,7 +8,6 @@ export const Audio = (settings: AudioSettings): Extension => {
   return {
     createAdapter: () => AudioFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

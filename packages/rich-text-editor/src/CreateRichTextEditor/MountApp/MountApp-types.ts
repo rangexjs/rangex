@@ -1,8 +1,8 @@
 import type { RangeXEditor } from "@rangex/editor";
 
-import type { ToolbarButtonsLayout } from "#constants";
 import type { UIOptions } from "#context";
 import type { Extension, ExtensionComponents } from "#extensions";
+import type { Toolbar } from "#toolbar";
 
 import type { AppStateEmitters } from "../CreateStateEmitters";
 
@@ -12,7 +12,7 @@ export interface MountAppParams {
   extensions: Extension[];
   components: ExtensionComponents;
   uiOptions: UIOptions;
-  toolbarButtonsLayout: ToolbarButtonsLayout;
+  toolbar: Toolbar | undefined;
   stateEmitters: AppStateEmitters;
 }
 

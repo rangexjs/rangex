@@ -3,8 +3,7 @@ import {
   type SourcePlaceholderSettings,
 } from "@rangex/editor/source-placeholder";
 
-import { toolbarButtonsName } from "#constants";
-import { registerSourcePlaceholder, SourcePlaceholderToolbarButton } from "#features";
+import { registerSourcePlaceholder } from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { SourcePlaceholderUISettings } from "./SourcePlaceholder-types";
@@ -16,9 +15,6 @@ export const SourcePlaceholder = (
   return {
     createAdapter: () => SourcePlaceholderFactory(settings),
     components: {
-      toolbarButtons: {
-        [toolbarButtonsName.sourcePlaceholder]: SourcePlaceholderToolbarButton,
-      },
       floatingComponents: [],
       statusBarComponents: [],
     },

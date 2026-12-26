@@ -24,6 +24,7 @@ import { Symbols } from "@rangex/rich-text-editor/symbols";
 import { Table } from "@rangex/rich-text-editor/table";
 import { TemplateVariable } from "@rangex/rich-text-editor/template-variable";
 import { TodoList } from "@rangex/rich-text-editor/todo-list";
+import { defaultToolbar } from "@rangex/rich-text-editor/toolbar";
 import { UndoRedo } from "@rangex/rich-text-editor/undo-redo";
 import { Video } from "@rangex/rich-text-editor/video";
 
@@ -92,6 +93,7 @@ export const initRichTextEditor = () => {
     storedSnapshot: snapshot as StoredSnapshot,
     snapshotSchema,
     extensions,
+    toolbar: defaultToolbar,
     placeholder: resolvePlaceholder,
   });
 

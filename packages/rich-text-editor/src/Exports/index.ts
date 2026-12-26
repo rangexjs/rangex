@@ -14,12 +14,6 @@ export type {
   ScopedEditablePlaceholderOptions,
   InitialEditorSettings,
 } from "@rangex/editor";
-export type {
-  ToolbarButtonGroup,
-  ToolbarButtonRow,
-  ToolbarButtonsLayout,
-  ToolbarButtonValue,
-} from "#constants";
 export type { Extension } from "#extensions";
 export type {
   CreateRichTextEditorParams,
@@ -31,5 +25,4 @@ export type {
   RichTextEditor,
 } from "../CreateRichTextEditor";
 export { createRichTextEditor } from "../CreateRichTextEditor";
-export { defaultToolbarButtonsLayout } from "#constants";
 export type { ThemeValue } from "#context";

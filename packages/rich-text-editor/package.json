@@ -33,10 +33,6 @@
       "@rangex/source": "./src/Color/index.ts",
       "types": "./dist/Color/index.d.ts"
     },
-    "#constants": {
-      "@rangex/source": "./src/Constants/index.ts",
-      "types": "./dist/Constants/index.d.ts"
-    },
     "#context": {
       "@rangex/source": "./src/Context/index.ts",
       "types": "./dist/Context/index.d.ts"
@@ -48,6 +44,10 @@
     "#features": {
       "@rangex/source": "./src/Features/index.ts",
       "types": "./dist/Features/index.d.ts"
+    },
+    "#toolbar": {
+      "@rangex/source": "./src/Toolbar/index.ts",
+      "types": "./dist/Toolbar/index.d.ts"
     },
     "#ui": {
       "@rangex/source": "./src/UI/index.ts",

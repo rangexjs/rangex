@@ -6,7 +6,6 @@ export const Shortcuts = (settings: ShortcutsSettings): Extension => {
   return {
     createAdapter: () => ShortcutsFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

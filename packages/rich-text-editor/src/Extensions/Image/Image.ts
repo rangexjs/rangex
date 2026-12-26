@@ -8,7 +8,6 @@ export const Image = (settings: ImageSettings): Extension => {
   return {
     createAdapter: () => ImageFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

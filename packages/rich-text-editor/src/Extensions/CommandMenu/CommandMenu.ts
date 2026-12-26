@@ -11,7 +11,6 @@ export const CommandMenu = (settings: CommandMenuSettings): Extension => {
   return {
     createAdapter: () => CommandMenuFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [CommandMenuCaretMenu],
       statusBarComponents: [],
     },

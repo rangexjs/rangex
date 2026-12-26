@@ -1,23 +1,22 @@
-import { dynamic, type JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { createMemo, For, onSettled, Show } from "solid-js";
 
-import type { ToolbarButtonsLayout } from "#constants";
-import type { ExtensionToolbarButtons } from "#extensions";
+import { useEditorContext } from "#context";
+import type { ToolbarLayout } from "#toolbar";
 
 export interface EditorToolbarProps {
   class?: JSX.ClassValue;
-  toolbarButtonsLayout: ToolbarButtonsLayout;
-  toolbarButtons: ExtensionToolbarButtons;
+  layout: ToolbarLayout;
   onHeightChange: (height: number) => void;
 }
 
 export const EditorToolbar = (props: EditorToolbarProps) => {
-  // Drops buttons without a registered component, then any group or row left empty.
-  const visibleLayout = createMemo(() => {
-    const toolbarButtons = props.toolbarButtons;
+  const editor = useEditorContext();
 
-    const rows = props.toolbarButtonsLayout.map((row) => {
-      const groups = row.map((group) => group.filter((name) => toolbarButtons[name]));
+  // Drops buttons without their extension, then any group or row left empty.
+  const visibleLayout = createMemo(() => {
+    const rows = props.layout.map((row) => {
+      const groups = row.map((group) => group.filter((item) => item.isAvailable(editor)));
 
       return groups.filter((group) => group.length > 0);
     });
@@ -66,13 +65,7 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
                 {(group, index) => (
                   <>
                     <span class="space-x-0.5">
-                      <For each={group}>
-                        {(name) => {
-                          const ToolbarButton = dynamic(() => props.toolbarButtons[name]);
-
-                          return <ToolbarButton />;
-                        }}
-                      </For>
+                      <For each={group}>{(item) => <item.component />}</For>
                     </span>
                     <Show when={index() < row.length - 1}>
                       <hr

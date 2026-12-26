@@ -8,7 +8,6 @@ export const Embed = (settings: EmbedSettings): Extension => {
   return {
     createAdapter: () => EmbedFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

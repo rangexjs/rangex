@@ -6,7 +6,6 @@ export const Markdown = (settings: MarkdownSettings): Extension => {
   return {
     createAdapter: () => MarkdownFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

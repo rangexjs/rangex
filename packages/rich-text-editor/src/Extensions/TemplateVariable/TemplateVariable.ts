@@ -3,8 +3,7 @@ import {
   type TemplateVariableSettings,
 } from "@rangex/editor/template-variable";
 
-import { toolbarButtonsName } from "#constants";
-import { TemplateVariableCaretMenu, TemplateVariableToolbarButton } from "#features";
+import { TemplateVariableCaretMenu } from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { TemplateVariableUISettings } from "./TemplateVariable-types";
@@ -16,9 +15,6 @@ export const TemplateVariable = <FieldName extends string>(
   return {
     createAdapter: () => TemplateVariableFactory(settings),
     components: {
-      toolbarButtons: {
-        [toolbarButtonsName.templateVariable]: TemplateVariableToolbarButton,
-      },
       floatingComponents: [TemplateVariableCaretMenu],
       statusBarComponents: [],
     },

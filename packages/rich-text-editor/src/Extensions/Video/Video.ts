@@ -8,7 +8,6 @@ export const Video = (settings: VideoSettings): Extension => {
   return {
     createAdapter: () => VideoFactory(settings),
     components: {
-      toolbarButtons: {},
       floatingComponents: [],
       statusBarComponents: [],
     },

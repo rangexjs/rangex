@@ -1,9 +1,8 @@
-import type { ToolbarButtonsLayout } from "#constants";
-import type { ExtensionStatusBarComponents, ExtensionToolbarButtons } from "#extensions";
+import type { ExtensionStatusBarComponents } from "#extensions";
+import type { Toolbar } from "#toolbar";
 
 export interface EditorContainerProps {
-  toolbarButtonsLayout: ToolbarButtonsLayout;
-  toolbarButtons: ExtensionToolbarButtons;
+  toolbar: Toolbar | undefined;
   statusBarComponents: ExtensionStatusBarComponents;
   editorContainer: HTMLDivElement;
 }

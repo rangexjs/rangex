@@ -1,7 +1,5 @@
 import { createEditor } from "@rangex/editor";
 
-import { defaultToolbarButtonsLayout } from "#constants";
-
 import { getEditorStyles } from "../EngineStyles";
 import { createEditorStyle } from "./CreateEditorStyle";
 import type {
@@ -18,7 +16,7 @@ export const createRichTextEditor = ({
   storedSnapshot,
   snapshotSchema,
   extensions,
-  toolbarButtonsLayout = defaultToolbarButtonsLayout,
+  toolbar,
   theme,
   placeholder,
   settings,
@@ -47,7 +45,7 @@ export const createRichTextEditor = ({
     extensions,
     components,
     uiOptions,
-    toolbarButtonsLayout,
+    toolbar,
     stateEmitters,
   });
 

@@ -1,7 +1,6 @@
 import { CodeBlock as CodeBlockFactory, type CodeBlockSettings } from "@rangex/editor/code-block";
 
-import { toolbarButtonsName } from "#constants";
-import { CodeBlockToolbarButton, registerCodeBlockQuickActions } from "#features";
+import { registerCodeBlockQuickActions } from "#features";
 
 import type { Extension } from "../_Utilities";
 import type { CodeBlockUISettings } from "./CodeBlock-types";
@@ -13,9 +12,6 @@ export const CodeBlock = (
   return {
     createAdapter: () => CodeBlockFactory(settings),
     components: {
-      toolbarButtons: {
-        [toolbarButtonsName.codeBlock]: CodeBlockToolbarButton,
-      },
       floatingComponents: [],
       statusBarComponents: [],
     },
