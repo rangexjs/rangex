@@ -1,4 +1,10 @@
-import type { BrowserInfo, BrowserName, DeviceType, OSName } from "./Platform-types";
+import type {
+  BrowserInfo,
+  BrowserName,
+  DeviceType,
+  OnPointerChangeFn,
+  OSName,
+} from "./Platform-types";
 
 // The first match wins
 const osPatterns: [OSName, RegExp][] = [
@@ -75,7 +81,36 @@ const device = (): DeviceType => {
   return "desktop";
 };
 
-/**
- * Detects the operating system, the browser and the type of the device.
+/*
+ * The device's main pointer.
  */
-export const platform = { os, browser, device };
+const pointer = {
+  isTouch() {
+    const { matches } = window.matchMedia("(pointer: coarse)");
+
+    return matches;
+  },
+
+  isFine() {
+    const { matches } = window.matchMedia("(pointer: fine)");
+
+    return matches;
+  },
+
+  onChange(callback: OnPointerChangeFn) {
+    const mediaQueryList = window.matchMedia("(pointer: coarse)");
+
+    const handleChange = (event: MediaQueryListEvent) => callback(event.matches);
+
+    mediaQueryList.addEventListener("change", handleChange);
+
+    return () => {
+      mediaQueryList.removeEventListener("change", handleChange);
+    };
+  },
+};
+
+/**
+ * Detects the operating system, the browser, the type of the device and its main pointer.
+ */
+export const platform = { os, browser, device, pointer };

@@ -15,3 +15,5 @@ export interface BrowserInfo {
   name: BrowserName;
   majorVersion: number | null;
 }
+
+export type OnPointerChangeFn = (isTouch: boolean) => void;

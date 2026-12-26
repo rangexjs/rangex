@@ -26,6 +26,24 @@ const getParentElement = (element: Element) => {
 };
 
 /*
+ * Returns the shadow roots the content is in, from the inside out, then the document.
+ */
+const getContainingRoots = (content: HTMLElement) => {
+  const roots: Node[] = [];
+
+  let root = content.getRootNode();
+
+  while (root instanceof ShadowRoot) {
+    roots.push(root);
+    root = root.host.getRootNode();
+  }
+
+  roots.push(root);
+
+  return roots;
+};
+
+/*
  * Scrolls the content up by the given distance: its scroll containers from the inside out, then the page.
  */
 const scrollContentUp = ({ content, caretRect, distance }: ScrollContentUpParams) => {
@@ -111,8 +129,9 @@ const checkCaret = (params: CheckCaretParams) => {
 };
 
 /**
- * Keeps the caret above the bar while the bar is open. Pauses when the user touches the screen, until the selection
- * changes. Call `start` when the bar opens, and `sync` when it moves.
+ * Keeps the caret above the bar while the bar is open. Pauses when the content gets the focus or the user touches the
+ * screen or scrolls with a mouse, until the selection changes. Call `start` when the keyboard opens, and `sync` when the
+ * bar moves.
  */
 export const followCaret = ({ editor, content, bar }: FollowCaretParams): FollowCaretResult => {
   const internals: FollowCaretInternals = {
@@ -135,8 +154,19 @@ export const followCaret = ({ editor, content, bar }: FollowCaretParams): Follow
     internals.stableSince = performance.now();
     internals.settleEnd = internals.stableSince + settleDuration;
 
+    // Scroll events don't leave the shadow root they're in
+    for (const root of getContainingRoots(content)) {
+      root.addEventListener("scroll", sync, { capture: true, passive: true, signal });
+    }
+
     scheduleCheck(checkParams);
   };
+
+  const pause = () => {
+    internals.isFollowing = false;
+  };
+
+  const unsubscribeFocusIn = editor.selection.onFocusIn(() => pause());
 
   const unsubscribeSelectionChange = editor.selection.onChange(() => {
     internals.isFollowing = true;
@@ -148,15 +178,11 @@ export const followCaret = ({ editor, content, bar }: FollowCaretParams): Follow
     scheduleCheck(checkParams);
   });
 
-  window.addEventListener(
-    "touchstart",
-    () => {
-      internals.isFollowing = false;
-    },
-    { capture: true, passive: true, signal },
-  );
+  window.addEventListener("touchstart", pause, { capture: true, passive: true, signal });
+  window.addEventListener("wheel", pause, { capture: true, passive: true, signal });
 
   const cleanup = () => {
+    unsubscribeFocusIn();
     unsubscribeSelectionChange();
     unsubscribeContentChange();
     abortController.abort();

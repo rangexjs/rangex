@@ -1,33 +1,29 @@
-import { attachMobileBar } from "@rangex/editor/helpers";
-import { onSettled } from "solid-js";
+import { createMobileBar } from "@rangex/editor/helpers";
+import { FloatingPortal } from "@rangex/solid";
+import { onCleanup } from "solid-js";
 
 import { useEditorContext } from "#context";
 
 import type { MobileBarProps } from "./MobileBar-types";
 
 /*
- * The bar right above the virtual keyboard, shown while the keyboard is open for the editor's content.
+ * The bar shown on touch devices while the content is edited: above the virtual keyboard, or at the bottom of the screen.
  */
 export const MobileBar = (props: MobileBarProps) => {
   const editor = useEditorContext();
 
-  let bar: HTMLDivElement | undefined;
+  const { element, cleanup } = createMobileBar({ editor, editorContainer: props.editorContainer });
 
-  onSettled(() => {
-    if (!bar) {
-      throw new Error("Bar can't be undefined.");
-    }
-
-    const detach = attachMobileBar({ editor, editorContainer: props.editorContainer, bar });
-
-    return detach;
+  onCleanup(() => {
+    cleanup();
   });
 
   return (
-    <div
-      ref={bar}
-      role="presentation"
+    <FloatingPortal
+      mount={element}
       class="h-11 border-t border-neutral-200 bg-white p-0 transition-none! select-none dark:border-neutral-800 dark:bg-neutral-950"
-    />
+    >
+      {null}
+    </FloatingPortal>
   );
 };

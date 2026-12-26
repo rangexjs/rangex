@@ -58,17 +58,18 @@ const unsubscribe = editor.undoRedo?.onCanStepBackUpdate((canStepBack) => {
 
 ## Mobile bar
 
-On phones, `attachMobileBar` keeps an element of yours right above the virtual keyboard while the content is edited, e.g. a toolbar. It also scrolls so that the bar never covers the caret.
+`createMobileBar` creates an empty bar for your own UI, e.g. a toolbar. On touch devices, it's shown while the content is edited: right above the virtual keyboard, or at the bottom of the screen if there's none, such as with a Bluetooth keyboard. It also scrolls to keep the caret above the bar.
 
 ```ts
-import { attachMobileBar } from "@rangex/editor/helpers";
+import { createMobileBar } from "@rangex/editor/helpers";
 
-document.body.append(bar); // any element, styled as you like
+const { element, cleanup } = createMobileBar({ editor, editorContainer });
 
-const detach = attachMobileBar({ editor, editorContainer, bar });
+element.classList.add("my-mobile-bar"); // style it as you like, except for its position and width
+element.append(boldButton, linkButton);
 ```
 
-It turns the element into a popover that is open only while the keyboard is. Call `detach()` when you remove the bar or the editor.
+The bar is added to `editorContainer`, as a popover that is open only while the focus is in the content or in the bar. Put the popovers you open from the bar inside it, so it stays open while they have the focus. Tapping the bar leaves the focus, and so the keyboard, as it is, except for form fields. Call `cleanup()` to remove the bar, also when you remove the editor.
 
 ## Save and restore
 

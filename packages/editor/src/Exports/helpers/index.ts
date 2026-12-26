@@ -1,15 +1,16 @@
 export type {
-  AttachMobileBarParams,
+  CreateMobileBarParams,
+  CreateMobileBarResult,
   FilterCaretMenuItemsParams,
   GetFilterKeysFn,
   MediaTypeExtensions,
   ProbeMediaTypeParams,
 } from "#helpers";
 export {
-  attachMobileBar,
+  createMobileBar,
   detectURLMediaType,
   filterCaretMenuItems,
   probeMediaType,
 } from "#helpers";
-export type { BrowserInfo, BrowserName, DeviceType, OSName } from "#utilities";
+export type { BrowserInfo, BrowserName, DeviceType, OnPointerChangeFn, OSName } from "#utilities";
 export { platform } from "#utilities";
