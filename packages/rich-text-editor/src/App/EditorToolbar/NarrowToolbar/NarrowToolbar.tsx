@@ -10,7 +10,9 @@ interface NarrowToolbarProps {
   row: NarrowToolbarRow;
 }
 
-const scrollableRowClass = "flex min-w-0 scrollbar-thin gap-1.5 overflow-x-auto p-2 *:shrink-0";
+const scrollContainerClass = "toolbar-scroll-shadow flex min-w-0 scrollbar-thin overflow-x-auto";
+
+const rowClass = "flex shrink-0 gap-1.5 p-2";
 
 /*
  * A single row that scrolls sideways. An open sub-toolbar lies over it. The row stays mounted below, so its open popovers
@@ -23,12 +25,14 @@ export const NarrowToolbar = (props: NarrowToolbarProps) => {
     <div class="grid *:col-start-1 *:row-start-1">
       <div
         class={[
-          scrollableRowClass,
+          scrollContainerClass,
           "transition-[opacity,visibility] duration-150",
           { "invisible opacity-0": openSubToolbar() !== null },
         ]}
       >
-        <ToolbarGroups groups={props.row} onSubToolbarOpen={setOpenSubToolbar} />
+        <div class={rowClass}>
+          <ToolbarGroups groups={props.row} onSubToolbarOpen={setOpenSubToolbar} />
+        </div>
       </div>
       <Show when={openSubToolbar()} keyed>
         {(subToolbar) => (
@@ -43,8 +47,12 @@ export const NarrowToolbar = (props: NarrowToolbarProps) => {
                 <Icon name="ArrowLeft" title="Back" class="size-4" />
               </ToolbarButton>
             </span>
-            <div class={["toolbar-reveal flex-1", scrollableRowClass]}>
-              <ToolbarGroups groups={subToolbar.groups} />
+            <div class="toolbar-reveal min-w-0 flex-1">
+              <div class={scrollContainerClass}>
+                <div class={rowClass}>
+                  <ToolbarGroups groups={subToolbar.groups} />
+                </div>
+              </div>
             </div>
           </div>
         )}
