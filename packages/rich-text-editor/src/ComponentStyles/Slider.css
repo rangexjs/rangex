@@ -45,7 +45,10 @@
     margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
     border: 2px solid white;
     border-radius: 9999px;
-    background: var(--slider-thumb-color, var(--color-primary-500));
+    background: var(
+      --slider-thumb-color,
+      light-dark(var(--color-neutral-600), var(--color-neutral-400))
+    );
     box-shadow: 0px 0px 4px 1px #888;
   }
 
@@ -55,7 +58,10 @@
     height: var(--slider-thumb-size);
     border: 2px solid white;
     border-radius: 9999px;
-    background: var(--slider-thumb-color, var(--color-primary-500));
+    background: var(
+      --slider-thumb-color,
+      light-dark(var(--color-neutral-600), var(--color-neutral-400))
+    );
     box-shadow: 0px 0px 4px 1px #888;
   }
 }

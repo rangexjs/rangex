@@ -4,6 +4,7 @@ import { createUniqueId } from "solid-js";
 import { Icon } from "#ui";
 
 interface FixedPosModalProps {
+  ref?: HTMLDialogElement;
   id: string;
   title: string;
   children: JSX.Element;
@@ -16,6 +17,7 @@ export const FixedPosModal = (props: FixedPosModalProps) => {
 
   return (
     <dialog
+      ref={props.ref}
       id={props.id}
       aria-labelledby={headingId}
       closedby="any"

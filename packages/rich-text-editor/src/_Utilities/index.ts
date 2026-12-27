@@ -3,6 +3,7 @@ export * from "./CreateMediaQuery";
 export * from "./CreateStateEmitter";
 export * from "./ErrorHandling";
 export * from "./FinishTransitions";
+export * from "./GetClickPointerType";
 export * from "./HidePopoverIfOpen";
 export * from "./IsDeepEqual";
 export * from "./OnOutsidePointerDown";
