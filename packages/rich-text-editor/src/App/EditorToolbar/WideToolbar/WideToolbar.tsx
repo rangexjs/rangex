@@ -1,11 +1,11 @@
 import { For } from "solid-js";
 
-import type { ToolbarRow } from "#toolbar";
+import type { WideToolbarRow } from "#toolbar";
 
 import { ToolbarGroups } from "../ToolbarGroups";
 
 interface WideToolbarProps {
-  rows: ToolbarRow[];
+  rows: WideToolbarRow[];
 }
 
 export const WideToolbar = (props: WideToolbarProps) => {
@@ -14,7 +14,7 @@ export const WideToolbar = (props: WideToolbarProps) => {
       <For each={props.rows}>
         {(row) => (
           <div class="flex flex-wrap gap-1.5">
-            <ToolbarGroups row={row} />
+            <ToolbarGroups groups={row} />
           </div>
         )}
       </For>

@@ -1,19 +1,19 @@
 import type { RangeXEditor } from "@rangex/editor";
 
-import type { NarrowToolbarRow, ToolbarItem, ToolbarRow } from "#toolbar";
+import type { NarrowToolbarRow, ToolbarGroup, ToolbarItem, WideToolbarRow } from "#toolbar";
 
 export interface GetVisibleItemParams {
   item: ToolbarItem;
   editor: RangeXEditor;
 }
 
-export interface GetVisibleRowParams {
-  row: ToolbarRow;
+export interface GetVisibleGroupsParams {
+  groups: ToolbarGroup[];
   editor: RangeXEditor;
 }
 
-export interface GetVisibleRowsParams {
-  rows: ToolbarRow[];
+export interface GetVisibleWideRowsParams {
+  rows: WideToolbarRow[];
   editor: RangeXEditor;
 }
 

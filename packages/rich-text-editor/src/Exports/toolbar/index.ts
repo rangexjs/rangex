@@ -9,7 +9,7 @@ export type {
   ComponentDropdownParams,
   Toolbar,
   ToolbarItem,
-  ToolbarRow,
+  WideToolbarRow,
   ToolbarButtonItem,
   ToolbarGroup,
 } from "#toolbar";

@@ -52,7 +52,7 @@ export const defaultToolbar: Toolbar = {
         CodeBlockButton,
         BlockQuoteButton,
         SourcePlaceholderButton,
-        componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] }),
+        componentDropdown({ entries: [AccordionItemEntry, SeparatorEntry] }),
         SymbolsButton,
         LinkButton,
         TemplateVariableButton,
@@ -109,7 +109,7 @@ export const defaultToolbar: Toolbar = {
           [BlockQuoteButton, CodeBlockButton],
           [
             SourcePlaceholderButton,
-            componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] }),
+            componentDropdown({ entries: [AccordionItemEntry, SeparatorEntry] }),
           ],
         ],
       }),

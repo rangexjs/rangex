@@ -5,7 +5,7 @@ import { useEditorContext } from "#context";
 import type { Toolbar } from "#toolbar";
 import { createMediaQuery } from "#utilities";
 
-import { getVisibleNarrowRow, getVisibleRows } from "./GetVisibleRows";
+import { getVisibleNarrowRow, getVisibleWideRows } from "./GetVisibleRows";
 import { NarrowToolbar } from "./NarrowToolbar";
 import { WideToolbar } from "./WideToolbar";
 
@@ -20,13 +20,15 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
 
   const isWide = createMediaQuery("(min-width: 640px)");
 
-  const wideRows = createMemo(() => getVisibleRows({ rows: props.toolbar?.wide ?? [], editor }));
+  const wideRows = createMemo(() =>
+    getVisibleWideRows({ rows: props.toolbar?.wide ?? [], editor }),
+  );
 
   const narrowRow = createMemo(() =>
     getVisibleNarrowRow({ row: props.toolbar?.narrow ?? [], editor }),
   );
 
-  const isEmpty = createMemo(() => (isWide() ? wideRows().length === 0 : narrowRow().length === 0));
+  const isEmpty = createMemo(() => (isWide() ? !wideRows().length : !narrowRow().length));
 
   let toolbar: HTMLDivElement;
 

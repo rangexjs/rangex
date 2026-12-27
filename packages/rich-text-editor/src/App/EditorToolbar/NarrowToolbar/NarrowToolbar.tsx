@@ -28,7 +28,7 @@ export const NarrowToolbar = (props: NarrowToolbarProps) => {
           { "invisible opacity-0": openSubToolbar() !== null },
         ]}
       >
-        <ToolbarGroups row={props.row} onSubToolbarOpen={setOpenSubToolbar} />
+        <ToolbarGroups groups={props.row} onSubToolbarOpen={setOpenSubToolbar} />
       </div>
       <Show when={openSubToolbar()} keyed>
         {(subToolbar) => (
@@ -44,7 +44,7 @@ export const NarrowToolbar = (props: NarrowToolbarProps) => {
               </ToolbarButton>
             </span>
             <div class={["toolbar-reveal flex-1", scrollableRowClass]}>
-              <ToolbarGroups row={subToolbar.groups} />
+              <ToolbarGroups groups={subToolbar.groups} />
             </div>
           </div>
         )}

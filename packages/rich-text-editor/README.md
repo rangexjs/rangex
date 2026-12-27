@@ -75,7 +75,7 @@ createRichTextEditor({
 		wide: [
 			[
 				[UndoButton, RedoButton],
-				[TableButton, componentDropdown({ items: [AccordionItemEntry, SeparatorEntry] })],
+				[TableButton, componentDropdown({ entries: [AccordionItemEntry, SeparatorEntry] })],
 			], // first row, two groups
 			[[BoldButton, ItalicButton]], // second row
 		],

@@ -16,7 +16,7 @@ export interface ComponentDropdownEntry {
 }
 
 export interface ComponentDropdownParams {
-  items: ComponentDropdownEntry[];
+  entries: ComponentDropdownEntry[];
 }
 
 export interface ComponentDropdown extends ComponentDropdownParams {
@@ -27,7 +27,7 @@ export type ToolbarItem = ToolbarButtonItem | ComponentDropdown;
 
 export type ToolbarGroup = ToolbarItem[];
 
-export type ToolbarRow = ToolbarGroup[];
+export type WideToolbarRow = ToolbarGroup[];
 
 export interface SubToolbarParams {
   label: string;
@@ -46,6 +46,6 @@ export type NarrowToolbarGroup = NarrowToolbarItem[];
 export type NarrowToolbarRow = NarrowToolbarGroup[];
 
 export interface Toolbar {
-  wide: ToolbarRow[];
+  wide: WideToolbarRow[];
   narrow: NarrowToolbarRow;
 }

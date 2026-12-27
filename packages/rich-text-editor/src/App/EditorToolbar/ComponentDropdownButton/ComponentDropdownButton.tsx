@@ -17,7 +17,7 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
 
   const [checked, setChecked] = createSignal(false);
 
-  const options = untrack(() => props.dropdown.items).map(({ createOption }) => createOption());
+  const options = untrack(() => props.dropdown.entries).map(({ createOption }) => createOption());
 
   const list = createMemo(() => options.map((option) => option()));
 

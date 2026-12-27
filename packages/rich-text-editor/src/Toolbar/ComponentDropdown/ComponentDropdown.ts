@@ -3,6 +3,6 @@ import type { ComponentDropdown, ComponentDropdownParams } from "../Toolbar-type
 /**
  * Creates the toolbar's "Insert component" button, which opens a dropdown with the given components.
  */
-export const componentDropdown = ({ items }: ComponentDropdownParams): ComponentDropdown => {
-  return { type: "component-dropdown", items };
+export const componentDropdown = ({ entries }: ComponentDropdownParams): ComponentDropdown => {
+  return { type: "component-dropdown", entries };
 };

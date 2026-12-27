@@ -1,17 +1,19 @@
-import type {
-  NarrowToolbarGroup,
-  NarrowToolbarRow,
-  ToolbarGroup,
-  ToolbarItem,
-  ToolbarRow,
+import {
+  componentDropdown,
+  type NarrowToolbarGroup,
+  type NarrowToolbarRow,
+  subToolbar,
+  type ToolbarGroup,
+  type ToolbarItem,
+  type WideToolbarRow,
 } from "#toolbar";
 import { assertNever } from "#utilities";
 
 import type {
+  GetVisibleGroupsParams,
   GetVisibleItemParams,
   GetVisibleNarrowRowParams,
-  GetVisibleRowParams,
-  GetVisibleRowsParams,
+  GetVisibleWideRowsParams,
 } from "./GetVisibleRows-types";
 
 /*
@@ -23,13 +25,15 @@ const getVisibleItem = ({ item, editor }: GetVisibleItemParams): ToolbarItem | n
   }
 
   if (item.type === "component-dropdown") {
-    const availableEntries = item.items.filter((entry) => entry.isAvailable(editor));
+    const availableEntries = item.entries.filter((entry) => entry.isAvailable(editor));
 
-    if (availableEntries.length === 0) {
+    if (!availableEntries.length) {
       return null;
     }
 
-    return { ...item, items: availableEntries };
+    const visibleDropdown = componentDropdown({ entries: availableEntries });
+
+    return visibleDropdown;
   }
 
   return assertNever(item);
@@ -38,10 +42,10 @@ const getVisibleItem = ({ item, editor }: GetVisibleItemParams): ToolbarItem | n
 /*
  * Drops the items without their extension, then the groups left empty.
  */
-const getVisibleRow = ({ row, editor }: GetVisibleRowParams): ToolbarRow => {
-  const visibleRow: ToolbarRow = [];
+const getVisibleGroups = ({ groups, editor }: GetVisibleGroupsParams): ToolbarGroup[] => {
+  const visibleGroups: ToolbarGroup[] = [];
 
-  for (const group of row) {
+  for (const group of groups) {
     const visibleGroup: ToolbarGroup = [];
 
     for (const item of group) {
@@ -53,18 +57,21 @@ const getVisibleRow = ({ row, editor }: GetVisibleRowParams): ToolbarRow => {
     }
 
     if (visibleGroup.length > 0) {
-      visibleRow.push(visibleGroup);
+      visibleGroups.push(visibleGroup);
     }
   }
 
-  return visibleRow;
+  return visibleGroups;
 };
 
 /*
  * Drops the items without their extension from the wide toolbar, then the groups and rows left empty.
  */
-export const getVisibleRows = ({ rows, editor }: GetVisibleRowsParams): ToolbarRow[] => {
-  const filteredRows = rows.map((row) => getVisibleRow({ row, editor }));
+export const getVisibleWideRows = ({
+  rows,
+  editor,
+}: GetVisibleWideRowsParams): WideToolbarRow[] => {
+  const filteredRows = rows.map((row) => getVisibleGroups({ groups: row, editor }));
 
   const visibleRows = filteredRows.filter((row) => row.length > 0);
 
@@ -86,10 +93,10 @@ export const getVisibleNarrowRow = ({
 
     for (const item of group) {
       if (item.type === "sub-toolbar") {
-        const groups = getVisibleRow({ row: item.groups, editor });
+        const groups = getVisibleGroups({ groups: item.groups, editor });
 
         if (groups.length > 0) {
-          visibleGroup.push({ ...item, groups });
+          visibleGroup.push(subToolbar({ label: item.label, icon: item.icon, groups }));
         }
 
         continue;
