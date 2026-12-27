@@ -197,7 +197,7 @@ export const TableToolbarButton = () => {
                       type="button"
                       popovertarget={popoverId}
                       popovertargetaction="hide"
-                      class="p-px"
+                      class="cursor-pointer p-px"
                       aria-label={`Insert ${cell().rowIndex + 1} x ${cell().colIndex + 1} table`}
                       {...{
                         [dataRowIndex]: cell().rowIndex,

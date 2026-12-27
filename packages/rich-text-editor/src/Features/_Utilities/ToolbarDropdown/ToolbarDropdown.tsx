@@ -40,7 +40,7 @@ export const ToolbarDropdown = (props: ToolbarDropdownProps) => {
                 {...item().button}
                 type="button"
                 class={[
-                  "flex w-full items-center gap-2 rounded-xs border border-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap transition-colors",
+                  "flex w-full cursor-pointer items-center gap-2 rounded-xs border border-transparent px-2 py-1 text-xs font-semibold whitespace-nowrap transition-colors",
                   "disabled:pointer-events-none disabled:text-neutral-400 dark:disabled:text-neutral-600",
                   item().button.class,
                   {
@@ -61,7 +61,7 @@ export const ToolbarDropdown = (props: ToolbarDropdownProps) => {
                   type="button"
                   commandfor={props.id}
                   command="hide-popover"
-                  class="rounded-xs border border-transparent px-2 text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:border-neutral-200 active:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:border-neutral-600 dark:active:bg-neutral-800"
+                  class="cursor-pointer rounded-xs border border-transparent px-2 text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:border-neutral-200 active:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:border-neutral-600 dark:active:bg-neutral-800"
                   {...item().settings}
                 >
                   <Icon name="Gear" title={`${item().text} settings`} class="size-3" />

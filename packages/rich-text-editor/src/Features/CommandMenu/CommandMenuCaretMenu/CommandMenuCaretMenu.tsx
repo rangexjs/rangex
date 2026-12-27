@@ -53,7 +53,7 @@ export const CommandMenuCaretMenu = () => {
         <button
           type="button"
           class={[
-            "flex w-full items-center gap-2 rounded-sm px-3 py-1.5 text-left text-sm active:bg-neutral-200 active:dark:bg-neutral-700",
+            "flex w-full cursor-pointer items-center gap-2 rounded-sm px-3 py-1.5 text-left text-sm active:bg-neutral-200 active:dark:bg-neutral-700",
             { "bg-neutral-100 dark:bg-neutral-800": isActive() },
           ]}
           onClick={() => selectEntry(action)}

@@ -31,7 +31,7 @@ export const FixedPosModal = (props: FixedPosModalProps) => {
           type="button"
           commandfor={props.id}
           command="close"
-          class="p-1 text-neutral-700 hover:text-neutral-900 dark:text-neutral-200 dark:hover:text-white"
+          class="cursor-pointer p-1 text-neutral-700 hover:text-neutral-900 dark:text-neutral-200 dark:hover:text-white"
         >
           <Icon name="X" title="Close" class="size-3" />
         </button>

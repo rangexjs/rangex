@@ -1,4 +1,5 @@
 .btn-menu-trigger {
+  cursor: pointer;
   border-width: 1px;
   border-style: solid;
   border-color: transparent;
@@ -40,6 +41,7 @@
 }
 
 .btn-menu-item {
+  cursor: pointer;
   border-width: 1px;
   border-style: solid;
   border-color: transparent;

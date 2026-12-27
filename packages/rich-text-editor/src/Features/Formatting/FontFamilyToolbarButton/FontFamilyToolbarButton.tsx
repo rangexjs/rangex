@@ -170,7 +170,7 @@ export const FontFamilyToolbarButton = () => {
               type="button"
               popovertarget={popoverId}
               popovertargetaction="toggle"
-              class="absolute -top-1 -left-1 rounded-xs p-1 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+              class="absolute -top-1 -left-1 cursor-pointer rounded-xs p-1 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
               disabled={disabled()}
             >
               <Icon name="CaretDown" title="Show font families" class="size-2" />

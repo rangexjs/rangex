@@ -60,7 +60,11 @@ export const SegmentedControl = <Id extends string>(props: SegmentedControlProps
       <For each={props.controls}>
         {(item) => (
           <button
-            class={["relative z-10 w-full", styles().button, props.commonButtonClass]}
+            class={[
+              "relative z-10 w-full cursor-pointer",
+              styles().button,
+              props.commonButtonClass,
+            ]}
             type="button"
             disabled={props.disabled}
             onClick={() => props.onChange(item.id)}

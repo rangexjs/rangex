@@ -30,7 +30,7 @@ export const TableEdgeHandle = (props: TableEdgeHandleProps) => {
   return (
     <div
       class={[
-        "btn-neutral-solid flex items-center justify-center rounded-sm",
+        "btn-neutral-solid flex cursor-[inherit]! items-center justify-center rounded-sm",
         {
           "h-4": props.axis === "row",
           "h-full w-4": props.axis === "col",

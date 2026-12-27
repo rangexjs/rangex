@@ -100,10 +100,6 @@ dialog {
   }
 }
 
-button {
-  cursor: pointer;
-}
-
 details::details-content {
   transition-property: height, content-visibility;
   transition-duration: 0.2s;
