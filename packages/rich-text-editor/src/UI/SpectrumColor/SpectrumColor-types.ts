@@ -17,14 +17,6 @@ export interface GetPositionFromSaturationLightnessReturn {
   yPosition: number;
 }
 
-export interface GetHueThumbPositionProps {
-  hue: number;
-}
-
-export interface GetAlphaThumbPositionProps {
-  alpha: number;
-}
-
 export interface ManageColorUpdateProps {
   hsl: HslFormat;
 }

@@ -2,11 +2,9 @@ import { createMemo, createSignal, untrack } from "solid-js";
 
 import { ColorFormat, type HslFormat } from "../../Color";
 import { TransparentBackground } from "../ComplexSVGs";
-import { type OnThumbChangeFn, type RenderChildrenFn, Slider } from "../Slider";
+import { Slider } from "../Slider";
 import type {
-  GetAlphaThumbPositionProps,
   GetHorizontalThumbPositionProps,
-  GetHueThumbPositionProps,
   GetPositionFromSaturationLightnessProps,
   GetPositionFromSaturationLightnessReturn,
   GetSaturationLightnessFromPositionProps,
@@ -35,10 +33,6 @@ const getPositionFromSaturationLightness = ({
 
   return { xPosition, yPosition };
 };
-
-const getHueThumbPosition = ({ hue }: GetHueThumbPositionProps) => Math.round((hue / 359) * 100);
-
-const getAlphaThumbPosition = ({ alpha }: GetAlphaThumbPositionProps) => Math.round(alpha * 100);
 
 const isSameHsl = (a: HslFormat, b: HslFormat) =>
   a.h === b.h && a.s === b.s && a.l === b.l && a.a === b.a;
@@ -142,6 +136,8 @@ const thumbSize = 18;
 
 const transparentBgAnchor = "--transparent-bg-anchor";
 
+const checkerboard = "repeating-conic-gradient(#ffffff 0 25%, #dcdcdc 0 50%) 0 0 / 12px 12px";
+
 export const SpectrumColor = (props: SpectrumColorProps) => {
   // The last HSL this component emitted or received from outside; a plain guard, not reactive.
   let scopedHsl = untrack(() => props.hsl);
@@ -170,14 +166,6 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
       saturation: externalHsl().s,
       lightness: externalHsl().l,
     }),
-  );
-
-  const [hueThumbPosition, setHueThumbPosition] = createSignal<number>(() =>
-    getHueThumbPosition({ hue: externalHsl().h }),
-  );
-
-  const [alphaThumbPosition, setAlphaThumbPosition] = createSignal<number>(() =>
-    getAlphaThumbPosition({ alpha: externalHsl().a }),
   );
 
   let panel: HTMLDivElement | undefined;
@@ -261,44 +249,13 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     panel.style.removeProperty("cursor");
   };
 
-  const onHueThumbChange: OnThumbChangeFn = ({ position: value }) => {
-    const hue = Math.round(359 * (value / 100));
-
+  const onHueChange = (hue: number) => {
     manageColorUpdate({ hsl: { ...props.hsl, h: hue } });
-
-    setHueThumbPosition(value);
   };
 
-  const onAlphaThumbChange: OnThumbChangeFn = ({ position: value }) => {
-    const alpha = +(value / 100).toFixed(2);
-
+  const onAlphaChange = (alpha: number) => {
     manageColorUpdate({ hsl: { ...props.hsl, a: alpha } });
-
-    setAlphaThumbPosition(value);
   };
-
-  const renderAlphaSliderChildren: RenderChildrenFn = ({ sliderAnchor }) => (
-    <div>
-      <TransparentBackground
-        class="absolute rounded-full"
-        squareSize={6}
-        style={{
-          "position-anchor": sliderAnchor,
-          inset: "anchor(top) anchor(right) anchor(bottom) anchor(left)",
-          width: "anchor-size(width)",
-          height: "anchor-size(height)",
-        }}
-      />
-      <div
-        class="absolute rounded-full"
-        style={{
-          "position-anchor": sliderAnchor,
-          inset: "anchor(top) anchor(right) anchor(bottom) anchor(left)",
-          background: `linear-gradient(to left, ${alphaSliderTrackColor()}, #fff0)`,
-        }}
-      />
-    </div>
-  );
 
   return (
     <div class={["inline-block", props.class]} style={props.style}>
@@ -363,22 +320,25 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
           </span>
           <div class="flex grow flex-col justify-between">
             <Slider
+              label="Hue"
+              min={0}
+              max={359}
+              value={props.hsl.h}
+              trackColor={`linear-gradient(to right, ${hueSliderTrackColor()})`}
               thumbColor={hueColor()}
-              thumbSize={22}
-              trackHeight={18}
-              sliderTrackColor={`linear-gradient(to right, ${hueSliderTrackColor()})`}
-              position={hueThumbPosition()}
-              onThumbChange={onHueThumbChange}
               class="cursor-crosshair"
+              onChange={onHueChange}
             />
             <Slider
+              label="Opacity"
+              min={0}
+              max={1}
+              step={0.01}
+              value={props.hsl.a}
+              trackColor={`linear-gradient(to left, ${alphaSliderTrackColor()}, #fff0), ${checkerboard}`}
               thumbColor="#b3b3b3"
-              thumbSize={22}
-              trackHeight={18}
-              position={alphaThumbPosition()}
-              onThumbChange={onAlphaThumbChange}
               class="cursor-crosshair"
-              renderChildren={renderAlphaSliderChildren}
+              onChange={onAlphaChange}
             />
           </div>
         </div>
