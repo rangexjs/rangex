@@ -10,6 +10,7 @@ import { NarrowToolbar } from "./NarrowToolbar";
 import { WideToolbar } from "./WideToolbar";
 
 export interface EditorToolbarProps {
+  ref: (element: HTMLDivElement) => void;
   class?: JSX.ClassValue;
   toolbar: Toolbar | undefined;
   onHeightChange: (height: number) => void;
@@ -54,7 +55,10 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
       ]}
     >
       <div
-        ref={(el) => (toolbar = el)}
+        ref={(el) => {
+          toolbar = el;
+          props.ref(el);
+        }}
         hidden={isEmpty()}
         class="pointer-events-auto sticky top-(--rx-toolbar-offset,0px) border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
       >

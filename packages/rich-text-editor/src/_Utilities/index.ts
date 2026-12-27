@@ -7,3 +7,4 @@ export * from "./GetClickPointerType";
 export * from "./HidePopoverIfOpen";
 export * from "./IsDeepEqual";
 export * from "./OnOutsidePointerDown";
+export * from "./ReturnFocusAfterKeyboardClick";

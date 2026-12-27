@@ -3,6 +3,7 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
+import { returnFocusAfterKeyboardClick } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 
@@ -19,8 +20,10 @@ export const UnderlineToolbarButton = () => {
 
   const disabled = createMemo(() => $underline.disabled() || !!$readOnly?.enabled());
 
-  const onClick = () => {
+  const onClick = (event: MouseEvent) => {
     formatting.underline.toggle();
+
+    returnFocusAfterKeyboardClick(event);
   };
 
   return (
