@@ -82,7 +82,7 @@ export const SourceUrl = (props: SourceUrlProps) => {
         </a>
         <button
           type="button"
-          class="btn-neutral-solid shrink-0 rounded-sm p-1"
+          class="shrink-0 btn-neutral-solid rounded-sm p-1"
           onClick={onCopyClick}
         >
           <Icon

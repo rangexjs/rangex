@@ -411,14 +411,14 @@ export const FindReplaceToolbarButton = () => {
               <span class="inline-flex gap-1.5">
                 <button
                   type="button"
-                  class="btn-neutral-solid inline-flex size-6 items-center justify-center rounded-sm"
+                  class="inline-flex size-6 btn-neutral-solid items-center justify-center rounded-sm"
                   onClick={() => findPreviousMatch()}
                 >
                   <Icon name="ArrowLeft" title="Previous match" class="size-3" />
                 </button>
                 <button
                   type="button"
-                  class="btn-neutral-solid inline-flex size-6 items-center justify-center rounded-sm"
+                  class="inline-flex size-6 btn-neutral-solid items-center justify-center rounded-sm"
                   onClick={() => findNextMatch()}
                 >
                   <Icon name="ArrowRight" title="Next match" class="size-3" />

@@ -296,7 +296,7 @@ export const ColorPanel = (props: ColorPanelProps) => {
       <div class="mt-6 flex justify-between">
         <button
           type="button"
-          class="btn-neutral-solid inline-flex min-w-20 items-center gap-2 rounded-sm px-2 py-1 text-sm font-medium"
+          class="inline-flex min-w-20 btn-neutral-solid items-center gap-2 rounded-sm px-2 py-1 text-sm font-medium"
           onClick={() => props.onAction({ type: "remove" })}
         >
           <Icon name="Trash" class="size-4" />
@@ -305,14 +305,14 @@ export const ColorPanel = (props: ColorPanelProps) => {
         <div class="flex gap-2">
           <button
             type="button"
-            class="btn-neutral-solid min-w-20 rounded-sm px-2 py-1 text-sm font-medium"
+            class="min-w-20 btn-neutral-solid rounded-sm px-2 py-1 text-sm font-medium"
             onClick={() => props.onAction({ type: "cancel" })}
           >
             Cancel
           </button>
           <button
             type="button"
-            class="btn-primary-solid min-w-20 rounded-sm px-2 py-1 text-sm font-medium"
+            class="min-w-20 btn-primary-solid rounded-sm px-2 py-1 text-sm font-medium"
             onClick={() => props.onAction({ type: "apply" })}
           >
             Apply

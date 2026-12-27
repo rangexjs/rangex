@@ -60,7 +60,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
         <button
           type="button"
-          class="btn-primary-solid size-full rounded-full"
+          class="size-full btn-primary-solid rounded-full"
           commandfor={popoverId}
           command="toggle-popover"
         >

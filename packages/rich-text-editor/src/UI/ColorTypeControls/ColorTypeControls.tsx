@@ -41,7 +41,7 @@ const ColorFormatButton = (props: ColorFormatButtonProps) => {
         type="button"
         commandfor={popoverId}
         command="toggle-popover"
-        class="btn-neutral-solid flex w-16 items-center justify-between rounded-sm px-2 py-1 text-sm font-semibold"
+        class="flex w-16 btn-neutral-solid items-center justify-between rounded-sm px-2 py-1 text-sm font-semibold"
       >
         <span>{props.colorFormat()}</span>
         <Icon name="CaretDown" class="size-2" />
