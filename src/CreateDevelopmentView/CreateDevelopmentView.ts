@@ -5,6 +5,7 @@ export const createDevelopmentView = () => {
 
   Object.assign<CSSStyleDeclaration, Partial<CSSStyleDeclaration>>(host.style, {
     margin: "60px auto",
+    maxWidth: "1200px",
   });
 
   host.style.setProperty("--rx-content-min-height", "400px");
