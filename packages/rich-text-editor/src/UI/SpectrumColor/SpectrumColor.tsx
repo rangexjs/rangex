@@ -1,5 +1,7 @@
 import { createMemo, createSignal, untrack } from "solid-js";
 
+import { getClickPointerType } from "#utilities";
+
 import { ColorFormat, type HslFormat } from "../../Color";
 import { TransparentBackground } from "../ComplexSVGs";
 import { Slider } from "../Slider";
@@ -168,7 +170,13 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     }),
   );
 
+  const [isThumbEnlarged, setIsThumbEnlarged] = createSignal(false);
+
   let panel: HTMLDivElement | undefined;
+
+  // The distance between the pointer and the thumb's center
+  let grabOffset = { x: 0, y: 0 };
+  let hasThumbMoved = false;
 
   const hslColor = createMemo(() => ColorFormat.hsl(props.hsl).color());
 
@@ -211,10 +219,17 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     manageColorUpdate({ hsl: { ...props.hsl, s: roundedS, l: roundedL } });
   };
 
+  // Touch and pen can only drag the thumb, so the rest of the panel stays scrollable
   const onPointerDown = (pointerEvent: PointerEvent) => {
-    pointerEvent.preventDefault();
+    const { pointerId, pointerType, clientX, clientY } = pointerEvent;
 
-    const { pointerId, clientX, clientY } = pointerEvent;
+    hasThumbMoved = false;
+
+    if (pointerType !== "mouse") {
+      return;
+    }
+
+    pointerEvent.preventDefault();
 
     if (!panel) {
       throw new Error("Panel can't be null.");
@@ -225,6 +240,30 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     panel.style.cursor = "move";
 
     manageThumbUpdate({ clientX, clientY, panel });
+  };
+
+  const onThumbPointerDown = (pointerEvent: PointerEvent) => {
+    const { pointerId, pointerType, currentTarget, clientX, clientY } = pointerEvent;
+
+    if (pointerType === "mouse") {
+      return;
+    }
+
+    if (!panel) {
+      throw new Error("Panel can't be null.");
+    }
+
+    if (!(currentTarget instanceof HTMLElement)) {
+      throw new Error("CurrentTarget's type is invalid.");
+    }
+
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+
+    grabOffset = { x: clientX - (left + width / 2), y: clientY - (top + height / 2) };
+
+    panel.setPointerCapture(pointerId);
+
+    setIsThumbEnlarged(true);
   };
 
   const onPointerMove = (pointerEvent: PointerEvent) => {
@@ -238,6 +277,24 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
       return;
     }
 
+    hasThumbMoved = true;
+
+    manageThumbUpdate({ clientX: clientX - grabOffset.x, clientY: clientY - grabOffset.y, panel });
+  };
+
+  // Moves the thumb to a tap. A short drag ends with a click too, which is ignored.
+  const onClick = (event: MouseEvent) => {
+    const { clientX, clientY } = event;
+    const pointerType = getClickPointerType(event);
+
+    if (pointerType === "mouse" || hasThumbMoved) {
+      return;
+    }
+
+    if (!panel) {
+      throw new Error("Panel can't be null.");
+    }
+
     manageThumbUpdate({ clientX, clientY, panel });
   };
 
@@ -247,6 +304,10 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     }
 
     panel.style.removeProperty("cursor");
+
+    grabOffset = { x: 0, y: 0 };
+
+    setIsThumbEnlarged(false);
   };
 
   const onHueChange = (hue: number) => {
@@ -261,7 +322,8 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     <div class={["inline-block", props.class]} style={props.style}>
       <div
         ref={panel}
-        class="cursor-crosshair touch-none"
+        role="presentation"
+        class="cursor-crosshair touch-manipulation"
         style={{
           "anchor-scope": panelAnchor,
           "anchor-name": panelAnchor,
@@ -272,6 +334,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onLostPointerCapture={onLostPointerCapture}
+        onClick={onClick}
       >
         <div
           class="absolute"
@@ -286,7 +349,10 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
           }}
         />
         <span
-          class="absolute rounded-full border-2 border-white shadow-[0px_0px_4px_1px_#888]"
+          class={[
+            "absolute touch-none rounded-full border-2 border-white shadow-[0px_0px_4px_1px_#888] transition-[scale] any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-3.75 any-pointer-coarse:before:rounded-full",
+            { "scale-150": isThumbEnlarged() },
+          ]}
           style={{
             "position-anchor": panelAnchor,
             top: `calc(anchor(${100 - spectrumThumbPosition().yPosition}%) - ${thumbSize / 2}px)`,
@@ -295,7 +361,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
             height: `${thumbSize}px`,
             "background-color": filledHslColor(),
           }}
-          onPointerDown={onPointerDown}
+          onPointerDown={onThumbPointerDown}
         />
       </div>
       <div class="px-2 py-4">
