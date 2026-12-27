@@ -26,6 +26,10 @@
   :host {
     interpolate-size: allow-keywords;
   }
+
+  button {
+    touch-action: manipulation;
+  }
 }
 
 @theme {
