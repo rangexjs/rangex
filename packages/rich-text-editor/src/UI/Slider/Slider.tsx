@@ -71,14 +71,10 @@ export const Slider = (props: SliderProps) => {
     manageThumbUpdate({ clientX, sliderTrack });
   };
 
-  const onPointerUp = (pointerEvent: PointerEvent) => {
-    const { pointerId } = pointerEvent;
-
+  const onLostPointerCapture = () => {
     if (!sliderTrack) {
       throw new Error("SliderTrack can't be null.");
     }
-
-    sliderTrack.releasePointerCapture(pointerId);
 
     sliderTrack.style.removeProperty("cursor");
   };
@@ -86,7 +82,7 @@ export const Slider = (props: SliderProps) => {
   return (
     <div
       ref={sliderTrack}
-      class={["overflow-clip rounded-full", props.class]}
+      class={["touch-none overflow-clip rounded-full", props.class]}
       style={{
         "anchor-scope": sliderAnchor,
         "anchor-name": sliderAnchor,
@@ -95,7 +91,7 @@ export const Slider = (props: SliderProps) => {
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
+      onLostPointerCapture={onLostPointerCapture}
     >
       <span
         class="absolute z-50 rounded-full border-2 border-white shadow-[0px_0px_4px_1px_#888]"
@@ -108,7 +104,6 @@ export const Slider = (props: SliderProps) => {
           background: props.thumbColor,
         }}
         onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
       />
       {props.renderChildren?.({ sliderAnchor })}
     </div>

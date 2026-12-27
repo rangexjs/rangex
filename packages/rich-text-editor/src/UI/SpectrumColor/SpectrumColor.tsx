@@ -253,14 +253,10 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     manageThumbUpdate({ clientX, clientY, panel });
   };
 
-  const onPointerUp = (pointerEvent: PointerEvent) => {
-    const { pointerId } = pointerEvent;
-
+  const onLostPointerCapture = () => {
     if (!panel) {
       throw new Error("Panel can't be null.");
     }
-
-    panel.releasePointerCapture(pointerId);
 
     panel.style.removeProperty("cursor");
   };
@@ -308,7 +304,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     <div class={["inline-block", props.class]} style={props.style}>
       <div
         ref={panel}
-        class="cursor-crosshair"
+        class="cursor-crosshair touch-none"
         style={{
           "anchor-scope": panelAnchor,
           "anchor-name": panelAnchor,
@@ -318,7 +314,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+        onLostPointerCapture={onLostPointerCapture}
       >
         <div
           class="absolute"
@@ -343,7 +339,6 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
             "background-color": filledHslColor(),
           }}
           onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
         />
       </div>
       <div class="px-2 py-4">

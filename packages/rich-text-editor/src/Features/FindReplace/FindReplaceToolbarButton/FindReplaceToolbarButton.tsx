@@ -213,9 +213,8 @@ export const FindReplaceToolbarButton = () => {
     );
 
     currentTarget.addEventListener(
-      "pointerup",
+      "lostpointercapture",
       () => {
-        currentTarget.releasePointerCapture(pointerId);
         controller.abort();
       },
       { once: true },
@@ -330,7 +329,10 @@ export const FindReplaceToolbarButton = () => {
         onToggle={onPopoverToggle}
         onBeforeToggle={setPopoverInitialPosition}
       >
-        <div class="mb-2 flex cursor-grab items-center justify-between" onPointerDown={movePopover}>
+        <div
+          class="mb-2 flex cursor-grab touch-none items-center justify-between"
+          onPointerDown={movePopover}
+        >
           <h2 id={headingId} class="text-sm font-bold text-neutral-700 dark:text-neutral-200">
             Find & Replace
           </h2>
