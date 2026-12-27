@@ -12,8 +12,10 @@ import {
   Icon,
   type OnActionFn,
 } from "#ui";
+import { getClickPointerType } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
+import { ColorDialog } from "../_Utilities";
 
 /**
  * Note: Gradient-colors are not supported yet.
@@ -30,11 +32,52 @@ export const ColorToolbarButton = () => {
   const $readOnly = ReadOnly(readOnly);
 
   const [checked, setChecked] = createSignal(false);
+  const [isModal, setIsModal] = createSignal(false);
 
-  const popoverId = createUniqueId();
-  let popover: HTMLDivElement | undefined;
+  const dialogId = createUniqueId();
+  let dialog: HTMLDialogElement | undefined;
 
-  const onPopoverToggle = (event: ToggleEvent) => {
+  const closeDialog = () => {
+    if (!dialog) {
+      throw new Error("Dialog can't be undefined.");
+    }
+
+    if (isModal()) {
+      dialog.close();
+    } else {
+      dialog.hidePopover();
+    }
+  };
+
+  const onToolbarButtonClick = (event: MouseEvent) => {
+    const { currentTarget } = event;
+
+    if (!(currentTarget instanceof HTMLElement)) {
+      throw new Error("CurrentTarget's type is invalid.");
+    }
+
+    if (!dialog) {
+      throw new Error("Dialog can't be undefined.");
+    }
+
+    if (dialog.matches(":popover-open")) {
+      closeDialog();
+      return;
+    }
+
+    const pointerType = getClickPointerType(event);
+    const shouldOpenModal = pointerType === "touch" || pointerType === "pen";
+
+    setIsModal(shouldOpenModal);
+
+    if (shouldOpenModal) {
+      dialog.showModal();
+    } else {
+      dialog.showPopover({ source: currentTarget });
+    }
+  };
+
+  const onDialogToggle = (event: ToggleEvent) => {
     const { newState } = event;
 
     setChecked(newState === "open");
@@ -84,11 +127,7 @@ export const ColorToolbarButton = () => {
   );
 
   const onAction: OnActionFn = ({ type }) => {
-    if (!popover) {
-      throw new Error("Popover can't be undefined.");
-    }
-
-    popover.hidePopover();
+    closeDialog();
 
     if (type === "cancel") {
       return;
@@ -117,19 +156,18 @@ export const ColorToolbarButton = () => {
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
-        commandfor={popoverId}
-        command="toggle-popover"
+        commandfor={dialogId}
+        aria-expanded={`${checked()}`}
+        onClick={onToolbarButtonClick}
       >
         <Icon name="Palette" title="Text color" class="size-4" />
       </ToolbarButton>
-      <div
-        id={popoverId}
-        ref={popover}
-        popover="auto"
-        role="dialog"
-        aria-label="Text color"
-        onToggle={onPopoverToggle}
-        class="mt-1 overflow-x-clip rounded-md border border-neutral-200 bg-white p-2 shadow-md [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+      <ColorDialog
+        ref={dialog}
+        id={dialogId}
+        label="Text color"
+        isModal={isModal()}
+        onToggle={onDialogToggle}
       >
         <ColorPanel
           lightHsl={lightHsl}
@@ -146,7 +184,7 @@ export const ColorToolbarButton = () => {
           activeColors={activeColors()}
           onAction={onAction}
         />
-      </div>
+      </ColorDialog>
     </span>
   );
 };
