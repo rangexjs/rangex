@@ -2,10 +2,11 @@ import { LineLocalName, ReadOnly } from "@rangex/solid";
 import { createMemo, createSignal, createUniqueId } from "solid-js";
 
 import { useEditorContext } from "#context";
+import { Icon, type IconName } from "#ui";
 
 import {
   lineFormats,
-  lineLabels,
+  lineIcons,
   ToolbarButton,
   ToolbarDropdown,
   type ToolbarDropdownList,
@@ -24,20 +25,16 @@ export const LineLocalNameToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const title = createMemo(() => {
+  const toolbarIcon = createMemo<IconName>(() => {
     const localNames = $lineLocalName.values();
 
-    if (localNames.size === 0) {
-      return "None";
-    }
-
-    if (localNames.size > 1) {
-      return "Mixed";
+    if (localNames.size !== 1) {
+      return "TextH";
     }
 
     const [localName] = [...localNames];
 
-    return lineLabels[localName];
+    return lineIcons[localName];
   });
 
   const popoverId = createUniqueId();
@@ -75,15 +72,14 @@ export const LineLocalNameToolbarButton = () => {
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
-        containerClass="text-sm font-semibold min-w-22.5"
       >
-        {title()}
+        <Icon name={toolbarIcon()} title="Text style" class="size-4" />
       </ToolbarButton>
       <ToolbarDropdown
         id={popoverId}
         list={list()}
         onToggle={onPopoverToggle}
-        class="w-[anchor-size(width)] [position-area:span-right_bottom]"
+        class="[position-area:center_bottom]"
       />
     </span>
   );

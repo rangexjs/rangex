@@ -8,7 +8,6 @@ export interface ToolbarButtonProps {
   disabled?: boolean;
   hasChevron?: boolean;
   class?: JSX.ClassValue;
-  containerClass?: JSX.ClassValue;
   commandfor?: string;
   command?: JSX.ButtonHTMLAttributes<HTMLButtonElement>["command"];
   style?: JSX.CSSProperties;
@@ -32,7 +31,7 @@ export const ToolbarButton = (props: ToolbarButtonProps) => {
       aria-expanded={props["aria-expanded"]}
       data-checked={`${!!props.checked}`}
     >
-      <span class={["inline-flex items-center", props.containerClass]}>{props.children}</span>
+      <span class="inline-flex items-center">{props.children}</span>
       <Show when={props.hasChevron}>
         <Icon name="CaretDown" class="size-2" />
       </Show>
