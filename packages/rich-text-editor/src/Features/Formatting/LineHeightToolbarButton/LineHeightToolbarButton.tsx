@@ -8,6 +8,7 @@ import {
   isDeepEqual,
   navigateOptions,
   openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
   returnFocusToInvoker,
 } from "#utilities";
 
@@ -86,6 +87,12 @@ export const LineHeightToolbarButton = () => {
     setChecked(newState === "open");
   };
 
+  const applyOption = (event: MouseEvent, option: LineHeightValue | null) => {
+    formatting.lineHeight.set(option);
+
+    returnFocusAfterKeyboardClick(event);
+  };
+
   return (
     <span>
       <ToolbarButton
@@ -119,7 +126,7 @@ export const LineHeightToolbarButton = () => {
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  onClick={() => formatting.lineHeight.set(option)}
+                  onClick={(event) => applyOption(event, option)}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <span>{option ? option.value : "Default"}</span>

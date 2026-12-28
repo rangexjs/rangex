@@ -130,7 +130,9 @@ Tab belongs to the content while the cursor is in it, e.g. to indent a list. The
 | Escape | back to the content, with the selection kept |
 | Backspace | closes an open list or sub-toolbar |
 
-In the font size and font family fields, the arrow keys clear the selection first, then move the cursor, and leave the field at its start or end. Enter and Tab apply the value, Enter goes back to the content and Tab to the next group. Down opens the list of values, and typing in the font family field filters it. While the list is open, Enter applies the highlighted value, Escape closes the list and Tab does nothing.
+Picking a format from a list with Enter, e.g. a line height, moves the focus back to the list's button.
+
+In the font size and font family fields, the arrow keys clear the selection first, then move the cursor, and leave the field at its start or end. Enter and Tab apply the value, Enter stays in the field and Tab goes to the next group. Down opens the list of values, and typing in the font family field filters it. While the list is open, Enter applies the highlighted value, Escape closes the list and Tab does nothing.
 
 ## Save and restore
 

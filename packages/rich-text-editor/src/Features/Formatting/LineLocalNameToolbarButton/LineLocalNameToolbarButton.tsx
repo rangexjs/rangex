@@ -3,9 +3,14 @@ import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon, type IconName } from "#ui";
-import { navigateOptions, openPopoverOnArrowDown, returnFocusToInvoker } from "#utilities";
+import {
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
+  returnFocusToInvoker,
+} from "#utilities";
 
-import { lineFormats, lineIcons, ToolbarButton } from "../../_Utilities";
+import { type LineFormat, lineFormats, lineIcons, ToolbarButton } from "../../_Utilities";
 
 export const LineLocalNameToolbarButton = () => {
   const editor = useEditorContext();
@@ -52,6 +57,12 @@ export const LineLocalNameToolbarButton = () => {
     setChecked(newState === "open");
   };
 
+  const applyFormat = (event: MouseEvent, format: LineFormat) => {
+    formatting.lineLocalName.set(format.localName);
+
+    returnFocusAfterKeyboardClick(event);
+  };
+
   return (
     <span>
       <ToolbarButton
@@ -85,7 +96,7 @@ export const LineLocalNameToolbarButton = () => {
                   data-checked={`${$lineLocalName.values().has(format.localName)}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  onClick={() => formatting.lineLocalName.set(format.localName)}
+                  onClick={(event) => applyFormat(event, format)}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <Icon name={format.icon} class="size-3 shrink-0" />

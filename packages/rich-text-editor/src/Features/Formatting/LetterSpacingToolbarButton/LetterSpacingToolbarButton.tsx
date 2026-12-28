@@ -8,6 +8,7 @@ import {
   isDeepEqual,
   navigateOptions,
   openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
   returnFocusToInvoker,
 } from "#utilities";
 
@@ -93,6 +94,12 @@ export const LetterSpacingToolbarButton = () => {
     setChecked(newState === "open");
   };
 
+  const applyOption = (event: MouseEvent, option: LetterSpacingValue) => {
+    formatting.letterSpacing.set(option);
+
+    returnFocusAfterKeyboardClick(event);
+  };
+
   return (
     <span>
       <ToolbarButton
@@ -126,7 +133,7 @@ export const LetterSpacingToolbarButton = () => {
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  onClick={() => formatting.letterSpacing.set(option)}
+                  onClick={(event) => applyOption(event, option)}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <span>{option.value}</span>

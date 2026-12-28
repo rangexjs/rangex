@@ -8,6 +8,7 @@ import {
   isDeepEqual,
   navigateOptions,
   openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
   returnFocusToInvoker,
 } from "#utilities";
 
@@ -90,6 +91,12 @@ export const IndentationToolbarButton = () => {
     setChecked(newState === "open");
   };
 
+  const applyOption = (event: MouseEvent, option: TextIndentValue | null) => {
+    formatting.indentation.set(option);
+
+    returnFocusAfterKeyboardClick(event);
+  };
+
   return (
     <span>
       <ToolbarButton
@@ -123,7 +130,7 @@ export const IndentationToolbarButton = () => {
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  onClick={() => formatting.indentation.set(option)}
+                  onClick={(event) => applyOption(event, option)}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <span>{option ? option.value : "Default"}</span>

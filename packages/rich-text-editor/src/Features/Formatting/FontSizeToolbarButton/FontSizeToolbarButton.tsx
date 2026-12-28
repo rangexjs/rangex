@@ -228,19 +228,19 @@ export const FontSizeToolbarButton = () => {
       return;
     }
 
-    if (key !== "Enter") {
-      return;
+    if (key === "Enter") {
+      const index = highlightedIndex();
+      const highlightedOption = index === null ? undefined : options().at(index);
+
+      if (highlightedOption === undefined) {
+        applyValue();
+      } else {
+        applyOption(highlightedOption);
+      }
+
+      // Applying the value moves the focus to the editor's content
+      currentTarget.focus();
     }
-
-    const index = highlightedIndex();
-    const highlightedOption = index === null ? undefined : options().at(index);
-
-    if (highlightedOption === undefined) {
-      applyValue();
-      return;
-    }
-
-    applyOption(highlightedOption);
   };
 
   // Enter applies the typed text then, not the highlighted option

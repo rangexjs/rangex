@@ -8,6 +8,7 @@ import {
   isDeepEqual,
   navigateOptions,
   openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
   returnFocusToInvoker,
 } from "#utilities";
 
@@ -81,6 +82,12 @@ export const LineSpacingToolbarButton = () => {
     setChecked(newState === "open");
   };
 
+  const applyOption = (event: MouseEvent, option: PaddingBlockValue | null) => {
+    formatting.lineSpacing.set(option);
+
+    returnFocusAfterKeyboardClick(event);
+  };
+
   return (
     <span>
       <ToolbarButton
@@ -114,7 +121,7 @@ export const LineSpacingToolbarButton = () => {
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  onClick={() => formatting.lineSpacing.set(option)}
+                  onClick={(event) => applyOption(event, option)}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <span>{option ? option.value : "Default"}</span>
