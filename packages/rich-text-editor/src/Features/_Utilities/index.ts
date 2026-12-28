@@ -10,4 +10,3 @@ export * from "./LineLabels";
 export * from "./SourceUrl";
 export * from "./OptionDropdown";
 export * from "./ToolbarButton";
-export * from "./ToolbarDropdown";

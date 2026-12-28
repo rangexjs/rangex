@@ -76,7 +76,7 @@ export interface TemplateVariableModalInput<FieldName extends string = string> {
   ): string;
 }
 
-export interface TemplateVariableModalSettings<FieldName extends string = string> {
+export interface TemplateVariableSection<FieldName extends string = string> {
   title: string;
   inputs: TemplateVariableModalInput<FieldName>[];
   onUpdate(
@@ -88,11 +88,11 @@ export interface TemplateVariableModalSettings<FieldName extends string = string
 export interface TemplateVariableDropdownItem<FieldName extends string = string> {
   label: string;
   fieldName: FieldName;
-  settings: TemplateVariableModalSettings<FieldName>;
 }
 
 export interface TemplateVariableUIOptions<FieldName extends string = string> {
   dropdown: TemplateVariableDropdownItem<FieldName>[];
+  sections?: TemplateVariableSection<FieldName>[];
 }
 
 export interface UIOptions {
