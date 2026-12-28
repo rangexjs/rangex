@@ -179,7 +179,7 @@ export const FindReplaceResults = (props: FindReplaceResultsProps) => {
         tabindex="0"
         aria-label="Results"
         aria-activedescendant={activeDescendant()}
-        class="mt-1 max-h-52 scrollbar-thin overflow-y-auto overscroll-contain rounded border border-neutral-200 outline-primary-500 focus-visible:outline-2 dark:border-neutral-700"
+        class="mt-1 max-h-52 scrollbar-thin overflow-y-auto overscroll-contain rounded border border-neutral-200 focus-ring dark:border-neutral-700"
         hidden={!debouncedResults().length}
         onKeyDown={onListKeyDown}
       >

@@ -30,6 +30,22 @@
   button {
     touch-action: manipulation;
   }
+
+  button,
+  summary {
+    @apply focus-ring;
+  }
+}
+
+@utility focus-ring {
+  --focus-ring-color: light-dark(var(--color-primary-600), var(--color-primary-500));
+
+  /* Set without focus too, otherwise color transitions fade the ring in from the text color */
+  outline-color: var(--focus-ring-color);
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+  }
 }
 
 @theme {
