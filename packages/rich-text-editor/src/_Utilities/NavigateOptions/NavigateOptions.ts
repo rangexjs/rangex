@@ -1,13 +1,14 @@
 interface NavigateOptionsParams {
   event: KeyboardEvent;
-  list: HTMLElement | undefined;
+  popover: HTMLElement | undefined;
 }
 
 /*
- * Moves the focus between the enabled options of a list with the up and down arrows. Tab does nothing, so the focus
- * stays in the list until it's closed. Has to be called on the option's keydown.
+ * Moves the focus between the enabled options of a popover with the up and down arrows. Backspace closes the popover,
+ * like Escape does by default. Tab does nothing, so the focus stays in the popover until it's closed. Has to be called on
+ * the option's keydown.
  */
-export const navigateOptions = ({ event, list }: NavigateOptionsParams) => {
+export const navigateOptions = ({ event, popover }: NavigateOptionsParams) => {
   const { key, currentTarget } = event;
 
   if (key === "Tab") {
@@ -15,17 +16,25 @@ export const navigateOptions = ({ event, list }: NavigateOptionsParams) => {
     return;
   }
 
-  if (key !== "ArrowUp" && key !== "ArrowDown") {
+  if (key !== "ArrowUp" && key !== "ArrowDown" && key !== "Backspace") {
     return;
   }
 
-  if (!list) {
-    throw new Error("List can't be undefined.");
+  if (!popover) {
+    throw new Error("Popover can't be undefined.");
   }
 
   event.preventDefault();
 
-  const enabledOptions = [...list.querySelectorAll<HTMLButtonElement>("button:enabled")];
+  if (key === "Backspace") {
+    // Closing returns the focus to the button, so an open sub-toolbar would handle this press too
+    event.stopPropagation();
+
+    popover.hidePopover();
+    return;
+  }
+
+  const enabledOptions = [...popover.querySelectorAll<HTMLButtonElement>("button:enabled")];
   const focusedIndex = enabledOptions.findIndex((option) => option === currentTarget);
 
   const previousOption = enabledOptions.slice(0, focusedIndex).at(-1);

@@ -76,7 +76,6 @@ export const LineSpacingToolbarButton = () => {
 
   let button: HTMLButtonElement | undefined;
   let popover: HTMLDivElement | undefined;
-  let list: HTMLUListElement | undefined;
 
   const onPopoverToggle = ({ newState }: ToggleEvent) => {
     setChecked(newState === "open");
@@ -104,7 +103,7 @@ export const LineSpacingToolbarButton = () => {
         onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
       >
-        <ul ref={list} class="space-y-0.5">
+        <ul class="space-y-0.5">
           <For each={options()}>
             {(option) => (
               <li>
@@ -116,7 +115,7 @@ export const LineSpacingToolbarButton = () => {
                   commandfor={popoverId}
                   command="hide-popover"
                   onClick={() => formatting.lineSpacing.set(option)}
-                  onKeyDown={(event) => navigateOptions({ event, list })}
+                  onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <span>{option ? option.value : "Default"}</span>
                   <Icon
