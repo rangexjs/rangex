@@ -7,6 +7,8 @@ export * from "./GetClickPointerType";
 export * from "./HidePopoverIfOpen";
 export * from "./IsDeepEqual";
 export * from "./IsKeyboardClick";
+export * from "./NavigateOptions";
 export * from "./OnOutsidePointerDown";
+export * from "./OpenPopoverOnArrowDown";
 export * from "./ReturnFocusAfterKeyboardClick";
 export * from "./ReturnFocusToInvoker";

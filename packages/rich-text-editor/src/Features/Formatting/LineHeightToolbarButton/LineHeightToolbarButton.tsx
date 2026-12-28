@@ -4,7 +4,12 @@ import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
-import { isDeepEqual, returnFocusToInvoker } from "#utilities";
+import {
+  isDeepEqual,
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusToInvoker,
+} from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 
@@ -80,53 +85,6 @@ export const LineHeightToolbarButton = () => {
     setChecked(newState === "open");
   };
 
-  const onButtonKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "ArrowDown") {
-      return;
-    }
-
-    if (!button || !popover) {
-      throw new Error("Button and popover can't be undefined.");
-    }
-
-    event.preventDefault();
-
-    popover.showPopover({ source: button });
-  };
-
-  const onOptionKeyDown = (event: KeyboardEvent) => {
-    const { key, currentTarget } = event;
-
-    // The focus stays in the list until it's closed
-    if (key === "Tab") {
-      event.preventDefault();
-      return;
-    }
-
-    if (key !== "ArrowUp" && key !== "ArrowDown") {
-      return;
-    }
-
-    if (!list) {
-      throw new Error("List can't be undefined.");
-    }
-
-    event.preventDefault();
-
-    const enabledOptions = [...list.querySelectorAll<HTMLButtonElement>("button:enabled")];
-    const focusedIndex = enabledOptions.findIndex((option) => option === currentTarget);
-
-    const previousOption = enabledOptions.slice(0, focusedIndex).at(-1);
-    const nextOption = enabledOptions.at(focusedIndex + 1);
-
-    const option = {
-      ArrowUp: previousOption,
-      ArrowDown: nextOption,
-    }[key];
-
-    option?.focus({ focusVisible: true });
-  };
-
   return (
     <span>
       <ToolbarButton
@@ -136,7 +94,7 @@ export const LineHeightToolbarButton = () => {
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
-        onKeyDown={onButtonKeyDown}
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name="LineHeight" title="Line height" class="size-4" />
       </ToolbarButton>
@@ -161,7 +119,7 @@ export const LineHeightToolbarButton = () => {
                   commandfor={popoverId}
                   command="hide-popover"
                   onClick={() => formatting.lineHeight.set(option)}
-                  onKeyDown={onOptionKeyDown}
+                  onKeyDown={(event) => navigateOptions({ event, list })}
                 >
                   <span>{option ? option.value : "Default"}</span>
                   <Icon
