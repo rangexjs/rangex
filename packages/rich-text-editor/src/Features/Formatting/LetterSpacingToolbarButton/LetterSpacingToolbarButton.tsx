@@ -75,8 +75,12 @@ export const LetterSpacingToolbarButton = () => {
   };
 
   // Without a letter spacing nothing is checked, so the list opens on 0
-  const isOptionAutofocused = (option: LetterSpacingValue) =>
-    isOptionChecked(option) || (!$letterSpacing.values().size && option.value === 0);
+  const autofocusedOption = createMemo(() => {
+    const checkedOption = sortedValues().find((option) => isOptionChecked(option));
+    const zeroOption = sortedValues().find((option) => option.value === 0);
+
+    return checkedOption ?? zeroOption;
+  });
 
   const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.enabled());
 
@@ -118,7 +122,7 @@ export const LetterSpacingToolbarButton = () => {
               <li>
                 <button
                   type="button"
-                  autofocus={isOptionAutofocused(option)}
+                  autofocus={option === autofocusedOption()}
                   class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}

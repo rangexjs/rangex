@@ -24,6 +24,8 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
     () => options.every((option) => option().disabled) || !!$readOnly?.enabled(),
   );
 
+  const autofocusedOption = createMemo(() => options.find((option) => !option().disabled));
+
   const popoverId = createUniqueId();
 
   let button: HTMLButtonElement | undefined;
@@ -62,7 +64,7 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
               <li>
                 <button
                   type="button"
-                  autofocus
+                  autofocus={option === autofocusedOption()}
                   class="btn-neutral-ghost flex w-full items-center gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
                   data-checked={`${option().checked}`}
                   disabled={option().disabled}

@@ -77,6 +77,8 @@ export const IndentationToolbarButton = () => {
     return activeValues.some(({ type, value }) => type === option.type && value === option.value);
   };
 
+  const autofocusedOption = createMemo(() => options().find((option) => isOptionChecked(option)));
+
   const disabled = createMemo(() => $indentation.disabled() || !!$readOnly?.enabled());
 
   const popoverId = createUniqueId();
@@ -117,7 +119,7 @@ export const IndentationToolbarButton = () => {
               <li>
                 <button
                   type="button"
-                  autofocus={isOptionChecked(option)}
+                  autofocus={option === autofocusedOption()}
                   class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
                   data-checked={`${isOptionChecked(option)}`}
                   commandfor={popoverId}
