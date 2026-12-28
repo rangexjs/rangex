@@ -115,8 +115,13 @@ export const FontFamilyToolbarButton = () => {
     return matchingOptions;
   });
 
-  const isOptionChecked = (option: FontFamilyOption | null) =>
-    option ? $fontFamily.values().has(option.value) : $fontFamily.hasUnset();
+  const isOptionChecked = (option: FontFamilyOption | null) => {
+    if (!option) {
+      return $fontFamily.hasUnset();
+    }
+
+    return $fontFamily.values().has(option.value);
+  };
 
   const [isListOpen, setIsListOpen] = createSignal(false);
 
