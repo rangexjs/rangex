@@ -3,13 +3,13 @@ interface GetToolbarControlsParams {
 }
 
 /*
- * Returns the container's enabled and visible controls. The content of popovers and modals is left out, and so are
- * controls with a negative tabindex.
+ * Returns the container's enabled and visible controls, and the focused one even if it's disabled. The content of
+ * popovers and modals is left out, and so are controls with a negative tabindex.
  */
 export const getToolbarControls = ({ container }: GetToolbarControlsParams) => {
   const allControls = [
     ...container.querySelectorAll<HTMLElement>(
-      ':is(button, input):enabled:not([tabindex="-1"], [popover] *, dialog *)',
+      ':is(button, input):enabled:not([aria-disabled="true"]:not(:focus), [tabindex="-1"], [popover] *, dialog *)',
     ),
   ];
 

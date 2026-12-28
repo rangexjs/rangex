@@ -19,14 +19,35 @@ export interface ToolbarButtonProps {
   children: JSX.Element;
 }
 
+/*
+ * A disabled button only gets `aria-disabled`, so it keeps the focus when it becomes disabled while it's focused.
+ */
 export const ToolbarButton = (props: ToolbarButtonProps) => {
+  const onClick = (event: MouseEvent) => {
+    if (props.disabled) {
+      // Stops the button's command too
+      event.preventDefault();
+      return;
+    }
+
+    props.onClick?.(event);
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (props.disabled) {
+      return;
+    }
+
+    props.onKeyDown?.(event);
+  };
+
   return (
     <button
       ref={(el) => props.ref?.(el)}
       type="button"
-      onClick={props.onClick}
-      onKeyDown={props.onKeyDown}
-      disabled={props.disabled}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      aria-disabled={`${!!props.disabled}`}
       class={["toolbar-button", props.class]}
       commandfor={props.commandfor}
       command={props.command}
