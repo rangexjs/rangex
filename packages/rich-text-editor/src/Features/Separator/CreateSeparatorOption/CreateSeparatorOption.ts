@@ -3,7 +3,7 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 
-import { lineLabels, type ToolbarDropdownList } from "../../_Utilities";
+import { type ComponentDropdownOption, lineLabels } from "../../_Utilities";
 
 /*
  * Creates the Separator option of the toolbar's component dropdown.
@@ -20,14 +20,13 @@ export const createSeparatorOption = () => {
 
   const disabled = createMemo(() => !$separator.canInsert());
 
-  const option = createMemo<ToolbarDropdownList[number]>(() => ({
+  const option = createMemo<ComponentDropdownOption>(() => ({
     icon: "Separator",
     text: lineLabels.separator,
-    button: {
-      disabled: disabled(),
-      onClick: () => {
-        separator.insert();
-      },
+    checked: false,
+    disabled: disabled(),
+    onClick: () => {
+      separator.insert();
     },
   }));
 

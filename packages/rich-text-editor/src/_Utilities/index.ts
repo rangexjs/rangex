@@ -9,3 +9,4 @@ export * from "./IsDeepEqual";
 export * from "./IsKeyboardClick";
 export * from "./OnOutsidePointerDown";
 export * from "./ReturnFocusAfterKeyboardClick";
+export * from "./ReturnFocusToInvoker";

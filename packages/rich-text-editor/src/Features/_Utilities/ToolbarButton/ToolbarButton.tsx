@@ -4,6 +4,7 @@ import { Show } from "solid-js";
 import { Icon } from "#ui";
 
 export interface ToolbarButtonProps {
+  ref?: (element: HTMLButtonElement) => void;
   checked?: boolean;
   disabled?: boolean;
   hasChevron?: boolean;
@@ -12,6 +13,7 @@ export interface ToolbarButtonProps {
   command?: JSX.ButtonHTMLAttributes<HTMLButtonElement>["command"];
   style?: JSX.CSSProperties;
   onClick?: (event: MouseEvent) => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
   "aria-pressed"?: JSX.ButtonHTMLAttributes<HTMLButtonElement>["aria-pressed"];
   "aria-expanded"?: JSX.ButtonHTMLAttributes<HTMLButtonElement>["aria-expanded"];
   children: JSX.Element;
@@ -20,8 +22,10 @@ export interface ToolbarButtonProps {
 export const ToolbarButton = (props: ToolbarButtonProps) => {
   return (
     <button
+      ref={(el) => props.ref?.(el)}
       type="button"
       onClick={props.onClick}
+      onKeyDown={props.onKeyDown}
       disabled={props.disabled}
       class={["toolbar-button", props.class]}
       commandfor={props.commandfor}

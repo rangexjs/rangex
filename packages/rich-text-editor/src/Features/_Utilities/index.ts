@@ -1,6 +1,7 @@
 export * from "./AccordionItemAttrs";
 export * from "./BlockAlign";
 export * from "./CaretMenu";
+export * from "./ComponentDropdownOption";
 export * from "./FixedPosModal";
 export * from "./ImageAlt";
 export * from "./LineFormats";

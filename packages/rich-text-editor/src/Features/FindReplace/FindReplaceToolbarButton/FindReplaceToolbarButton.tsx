@@ -167,6 +167,8 @@ export const FindReplaceToolbarButton = () => {
     });
   };
 
+  let toolbarButton: HTMLButtonElement | undefined;
+
   const closeOnEscape = (event: KeyboardEvent) => {
     const { key, target } = event;
 
@@ -185,10 +187,8 @@ export const FindReplaceToolbarButton = () => {
 
     popover.hidePopover();
 
-    const toolbarButton = popover.previousElementSibling;
-
-    if (!(toolbarButton instanceof HTMLButtonElement)) {
-      throw new Error("ToolbarButton's type is invalid.");
+    if (!toolbarButton) {
+      throw new Error("ToolbarButton can't be undefined.");
     }
 
     toolbarButton.focus({ focusVisible: true });
@@ -344,7 +344,12 @@ export const FindReplaceToolbarButton = () => {
 
   return (
     <span role="presentation" onKeyDown={closeOnEscape}>
-      <ToolbarButton checked={checked()} commandfor={popoverId} command="toggle-popover">
+      <ToolbarButton
+        ref={(el) => (toolbarButton = el)}
+        checked={checked()}
+        commandfor={popoverId}
+        command="toggle-popover"
+      >
         <Icon name="FindReplace" title="Find and replace" class="size-4" />
       </ToolbarButton>
       <div

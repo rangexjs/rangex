@@ -3,7 +3,7 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 
-import { accordionItemAttrs, lineLabels, type ToolbarDropdownList } from "../../_Utilities";
+import { accordionItemAttrs, type ComponentDropdownOption, lineLabels } from "../../_Utilities";
 
 /*
  * Creates the AccordionItem option of the toolbar's component dropdown.
@@ -22,20 +22,18 @@ export const createAccordionItemOption = () => {
     () => !($accordionItem.selectionActive() || $accordionItem.canInsert()),
   );
 
-  const option = createMemo<ToolbarDropdownList[number]>(() => ({
+  const option = createMemo<ComponentDropdownOption>(() => ({
     icon: "CaretCircleRight",
     text: lineLabels["accordion-item"],
     checked: $accordionItem.selectionActive(),
-    button: {
-      disabled: disabled(),
-      onClick: () => {
-        if ($accordionItem.selectionActive()) {
-          accordionItem.unwrap();
-          return;
-        }
+    disabled: disabled(),
+    onClick: () => {
+      if ($accordionItem.selectionActive()) {
+        accordionItem.unwrap();
+        return;
+      }
 
-        accordionItem.insert({ attrs: accordionItemAttrs });
-      },
+      accordionItem.insert({ attrs: accordionItemAttrs });
     },
   }));
 

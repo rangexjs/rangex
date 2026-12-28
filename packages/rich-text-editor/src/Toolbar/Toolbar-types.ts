@@ -1,7 +1,7 @@
 import type { RangeXEditor } from "@rangex/editor";
 import type { Accessor, Component } from "solid-js";
 
-import type { ToolbarDropdownList } from "#features";
+import type { ComponentDropdownOption } from "#features";
 import type { IconName } from "#ui";
 
 export interface ToolbarButtonItem {
@@ -11,7 +11,7 @@ export interface ToolbarButtonItem {
 }
 
 export interface ComponentDropdownEntry {
-  createOption: () => Accessor<ToolbarDropdownList[number]>;
+  createOption: () => Accessor<ComponentDropdownOption>;
   isAvailable: (editor: RangeXEditor) => boolean;
 }
 
