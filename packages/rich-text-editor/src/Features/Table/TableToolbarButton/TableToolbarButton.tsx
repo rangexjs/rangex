@@ -3,7 +3,7 @@ import { createMemo, createSignal, createUniqueId } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
-import { getClickPointerType } from "#utilities";
+import { getClickPointerType, openPopoverOnArrowDown, returnFocusToInvoker } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 import { TableModal } from "./TableModal";
@@ -27,6 +27,8 @@ export const TableToolbarButton = () => {
 
   const popoverId = createUniqueId();
 
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
   let modal: HTMLDialogElement | undefined;
 
   const onToolbarButtonClick = (event: MouseEvent) => {
@@ -55,20 +57,24 @@ export const TableToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
+        ref={(el) => (button = el)}
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
         onClick={onToolbarButtonClick}
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name="Table" title="Table" class="size-4" />
       </ToolbarButton>
       <TablePopover
+        ref={(el) => (popover = el)}
         id={popoverId}
         table={table}
         maxRows={maxRows}
         maxCols={maxCols}
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
       />
       <TableModal ref={modal} table={table} maxRows={maxRows} maxCols={maxCols} />

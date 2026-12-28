@@ -18,10 +18,12 @@ const createGrid = (rows: number, cols: number): Grid => {
 };
 
 interface TablePopoverProps {
+  ref: (element: HTMLDivElement) => void;
   id: string;
   table: TablePublicPort;
   maxRows: number;
   maxCols: number;
+  onBeforeToggle: (event: ToggleEvent) => void;
   onToggle: (event: ToggleEvent) => void;
 }
 
@@ -36,6 +38,7 @@ export const TablePopover = (props: TablePopoverProps) => {
     col: 0,
   });
 
+  let popover: HTMLDivElement | undefined;
   let gridElement: HTMLDivElement | undefined;
 
   const dataRowIndex = "data-row-index";
@@ -77,24 +80,6 @@ export const TablePopover = (props: TablePopoverProps) => {
     return { row: +rowIndexAttr + 1, col: +colIndexAttr + 1 };
   };
 
-  const onPopoverFocusOut = (event: FocusEvent) => {
-    const { currentTarget, relatedTarget } = event;
-
-    if (!(currentTarget instanceof HTMLElement)) {
-      throw new Error("CurrentTarget's type is invalid.");
-    }
-
-    if (!(relatedTarget instanceof Node)) {
-      return;
-    }
-
-    if (currentTarget.contains(relatedTarget)) {
-      return;
-    }
-
-    currentTarget.hidePopover();
-  };
-
   const updateCellsState = (event: Event) => {
     const cellPos = getCellPos(event);
 
@@ -128,8 +113,24 @@ export const TablePopover = (props: TablePopoverProps) => {
     ArrowRight: { row: 0, col: 1 },
   };
 
-  const navigateCells = (event: KeyboardEvent) => {
-    const offset = arrowKeyOffsets[event.key];
+  const onCellKeyDown = (event: KeyboardEvent) => {
+    const { key } = event;
+
+    if (key === "Tab") {
+      event.preventDefault();
+      return;
+    }
+
+    if (key === "Backspace") {
+      event.preventDefault();
+      // Closing returns the focus to the button, so an open sub-toolbar would handle this press too
+      event.stopPropagation();
+
+      popover?.hidePopover();
+      return;
+    }
+
+    const offset = arrowKeyOffsets[key];
 
     if (!offset) {
       return;
@@ -145,18 +146,22 @@ export const TablePopover = (props: TablePopoverProps) => {
       `[${dataRowIndex}="${nextRowIndex}"][${dataColIndex}="${nextColIndex}"]`,
     );
 
-    nextCell?.focus();
+    nextCell?.focus({ focusVisible: true });
   };
 
   return (
     <div
+      ref={(el) => {
+        popover = el;
+        props.ref(el);
+      }}
       id={props.id}
       popover="auto"
       role="dialog"
       aria-label="Insert table"
       class="absolute mt-1 rounded-sm bg-white p-1 shadow-md [position-area:center_bottom] dark:bg-neutral-900"
+      onBeforeToggle={props.onBeforeToggle}
       onToggle={onPopoverToggle}
-      onFocusOut={onPopoverFocusOut}
     >
       <div
         ref={gridElement}
@@ -175,6 +180,7 @@ export const TablePopover = (props: TablePopoverProps) => {
                     type="button"
                     popovertarget={props.id}
                     popovertargetaction="hide"
+                    autofocus={cell().rowIndex === 0 && cell().colIndex === 0}
                     class="cursor-pointer p-px"
                     aria-label={`Insert ${cell().rowIndex + 1} x ${cell().colIndex + 1} table`}
                     {...{
@@ -184,7 +190,7 @@ export const TablePopover = (props: TablePopoverProps) => {
                     onPointerEnter={updateCellsState}
                     onFocus={updateCellsState}
                     onClick={insertTable}
-                    onKeyDown={navigateCells}
+                    onKeyDown={onCellKeyDown}
                   >
                     <span
                       class={[
