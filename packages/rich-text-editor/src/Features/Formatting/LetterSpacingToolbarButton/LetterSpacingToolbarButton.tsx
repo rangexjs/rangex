@@ -1,12 +1,17 @@
 import type { LetterSpacingValue } from "@rangex/editor/formatting";
 import { LetterSpacing, ReadOnly } from "@rangex/solid";
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
-import { isDeepEqual } from "#utilities";
+import {
+  isDeepEqual,
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusToInvoker,
+} from "#utilities";
 
-import { ToolbarButton, ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { ToolbarButton } from "../../_Utilities";
 
 const defaultValues: Set<LetterSpacingValue> = new Set([
   { type: "px", value: -3 },
@@ -40,15 +45,7 @@ export const LetterSpacingToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const popoverId = createUniqueId();
-
-  const onPopoverToggle = (event: ToggleEvent) => {
-    const { newState } = event;
-
-    setChecked(newState === "open");
-  };
-
-  const sortedLetterSpacings = createMemo(
+  const sortedValues = createMemo(
     () => {
       const deduplicatedValues: LetterSpacingValue[] = [];
 
@@ -71,48 +68,75 @@ export const LetterSpacingToolbarButton = () => {
     { equals: isDeepEqual },
   );
 
-  const list = createMemo<ToolbarDropdownList>(() => {
-    const activeValues = $letterSpacing.values();
+  const isOptionChecked = (option: LetterSpacingValue) => {
+    const activeValues = [...$letterSpacing.values()];
 
-    const contains = (value: LetterSpacingValue) => {
-      return !![...activeValues].find(
-        (activeValue) => activeValue.type === value.type && activeValue.value === value.value,
-      );
-    };
+    return activeValues.some(({ type, value }) => type === option.type && value === option.value);
+  };
 
-    return sortedLetterSpacings().map<ToolbarDropdownList[number]>((spacing) => {
-      return {
-        checked: contains(spacing),
-        text: `${spacing.value}`,
-        button: {
-          onClick: () => {
-            formatting.letterSpacing.set(spacing);
-          },
-          class: "justify-center",
-        },
-      };
-    });
-  });
+  // Without a letter spacing nothing is checked, so the list opens on 0
+  const isOptionAutofocused = (option: LetterSpacingValue) =>
+    isOptionChecked(option) || (!$letterSpacing.values().size && option.value === 0);
 
   const disabled = createMemo(() => $letterSpacing.disabled() || !!$readOnly?.enabled());
+
+  const popoverId = createUniqueId();
+
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+  let list: HTMLUListElement | undefined;
+
+  const onPopoverToggle = ({ newState }: ToggleEvent) => {
+    setChecked(newState === "open");
+  };
 
   return (
     <span>
       <ToolbarButton
+        ref={(el) => (button = el)}
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name="LetterSpacing" title="Letter spacing" class="size-4" />
       </ToolbarButton>
-      <ToolbarDropdown
+
+      <div
+        ref={popover}
         id={popoverId}
+        popover="auto"
+        class="mt-1 max-h-[min(100%,360px)] scrollbar-thin rounded-md border border-neutral-200 bg-white p-1 shadow-sm [position-area:bottom_center] dark:border-neutral-700 dark:bg-neutral-900"
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
-        list={list()}
-        class="[position-area:center_bottom]"
-      />
+      >
+        <ul ref={list} class="space-y-0.5">
+          <For each={sortedValues()}>
+            {(option) => (
+              <li>
+                <button
+                  type="button"
+                  autofocus={isOptionAutofocused(option)}
+                  class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
+                  data-checked={`${isOptionChecked(option)}`}
+                  commandfor={popoverId}
+                  command="hide-popover"
+                  onClick={() => formatting.letterSpacing.set(option)}
+                  onKeyDown={(event) => navigateOptions({ event, list })}
+                >
+                  <span>{option.value}</span>
+                  <Icon
+                    name="Check"
+                    class={["size-3 shrink-0", { invisible: !isOptionChecked(option) }]}
+                  />
+                </button>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
     </span>
   );
 };

@@ -1,12 +1,17 @@
 import type { PaddingBlockValue } from "@rangex/editor/formatting";
 import { LineSpacing, ReadOnly } from "@rangex/solid";
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
-import { isDeepEqual } from "#utilities";
+import {
+  isDeepEqual,
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusToInvoker,
+} from "#utilities";
 
-import { ToolbarButton, ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { ToolbarButton } from "../../_Utilities";
 
 const defaultValues: Set<PaddingBlockValue> = new Set([
   { type: "px", value: 4 },
@@ -28,15 +33,7 @@ export const LineSpacingToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const popoverId = createUniqueId();
-
-  const onPopoverToggle = (event: ToggleEvent) => {
-    const { newState } = event;
-
-    setChecked(newState === "open");
-  };
-
-  const sortedList = createMemo(
+  const sortedValues = createMemo(
     () => {
       const deduplicatedValues: PaddingBlockValue[] = [];
 
@@ -59,59 +56,77 @@ export const LineSpacingToolbarButton = () => {
     { equals: isDeepEqual },
   );
 
-  const list = createMemo<ToolbarDropdownList>(() => {
-    const activeValues = $lineSpacing.values();
+  const options = createMemo<(PaddingBlockValue | null)[]>(() => [null, ...sortedValues()]);
 
-    const contains = (value: PaddingBlockValue) => {
-      return !![...activeValues].find(
-        (activeValue) => activeValue.type === value.type && activeValue.value === value.value,
-      );
-    };
+  const isOptionChecked = (option: PaddingBlockValue | null) => {
+    if (!option) {
+      return $lineSpacing.hasUnset();
+    }
 
-    const defaultItem: ToolbarDropdownList[number] = {
-      checked: $lineSpacing.hasUnset(),
-      text: "Default",
-      button: {
-        onClick: () => formatting.lineSpacing.set(null),
-        class: "justify-center",
-      },
-    };
+    const activeValues = [...$lineSpacing.values()];
 
-    const lineSpacingItems = sortedList().map<ToolbarDropdownList[number]>((lineSpacingItem) => {
-      return {
-        checked: contains(lineSpacingItem),
-        text: `${lineSpacingItem.value}`,
-        button: {
-          onClick: () => {
-            formatting.lineSpacing.set(lineSpacingItem);
-          },
-          class: "justify-center",
-        },
-      };
-    });
-
-    return [defaultItem, ...lineSpacingItems];
-  });
+    return activeValues.some(({ type, value }) => type === option.type && value === option.value);
+  };
 
   const disabled = createMemo(() => $lineSpacing.disabled() || !!$readOnly?.enabled());
+
+  const popoverId = createUniqueId();
+
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+  let list: HTMLUListElement | undefined;
+
+  const onPopoverToggle = ({ newState }: ToggleEvent) => {
+    setChecked(newState === "open");
+  };
 
   return (
     <span>
       <ToolbarButton
+        ref={(el) => (button = el)}
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name="ArrowsOutLineVertical" title="Line spacing" class="size-4" />
       </ToolbarButton>
-      <ToolbarDropdown
+
+      <div
+        ref={popover}
         id={popoverId}
+        popover="auto"
+        class="mt-1 max-h-[min(100%,360px)] scrollbar-thin rounded-md border border-neutral-200 bg-white p-1 shadow-sm [position-area:bottom_center] dark:border-neutral-700 dark:bg-neutral-900"
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
-        list={list()}
-        class="[position-area:center_bottom]"
-      />
+      >
+        <ul ref={list} class="space-y-0.5">
+          <For each={options()}>
+            {(option) => (
+              <li>
+                <button
+                  type="button"
+                  autofocus={isOptionChecked(option)}
+                  class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
+                  data-checked={`${isOptionChecked(option)}`}
+                  commandfor={popoverId}
+                  command="hide-popover"
+                  onClick={() => formatting.lineSpacing.set(option)}
+                  onKeyDown={(event) => navigateOptions({ event, list })}
+                >
+                  <span>{option ? option.value : "Default"}</span>
+                  <Icon
+                    name="Check"
+                    class={["size-3 shrink-0", { invisible: !isOptionChecked(option) }]}
+                  />
+                </button>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
     </span>
   );
 };
