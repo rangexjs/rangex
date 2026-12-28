@@ -1,13 +1,13 @@
 import { For, Match, Show, Switch } from "solid-js";
 
-import type { NarrowToolbarGroup, SubToolbar } from "#toolbar";
+import type { NarrowToolbarGroup } from "#toolbar";
 
 import { ComponentDropdownButton } from "../ComponentDropdownButton";
-import { SubToolbarButton } from "../SubToolbarButton";
+import { type OpenSubToolbarParams, SubToolbarButton } from "../SubToolbarButton";
 
 interface ToolbarGroupsProps {
   groups: NarrowToolbarGroup[];
-  onSubToolbarOpen?: (subToolbar: SubToolbar) => void;
+  onSubToolbarOpen?: (params: OpenSubToolbarParams) => void;
 }
 
 /*
@@ -18,7 +18,7 @@ export const ToolbarGroups = (props: ToolbarGroupsProps) => {
     <For each={props.groups}>
       {(group, index) => (
         <>
-          <span class="space-x-0.5">
+          <span role="group" class="space-x-0.5">
             <For each={group}>
               {(item) => (
                 <Switch>
@@ -32,7 +32,7 @@ export const ToolbarGroups = (props: ToolbarGroupsProps) => {
                     {(subToolbar) => (
                       <SubToolbarButton
                         subToolbar={subToolbar}
-                        onOpen={() => props.onSubToolbarOpen?.(subToolbar)}
+                        onOpen={(params) => props.onSubToolbarOpen?.(params)}
                       />
                     )}
                   </Match>

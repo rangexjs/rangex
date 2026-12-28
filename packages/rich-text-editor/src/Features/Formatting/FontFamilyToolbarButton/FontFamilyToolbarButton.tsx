@@ -6,6 +6,7 @@ import { useEditorContext, useUIOptionsContext } from "#context";
 import { createTextFieldController, Icon, InputTextField, TextFieldWrapper } from "#ui";
 
 import { ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { onFieldOutsidePointerDown } from "../_Utilities";
 
 const getInputValueFromActiveValues = (
   fontFamily: Set<FontFamilyValue>,
@@ -65,18 +66,11 @@ export const FontFamilyToolbarButton = () => {
     },
   );
 
-  const handleKeydown = (event: KeyboardEvent) => {
-    const { code, currentTarget } = event;
+  let container: HTMLSpanElement | undefined;
+  let outsideController: AbortController | null = null;
 
-    if (!(currentTarget instanceof HTMLInputElement)) {
-      throw new Error("CurrentTarget's type is invalid.");
-    }
-
-    if (code !== "Enter") {
-      return;
-    }
-
-    const { value } = currentTarget;
+  const applyValue = () => {
+    const value = fontFamilyHandle.value();
 
     if (!value) {
       formatting.fontFamily.set(null);
@@ -95,28 +89,54 @@ export const FontFamilyToolbarButton = () => {
     formatting.fontFamily.set(normalizedValue);
   };
 
-  const handleBlur = (event: FocusEvent) => {
-    const { currentTarget } = event;
+  const applyChangedValue = () => {
+    const value = fontFamilyHandle.value();
+
+    if (!value || value === activeInputValue()) {
+      return;
+    }
+
+    applyValue();
+  };
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    const { key, currentTarget } = event;
 
     if (!(currentTarget instanceof HTMLInputElement)) {
       throw new Error("CurrentTarget's type is invalid.");
     }
 
-    const { value } = currentTarget;
-
-    const normalizedValue = fontFamilyValues.find(
-      (fontFamily) => fontFamily.toLowerCase() === value.toLowerCase(),
-    );
-
-    const activeValue = activeInputValue();
-
-    if (!normalizedValue || normalizedValue === activeValue) {
-      fontFamilyHandle.setValue(activeValue);
+    if (key === "Enter") {
+      applyValue();
       return;
     }
 
-    fontFamilyHandle.setValue(normalizedValue);
-    formatting.fontFamily.set(normalizedValue);
+    if (key === "Tab") {
+      applyChangedValue();
+
+      // Applying the value moves the focus to the editor's content
+      currentTarget.focus();
+    }
+  };
+
+  const handleFocus = () => {
+    if (!container) {
+      throw new Error("Container can't be undefined.");
+    }
+
+    outsideController = new AbortController();
+
+    onFieldOutsidePointerDown({
+      field: container,
+      callback: applyChangedValue,
+      signal: outsideController.signal,
+    });
+  };
+
+  const handleBlur = () => {
+    outsideController?.abort();
+
+    fontFamilyHandle.setValue(activeInputValue());
   };
 
   const list = createMemo<ToolbarDropdownList>(() => {
@@ -158,7 +178,7 @@ export const FontFamilyToolbarButton = () => {
   const anchorName = "--font-family-anchor";
 
   return (
-    <span style={{ "anchor-scope": anchorName }}>
+    <span ref={container} style={{ "anchor-scope": anchorName }}>
       <TextFieldWrapper
         appearance="neutral-filled-underline"
         size="small"
@@ -168,6 +188,7 @@ export const FontFamilyToolbarButton = () => {
           <span class="relative inline-block size-2">
             <button
               type="button"
+              tabindex="-1"
               popovertarget={popoverId}
               popovertargetaction="toggle"
               class="absolute -top-1 -left-1 cursor-pointer rounded-xs p-1 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
@@ -185,6 +206,7 @@ export const FontFamilyToolbarButton = () => {
           placeholder="Font"
           disabled={disabled()}
           onKeyDown={handleKeydown}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           spellcheck={false}
           {...fontFamilyControls}

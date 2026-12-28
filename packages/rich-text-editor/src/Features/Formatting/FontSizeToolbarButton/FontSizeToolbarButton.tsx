@@ -7,6 +7,7 @@ import { createTextFieldController, Icon, InputTextField, TextFieldWrapper } fro
 import { isDeepEqual } from "#utilities";
 
 import { ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { onFieldOutsidePointerDown } from "../_Utilities";
 
 const fontSizeValues: FontSizeValue[] = [
   { type: "px", value: 10 },
@@ -76,18 +77,11 @@ export const FontSizeToolbarButton = () => {
     },
   );
 
-  const handleKeydown = (event: KeyboardEvent) => {
-    const { code, currentTarget } = event;
+  let container: HTMLSpanElement | undefined;
+  let outsideController: AbortController | null = null;
 
-    if (!(currentTarget instanceof HTMLInputElement)) {
-      throw new Error("CurrentTarget's type is invalid.");
-    }
-
-    if (code !== "Enter") {
-      return;
-    }
-
-    const { value } = currentTarget;
+  const applyValue = () => {
+    const value = fontSizeHandle.value();
 
     if (!value) {
       formatting.fontSize.set(null);
@@ -101,23 +95,54 @@ export const FontSizeToolbarButton = () => {
     formatting.fontSize.set({ type: "px", value: +value });
   };
 
-  const handleBlur = (event: FocusEvent) => {
-    const { currentTarget } = event;
+  const applyChangedValue = () => {
+    const value = fontSizeHandle.value();
+
+    if (!value || value === activeInputValue()) {
+      return;
+    }
+
+    applyValue();
+  };
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    const { key, currentTarget } = event;
 
     if (!(currentTarget instanceof HTMLInputElement)) {
       throw new Error("CurrentTarget's type is invalid.");
     }
 
-    const { value } = currentTarget;
-
-    const activeValue = activeInputValue();
-
-    if (!value || value === activeValue || /[^\d]/.test(value)) {
-      fontSizeHandle.setValue(activeValue);
+    if (key === "Enter") {
+      applyValue();
       return;
     }
 
-    formatting.fontSize.set({ type: "px", value: +value });
+    if (key === "Tab") {
+      applyChangedValue();
+
+      // Applying the value moves the focus to the editor's content
+      currentTarget.focus();
+    }
+  };
+
+  const handleFocus = () => {
+    if (!container) {
+      throw new Error("Container can't be undefined.");
+    }
+
+    outsideController = new AbortController();
+
+    onFieldOutsidePointerDown({
+      field: container,
+      callback: applyChangedValue,
+      signal: outsideController.signal,
+    });
+  };
+
+  const handleBlur = () => {
+    outsideController?.abort();
+
+    fontSizeHandle.setValue(activeInputValue());
   };
 
   const sortedFontSizes = createMemo(
@@ -180,7 +205,7 @@ export const FontSizeToolbarButton = () => {
   const anchorName = "--font-size-anchor";
 
   return (
-    <span style={{ "anchor-scope": anchorName }}>
+    <span ref={container} style={{ "anchor-scope": anchorName }}>
       <TextFieldWrapper
         appearance="neutral-filled-underline"
         size="small"
@@ -190,6 +215,7 @@ export const FontSizeToolbarButton = () => {
           <span class="relative inline-block size-2">
             <button
               type="button"
+              tabindex="-1"
               popovertarget={popoverId}
               popovertargetaction="toggle"
               class="absolute -top-1 -left-1 cursor-pointer rounded-xs p-1 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
@@ -207,6 +233,7 @@ export const FontSizeToolbarButton = () => {
           placeholder="Size"
           disabled={disabled()}
           onKeyDown={handleKeydown}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           spellcheck={false}
           {...fontSizeControls}

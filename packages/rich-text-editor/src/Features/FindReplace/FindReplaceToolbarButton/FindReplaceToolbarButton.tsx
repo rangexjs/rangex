@@ -167,6 +167,33 @@ export const FindReplaceToolbarButton = () => {
     });
   };
 
+  const closeOnEscape = (event: KeyboardEvent) => {
+    const { key, target } = event;
+
+    if (key !== "Escape" || !(target instanceof HTMLElement)) {
+      return;
+    }
+
+    const popover = target.closest<HTMLElement>(`#${popoverId}`);
+
+    if (!popover) {
+      return;
+    }
+
+    // This press only closes the popover, it doesn't leave the toolbar
+    event.stopPropagation();
+
+    popover.hidePopover();
+
+    const toolbarButton = popover.previousElementSibling;
+
+    if (!(toolbarButton instanceof HTMLButtonElement)) {
+      throw new Error("ToolbarButton's type is invalid.");
+    }
+
+    toolbarButton.focus({ focusVisible: true });
+  };
+
   const movePopover = (pointerDownEvent: PointerEvent) => {
     pointerDownEvent.preventDefault();
     const { pointerId, currentTarget, clientX, clientY } = pointerDownEvent;
@@ -316,7 +343,7 @@ export const FindReplaceToolbarButton = () => {
   ];
 
   return (
-    <span>
+    <span role="presentation" onKeyDown={closeOnEscape}>
       <ToolbarButton checked={checked()} commandfor={popoverId} command="toggle-popover">
         <Icon name="FindReplace" title="Find and replace" class="size-4" />
       </ToolbarButton>

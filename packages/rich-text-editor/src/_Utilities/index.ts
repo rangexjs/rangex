@@ -6,5 +6,6 @@ export * from "./FinishTransitions";
 export * from "./GetClickPointerType";
 export * from "./HidePopoverIfOpen";
 export * from "./IsDeepEqual";
+export * from "./IsKeyboardClick";
 export * from "./OnOutsidePointerDown";
 export * from "./ReturnFocusAfterKeyboardClick";

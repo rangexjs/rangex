@@ -119,6 +119,19 @@ The toolbar stays at the top of the screen while the page scrolls through the ed
 
 To turn the sticky toolbar off, set a limit larger than the editor, e.g. `999999px`.
 
+## Keyboard
+
+Tab belongs to the content while the cursor is in it, e.g. to indent a list. The toolbar is reached with Alt+F10 (Option+F10 on a Mac).
+
+| Key | In the toolbar |
+| --- | --- |
+| Left / Right, Home / End | previous / next, first / last control |
+| Tab / Shift+Tab | next / previous group; after the last one, Tab leaves the editor and skips the content |
+| Escape | back to the content, with the selection kept |
+| Backspace | closes an open sub-toolbar |
+
+In the font size and font family fields, the arrow keys move the cursor first and leave the field at its start or end. Enter and Tab apply the value, Enter goes back to the content and Tab to the next group.
+
 ## Save and restore
 
 ```ts
