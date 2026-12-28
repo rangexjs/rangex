@@ -104,7 +104,7 @@ const handleTab = ({ event, editorContainer, keyboardNavigation }: HandleTabPara
 };
 
 /*
- * In a text field, the arrow keys move the cursor until it reaches the start or the end.
+ * In a text field, the arrow keys clear the selection first, then move the cursor until it reaches the start or the end.
  */
 const isMovingCursor = ({ key, control }: IsMovingCursorParams) => {
   if (!(control instanceof HTMLInputElement)) {
@@ -113,14 +113,12 @@ const isMovingCursor = ({ key, control }: IsMovingCursorParams) => {
 
   const { selectionStart, selectionEnd, value } = control;
 
-  const isEverythingSelected = selectionStart === 0 && selectionEnd === value.length;
-
-  if (isEverythingSelected) {
-    return false;
+  if (selectionStart !== selectionEnd) {
+    return true;
   }
 
   if (key === "ArrowLeft") {
-    return selectionEnd !== 0;
+    return selectionStart !== 0;
   }
 
   if (key === "ArrowRight") {
