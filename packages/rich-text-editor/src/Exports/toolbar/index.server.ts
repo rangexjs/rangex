@@ -36,6 +36,7 @@ export const SubscriptButton = serverToolbarButton;
 export const SuperscriptButton = serverToolbarButton;
 export const SymbolsButton = serverToolbarButton;
 export const TableButton = serverToolbarButton;
+export const TableEntry = serverComponentDropdownEntry;
 export const TemplateVariableButton = serverToolbarButton;
 export const TextAlignButton = serverToolbarButton;
 export const UnderlineButton = serverToolbarButton;

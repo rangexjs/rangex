@@ -1,3 +1,4 @@
+export * from "./CreateTableOption";
 export * from "./RegisterTableElements";
 export * from "./TableActionButton";
 export * from "./TableContextMenu";

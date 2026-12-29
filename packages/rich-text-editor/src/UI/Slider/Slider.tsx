@@ -9,6 +9,7 @@ export interface SliderProps {
   trackColor?: string;
   thumbColor?: string;
   class?: JSX.ClassValue;
+  autofocus?: boolean;
   onChange: (value: number) => void;
 }
 
@@ -18,6 +19,7 @@ export const Slider = (props: SliderProps) => {
       type="range"
       class={["slider", props.class]}
       aria-label={props.label}
+      autofocus={props.autofocus}
       min={props.min}
       max={props.max}
       step={props.step}

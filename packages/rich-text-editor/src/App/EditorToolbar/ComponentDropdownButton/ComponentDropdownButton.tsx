@@ -2,7 +2,7 @@ import { ReadOnly } from "@rangex/solid";
 import { createMemo, createSignal, createUniqueId, For, untrack } from "solid-js";
 
 import { useEditorContext } from "#context";
-import { ToolbarButton } from "#features";
+import { type ComponentDropdownOption, ToolbarButton } from "#features";
 import type { ComponentDropdown } from "#toolbar";
 import { Icon } from "#ui";
 import { navigateOptions, openPopoverOnArrowDown, returnFocusToInvoker } from "#utilities";
@@ -26,6 +26,8 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
 
   const autofocusedOption = createMemo(() => options.find((option) => !option().disabled));
 
+  const modals = untrack(() => options.map((option) => option().modal)).filter((modal) => !!modal);
+
   const popoverId = createUniqueId();
 
   let button: HTMLButtonElement | undefined;
@@ -33,6 +35,13 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
 
   const onPopoverToggle = ({ newState }: ToggleEvent) => {
     setChecked(newState === "open");
+  };
+
+  const onOptionClick = (option: ComponentDropdownOption) => {
+    // Moves the focus to the button first, so a closing modal returns it there
+    popover?.hidePopover();
+
+    option.onClick();
   };
 
   return (
@@ -67,9 +76,7 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
                   class="btn-neutral-ghost flex w-full items-center gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
                   data-checked={`${option().checked}`}
                   disabled={option().disabled}
-                  commandfor={popoverId}
-                  command="hide-popover"
-                  onClick={() => option().onClick()}
+                  onClick={() => onOptionClick(option())}
                   onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
                   <Icon name={option().icon} class="size-3 shrink-0" />
@@ -80,6 +87,8 @@ export const ComponentDropdownButton = (props: ComponentDropdownButtonProps) => 
           </For>
         </ul>
       </div>
+
+      <For each={modals}>{(Modal) => <Modal />}</For>
     </span>
   );
 };

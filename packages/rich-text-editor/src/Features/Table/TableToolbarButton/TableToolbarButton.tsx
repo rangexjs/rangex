@@ -77,7 +77,7 @@ export const TableToolbarButton = () => {
         onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
       />
-      <TableModal ref={modal} table={table} maxRows={maxRows} maxCols={maxCols} />
+      <TableModal ref={(el) => (modal = el)} table={table} maxRows={maxRows} maxCols={maxCols} />
     </span>
   );
 };

@@ -48,6 +48,7 @@ export {
   SuperscriptButton,
   SymbolsButton,
   TableButton,
+  TableEntry,
   TemplateVariableButton,
   TextAlignButton,
   UnderlineButton,

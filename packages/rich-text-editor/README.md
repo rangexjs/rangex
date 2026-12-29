@@ -89,7 +89,7 @@ createRichTextEditor({
 
 `narrow` is used while the page is narrower than 640px, `wide` otherwise. The narrow toolbar is a single row that scrolls sideways. `subToolbar`, which only works there, is a button that shows its own groups in place of the row, with a button to go back.
 
-`componentDropdown` is the "Insert component" button: it opens a dropdown with the given components. It only takes entries, not buttons: `AccordionItemEntry`, `BlockQuoteEntry`, `CheckboxListEntry`, `CodeBlockEntry`, `OrderedListEntry`, `SeparatorEntry`, `SourcePlaceholderEntry` and `UnorderedListEntry`.
+`componentDropdown` is the "Insert component" button: it opens a dropdown with the given components. It only takes entries, not buttons: `AccordionItemEntry`, `BlockQuoteEntry`, `CheckboxListEntry`, `CodeBlockEntry`, `OrderedListEntry`, `SeparatorEntry`, `SourcePlaceholderEntry`, `TableEntry` and `UnorderedListEntry`.
 
 A button or entry is only shown if its extension is in `extensions`, e.g. `TableButton` needs `Table`. Without `toolbar`, the editor has no toolbar.
 

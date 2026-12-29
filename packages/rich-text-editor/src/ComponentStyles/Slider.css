@@ -15,7 +15,18 @@
   }
 
   @apply focus-ring;
-  outline-offset: 2px;
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb {
+      outline: 2px solid var(--focus-ring-color);
+    }
+
+    &::-moz-range-thumb {
+      outline: 2px solid var(--focus-ring-color);
+    }
+  }
 
   &::-webkit-slider-runnable-track {
     height: var(--slider-track-height);

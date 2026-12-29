@@ -6,6 +6,7 @@ import {
   createOrderedListOption,
   createSeparatorOption,
   createSourcePlaceholderOption,
+  createTableOption,
   createUnorderedListOption,
 } from "#features";
 
@@ -44,6 +45,11 @@ export const SeparatorEntry: ComponentDropdownEntry = {
 export const SourcePlaceholderEntry: ComponentDropdownEntry = {
   createOption: createSourcePlaceholderOption,
   isAvailable: (editor) => !!editor.sourcePlaceholder,
+};
+
+export const TableEntry: ComponentDropdownEntry = {
+  createOption: createTableOption,
+  isAvailable: (editor) => !!editor.table,
 };
 
 export const UnorderedListEntry: ComponentDropdownEntry = {

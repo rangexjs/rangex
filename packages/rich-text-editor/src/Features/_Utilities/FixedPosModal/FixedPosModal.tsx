@@ -4,7 +4,7 @@ import { createUniqueId } from "solid-js";
 import { Icon } from "#ui";
 
 interface FixedPosModalProps {
-  ref?: HTMLDialogElement;
+  ref?: (element: HTMLDialogElement) => void;
   id: string;
   title: string;
   children: JSX.Element;
