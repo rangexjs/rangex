@@ -140,6 +140,20 @@ export const handleInlineMenuTriggers = ({
     }
   };
 
+  const openByShortcut = (component: InlineComponent) => {
+    const inlineMenu = inlineMenus.get(component);
+
+    if (!inlineMenu?.opensAt("shortcut")) {
+      return false;
+    }
+
+    openInlineMenu(component);
+
+    inlineMenu.requestFocus();
+
+    return true;
+  };
+
   const inlineMenuTriggers: HandleInlineMenuTriggersResult = {
     attach(component, inlineMenu) {
       inlineMenus.set(component, inlineMenu);
@@ -160,6 +174,8 @@ export const handleInlineMenuTriggers = ({
     },
 
     openAfterInsertion,
+
+    openByShortcut,
 
     cleanup() {
       unsubscribeClick();

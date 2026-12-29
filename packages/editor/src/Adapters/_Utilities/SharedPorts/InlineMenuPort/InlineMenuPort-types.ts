@@ -3,7 +3,7 @@ import type { BindDerivedStateParams, ReadableState, Scheduler } from "#utilitie
 
 import type { ElementRegistry } from "../../CreateElementRegistry";
 
-export type InlineMenuOpenTrigger = "click" | "selection-in" | "after-insertion";
+export type InlineMenuOpenTrigger = "click" | "selection-in" | "after-insertion" | "shortcut";
 
 export type InlineMenuRegistryAnchorStyleFn<AnchorName extends string> = (
   anchorNames: AnchorNames<AnchorName>,
@@ -14,8 +14,12 @@ export interface InlineMenuRegistryOptions<AnchorName extends string> {
   openAt?: InlineMenuOpenTrigger[];
 }
 
+export type OnInlineMenuFocusRequestCallbackFn = () => void;
+
 export interface InlineMenuConfigPort<AnchorName extends string> {
   bindInlineMenuOpen(params: BindDerivedStateParams<boolean>): () => void;
+
+  requestInlineMenuFocus(): void;
 
   createInlineMenuElement(): HTMLDivElement;
   removeInlineMenuElement(): void;
@@ -24,6 +28,8 @@ export interface InlineMenuConfigPort<AnchorName extends string> {
 
 export interface InlineMenuPublicPort {
   readonly inlineMenuOpen: ReadableState<boolean>;
+
+  onInlineMenuFocusRequest(callback: OnInlineMenuFocusRequestCallbackFn): () => void;
 }
 
 export interface InlineMenuPort<AnchorName extends string> {

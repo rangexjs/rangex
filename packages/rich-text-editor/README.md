@@ -132,6 +132,8 @@ Tab belongs to the content while the cursor is in it, e.g. to indent a list. The
 
 Ctrl+F (Cmd+F on a Mac) opens find and replace, or moves the focus to it if it's already open. Pressing it again in its "Find" field opens the browser's own search. It needs `FindReplaceButton` in the visible toolbar.
 
+Ctrl+K (Cmd+K on a Mac) opens the menu for inserting a link, or the menu of the link the cursor is in. Inserting needs `LinkButton` in the visible toolbar.
+
 Picking a format from a list with Enter, e.g. a line height, moves the focus back to the list's button.
 
 In the font size and font family fields, the arrow keys clear the selection first, then move the cursor, and leave the field at its start or end. Enter and Tab apply the value, Enter stays in the field and Tab goes to the next group. Down opens the list of values, and typing in the font family field filters it. While the list is open, Enter applies the highlighted value, Escape closes the list and Tab does nothing.

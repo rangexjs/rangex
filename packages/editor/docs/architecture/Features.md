@@ -55,7 +55,9 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   `onContextMenuMove`, `onGripMove` tells the UI when an open grip moves to other rows or columns:
   `Features/ConfigureTable/WatchTableHandles/HandleTableGrips/`.
 - **Not shown on hover: the inline menu** — an opt-in popover for inline components (Link today), opened on click, on
-  selection-in or after insertion, as the handle's `openAt` option allows. It's split in two:
+  selection-in, after insertion or with a shortcut, as the handle's `openAt` option allows. The shortcut (Ctrl+K in a
+  link, `Features/ConfigureLink/HandleLinkShortcut/`) also emits the handle's `onInlineMenuFocusRequest`, where the UI
+  moves the focus into the menu. It's split in two:
   `handleInlineMenuAppearance` per handle (element, popover, `inlineMenuOpen` binding, `open`/`close`/`opensAt`) and
   `handleInlineMenuTriggers` per kind (one click listener and one selection subscription for every component of the
   kind, one open menu at a time). The configure phase creates the triggers, the watcher attaches each component's menu

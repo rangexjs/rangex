@@ -1,4 +1,4 @@
-import { createDerivedState, createReadableState } from "#utilities";
+import { createDerivedState, createEmitter, createReadableState } from "#utilities";
 
 import type {
   CreateInlineMenuPortParams,
@@ -6,12 +6,14 @@ import type {
   InlineMenuConfigPort,
   InlineMenuPortInternals,
   InlineMenuPublicPort,
+  OnInlineMenuFocusRequestCallbackFn,
 } from "./InlineMenuPort-types";
 
 /*
  * Holds one inline component's inline menu element for its handle: creates it in the registry with the handle's public
  * side as context, removes it, exposes whether it's open and gives the registered options, each one the default when
- * not registered. The open state is bound by the configure phase (see handleInlineMenuAppearance).
+ * not registered. The open state is bound by the configure phase (see handleInlineMenuAppearance), which also asks the
+ * consumer to move the focus into the menu after it was opened with the keyboard.
  */
 export const createInlineMenuPort = <Context, AnchorName extends string>({
   scheduler,
@@ -28,11 +30,17 @@ export const createInlineMenuPort = <Context, AnchorName extends string>({
 
   const inlineMenuOpen = createReadableState({ state: inlineMenuOpenState });
 
+  const focusRequestEmitter = createEmitter<OnInlineMenuFocusRequestCallbackFn>();
+
   const configPort: InlineMenuConfigPort<AnchorName> = {
     bindInlineMenuOpen(params) {
       const unbind = inlineMenuOpenState.bind(params);
 
       return unbind;
+    },
+
+    requestInlineMenuFocus() {
+      focusRequestEmitter.emit();
     },
 
     createInlineMenuElement() {
@@ -74,6 +82,10 @@ export const createInlineMenuPort = <Context, AnchorName extends string>({
   const publicPort: InlineMenuPublicPort = {
     get inlineMenuOpen() {
       return inlineMenuOpen;
+    },
+
+    onInlineMenuFocusRequest(callback) {
+      return focusRequestEmitter.subscribe(callback);
     },
   };
 

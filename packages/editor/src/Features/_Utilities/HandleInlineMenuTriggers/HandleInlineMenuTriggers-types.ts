@@ -19,6 +19,7 @@ export interface InlineMenuTriggers {
   attach(component: InlineComponent, inlineMenu: InlineMenuAppearance): void;
   detach(component: InlineComponent): void;
   openAfterInsertion(component: InlineComponent): void;
+  openByShortcut(component: InlineComponent): boolean;
   cleanup(): void;
 }
 

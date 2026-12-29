@@ -43,6 +43,8 @@ export const LinkMenu = (props: LinkMenuProps) => {
 
   const [isNewTab, setIsNewTab] = createSignal(false);
 
+  let editButton: HTMLButtonElement | undefined;
+
   const getDOMAttrs = () => {
     const domAttrs = props.handle.domAttrs.get();
 
@@ -88,8 +90,20 @@ export const LinkMenu = (props: LinkMenuProps) => {
     setView("preview");
   });
 
+  const focusRequestCleanup = props.handle.onInlineMenuFocusRequest(() => {
+    setView("preview");
+    flush();
+
+    if (!editButton) {
+      throw new Error("EditButton can't be undefined.");
+    }
+
+    editButton.focus({ focusVisible: true });
+  });
+
   onCleanup(() => {
     inlineMenuOpenCleanup();
+    focusRequestCleanup();
   });
 
   const onEdit = () => {
@@ -151,6 +165,7 @@ export const LinkMenu = (props: LinkMenuProps) => {
     <>
       <span class="absolute -top-1.5 left-1/2 inline-block size-3 -translate-x-1/2 rotate-45 border-t border-l border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900" />
       <LinkPreview
+        editButtonRef={(el) => (editButton = el)}
         url={$handle.domAttrs()?.anchor.href ?? ""}
         onEdit={onEdit}
         onCopy={onCopy}
