@@ -41,6 +41,7 @@ interface TableModalProps {
   table: TablePublicPort;
   maxRows: number;
   maxCols: number;
+  onKeyboardClose?: () => void;
 }
 
 export const TableModal = (props: TableModalProps) => {
@@ -82,6 +83,7 @@ export const TableModal = (props: TableModalProps) => {
       id={modalId}
       title="Insert table"
       onToggle={onToggle}
+      onKeyboardClose={props.onKeyboardClose}
     >
       <div
         aria-hidden="true"

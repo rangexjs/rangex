@@ -91,8 +91,40 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
     openPopoverOnArrowDown({ event, popover: dialog });
   };
 
+  const focusButton = () => {
+    if (!button) {
+      throw new Error("Button can't be undefined.");
+    }
+
+    button.focus();
+  };
+
+  // A popover returns the focus by itself
+  const closeModalOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !isModal()) {
+      return;
+    }
+
+    if (!dialog) {
+      throw new Error("Dialog can't be undefined.");
+    }
+
+    const isListOpen = !!dialog.querySelector(":popover-open");
+
+    if (isListOpen) {
+      return;
+    }
+
+    event.preventDefault();
+    // The focus is back in the toolbar already, which would handle this press too
+    event.stopPropagation();
+
+    closeDialog();
+    focusButton();
+  };
+
   // Keeps Tab in the panel until it's closed
-  const onDialogKeyDown = (event: KeyboardEvent) => {
+  const keepTabInDialog = (event: KeyboardEvent) => {
     const { key, shiftKey, target, defaultPrevented } = event;
 
     if (key !== "Tab" || defaultPrevented) {
@@ -123,6 +155,11 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
     if (control instanceof HTMLInputElement) {
       control.select();
     }
+  };
+
+  const onDialogKeyDown = (event: KeyboardEvent) => {
+    closeModalOnEscape(event);
+    keepTabInDialog(event);
   };
 
   const onDialogToggle = (event: ToggleEvent) => {
@@ -187,8 +224,8 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
   const onAction: OnActionFn = ({ type, event }) => {
     closeDialog();
 
-    if (type === "cancel") {
-      return;
+    if (type === "cancel" && isKeyboardClick(event)) {
+      focusButton();
     }
 
     if (type === "remove") {
@@ -204,16 +241,6 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
         dark: { type: "solid", value: ColorFormat.hsl(darkHsl()).hex().hex },
       });
     }
-
-    if (!isKeyboardClick(event)) {
-      return;
-    }
-
-    if (!button) {
-      throw new Error("Button can't be undefined.");
-    }
-
-    button.focus();
   };
 
   return (

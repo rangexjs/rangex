@@ -48,6 +48,14 @@ export const TableToolbarButton = () => {
     modal.showModal();
   };
 
+  const onModalKeyboardClose = () => {
+    if (!button) {
+      throw new Error("Button can't be undefined.");
+    }
+
+    button.focus();
+  };
+
   const onPopoverToggle = (event: ToggleEvent) => {
     setChecked(event.newState === "open");
   };
@@ -77,7 +85,13 @@ export const TableToolbarButton = () => {
         onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
       />
-      <TableModal ref={(el) => (modal = el)} table={table} maxRows={maxRows} maxCols={maxCols} />
+      <TableModal
+        ref={(el) => (modal = el)}
+        table={table}
+        maxRows={maxRows}
+        maxCols={maxCols}
+        onKeyboardClose={onModalKeyboardClose}
+      />
     </span>
   );
 };
