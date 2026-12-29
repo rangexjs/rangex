@@ -224,10 +224,6 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
   const onAction: OnActionFn = ({ type, event }) => {
     closeDialog();
 
-    if (type === "cancel" && isKeyboardClick(event)) {
-      focusButton();
-    }
-
     if (type === "remove") {
       props.applyColor(null);
     }
@@ -240,6 +236,10 @@ export const ToolbarColorPicker = (props: ToolbarColorPickerProps) => {
         },
         dark: { type: "solid", value: ColorFormat.hsl(darkHsl()).hex().hex },
       });
+    }
+
+    if (isKeyboardClick(event)) {
+      focusButton();
     }
   };
 
