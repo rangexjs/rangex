@@ -13,7 +13,7 @@ import { EditorArea } from "../EditorArea";
 import { EditorToolbar } from "../EditorToolbar";
 import { MenuBar } from "../MenuBar";
 import { StatusBar } from "../StatusBar";
-import type { EditorContainerProps } from "./EditorContainer-types";
+import type { EditorShellProps } from "./EditorShell-types";
 import { handleKeyboardNavigation } from "./HandleKeyboardNavigation";
 
 const colorSchemeMap: Record<ThemeValue, string> = {
@@ -22,7 +22,7 @@ const colorSchemeMap: Record<ThemeValue, string> = {
   system: "light dark",
 };
 
-export const EditorContainer = (props: EditorContainerProps) => {
+export const EditorShell = (props: EditorShellProps) => {
   const appState = useAppStateContext();
   const editor = useEditorContext();
 
@@ -30,15 +30,15 @@ export const EditorContainer = (props: EditorContainerProps) => {
 
   const keyboardNavigation = createKeyboardNavigation();
 
-  let editorContainer: HTMLDivElement | undefined;
+  let editorShell: HTMLDivElement | undefined;
 
   const editorLayout: EditorLayout = {
-    editorContainer: () => {
-      if (!editorContainer) {
-        throw new Error("EditorContainer can't be undefined.");
+    editorShell: () => {
+      if (!editorShell) {
+        throw new Error("EditorShell can't be undefined.");
       }
 
-      return editorContainer;
+      return editorShell;
     },
   };
 
@@ -47,7 +47,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
   const onKeyDown = (event: KeyboardEvent) => {
     handleKeyboardNavigation({
       event,
-      editorContainer: editorLayout.editorContainer(),
+      editorShell: editorLayout.editorShell(),
       keyboardNavigation,
       editor,
     });
@@ -56,7 +56,7 @@ export const EditorContainer = (props: EditorContainerProps) => {
   return (
     <EditorLayoutContext value={editorLayout}>
       <div
-        ref={(el) => (editorContainer = el)}
+        ref={(el) => (editorShell = el)}
         class="relative grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white focus-ring dark:border-neutral-800 dark:bg-neutral-950"
         data-color-scheme={appState.theme()}
         style={{ "color-scheme": colorScheme(), "--rx-toolbar-height": `${toolbarHeight()}px` }}

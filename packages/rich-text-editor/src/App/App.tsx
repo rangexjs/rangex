@@ -6,7 +6,7 @@ import { AppStateContext, EditorContext, UIOptionsContext } from "#context";
 import type { ExtensionComponents } from "#extensions";
 import type { Toolbar } from "#toolbar";
 
-import { EditorContainer } from "./EditorContainer";
+import { EditorShell } from "./EditorShell";
 
 export interface AppProps {
   appState: AppState;
@@ -22,7 +22,7 @@ export const App: Component<AppProps> = (props) => {
     <EditorContext value={props.editor}>
       <AppStateContext value={props.appState}>
         <UIOptionsContext value={props.uiOptions}>
-          <EditorContainer
+          <EditorShell
             toolbar={props.toolbar}
             statusBarComponents={props.components.statusBarComponents}
             editorContainer={props.editorContainer}

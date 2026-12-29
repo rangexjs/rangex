@@ -273,12 +273,12 @@ export const FindReplaceToolbarButton = () => {
   };
 
   onSettled(() => {
-    const editorContainer = editorLayout.editorContainer();
+    const editorShell = editorLayout.editorShell();
 
-    editorContainer.addEventListener("keydown", onFindShortcut);
+    editorShell.addEventListener("keydown", onFindShortcut);
 
     return () => {
-      editorContainer.removeEventListener("keydown", onFindShortcut);
+      editorShell.removeEventListener("keydown", onFindShortcut);
     };
   });
 

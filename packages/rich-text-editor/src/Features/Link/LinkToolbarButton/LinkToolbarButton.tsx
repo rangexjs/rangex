@@ -69,12 +69,12 @@ export const LinkToolbarButton = () => {
   };
 
   onSettled(() => {
-    const editorContainer = editorLayout.editorContainer();
+    const editorShell = editorLayout.editorShell();
 
-    editorContainer.addEventListener("keydown", onLinkShortcut);
+    editorShell.addEventListener("keydown", onLinkShortcut);
 
     return () => {
-      editorContainer.removeEventListener("keydown", onLinkShortcut);
+      editorShell.removeEventListener("keydown", onLinkShortcut);
     };
   });
 

@@ -4,26 +4,26 @@ import type { KeyboardNavigation } from "../../_Utilities";
 
 export interface HandleKeyboardNavigationParams {
   event: KeyboardEvent;
-  editorContainer: HTMLElement;
+  editorShell: HTMLElement;
   keyboardNavigation: KeyboardNavigation;
   editor: RangeXEditor;
 }
 
 export interface FocusToolbarParams {
-  editorContainer: HTMLElement;
+  editorShell: HTMLElement;
   keyboardNavigation: KeyboardNavigation;
 }
 
 export interface HandleEscapeParams {
   event: KeyboardEvent;
-  editorContainer: HTMLElement;
+  editorShell: HTMLElement;
   keyboardNavigation: KeyboardNavigation;
   editor: RangeXEditor;
 }
 
 export interface HandleTabParams {
   event: KeyboardEvent;
-  editorContainer: HTMLElement;
+  editorShell: HTMLElement;
   keyboardNavigation: KeyboardNavigation;
 }
 

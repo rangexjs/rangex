@@ -19,27 +19,27 @@ const focusControl = (control: HTMLElement) => {
 /*
  * The container can only be focused from here, so clicks never move the focus to it.
  */
-const focusEditorContainer = (editorContainer: HTMLElement) => {
-  editorContainer.tabIndex = -1;
-  editorContainer.role = "group";
-  editorContainer.ariaLabel = "Rich text editor";
+const focusEditorShell = (editorShell: HTMLElement) => {
+  editorShell.tabIndex = -1;
+  editorShell.role = "group";
+  editorShell.ariaLabel = "Rich text editor";
 
   const onBlur = () => {
-    editorContainer.removeAttribute("tabindex");
-    editorContainer.role = "presentation";
-    editorContainer.ariaLabel = null;
+    editorShell.removeAttribute("tabindex");
+    editorShell.role = "presentation";
+    editorShell.ariaLabel = null;
   };
 
-  editorContainer.addEventListener("blur", onBlur, { once: true });
+  editorShell.addEventListener("blur", onBlur, { once: true });
 
-  editorContainer.focus({ focusVisible: true });
+  editorShell.focus({ focusVisible: true });
 };
 
 /*
  * Focuses the control that had the focus last, or the first one. Without any enabled control, the editor's container
  * gets the focus, so the user can still leave the editor.
  */
-const focusToolbar = ({ editorContainer, keyboardNavigation }: FocusToolbarParams) => {
+const focusToolbar = ({ editorShell, keyboardNavigation }: FocusToolbarParams) => {
   const controls = keyboardNavigation.getControls({});
 
   const control =
@@ -50,16 +50,11 @@ const focusToolbar = ({ editorContainer, keyboardNavigation }: FocusToolbarParam
     return;
   }
 
-  focusEditorContainer(editorContainer);
+  focusEditorShell(editorShell);
 };
 
-const handleEscape = ({
-  event,
-  editorContainer,
-  keyboardNavigation,
-  editor,
-}: HandleEscapeParams) => {
-  if (event.target === editorContainer) {
+const handleEscape = ({ event, editorShell, keyboardNavigation, editor }: HandleEscapeParams) => {
+  if (event.target === editorShell) {
     editor.selection.focus({});
     return;
   }
@@ -73,9 +68,9 @@ const handleEscape = ({
   editor.selection.focus({});
 };
 
-const handleTab = ({ event, editorContainer, keyboardNavigation }: HandleTabParams) => {
-  if (event.target === editorContainer) {
-    leaveEditor({ editorContainer });
+const handleTab = ({ event, editorShell, keyboardNavigation }: HandleTabParams) => {
+  if (event.target === editorShell) {
+    leaveEditor({ editorShell });
     return;
   }
 
@@ -100,7 +95,7 @@ const handleTab = ({ event, editorContainer, keyboardNavigation }: HandleTabPara
     return;
   }
 
-  leaveEditor({ editorContainer });
+  leaveEditor({ editorShell });
 };
 
 /*
@@ -163,7 +158,7 @@ const handleArrow = ({ event, key, keyboardNavigation }: HandleArrowParams) => {
  */
 export const handleKeyboardNavigation = ({
   event,
-  editorContainer,
+  editorShell,
   keyboardNavigation,
   editor,
 }: HandleKeyboardNavigationParams) => {
@@ -172,7 +167,7 @@ export const handleKeyboardNavigation = ({
   if (key === "F10" && altKey) {
     event.preventDefault();
 
-    focusToolbar({ editorContainer, keyboardNavigation });
+    focusToolbar({ editorShell, keyboardNavigation });
     return;
   }
 
@@ -181,12 +176,12 @@ export const handleKeyboardNavigation = ({
   }
 
   if (key === "Escape") {
-    handleEscape({ event, editorContainer, keyboardNavigation, editor });
+    handleEscape({ event, editorShell, keyboardNavigation, editor });
     return;
   }
 
   if (key === "Tab") {
-    handleTab({ event, editorContainer, keyboardNavigation });
+    handleTab({ event, editorShell, keyboardNavigation });
     return;
   }
 
