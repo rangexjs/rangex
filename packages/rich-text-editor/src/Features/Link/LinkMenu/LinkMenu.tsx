@@ -144,6 +144,7 @@ export const LinkMenu = (props: LinkMenuProps) => {
 
   const onCancel = () => {
     setView("preview");
+    props.editor.selection.focus({});
   };
 
   return (
