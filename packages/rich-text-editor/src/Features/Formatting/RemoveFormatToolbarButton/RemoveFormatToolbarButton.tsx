@@ -3,6 +3,7 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
+import { returnFocusAfterKeyboardClick } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 
@@ -19,9 +20,11 @@ export const RemoveFormatToolbarButton = () => {
 
   const disabled = createMemo(() => $removeFormat.disabled() || !!$readOnly?.enabled());
 
-  const onClick = () => {
+  const onClick = (event: MouseEvent) => {
     formatting.lineFormat.remove();
     formatting.textFormat.remove();
+
+    returnFocusAfterKeyboardClick(event);
   };
 
   return (
