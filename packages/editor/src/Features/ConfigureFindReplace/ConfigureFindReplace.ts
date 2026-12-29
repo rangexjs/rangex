@@ -1,5 +1,6 @@
 import type { ConfigureFindReplaceParams } from "./ConfigureFindReplace-types";
 import { handleFindReplaceActivation } from "./HandleFindReplaceActivation";
+import { handleMatchSelection } from "./HandleMatchSelection";
 import { handleNavigateToIndex } from "./HandleNavigateToIndex";
 import { handleReplacement } from "./HandleReplacement";
 import { handleResultsSync } from "./HandleResultsSync";
@@ -22,6 +23,7 @@ export const configureFindReplace = ({ configPort, editorAPI }: ConfigureFindRep
     configPort,
     editorAPI,
   });
+  const matchSelectionCleanup = handleMatchSelection({ configPort, editorAPI });
 
   return () => {
     activationCleanup();
@@ -30,5 +32,6 @@ export const configureFindReplace = ({ configPort, editorAPI }: ConfigureFindRep
     stepChangeCleanup();
     replacementCleanup();
     navigateToIndexCleanup();
+    matchSelectionCleanup();
   };
 };

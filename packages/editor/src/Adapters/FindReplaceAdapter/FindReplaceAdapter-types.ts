@@ -32,6 +32,7 @@ export type OnSearchCallbackFn = (criteria: FindReplaceCriteria) => void;
 export type OnStepBackCallbackFn = () => void;
 export type OnStepForwardCallbackFn = () => void;
 export type OnNavigateToIndexCallbackFn = (params: NavigateToIndexParams) => void;
+export type OnSelectCurrentMatchCallbackFn = () => void;
 export type OnReplaceCallbackFn = (params: ReplaceParams) => void;
 export type OnReplaceAllCallbackFn = (params: ReplaceParams) => void;
 
@@ -45,6 +46,7 @@ export interface FindReplaceConfigPortProps {
   onStepBack(callback: OnStepBackCallbackFn): () => void;
   onStepForward(callback: OnStepForwardCallbackFn): () => void;
   onNavigateToIndex(callback: OnNavigateToIndexCallbackFn): () => void;
+  onSelectCurrentMatch(callback: OnSelectCurrentMatchCallbackFn): () => void;
   onReplace(callback: OnReplaceCallbackFn): () => void;
   onReplaceAll(callback: OnReplaceAllCallbackFn): () => void;
 }
@@ -61,6 +63,7 @@ export interface FindReplacePublicPortProps {
   stepBack(): void;
   stepForward(): void;
   navigateToIndex(params: NavigateToIndexParams): void;
+  selectCurrentMatch(): void;
   replace(params: ReplaceParams): void;
   replaceAll(params: ReplaceParams): void;
 }

@@ -1,6 +1,12 @@
 import { createSignal } from "solid-js";
 
-import { type ThemeValue, useAppStateContext, useEditorContext } from "#context";
+import {
+  type EditorLayout,
+  EditorLayoutContext,
+  type ThemeValue,
+  useAppStateContext,
+  useEditorContext,
+} from "#context";
 
 import { createKeyboardNavigation } from "../_Utilities";
 import { EditorArea } from "../EditorArea";
@@ -26,34 +32,47 @@ export const EditorContainer = (props: EditorContainerProps) => {
 
   let editorContainer: HTMLDivElement | undefined;
 
+  const editorLayout: EditorLayout = {
+    editorContainer: () => {
+      if (!editorContainer) {
+        throw new Error("EditorContainer can't be undefined.");
+      }
+
+      return editorContainer;
+    },
+  };
+
   const colorScheme = () => colorSchemeMap[appState.theme()];
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!editorContainer) {
-      throw new Error("EditorContainer can't be undefined.");
-    }
-
-    handleKeyboardNavigation({ event, editorContainer, keyboardNavigation, editor });
+    handleKeyboardNavigation({
+      event,
+      editorContainer: editorLayout.editorContainer(),
+      keyboardNavigation,
+      editor,
+    });
   };
 
   return (
-    <div
-      ref={(el) => (editorContainer = el)}
-      class="relative grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white focus-ring dark:border-neutral-800 dark:bg-neutral-950"
-      data-color-scheme={appState.theme()}
-      style={{ "color-scheme": colorScheme(), "--rx-toolbar-height": `${toolbarHeight()}px` }}
-      role="presentation"
-      onKeyDown={onKeyDown}
-    >
-      <MenuBar class="row-start-1" />
-      <EditorToolbar
-        class="row-start-2 row-end-4"
-        onHeightChange={setToolbarHeight}
-        keyboardNavigation={keyboardNavigation}
-        toolbar={props.toolbar}
-      />
-      <EditorArea class="isolate row-start-3">{props.editorContainer}</EditorArea>
-      <StatusBar class="row-start-4" components={props.statusBarComponents} />
-    </div>
+    <EditorLayoutContext value={editorLayout}>
+      <div
+        ref={(el) => (editorContainer = el)}
+        class="relative grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white focus-ring dark:border-neutral-800 dark:bg-neutral-950"
+        data-color-scheme={appState.theme()}
+        style={{ "color-scheme": colorScheme(), "--rx-toolbar-height": `${toolbarHeight()}px` }}
+        role="presentation"
+        onKeyDown={onKeyDown}
+      >
+        <MenuBar class="row-start-1" />
+        <EditorToolbar
+          class="row-start-2 row-end-4"
+          onHeightChange={setToolbarHeight}
+          keyboardNavigation={keyboardNavigation}
+          toolbar={props.toolbar}
+        />
+        <EditorArea class="isolate row-start-3">{props.editorContainer}</EditorArea>
+        <StatusBar class="row-start-4" components={props.statusBarComponents} />
+      </div>
+    </EditorLayoutContext>
   );
 };

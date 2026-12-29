@@ -1,3 +1,4 @@
+import { platform } from "@rangex/editor/helpers";
 import { FindReplace, ReadOnly } from "@rangex/solid";
 import {
   createEffect,
@@ -5,11 +6,12 @@ import {
   createSignal,
   createUniqueId,
   For,
+  onSettled,
   Show,
   untrack,
 } from "solid-js";
 
-import { useEditorContext } from "#context";
+import { useEditorContext, useEditorLayoutContext } from "#context";
 import {
   Checkbox,
   type CheckboxControls,
@@ -22,7 +24,7 @@ import {
   Spinning,
   TextFieldWrapper,
 } from "#ui";
-import { createDebouncer } from "#utilities";
+import { createDebouncer, isKeyboardClick } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 import { buildFindReplacePattern } from "./_Utilities";
@@ -30,8 +32,26 @@ import { FindReplaceResults } from "./FindReplaceResults";
 
 type CheckboxFilterList = { controls: CheckboxControls; text: string }[][];
 
+interface ClosePopoverParams {
+  focusVisible: boolean;
+}
+
+/*
+ * Matches Ctrl+F, or Cmd+F on Apple devices.
+ */
+const isFindShortcut = ({ key, ctrlKey, metaKey, shiftKey, altKey }: KeyboardEvent) => {
+  if (key.toLowerCase() !== "f" || shiftKey || altKey) {
+    return false;
+  }
+
+  const isApple = platform.os === "macos" || platform.os === "ios";
+
+  return isApple ? metaKey && !ctrlKey : ctrlKey && !metaKey;
+};
+
 export const FindReplaceToolbarButton = () => {
   const editor = useEditorContext();
+  const editorLayout = useEditorLayoutContext();
   const { findReplace, readOnly } = editor;
 
   if (!findReplace) {
@@ -131,18 +151,27 @@ export const FindReplaceToolbarButton = () => {
     });
   };
 
+  let openedFromEditor = false;
+
+  const onPopoverBeforeToggle = (event: ToggleEvent) => {
+    if (event.newState === "open") {
+      openedFromEditor = editor.selection.isFocused;
+    }
+
+    setPopoverInitialPosition(event);
+  };
+
   const onPopoverToggle = (event: ToggleEvent) => {
     const { newState, currentTarget } = event;
 
     setChecked(newState === "open");
 
-    const pattern = getSafePattern();
-    const criteria = {
-      pattern,
-      includeNonEditableContent: includeNonEditableContentHandle.checked(),
-    };
-
     if (newState === "open") {
+      const criteria = {
+        pattern: getSafePattern(),
+        includeNonEditableContent: includeNonEditableContentHandle.checked(),
+      };
+
       findReplace.open(criteria);
     } else {
       findReplace.close();
@@ -168,31 +197,89 @@ export const FindReplaceToolbarButton = () => {
   };
 
   let toolbarButton: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+
+  /*
+   * Moves the focus only if it's in the popover: to the current match, or without results to where the popover was
+   * opened from.
+   */
+  const closePopover = ({ focusVisible }: ClosePopoverParams) => {
+    if (!popover) {
+      throw new Error("Popover can't be undefined.");
+    }
+
+    const isFocusInside = popover.matches(":focus-within");
+    const hasResults = resultsCount() > 0;
+
+    // Closing clears the matches
+    if (isFocusInside && hasResults) {
+      findReplace.selectCurrentMatch();
+    }
+
+    popover.hidePopover();
+
+    if (!isFocusInside) {
+      return;
+    }
+
+    if (hasResults || openedFromEditor) {
+      editor.selection.focus({});
+      return;
+    }
+
+    toolbarButton?.focus({ focusVisible });
+  };
 
   const closeOnEscape = (event: KeyboardEvent) => {
     const { key, target } = event;
 
-    if (key !== "Escape" || !(target instanceof HTMLElement)) {
-      return;
-    }
-
-    const popover = target.closest<HTMLElement>(`#${popoverId}`);
-
-    if (!popover) {
+    if (key !== "Escape" || !(target instanceof HTMLElement) || !popover?.contains(target)) {
       return;
     }
 
     // This press only closes the popover, it doesn't leave the toolbar
     event.stopPropagation();
 
-    popover.hidePopover();
+    closePopover({ focusVisible: true });
+  };
 
-    if (!toolbarButton) {
-      throw new Error("ToolbarButton can't be undefined.");
+  const onFindShortcut = (event: KeyboardEvent) => {
+    if (!isFindShortcut(event)) {
+      return;
     }
 
-    toolbarButton.focus({ focusVisible: true });
+    if (!popover) {
+      throw new Error("Popover can't be undefined.");
+    }
+
+    const findInput = popover.querySelector<HTMLInputElement>(`#${findHandle.id}`);
+
+    if (!findInput) {
+      throw new Error("FindInput can't be null.");
+    }
+
+    // The browser opens its own search
+    if (findInput.matches(":focus")) {
+      return;
+    }
+
+    event.preventDefault();
+
+    popover.showPopover();
+
+    findInput.focus({ focusVisible: true });
+    findInput.select();
   };
+
+  onSettled(() => {
+    const editorContainer = editorLayout.editorContainer();
+
+    editorContainer.addEventListener("keydown", onFindShortcut);
+
+    return () => {
+      editorContainer.removeEventListener("keydown", onFindShortcut);
+    };
+  });
 
   const movePopover = (pointerDownEvent: PointerEvent) => {
     pointerDownEvent.preventDefault();
@@ -353,13 +440,14 @@ export const FindReplaceToolbarButton = () => {
         <Icon name="FindReplace" title="Find and replace" class="size-4" />
       </ToolbarButton>
       <div
+        ref={popover}
         id={popoverId}
         popover="manual"
         role="dialog"
         aria-labelledby={headingId}
         class="visible max-h-dvh w-full max-w-80 rounded-lg border border-neutral-200 bg-white p-2 shadow-md dark:border-neutral-700 dark:bg-neutral-900"
         onToggle={onPopoverToggle}
-        onBeforeToggle={setPopoverInitialPosition}
+        onBeforeToggle={onPopoverBeforeToggle}
       >
         <div
           class="mb-2 flex cursor-grab touch-none items-center justify-between"
@@ -370,11 +458,12 @@ export const FindReplaceToolbarButton = () => {
           </h2>
           <button
             type="button"
-            commandfor={popoverId}
+            onClick={(event) => closePopover({ focusVisible: isKeyboardClick(event) })}
             onPointerDown={(event) => {
+              // Leaves the focus where it is
+              event.preventDefault();
               event.stopPropagation();
             }}
-            command="hide-popover"
             class="cursor-pointer p-1 text-neutral-700 hover:text-neutral-900 dark:text-neutral-200 dark:hover:text-white"
           >
             <Icon name="X" title="Close" class="size-3" />
@@ -405,6 +494,7 @@ export const FindReplaceToolbarButton = () => {
                     type="text"
                     placeholder="Find..."
                     aria-label="Find"
+                    autofocus={true}
                     autocomplete="off"
                     class="font-mono"
                     onFocus={() => setHasFindFocus(true)}
