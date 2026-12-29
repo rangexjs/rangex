@@ -1,6 +1,7 @@
 import { createEffect, createSignal, createUniqueId, For, untrack } from "solid-js";
 
 import { ColorFormat, type HslFormat } from "#color";
+import { navigateOptions, openPopoverOnArrowDown, returnFocusToInvoker } from "#utilities";
 
 import { Icon } from "../Icon";
 import { createTextFieldController, InputTextField } from "../InputFields";
@@ -33,23 +34,30 @@ const getAlphaInPercentage = (alpha: number) => {
 const ColorFormatButton = (props: ColorFormatButtonProps) => {
   const popoverId = createUniqueId();
 
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+
   const colorFormats: ColorType[] = ["Hex", "RGB", "HSL"];
 
   return (
     <div class={[props.class]}>
       <button
+        ref={button}
         type="button"
         commandfor={popoverId}
         command="toggle-popover"
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
         class="flex w-16 btn-neutral-solid items-center justify-between rounded-sm px-2 py-1 text-sm font-semibold"
       >
         <span>{props.colorFormat()}</span>
         <Icon name="CaretDown" class="size-2" />
       </button>
       <div
+        ref={popover}
         id={popoverId}
         popover="auto"
-        class="mt-1 w-[anchor-size(width)] rounded-md border border-neutral-200 bg-white p-1 shadow-md [position-area:span-right_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
+        class="mt-1 min-w-[anchor-size(width)] rounded-md border border-neutral-200 bg-white p-1 shadow-md [position-area:span-right_bottom] dark:border-neutral-700 dark:bg-neutral-900"
       >
         <ul class="space-y-0.5">
           <For each={colorFormats}>
@@ -57,15 +65,19 @@ const ColorFormatButton = (props: ColorFormatButtonProps) => {
               <li>
                 <button
                   type="button"
+                  autofocus={item === props.colorFormat()}
+                  class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
+                  data-checked={`${item === props.colorFormat()}`}
                   commandfor={popoverId}
                   command="hide-popover"
-                  class={[
-                    "w-full cursor-pointer rounded-xs border border-transparent px-2 py-1 text-start text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:border-neutral-200 active:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 dark:active:border-neutral-600 dark:active:bg-neutral-800",
-                    { hidden: item === props.colorFormat() },
-                  ]}
                   onClick={() => props.setColorFormat(item)}
+                  onKeyDown={(event) => navigateOptions({ event, popover })}
                 >
-                  {item}
+                  <span>{item}</span>
+                  <Icon
+                    name="Check"
+                    class={["size-3 shrink-0", { invisible: item !== props.colorFormat() }]}
+                  />
                 </button>
               </li>
             )}

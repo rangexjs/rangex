@@ -136,6 +136,8 @@ Picking a format from a list with Enter, e.g. a line height, moves the focus bac
 
 In the font size and font family fields, the arrow keys clear the selection first, then move the cursor, and leave the field at its start or end. Enter and Tab apply the value, Enter stays in the field and Tab goes to the next group. Down opens the list of values, and typing in the font family field filters it. While the list is open, Enter applies the highlighted value, Escape closes the list and Tab does nothing.
 
+In the color panels, Tab goes around the panel and the arrow keys move inside the color grid and move the spectrum's thumb. Backspace doesn't close the panel, only Escape.
+
 ## Save and restore
 
 ```ts

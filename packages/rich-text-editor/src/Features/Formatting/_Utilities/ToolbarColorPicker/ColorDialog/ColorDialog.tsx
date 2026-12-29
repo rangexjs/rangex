@@ -5,7 +5,9 @@ interface ColorDialogProps {
   id: string;
   label: string;
   isModal: boolean;
+  onBeforeToggle: (event: ToggleEvent) => void;
   onToggle: (event: ToggleEvent) => void;
+  onKeyDown: (event: KeyboardEvent) => void;
   children: JSX.Element;
 }
 
@@ -20,7 +22,9 @@ export const ColorDialog = (props: ColorDialogProps) => {
       popover="auto"
       closedby="any"
       aria-label={props.label}
+      onBeforeToggle={props.onBeforeToggle}
       onToggle={props.onToggle}
+      onKeyDown={props.onKeyDown}
       class={[
         "overflow-x-clip rounded-md border border-neutral-200 bg-white p-2 shadow-md dark:border-neutral-700 dark:bg-neutral-900",
         {
