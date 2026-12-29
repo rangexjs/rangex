@@ -15,9 +15,9 @@ export const handleMatchSelection = ({ configPort, editorAPI }: HandleMatchSelec
       return;
     }
 
-    const { range, fromText, fromOffset, toText, toOffset } = matchedRange;
+    const { fromText, fromOffset, toText, toOffset } = matchedRange;
 
-    if (!range.startContainer.parentElement?.isContentEditable) {
+    if (!fromText.$$isContentEditable) {
       return;
     }
 
