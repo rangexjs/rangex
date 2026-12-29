@@ -25,7 +25,6 @@ export const Emoji = (settings: EmojiSettings, uiSettings: EmojiUISettings = {})
     createAdapter: () => EmojiFactory({ resolveShortcode }),
     components: {
       floatingComponents: [EmojiCaretMenu],
-      statusBarComponents: [],
     },
     uiOptions: {
       emoji: { items },

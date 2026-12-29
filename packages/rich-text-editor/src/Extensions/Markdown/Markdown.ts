@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const Markdown = (settings: MarkdownSettings): Extension => {
   return {
     createAdapter: () => MarkdownFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

@@ -7,10 +7,7 @@ import type { Extension } from "../_Utilities";
 export const Audio = (settings: AudioSettings): Extension => {
   return {
     createAdapter: () => AudioFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerAudioQuickActions({ editor });
     },

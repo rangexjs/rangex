@@ -7,10 +7,7 @@ import type { Extension } from "../_Utilities";
 export const Table = (settings: TableSettings): Extension => {
   return {
     createAdapter: () => TableFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerTableElements({ editor });
     },

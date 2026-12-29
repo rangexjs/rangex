@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const UndoRedo = (settings: UndoRedoSettings): Extension => {
   return {
     createAdapter: () => UndoRedoFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

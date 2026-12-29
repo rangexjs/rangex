@@ -15,8 +15,10 @@ export const resolveExtensions = ({
 
   const components = extensions.reduce<ExtensionComponents>(
     (prev, value) => {
-      prev.floatingComponents.push(...value.components.floatingComponents);
-      prev.statusBarComponents.push(...value.components.statusBarComponents);
+      const { floatingComponents = [], statusBarComponents = [] } = value.components;
+
+      prev.floatingComponents.push(...floatingComponents);
+      prev.statusBarComponents.push(...statusBarComponents);
 
       return prev;
     },

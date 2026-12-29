@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const Separator = (settings: SeparatorSettings): Extension => {
   return {
     createAdapter: () => SeparatorFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

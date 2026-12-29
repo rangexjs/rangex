@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const Symbols = (settings: SymbolsSettings): Extension => {
   return {
     createAdapter: () => SymbolsFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

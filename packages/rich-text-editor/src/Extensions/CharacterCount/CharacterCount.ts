@@ -11,7 +11,6 @@ export const CharacterCount = (settings: CharacterCountSettings): Extension => {
   return {
     createAdapter: () => CharacterCountFactory(settings),
     components: {
-      floatingComponents: [],
       statusBarComponents: [CharacterCountStatusBarItem],
     },
   };

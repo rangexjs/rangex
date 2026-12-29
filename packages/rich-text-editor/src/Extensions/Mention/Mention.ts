@@ -10,7 +10,6 @@ export const Mention = (settings: MentionSettings, uiSettings: MentionUISettings
     createAdapter: () => MentionFactory(settings),
     components: {
       floatingComponents: [MentionCaretMenu],
-      statusBarComponents: [],
     },
     uiOptions: {
       mention: uiSettings,

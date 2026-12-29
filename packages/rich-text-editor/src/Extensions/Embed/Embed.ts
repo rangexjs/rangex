@@ -7,10 +7,7 @@ import type { Extension } from "../_Utilities";
 export const Embed = (settings: EmbedSettings): Extension => {
   return {
     createAdapter: () => EmbedFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerEmbedQuickActions({ editor });
     },

@@ -8,9 +8,6 @@ import type { Extension } from "../_Utilities";
 export const AccordionItem = (settings: AccordionItemSettings): Extension => {
   return {
     createAdapter: () => AccordionItemFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

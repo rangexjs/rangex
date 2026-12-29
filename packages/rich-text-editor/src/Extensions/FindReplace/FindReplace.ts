@@ -8,9 +8,6 @@ import type { Extension } from "../_Utilities";
 export const FindReplace = (settings: FindReplaceSettings): Extension => {
   return {
     createAdapter: () => FindReplaceFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

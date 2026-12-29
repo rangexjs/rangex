@@ -30,10 +30,7 @@ export const Formatting = (
 
   return {
     createAdapter: () => FormattingFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     uiOptions: {
       formatting: { fontFamilyOptions },
     },

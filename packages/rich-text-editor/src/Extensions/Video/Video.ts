@@ -7,10 +7,7 @@ import type { Extension } from "../_Utilities";
 export const Video = (settings: VideoSettings): Extension => {
   return {
     createAdapter: () => VideoFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerVideoQuickActions({ editor });
     },

@@ -14,10 +14,7 @@ export const SourcePlaceholder = (
 ): Extension => {
   return {
     createAdapter: () => SourcePlaceholderFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerSourcePlaceholder({ editor, settings: uiSettings });
     },

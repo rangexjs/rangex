@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const ReadOnly = (settings: ReadOnlySettings): Extension => {
   return {
     createAdapter: () => ReadOnlyFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

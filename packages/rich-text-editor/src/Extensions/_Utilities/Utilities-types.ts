@@ -16,7 +16,7 @@ export type RegisterFn = (editor: RangeXEditor) => void;
 
 export interface Extension {
   createAdapter: () => AdapterFactoryValue;
-  components: ExtensionComponents;
+  components: Partial<ExtensionComponents>;
   uiOptions?: UIOptions;
   register?: RegisterFn;
 }

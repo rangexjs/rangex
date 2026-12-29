@@ -11,10 +11,7 @@ export const CodeBlock = (
 ): Extension => {
   return {
     createAdapter: () => CodeBlockFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     uiOptions: {
       codeBlock: uiSettings,
     },

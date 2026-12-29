@@ -16,7 +16,6 @@ export const TemplateVariable = <FieldName extends string>(
     createAdapter: () => TemplateVariableFactory(settings),
     components: {
       floatingComponents: [TemplateVariableCaretMenu],
-      statusBarComponents: [],
     },
     uiOptions: {
       templateVariable: uiSettings,

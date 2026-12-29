@@ -7,10 +7,7 @@ import type { Extension } from "../_Utilities";
 export const Image = (settings: ImageSettings): Extension => {
   return {
     createAdapter: () => ImageFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
     register: (editor) => {
       registerImageQuickActions({ editor });
     },

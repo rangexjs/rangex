@@ -5,9 +5,6 @@ import type { Extension } from "../_Utilities";
 export const Shortcuts = (settings: ShortcutsSettings): Extension => {
   return {
     createAdapter: () => ShortcutsFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

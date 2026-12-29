@@ -9,7 +9,6 @@ export const Link = (settings: LinkSettings): Extension => {
     createAdapter: () => LinkFactory(settings),
     components: {
       floatingComponents: [LinkSelectionMenu],
-      statusBarComponents: [],
     },
     register: (editor) => {
       registerLinkMenu({ editor });

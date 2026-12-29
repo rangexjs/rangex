@@ -8,9 +8,6 @@ import type { Extension } from "../_Utilities";
 export const BlockQuote = (settings: BlockQuoteSettings): Extension => {
   return {
     createAdapter: () => BlockQuoteFactory(settings),
-    components: {
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

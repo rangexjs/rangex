@@ -12,7 +12,6 @@ export const LineHandler = (settings: LineHandlerSettings): Extension => {
     createAdapter: () => LineHandlerFactory(settings),
     components: {
       floatingComponents: [LineHandlerOverlay],
-      statusBarComponents: [],
     },
   };
 };
