@@ -380,7 +380,7 @@ export const FindReplaceToolbarButton = () => {
             <Icon name="X" title="Close" class="size-3" />
           </button>
         </div>
-        <hr class="mb-3 h-0.5 rounded-sm border-0 bg-neutral-300 dark:bg-neutral-700" />
+        <hr class="mb-3 h-0.5 rounded-sm border-0 bg-neutral-200 dark:bg-neutral-800" />
         <div>
           <div
             class="mb-3 space-y-2"

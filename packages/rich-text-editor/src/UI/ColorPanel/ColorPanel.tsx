@@ -321,7 +321,7 @@ export const ColorPanel = (props: ColorPanelProps) => {
       </div>
 
       <div class={["mt-2", { hidden: !props.activeColors.length }]}>
-        <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-300 dark:bg-neutral-700" />
+        <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-200 dark:bg-neutral-800" />
         <div
           id={activeColorsLabelId}
           class="mb-1 text-sm font-medium text-neutral-600 [text-box:trim-start_cap_alphabetic] dark:text-neutral-300"

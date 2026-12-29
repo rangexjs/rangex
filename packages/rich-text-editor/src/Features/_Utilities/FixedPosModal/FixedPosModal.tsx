@@ -38,7 +38,7 @@ export const FixedPosModal = (props: FixedPosModalProps) => {
           <Icon name="X" title="Close" class="size-3" />
         </button>
       </div>
-      <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-300 dark:bg-neutral-700" />
+      <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-200 dark:bg-neutral-800" />
       {props.children}
     </dialog>
   );

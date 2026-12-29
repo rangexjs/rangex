@@ -85,7 +85,7 @@ export const TableModal = (props: TableModalProps) => {
     >
       <div
         aria-hidden="true"
-        class="mx-auto mb-4 grid size-40 gap-0.5"
+        class="mx-auto mt-3 mb-4 grid size-40 gap-0.5"
         style={{
           "grid-template-rows": `repeat(${rows()}, minmax(0, 1fr))`,
           "grid-template-columns": `repeat(${cols()}, minmax(0, 1fr))`,
