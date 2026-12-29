@@ -1,22 +1,30 @@
 interface NavigateOptionsParams {
   event: KeyboardEvent;
   popover: HTMLElement | undefined;
+  orientation?: "vertical" | "horizontal";
 }
 
 /*
- * Moves the focus between the enabled options of a popover with the up and down arrows. Backspace closes the popover,
- * like Escape does by default. Tab does nothing, so the focus stays in the popover until it's closed. Has to be called on
- * the option's keydown.
+ * Moves the focus between the enabled options of a popover with the up and down arrows, or left and right if it's
+ * horizontal. Backspace closes the popover, like Escape does by default. Tab does nothing, so the focus stays in the
+ * popover until it's closed. Has to be called on the option's keydown.
  */
-export const navigateOptions = ({ event, popover }: NavigateOptionsParams) => {
+export const navigateOptions = ({
+  event,
+  popover,
+  orientation = "vertical",
+}: NavigateOptionsParams) => {
   const { key, currentTarget } = event;
+
+  const previousKey = { vertical: "ArrowUp", horizontal: "ArrowLeft" }[orientation];
+  const nextKey = { vertical: "ArrowDown", horizontal: "ArrowRight" }[orientation];
 
   if (key === "Tab") {
     event.preventDefault();
     return;
   }
 
-  if (key !== "ArrowUp" && key !== "ArrowDown" && key !== "Backspace") {
+  if (key !== previousKey && key !== nextKey && key !== "Backspace") {
     return;
   }
 
@@ -40,10 +48,7 @@ export const navigateOptions = ({ event, popover }: NavigateOptionsParams) => {
   const previousOption = enabledOptions.slice(0, focusedIndex).at(-1);
   const nextOption = enabledOptions.at(focusedIndex + 1);
 
-  const option = {
-    ArrowUp: previousOption,
-    ArrowDown: nextOption,
-  }[key];
+  const option = key === previousKey ? previousOption : nextOption;
 
   option?.focus({ focusVisible: true });
 };

@@ -4,6 +4,12 @@ import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon, type IconName } from "#ui";
+import {
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
+  returnFocusToInvoker,
+} from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 
@@ -54,6 +60,9 @@ export const TextAlignToolbarButton = () => {
 
   const popoverId = createUniqueId();
 
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+
   const onPopoverToggle = (event: ToggleEvent) => {
     const { newState } = event;
 
@@ -64,9 +73,15 @@ export const TextAlignToolbarButton = () => {
     $textAlign.values().has(textAlignValue) ||
     (textAlignValue === "start" && $textAlign.hasUnset());
 
+  const autofocusedValue = createMemo(() =>
+    textAlignValues.find((textAlignValue) => isTextAlignChecked(textAlignValue)),
+  );
+
   // "start" is ContentLine.css's default, so it's stored as unset.
-  const onTextAlignClick = (textAlignValue: TextAlignValue) => {
+  const applyTextAlign = (event: MouseEvent, textAlignValue: TextAlignValue) => {
     formatting.textAlign.set(textAlignValue === "start" ? null : textAlignValue);
+
+    returnFocusAfterKeyboardClick(event);
   };
 
   const disabled = createMemo(() => $textAlign.disabled() || !!$readOnly?.enabled());
@@ -74,33 +89,43 @@ export const TextAlignToolbarButton = () => {
   return (
     <span>
       <ToolbarButton
+        ref={(el) => (button = el)}
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name={toolbarIcon()} title="Text align" class="size-4" />
       </ToolbarButton>
 
       <div
+        ref={popover}
         id={popoverId}
         popover="auto"
         class="mt-1 rounded-md border border-neutral-200 bg-white p-1 shadow-md [position-area:center_bottom] dark:border-neutral-700 dark:bg-neutral-900"
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
       >
         <div class="flex gap-0.5">
           <For each={textAlignValues}>
             {(name) => (
-              <ToolbarButton
-                checked={isTextAlignChecked(name)}
+              <button
+                type="button"
+                autofocus={name === autofocusedValue()}
+                class="btn-neutral-ghost rounded-xs p-1.5"
+                data-checked={`${isTextAlignChecked(name)}`}
                 aria-pressed={`${isTextAlignChecked(name)}`}
                 commandfor={popoverId}
                 command="hide-popover"
-                onClick={() => onTextAlignClick(name)}
+                onClick={(event) => applyTextAlign(event, name)}
+                onKeyDown={(event) =>
+                  navigateOptions({ event, popover, orientation: "horizontal" })
+                }
               >
                 <Icon name={iconNameOptions[name]} title={labelOptions[name]} class="size-4" />
-              </ToolbarButton>
+              </button>
             )}
           </For>
         </div>
