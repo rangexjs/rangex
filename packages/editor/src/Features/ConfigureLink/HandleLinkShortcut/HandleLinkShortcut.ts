@@ -40,6 +40,10 @@ export const handleLinkShortcut = ({
 
       const isOpened = inlineMenuTriggers.openByShortcut(link);
 
+      if (isOpened) {
+        event.stopPropagation();
+      }
+
       return isOpened;
     },
   });

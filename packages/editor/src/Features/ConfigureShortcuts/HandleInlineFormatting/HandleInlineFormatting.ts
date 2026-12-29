@@ -66,6 +66,8 @@ export const handleInlineFormatting = ({ editorAPI }: HandleInlineFormattingPara
         return false;
       }
 
+      event.stopPropagation();
+
       const caretState = textFormatInlineTagsState?.[tag];
       const applied = caretState ?? state === "applied";
 

@@ -59,6 +59,7 @@ export const LinkToolbarButton = () => {
     }
 
     event.preventDefault();
+    event.stopPropagation();
 
     if (disabled()) {
       return;

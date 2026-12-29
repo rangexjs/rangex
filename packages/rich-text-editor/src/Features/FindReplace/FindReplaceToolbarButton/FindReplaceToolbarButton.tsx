@@ -264,6 +264,7 @@ export const FindReplaceToolbarButton = () => {
     }
 
     event.preventDefault();
+    event.stopPropagation();
 
     popover.showPopover();
 
