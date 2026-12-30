@@ -1,11 +1,7 @@
 import type { BlockComponent, EditorAPI, InlineComponent } from "@rangex/core";
 
 import type { QuickActionsConfigPort } from "#adapters";
-import type {
-  AnchoredOverlayController,
-  Anchors,
-  CreateHoverOverlayTriggerResult,
-} from "#engine-links";
+import type { AnchoredOverlayController, Anchors, CreateOverlayTriggerResult } from "#engine-links";
 
 export interface QuickActionsSuppression {
   isSuppressed(): boolean;
@@ -22,7 +18,7 @@ export interface HandleSuppressionChangeParams<AnchorName extends string> {
   configPort: QuickActionsConfigPort<AnchorName>;
   component: BlockComponent | InlineComponent;
   quickActionsController: AnchoredOverlayController;
-  hoverOverlayTrigger: CreateHoverOverlayTriggerResult<BlockComponent | InlineComponent>;
+  overlayTrigger: CreateOverlayTriggerResult<BlockComponent | InlineComponent>;
   suppression: QuickActionsSuppression;
   getAnchors: () => Anchors<AnchorName>;
 }

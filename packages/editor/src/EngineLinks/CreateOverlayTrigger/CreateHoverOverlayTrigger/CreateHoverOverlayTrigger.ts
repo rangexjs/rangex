@@ -6,8 +6,8 @@ import type {
 } from "./CreateHoverOverlayTrigger-types";
 
 /**
- * Shows the overlays for the hovered element that `when` accepts, and hides them `getHideDelayMs()` milliseconds after the pointer and
- * focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
+ * Shows the overlays for the element that `when` accepts while a mouse hovers it, and hides them `getHideDelayMs()`
+ * milliseconds after the pointer and focus have left both the element and the overlays, and no drag started from an overlay is running. Moving into a
  * nested accepted element switches the overlays to it, and moving back out switches them to the closest accepted
  * ancestor under the pointer. The handler decides when to show and hide, `onShow`/`onHide` decide how. Overlays can be
  * added and removed at any time; removing one drops the hover, focus or drag it was holding. Returns the current
@@ -108,6 +108,10 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     eventListener: {
       type: "pointerenter",
       listener(event) {
+        if (event.pointerType !== "mouse") {
+          return;
+        }
+
         const element = getTargetElement(event);
 
         show(element);
@@ -120,6 +124,10 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
     eventListener: {
       type: "pointerleave",
       listener(event) {
+        if (event.pointerType !== "mouse") {
+          return;
+        }
+
         const element = getTargetElement(event);
 
         if (element !== currentElement) {
@@ -156,7 +164,11 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
 
     overlay.addEventListener(
       "pointerenter",
-      () => {
+      (event) => {
+        if (event.pointerType !== "mouse") {
+          return;
+        }
+
         hoveredOverlays.add(overlay);
         cancelHide();
       },
@@ -165,7 +177,11 @@ export const createHoverOverlayTrigger = <T extends EditorElement>({
 
     overlay.addEventListener(
       "pointerleave",
-      () => {
+      (event) => {
+        if (event.pointerType !== "mouse") {
+          return;
+        }
+
         hoveredOverlays.delete(overlay);
         scheduleHide();
       },

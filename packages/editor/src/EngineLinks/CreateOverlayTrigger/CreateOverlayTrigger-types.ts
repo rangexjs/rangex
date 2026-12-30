@@ -1,48 +1,42 @@
 import type { EditorAPI, EditorElement } from "@rangex/core";
 
 /**
- * Picks the elements whose hover shows the overlay. Runs when the engine attaches the listeners, so it should only check
+ * Picks the elements that can show the overlay. Runs when the engine attaches the listeners, so it should only check
  * what can't change, like the element's role or name.
  */
 export type OverlayElementPredicateFn<T extends EditorElement> = (
   element: EditorElement,
 ) => element is T;
 
-export interface HoverOverlayCallbackParams<T extends EditorElement> {
+export interface OverlayCallbackParams<T extends EditorElement> {
   element: T;
 }
 
 /**
  * Called when a new element takes over the overlay: the place to push its state into the overlay and show it.
  */
-export type OnOverlayShowFn<T extends EditorElement> = (
-  params: HoverOverlayCallbackParams<T>,
-) => void;
+export type OnOverlayShowFn<T extends EditorElement> = (params: OverlayCallbackParams<T>) => void;
 
 /**
  * Called when the overlay should hide: the place to hide it and run any cleanup.
  */
-export type OnOverlayHideFn<T extends EditorElement> = (
-  params: HoverOverlayCallbackParams<T>,
-) => void;
+export type OnOverlayHideFn<T extends EditorElement> = (params: OverlayCallbackParams<T>) => void;
 
 /**
  * Gives the delay before the overlay hides. Read each time a hide is scheduled.
  */
 export type GetHideDelayMsFn = () => number;
 
-export interface CreateHoverOverlayTriggerParams<T extends EditorElement> {
+export interface CreateOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
   when: OverlayElementPredicateFn<T>;
-  overlays?: HTMLElement[];
+  overlays: HTMLElement[];
   getHideDelayMs: GetHideDelayMsFn;
   onShow: OnOverlayShowFn<T>;
   onHide: OnOverlayHideFn<T>;
 }
 
-export interface CreateHoverOverlayTriggerResult<T extends EditorElement> {
+export interface CreateOverlayTriggerResult<T extends EditorElement> {
   getCurrentElement: () => T | null;
-  addOverlays: (...elements: HTMLElement[]) => void;
-  removeOverlays: (...elements: HTMLElement[]) => void;
   cleanup: () => void;
 }

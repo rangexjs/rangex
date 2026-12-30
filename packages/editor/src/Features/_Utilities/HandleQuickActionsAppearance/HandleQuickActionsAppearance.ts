@@ -1,6 +1,6 @@
 import type { BlockComponent, EditorElement, InlineComponent } from "@rangex/core";
 
-import { createAnchoredOverlayController, createHoverOverlayTrigger } from "#engine-links";
+import { createAnchoredOverlayController, createOverlayTrigger } from "#engine-links";
 import { createEmitter } from "#utilities";
 
 import type {
@@ -30,13 +30,13 @@ const showQuickActions = <AnchorName extends string>({
 
 /*
  * Hides the quick actions while they're suppressed, and shows them again once they aren't, if the component is still
- * hovered.
+ * hovered or tapped.
  */
 const handleSuppressionChange = <AnchorName extends string>({
   configPort,
   component,
   quickActionsController,
-  hoverOverlayTrigger,
+  overlayTrigger,
   suppression,
   getAnchors,
 }: HandleSuppressionChangeParams<AnchorName>) => {
@@ -46,9 +46,9 @@ const handleSuppressionChange = <AnchorName extends string>({
     return;
   }
 
-  const isHovered = hoverOverlayTrigger.getCurrentElement() === component;
+  const isCurrent = overlayTrigger.getCurrentElement() === component;
 
-  if (!isHovered) {
+  if (!isCurrent) {
     return;
   }
 
@@ -57,9 +57,9 @@ const handleSuppressionChange = <AnchorName extends string>({
 
 /*
  * Creates a handle's quick actions element and shows it, anchored to its component's anchors by the handle's anchor
- * style, while the component or the element is hovered, and hides it after the handle's hide delay. Positions it
- * absolutely. Stays hidden while `suppression` says so. Binds the handle's quickActionsOpen to it. Returns a cleanup
- * function that hides and removes the element.
+ * style, while the component or the element is hovered with a mouse, or from a tap on the component until a tap outside
+ * both. After a hover, it hides after the handle's hide delay. Positions it absolutely. Stays hidden while `suppression`
+ * says so. Binds the handle's quickActionsOpen to it. Returns a cleanup function that hides and removes the element.
  */
 export const handleQuickActionsAppearance = <AnchorName extends string>({
   configPort,
@@ -88,7 +88,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
     sources: [quickActionsToggleEmitter],
   });
 
-  const hoverOverlayTrigger = createHoverOverlayTrigger({
+  const overlayTrigger = createOverlayTrigger({
     editorAPI,
     when: (element: EditorElement): element is BlockComponent | InlineComponent =>
       element === component,
@@ -115,7 +115,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
       configPort,
       component,
       quickActionsController,
-      hoverOverlayTrigger,
+      overlayTrigger,
       suppression,
       getAnchors,
     }),
@@ -123,7 +123,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
 
   return () => {
     suppressionCleanup?.();
-    hoverOverlayTrigger.cleanup();
+    overlayTrigger.cleanup();
     quickActionsController.hide({});
     quickActionsController.cleanup();
     quickActionsOpenCleanup();

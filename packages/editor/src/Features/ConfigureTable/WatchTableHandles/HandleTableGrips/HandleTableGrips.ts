@@ -3,7 +3,7 @@ import { type TableCell, tableCellRole, tableStructureChangeEventType } from "@r
 import { componentsName } from "#constants";
 import {
   createAnchoredOverlayController,
-  createHoverOverlayTrigger,
+  createOverlayTrigger,
   getClosestBlockComponent,
 } from "#engine-links";
 import { assertNever, createEmitter } from "#utilities";
@@ -274,7 +274,7 @@ const unlockGrip = ({
   anchorControllers,
   lockedGripChangeEmitter,
   internals,
-  hoveredTableCell,
+  currentTableCell,
 }: UnlockGripParams) => {
   if (internals.lock === null) {
     return;
@@ -283,7 +283,7 @@ const unlockGrip = ({
   internals.lock = null;
   lockedGripChangeEmitter.emit();
 
-  if (!hoveredTableCell?.isConnected) {
+  if (!currentTableCell?.isConnected) {
     hideGrips({ anchorControllers, shownEdgeCells: internals.shownEdgeCells });
 
     return;
@@ -294,7 +294,7 @@ const unlockGrip = ({
     component,
     anchorControllers,
     shownEdgeCells: internals.shownEdgeCells,
-    tableCell: hoveredTableCell,
+    tableCell: currentTableCell,
   });
 };
 
@@ -325,17 +325,17 @@ const lockGrip = ({
   lockedGripChangeEmitter,
   internals,
   axis,
-  hoveredTableCell,
+  currentTableCell,
 }: LockGripParams) => {
-  if (!hoveredTableCell) {
+  if (!currentTableCell) {
     return;
   }
 
   const table = getComponentTable({ component });
 
-  const { rowIndex, colIndex } = getTableCellGridPosition({ table, tableCell: hoveredTableCell });
+  const { rowIndex, colIndex } = getTableCellGridPosition({ table, tableCell: currentTableCell });
 
-  const lock = { axis, tableCell: hoveredTableCell, rowIndex, colIndex };
+  const lock = { axis, tableCell: currentTableCell, rowIndex, colIndex };
 
   internals.lock = lock;
   lockedGripChangeEmitter.emit();
@@ -380,7 +380,7 @@ const handleStructureChange = ({
   lockedGripChangeEmitter,
   internals,
   tables,
-  hoveredTableCell,
+  currentTableCell,
 }: HandleStructureChangeParams) => {
   const table = getComponentTable({ component });
 
@@ -391,7 +391,7 @@ const handleStructureChange = ({
   const { lock, shownEdgeCells } = internals;
 
   if (!lock) {
-    if (!hoveredTableCell?.isConnected) {
+    if (!currentTableCell?.isConnected) {
       hideGrips({ anchorControllers, shownEdgeCells });
 
       return;
@@ -402,7 +402,7 @@ const handleStructureChange = ({
       component,
       anchorControllers,
       shownEdgeCells,
-      tableCell: hoveredTableCell,
+      tableCell: currentTableCell,
     });
 
     return;
@@ -429,7 +429,7 @@ const handleStructureChange = ({
       anchorControllers,
       lockedGripChangeEmitter,
       internals,
-      hoveredTableCell,
+      currentTableCell,
     });
 
     return;
@@ -445,12 +445,12 @@ const handleStructureChange = ({
 /*
  * Selects the full rows or columns the grip acts on. Skipped while the other grip is locked.
  */
-const handleGripSelect = ({ component, lock, axis, hoveredTableCell }: HandleGripSelectParams) => {
+const handleGripSelect = ({ component, lock, axis, currentTableCell }: HandleGripSelectParams) => {
   if (lock && lock.axis !== axis) {
     return;
   }
 
-  const tableCell = lock ? lock.tableCell : hoveredTableCell;
+  const tableCell = lock ? lock.tableCell : currentTableCell;
 
   const tableCells = getGripTableCells({ component, tableCell });
 
@@ -483,7 +483,7 @@ const handleSetLockedGrip = ({
   lockedGripChangeEmitter,
   internals,
   lockedGrip,
-  hoveredTableCell,
+  currentTableCell,
 }: HandleSetLockedGripParams) => {
   if (lockedGrip === null) {
     unlockGrip({
@@ -492,7 +492,7 @@ const handleSetLockedGrip = ({
       anchorControllers,
       lockedGripChangeEmitter,
       internals,
-      hoveredTableCell,
+      currentTableCell,
     });
 
     return;
@@ -505,7 +505,7 @@ const handleSetLockedGrip = ({
     lockedGripChangeEmitter,
     internals,
     axis: lockedGrip,
-    hoveredTableCell,
+    currentTableCell,
   });
 };
 
@@ -514,9 +514,9 @@ const handleGripDragStart = ({
   lock,
   axis,
   dragEvent,
-  hoveredTableCell,
+  currentTableCell,
 }: HandleGripDragStartParams) => {
-  const tableCell = lock ? lock.tableCell : hoveredTableCell;
+  const tableCell = lock ? lock.tableCell : currentTableCell;
 
   const tableCells = getGripTableCells({ component, tableCell });
 
@@ -544,14 +544,13 @@ const handleGripDragStart = ({
 };
 
 /*
- * Creates one table's grips and shows them for its hovered TableCell: a row grip left of its rows and a column grip
- * above its columns. Each grip spans the rows or columns that would move together, so it never cuts through a merged
- * TableCell. A grip acts on its TableCell's rows or columns, or on every row or column the selection covers when the
- * TableCell is selected: clicking it selects them, dragging it hands them to the engine, which moves them, and
- * refocuses the editor when it ends. While the UI locks a grip, it stays on the hovered TableCell it was locked on
- * instead of following the hover, and the other grip hides. Binds the handle's gripsOpen and lockedGrip, and notifies
- * the handle when an open grip moves to other rows or columns. Returns a cleanup function that hides and removes the
- * grips.
+ * Creates one table's grips and shows them for its hovered or tapped TableCell: a row grip left of its rows and a
+ * column grip above its columns. Each grip spans the rows or columns that would move together, so it never cuts through
+ * a merged TableCell. A grip acts on its TableCell's rows or columns, or on every row or column the selection covers
+ * when the TableCell is selected: clicking it selects them, dragging it hands them to the engine, which moves them, and
+ * refocuses the editor when it ends. While the UI locks a grip, it stays on the TableCell it was locked on instead of
+ * following the pointer, and the other grip hides. Binds the handle's gripsOpen and lockedGrip, and notifies the handle
+ * when an open grip moves to other rows or columns. Returns a cleanup function that hides and removes the grips.
  */
 export const handleTableGrips = ({
   configHandle,
@@ -592,7 +591,7 @@ export const handleTableGrips = ({
     sources: [lockedGripChangeEmitter],
   });
 
-  const { getCurrentElement, cleanup: hoverOverlayTriggerCleanup } = createHoverOverlayTrigger({
+  const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
     when: (element): element is TableCell => {
       if (element.$$editorRole !== tableCellRole) {
@@ -644,7 +643,7 @@ export const handleTableGrips = ({
         lockedGripChangeEmitter,
         internals,
         tables,
-        hoveredTableCell: getCurrentElement(),
+        currentTableCell: getCurrentElement(),
       });
     },
   });
@@ -654,7 +653,7 @@ export const handleTableGrips = ({
       component,
       lock: internals.lock,
       axis,
-      hoveredTableCell: getCurrentElement(),
+      currentTableCell: getCurrentElement(),
     });
   });
 
@@ -666,7 +665,7 @@ export const handleTableGrips = ({
       lockedGripChangeEmitter,
       internals,
       lockedGrip,
-      hoveredTableCell: getCurrentElement(),
+      currentTableCell: getCurrentElement(),
     });
   });
 
@@ -676,7 +675,7 @@ export const handleTableGrips = ({
       lock: internals.lock,
       axis,
       dragEvent,
-      hoveredTableCell: getCurrentElement(),
+      currentTableCell: getCurrentElement(),
     });
   });
 
@@ -699,7 +698,7 @@ export const handleTableGrips = ({
     unsubscribeSetLockedGrip();
     unsubscribeGripSelect();
     unsubscribeTableStructure();
-    hoverOverlayTriggerCleanup();
+    overlayTriggerCleanup();
     hideGrips({ anchorControllers, shownEdgeCells: internals.shownEdgeCells });
     lockedGripCleanup();
     gripsOpenCleanup();

@@ -103,7 +103,7 @@ export interface UnlockGripParams {
   anchorControllers: GripAnchorControllers;
   lockedGripChangeEmitter: Emitter<() => void>;
   internals: GripsInternals;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface GetTableCellGridPositionParams {
@@ -123,7 +123,7 @@ export interface LockGripParams {
   lockedGripChangeEmitter: Emitter<() => void>;
   internals: GripsInternals;
   axis: TableAxis;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface GetGripTableCellsParams {
@@ -140,14 +140,14 @@ export interface HandleStructureChangeParams {
   lockedGripChangeEmitter: Emitter<() => void>;
   internals: GripsInternals;
   tables: TableStructureChangeTables;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface HandleGripSelectParams {
   component: BlockComponent;
   lock: GripLock | null;
   axis: TableAxis;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface HandleSetLockedGripParams {
@@ -157,7 +157,7 @@ export interface HandleSetLockedGripParams {
   lockedGripChangeEmitter: Emitter<() => void>;
   internals: GripsInternals;
   lockedGrip: TableAxis | null;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface HandleGripDragStartParams {
@@ -165,7 +165,7 @@ export interface HandleGripDragStartParams {
   lock: GripLock | null;
   axis: TableAxis;
   dragEvent: DragEvent;
-  hoveredTableCell: TableCell | null;
+  currentTableCell: TableCell | null;
 }
 
 export interface HandleTableGripsParams {

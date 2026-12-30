@@ -128,7 +128,7 @@ export const TableGrip = (props: TableGripProps) => {
         title={gripLabel[props.axis]}
         class={[
           "absolute top-1/2 left-1/2 -translate-1/2",
-          "btn-neutral-solid rounded-sm opacity-0 hover:opacity-100 [&:has(+_[popover]:popover-open)]:opacity-100",
+          "btn-neutral-solid rounded-sm opacity-0 hover:opacity-100 pointer-coarse:opacity-100 [&:has(+_[popover]:popover-open)]:opacity-100",
           {
             "px-0.5 py-1": props.axis === "row",
             "px-1 py-0.5": props.axis === "col",
