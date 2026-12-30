@@ -49,7 +49,7 @@ export const positionToSelection = ({ editorAPI, controller, gap }: PositionToSe
       "position-anchor": anchorNames.caretAnchor,
       position: "fixed",
       margin: `${gap}px 0px 0px 0px`,
-      "position-area": "center bottom",
+      "position-area": "bottom",
     }));
     return;
   }

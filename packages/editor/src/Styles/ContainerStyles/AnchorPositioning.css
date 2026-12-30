@@ -28,51 +28,51 @@
 [data-er-class~="anchored-overlay"],
 [data-er-class~="popover-overlay"] {
   &[data-er-position-anchor] {
-    position-anchor: attr(data-er-position-anchor type(*)) !important;
+    position-anchor: attr(data-er-position-anchor type(*));
   }
 
   &[data-er-position] {
-    position: attr(data-er-position type(*)) !important;
+    position: attr(data-er-position type(*));
   }
 
   &[data-er-position-area] {
-    position-area: attr(data-er-position-area type(*)) !important;
+    position-area: attr(data-er-position-area type(*));
   }
 
   &[data-er-top] {
-    top: attr(data-er-top type(*)) !important;
+    top: attr(data-er-top type(*));
   }
 
   &[data-er-right] {
-    right: attr(data-er-right type(*)) !important;
+    right: attr(data-er-right type(*));
   }
 
   &[data-er-bottom] {
-    bottom: attr(data-er-bottom type(*)) !important;
+    bottom: attr(data-er-bottom type(*));
   }
 
   &[data-er-left] {
-    left: attr(data-er-left type(*)) !important;
+    left: attr(data-er-left type(*));
   }
 
   &[data-er-width] {
-    width: attr(data-er-width type(*)) !important;
+    width: attr(data-er-width type(*));
   }
 
   &[data-er-height] {
-    height: attr(data-er-height type(*)) !important;
+    height: attr(data-er-height type(*));
   }
 
   &[data-er-align-self] {
-    align-self: attr(data-er-align-self type(*)) !important;
+    align-self: attr(data-er-align-self type(*));
   }
 
   &[data-er-justify-self] {
-    justify-self: attr(data-er-justify-self type(*)) !important;
+    justify-self: attr(data-er-justify-self type(*));
   }
 
   &[data-er-margin] {
-    margin: attr(data-er-margin type(*)) !important;
+    margin: attr(data-er-margin type(*));
   }
 }
 

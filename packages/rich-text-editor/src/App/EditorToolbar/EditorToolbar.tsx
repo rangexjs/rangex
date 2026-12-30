@@ -51,7 +51,7 @@ export const EditorToolbar = (props: EditorToolbarProps) => {
   return (
     <div
       class={[
-        "pointer-events-none absolute inset-x-0 top-0 bottom-(--rx-toolbar-limit,100px) z-10",
+        "pointer-events-none absolute inset-x-0 top-0 bottom-(--rx-toolbar-limit,100px) z-30",
         props.class,
       ]}
     >

@@ -60,7 +60,7 @@ export const EditorShell = (props: EditorShellProps) => {
       <FindReplaceContext value={findReplaceState}>
         <div
           ref={(el) => (editorShell = el)}
-          class="relative grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white focus-ring dark:border-neutral-800 dark:bg-neutral-950"
+          class="relative isolate grid h-full grid-rows-[auto_var(--rx-toolbar-height)_1fr_auto] overflow-clip rounded-xl border border-neutral-200 bg-white focus-ring dark:border-neutral-800 dark:bg-neutral-950"
           data-color-scheme={appState.theme()}
           style={{ "color-scheme": colorScheme(), "--rx-toolbar-height": `${toolbarHeight()}px` }}
           role="presentation"
@@ -73,7 +73,7 @@ export const EditorShell = (props: EditorShellProps) => {
             keyboardNavigation={keyboardNavigation}
             toolbar={props.toolbar}
           />
-          <EditorArea class="isolate row-start-3">{props.editorContainer}</EditorArea>
+          <EditorArea class="row-start-3">{props.editorContainer}</EditorArea>
           <StatusBar class="row-start-4" components={props.statusBarComponents} />
           <div class="contents">
             <For each={props.dialogComponents}>{(DialogComponent) => <DialogComponent />}</For>

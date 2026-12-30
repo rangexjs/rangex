@@ -6,9 +6,26 @@ import {
 } from "@rangex/core";
 
 import { createAnchoredOverlayController, positionToSelection } from "#engine-links";
-import { createEmitter } from "#utilities";
+import { addERClass, createEmitter, removeERClass } from "#utilities";
 
 import type { HandleCaretMenuAppearanceParams } from "./HandleCaretMenuAppearance-types";
+
+const settlingClass = "caret-menu-settling";
+
+/*
+ * Keeps an opening caret menu hidden until the caret is in place, which can take until the end of the current frame,
+ * e.g. when the trigger is typed right before bold text. The browser would keep the side of the caret it picked for the
+ * menu before that.
+ */
+const hideUntilCaretSettles = (element: HTMLElement) => {
+  addERClass(element, settlingClass);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      removeERClass(element, settlingClass);
+    });
+  });
+};
 
 /*
  * Wires a caret-anchored overlay's appearance to the engine: on selection change and on editor focus, shows the overlay
@@ -124,6 +141,12 @@ export const handleCaretMenuAppearance = ({
 
       return;
     }
+
+    if (anchorController.isOpen) {
+      return;
+    }
+
+    hideUntilCaretSettles(port.element);
 
     const { gap } = port.getCaretMenuOptions();
 
