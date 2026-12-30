@@ -1,7 +1,7 @@
-import { type BlockComponent, blockComponentRole, isEditorNode } from "@rangex/core";
+import { type BlockComponent, blockComponentRole } from "@rangex/core";
 
 import { blockWidthAttr } from "#constants";
-import { createAnchoredOverlayController } from "#engine-links";
+import { createAnchoredOverlayController, createOverlayTrigger } from "#engine-links";
 
 import { getBlockAlign } from "../BlockAlign";
 import type { HandleBlockResizeAppearanceParams } from "./HandleBlockResizeAppearance-types";
@@ -54,7 +54,7 @@ const calcFlexBasis = ({
 };
 
 /*
- * Shows and hides a block's resize handles on pointer hover, and drives the actual resize
+ * Shows a block's resize handles while it's hovered with a mouse or once it's tapped, and drives the actual resize
  * by setting the block's width attribute (its flex basis, see BlockComponentLine.css) as resize move/end events fire.
  * On resize end, a width wider than the block can grow is removed, so it falls back to the full width.
  */
@@ -64,9 +64,7 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
   componentName,
   getAnchors,
 }: HandleBlockResizeAppearanceParams<AnchorName>) => {
-  let currentBlock: BlockComponent | null = null;
   let dragStartWidth: number | null = null;
-  let hideTimeoutId = NaN;
 
   const anchorController = createAnchoredOverlayController({
     element: blockResize.element,
@@ -76,77 +74,34 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
     },
   });
 
-  const scheduleHide = () => {
-    clearTimeout(hideTimeoutId);
+  const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
+    editorAPI,
+    when: (element): element is BlockComponent =>
+      element.$$editorRole === blockComponentRole && element.$$name === componentName,
+    overlays: [blockResize.element],
+    getHideDelayMs: () => {
+      const { hideDelayMs } = blockResize.getBlockResizeOptions();
 
-    const { hideDelayMs } = blockResize.getBlockResizeOptions();
-
-    hideTimeoutId = setTimeout(() => {
-      anchorController.hide({});
-      currentBlock = null;
-    }, hideDelayMs);
-  };
-
-  const cancelHide = () => {
-    clearTimeout(hideTimeoutId);
-  };
-
-  const controller = new AbortController();
-  const { signal } = controller;
-
-  blockResize.element.addEventListener("pointerenter", cancelHide, { signal });
-  blockResize.element.addEventListener("pointerleave", scheduleHide, {
-    signal,
-  });
-
-  const unsubscribePointerEnter = editorAPI.registerDOMEvent({
-    when: ({ element }) => element.$$editorRole === blockComponentRole,
-    eventListener: {
-      type: "pointerenter",
-      listener(event) {
-        const { currentTarget } = event;
-
-        if (!(currentTarget && isEditorNode(currentTarget))) {
-          throw new Error("CurrentTarget must be an EditorNode.");
-        }
-
-        if (currentTarget.$$editorRole !== blockComponentRole) {
-          throw new Error("CurrentTarget's type is invalid.");
-        }
-
-        if (currentTarget.$$name !== componentName) {
-          return;
-        }
-
-        cancelHide();
-
-        if (currentBlock === currentTarget) {
-          return;
-        }
-
-        currentBlock = currentTarget;
-
-        const anchors = getAnchors(currentTarget);
-        const { getAnchorStyle } = blockResize.getBlockResizeOptions();
-
-        anchorController.show(anchors, (anchorNames) => {
-          const style = getAnchorStyle(anchorNames);
-
-          return { ...style, position: "absolute" };
-        });
-      },
+      return hideDelayMs;
     },
-  });
+    onShow({ element }) {
+      const anchors = getAnchors(element);
+      const { getAnchorStyle } = blockResize.getBlockResizeOptions();
 
-  const unsubscribePointerLeave = editorAPI.registerDOMEvent({
-    when: ({ element }) => element.$$editorRole === blockComponentRole,
-    eventListener: {
-      type: "pointerleave",
-      listener: scheduleHide,
+      anchorController.show(anchors, (anchorNames) => {
+        const style = getAnchorStyle(anchorNames);
+
+        return { ...style, position: "absolute" };
+      });
+    },
+    onHide() {
+      anchorController.hide({});
     },
   });
 
   const unsubscribeResizeMove = blockResize.onResizeMove(({ deltaPx, side }) => {
+    const currentBlock = getCurrentElement();
+
     if (!currentBlock) {
       return;
     }
@@ -166,6 +121,8 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
   const unsubscribeResizeEnd = blockResize.onResizeEnd(() => {
     dragStartWidth = null;
 
+    const currentBlock = getCurrentElement();
+
     if (!currentBlock?.isConnected) {
       return;
     }
@@ -183,12 +140,9 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
   });
 
   return () => {
-    controller.abort();
-    unsubscribePointerEnter();
-    unsubscribePointerLeave();
+    overlayTriggerCleanup();
     unsubscribeResizeMove();
     unsubscribeResizeEnd();
-    clearTimeout(hideTimeoutId);
     anchorController.cleanup();
   };
 };

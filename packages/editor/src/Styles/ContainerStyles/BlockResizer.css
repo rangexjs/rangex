@@ -9,6 +9,7 @@
     width: 8px;
     height: 48px;
     cursor: ew-resize;
+    touch-action: none;
     border-radius: 9999px;
 
     background-color: color(from light-dark(black, white) srgb r g b / 0.8);
