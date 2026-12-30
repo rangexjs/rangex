@@ -16,5 +16,5 @@ export const returnFocusAfterKeyboardClick = (event: MouseEvent) => {
     return;
   }
 
-  currentTarget.focus();
+  currentTarget.focus({ focusVisible: true });
 };
