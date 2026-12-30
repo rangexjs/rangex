@@ -130,7 +130,7 @@ Tab belongs to the content while the cursor is in it, e.g. to indent a list. The
 | Escape | back to the content, with the selection kept |
 | Backspace | closes an open list or sub-toolbar |
 
-Ctrl+F (Cmd+F on a Mac) opens find and replace, or moves the focus to it if it's already open. Pressing it again in its "Find" field opens the browser's own search. It needs `FindReplaceButton` in the visible toolbar.
+Ctrl+F (Cmd+F on a Mac) opens find and replace, or moves the focus to it if it's already open. Pressing it again in its "Find" field opens the browser's own search. It needs the `FindReplace` extension, the toolbar button is optional.
 
 Ctrl+K (Cmd+K on a Mac) opens the menu for inserting a link, or the menu of the link the cursor is in. Inserting needs `LinkButton` in the visible toolbar.
 

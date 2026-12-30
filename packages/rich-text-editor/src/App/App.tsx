@@ -24,6 +24,7 @@ export const App: Component<AppProps> = (props) => {
         <UIOptionsContext value={props.uiOptions}>
           <EditorShell
             toolbar={props.toolbar}
+            dialogComponents={props.components.dialogComponents}
             statusBarComponents={props.components.statusBarComponents}
             editorContainer={props.editorContainer}
           />

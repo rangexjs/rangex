@@ -3,11 +3,14 @@ import type { Component } from "solid-js";
 
 import type { UIOptions } from "#context";
 
+export type ExtensionDialogComponents = Component[];
+
 export type ExtensionFloatingComponents = Component[];
 
 export type ExtensionStatusBarComponents = Component[];
 
 export interface ExtensionComponents {
+  dialogComponents: ExtensionDialogComponents;
   floatingComponents: ExtensionFloatingComponents;
   statusBarComponents: ExtensionStatusBarComponents;
 }

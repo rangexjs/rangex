@@ -4,8 +4,8 @@ import type { ExtensionComponents } from "#extensions";
 import type { ResolveExtensionsParams, ResolveExtensionsResult } from "./ResolveExtensions-types";
 
 /*
- * Splits the extensions into what the editor and the UI need: one adapter per extension, every extension's floating
- * components and status bar components merged, and their UI options merged. A later extension's UI option replaces an
+ * Splits the extensions into what the editor and the UI need: one adapter per extension, every extension's components
+ * merged by their kind, and their UI options merged. A later extension's UI option replaces an
  * earlier one's of the same name.
  */
 export const resolveExtensions = ({
@@ -15,14 +15,19 @@ export const resolveExtensions = ({
 
   const components = extensions.reduce<ExtensionComponents>(
     (prev, value) => {
-      const { floatingComponents = [], statusBarComponents = [] } = value.components;
+      const {
+        dialogComponents = [],
+        floatingComponents = [],
+        statusBarComponents = [],
+      } = value.components;
 
+      prev.dialogComponents.push(...dialogComponents);
       prev.floatingComponents.push(...floatingComponents);
       prev.statusBarComponents.push(...statusBarComponents);
 
       return prev;
     },
-    { floatingComponents: [], statusBarComponents: [] },
+    { dialogComponents: [], floatingComponents: [], statusBarComponents: [] },
   );
 
   const uiOptions = extensions.reduce<UIOptions>(
