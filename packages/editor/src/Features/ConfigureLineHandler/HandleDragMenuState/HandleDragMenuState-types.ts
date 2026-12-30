@@ -11,7 +11,7 @@ import type { EditorStore } from "#editor-store";
 import type { BlockComponentPlacement } from "#engine-links";
 import type { DerivedStateSource } from "#utilities";
 
-import type { GetCurrentLineFn } from "../HandleLineHover";
+import type { GetCurrentLineFn } from "../HandleLineOverlay";
 
 export interface IsAllowedAtLineParams {
   blockComponentPlacement: BlockComponentPlacement;

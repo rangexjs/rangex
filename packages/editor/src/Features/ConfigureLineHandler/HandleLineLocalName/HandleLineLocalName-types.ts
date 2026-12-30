@@ -2,7 +2,7 @@ import type { BlockContentLineLocalName, ContentLine, EditorAPI } from "@rangex/
 
 import type { LineHandlerConfigPort } from "#adapters/LineHandler";
 
-import type { GetCurrentLineFn } from "../HandleLineHover";
+import type { GetCurrentLineFn } from "../HandleLineOverlay";
 
 export interface ReplaceContentLineParams {
   contentLine: ContentLine;

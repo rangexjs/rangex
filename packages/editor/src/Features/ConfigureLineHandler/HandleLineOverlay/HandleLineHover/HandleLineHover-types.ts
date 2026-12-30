@@ -2,19 +2,7 @@ import type { EditorAPI, Line } from "@rangex/core";
 
 import type { LineHandlerConfigPort } from "#adapters/LineHandler";
 
-export interface CollectShadowRootsParams {
-  editorAPI: EditorAPI;
-}
-
-export type CollectShadowRootsResult = ShadowRoot[];
-
-export interface FindLineAtPointParams {
-  editorAPI: EditorAPI;
-  clientX: number;
-  clientY: number;
-}
-
-export type FindLineAtPointResult = Line | null;
+import type { GetCurrentLineFn } from "../HandleLineOverlay-types";
 
 export interface IsPointInsideElementParams {
   editorAPI: EditorAPI;
@@ -25,17 +13,15 @@ export interface IsPointInsideElementParams {
 
 export type IsPointInsideElementResult = boolean;
 
-export type GetCurrentLineFn = () => Line | null;
-
-export type OnLineChangeFn = (line: Line | null) => void;
-
 export interface HandleLineHoverParams {
   configPort: LineHandlerConfigPort;
   editorAPI: EditorAPI;
-  onLineChange: OnLineChangeFn;
+  getCurrentLine: GetCurrentLineFn;
+  show(line: Line): void;
+  hide(): void;
 }
 
 export interface HandleLineHoverResult {
-  getCurrentLine: GetCurrentLineFn;
+  reset(): void;
   cleanup(): void;
 }
