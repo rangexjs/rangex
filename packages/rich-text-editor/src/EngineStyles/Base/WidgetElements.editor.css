@@ -34,18 +34,33 @@
   width: 3px;
   padding-inline: 2px;
   cursor: col-resize;
+
+  @media (pointer: coarse) {
+    padding-inline: 4px;
+  }
 }
 
 [data-rx-widget-role="row-resizer"][data-rx-interactive-visible="true"] {
   height: 3px;
   padding-block: 2px;
   cursor: row-resize;
+
+  @media (pointer: coarse) {
+    padding-block: 4px;
+  }
 }
 
 [data-rx-widget-role="col-resizer"][data-rx-interactive-visible="true"],
 [data-rx-widget-role="row-resizer"][data-rx-interactive-visible="true"] {
   display: block;
   background-clip: content-box;
+
+  @media (pointer: coarse) {
+    background-color: light-dark(
+      color(from var(--color-primary-500) srgb r g b / 0.3),
+      color(from var(--color-primary-600) srgb r g b / 0.3)
+    );
+  }
 
   &:hover {
     background-color: light-dark(
@@ -54,7 +69,8 @@
     );
   }
 
-  &:active {
+  &:active,
+  &[data-rx-interactive-touch-active="true"] {
     background-color: light-dark(
       color(from var(--color-primary-500) srgb r g b / 1),
       color(from var(--color-primary-600) srgb r g b / 1)
