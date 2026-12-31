@@ -36,6 +36,7 @@ export type TableInsertRowReason = "insertNotAllowed" | "maxRows";
 export type TableInsertColumnReason = "insertNotAllowed" | "maxCols";
 export type TableDeleteReason = "deleteNotAllowed";
 export type TableSectionTypeReason = "alreadyInSection";
+export type TableCellSelectionReason = "singleCell";
 export type TableHeaderColumnReason = "noBodyRows" | "notFirstColumn";
 
 export interface TableSectionTypeState {
@@ -84,6 +85,8 @@ export interface TableHeaderColumnState extends TableActionButtonState<TableHead
 
 export interface TableClearContentsState extends TableActionButtonState<never> {}
 
+export interface TableCellSelectionState extends TableActionButtonState<TableCellSelectionReason> {}
+
 export interface TableActionsState {
   sectionType: TableSectionTypeState;
   mergeSplit: TableMergeSplitState;
@@ -93,6 +96,7 @@ export interface TableActionsState {
   verticalAlignment: TableVerticalAlignmentState;
   cellResizing: TableCellResizingState;
   clearContents: TableClearContentsState;
+  cellSelection: TableCellSelectionState;
 }
 
 export type TableSectionTypeAction = "header" | "body" | "footer";
@@ -129,6 +133,13 @@ export type ContextMenuElementContext = HandleElementContext<TablePublicHandle>;
 export interface AxisElementContext extends HandleElementContext<TablePublicHandle> {
   axis: TableAxis;
 }
+
+export interface CreateCellSelectElementParams {
+  isCurrent: boolean;
+}
+
+export interface CellSelectElementContext
+  extends HandleElementContext<TablePublicHandle>, CreateCellSelectElementParams {}
 
 export interface TablePlacementOption {
   row: number;
@@ -180,6 +191,7 @@ export type OnChangeVerticalAlignmentCallbackFn = (action: TableVerticalAlignmen
 export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) => void;
 export type OnClearContentsCallbackFn = () => void;
 export type OnContextMenuMoveCallbackFn = () => void;
+export type OnStartCellSelectionCallbackFn = () => void;
 
 export type QuickActionsAnchorName = keyof GetTablePartsResult;
 
@@ -228,6 +240,18 @@ export interface GripElementOptions {
   hideDelayMs?: number;
 }
 
+export type MountCellSelectElementFn = MountElementFn<CellSelectElementContext>;
+
+export type CellSelectAnchorName = "block" | "table" | "tableCell";
+
+export type CellSelectAnchorStyleFn = (
+  anchorNames: AnchorNames<CellSelectAnchorName>,
+) => Omit<AnchorPositionStyle, "position">;
+
+export interface CellSelectElementOptions {
+  getAnchorStyle?: CellSelectAnchorStyleFn;
+}
+
 export interface TableConfigPortProps {
   readonly limits: TableLimits;
   readonly headerColumnMode: TableHeaderColumnMode;
@@ -268,6 +292,10 @@ export interface TablePublicPortProps {
     options?: EdgeHandleElementOptions,
   ): void;
   registerGripElement(mount: MountGripElementFn, options?: GripElementOptions): void;
+  registerCellSelectElement(
+    mount: MountCellSelectElementFn,
+    options?: CellSelectElementOptions,
+  ): void;
 }
 
 export interface TablePublicPort extends TablePublicPortProps, UnwrapPublicPort {}

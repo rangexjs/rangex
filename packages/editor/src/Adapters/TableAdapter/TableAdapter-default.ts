@@ -1,4 +1,5 @@
 import type {
+  CellSelectElementOptions,
   ContextMenuElementOptions,
   EdgeHandleElementOptions,
   GripElementOptions,
@@ -58,5 +59,16 @@ export const defaultContextMenuElementOptions: Required<ContextMenuElementOption
     "position-anchor": anchorNames.tableCell,
     "align-self": "anchor-center",
     right: "anchor(right)",
+  }),
+};
+
+export const defaultCellSelectElementOptions: Required<CellSelectElementOptions> = {
+  // Covers the TableCell
+  getAnchorStyle: (anchorNames) => ({
+    "position-anchor": anchorNames.tableCell,
+    top: "anchor(top)",
+    right: "anchor(right)",
+    bottom: "anchor(bottom)",
+    left: "anchor(left)",
   }),
 };

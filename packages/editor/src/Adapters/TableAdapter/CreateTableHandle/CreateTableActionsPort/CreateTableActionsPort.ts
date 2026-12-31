@@ -57,6 +57,7 @@ export const createTableActionsPort = ({
   const verticalAlignment = createGroupState("verticalAlignment");
   const cellResizing = createGroupState("cellResizing");
   const clearContents = createGroupState("clearContents");
+  const cellSelection = createGroupState("cellSelection");
 
   // CommandListeners
   const changeSectionTypeEmitter = createEmitter<OnChangeSectionTypeCallbackFn>();
@@ -155,6 +156,10 @@ export const createTableActionsPort = ({
 
     get clearContents() {
       return clearContents;
+    },
+
+    get cellSelection() {
+      return cellSelection;
     },
 
     changeSectionType(action) {

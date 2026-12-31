@@ -1,5 +1,5 @@
 import { ReadOnly, TableHandle } from "@rangex/solid";
-import { createUniqueId, onCleanup } from "solid-js";
+import { createSignal, createUniqueId, onCleanup } from "solid-js";
 
 import { Icon } from "#ui";
 import { finishTransitions, hidePopoverIfOpen } from "#utilities";
@@ -12,10 +12,14 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
   const $handle = TableHandle(props.handle);
   const $readOnly = ReadOnly(props.editor.readOnly);
 
-  const menuGroups = createContextMenu({ handle: props.handle, $handle });
+  const [openedByTouch, setOpenedByTouch] = createSignal(false);
+
+  const menuGroups = createContextMenu({ handle: props.handle, $handle, openedByTouch });
 
   const isHidden = () =>
-    !!$readOnly?.enabled() || !menuGroups.some((group) => isTableMenuGroupAvailable(group));
+    !!$readOnly?.enabled() ||
+    $handle.cellSelectionActive() ||
+    !menuGroups.some((group) => isTableMenuGroupAvailable(group));
 
   const popoverId = createUniqueId();
 
@@ -51,6 +55,10 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
     unsubscribeContextMenuMove();
   });
 
+  const onPointerDown = (event: PointerEvent) => {
+    setOpenedByTouch(event.pointerType !== "mouse");
+  };
+
   return (
     <div
       ref={contextMenu}
@@ -63,6 +71,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
           class="size-full btn-primary-solid rounded-full"
           commandfor={popoverId}
           command="toggle-popover"
+          onPointerDown={onPointerDown}
         >
           <Icon
             name="Gear"

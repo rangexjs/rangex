@@ -1,4 +1,5 @@
 export * from "./CreateTableActionsPort";
+export * from "./CreateTableCellSelectionPort";
 export * from "./CreateTableContextMenuPort";
 export * from "./CreateTableEdgeHandlesPort";
 export * from "./CreateTableGripsPort";

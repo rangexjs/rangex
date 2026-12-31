@@ -11,6 +11,8 @@ import { createElementRegistry, createUnwrapPort } from "../_Utilities";
 import { createTableHandle } from "./CreateTableHandle";
 import type {
   AxisElementContext,
+  CellSelectElementContext,
+  CellSelectElementOptions,
   ContextMenuElementContext,
   ContextMenuElementOptions,
   CreateTableAdapterParams,
@@ -71,6 +73,12 @@ export const createTableAdapter = (
   const gripRegistry = createElementRegistry<AxisElementContext, GripElementOptions>({
     container: floatingContainer,
   });
+  const cellSelectRegistry = createElementRegistry<
+    CellSelectElementContext,
+    CellSelectElementOptions
+  >({
+    container: floatingContainer,
+  });
 
   const configPort: TableConfigPort = extendObjectProperties(unwrapPort.configPort, {
     get limits() {
@@ -113,6 +121,7 @@ export const createTableAdapter = (
         contextMenuRegistry,
         edgeHandleRegistry,
         gripRegistry,
+        cellSelectRegistry,
       });
 
       return configHandle;
@@ -162,6 +171,10 @@ export const createTableAdapter = (
 
     registerGripElement(mount, options) {
       gripRegistry.register(mount, options);
+    },
+
+    registerCellSelectElement(mount, options) {
+      cellSelectRegistry.register(mount, options);
     },
   } satisfies TablePublicPortProps);
 

@@ -10,6 +10,7 @@ import {
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import {
+  defaultCellSelectElementOptions,
   defaultContextMenuElementOptions,
   defaultEdgeHandleElementOptions,
   defaultGripElementOptions,
@@ -17,6 +18,7 @@ import {
 } from "../TableAdapter-default";
 import type { TableAxis, TableLimitReachedState } from "../TableAdapter-types";
 import { createTableActionsPort } from "./CreateTableActionsPort";
+import { createTableCellSelectionPort } from "./CreateTableCellSelectionPort";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
 import { createTableGripsPort } from "./CreateTableGripsPort";
@@ -31,10 +33,9 @@ import type {
 } from "./CreateTableHandle-types";
 
 /*
- * Creates the handle of one table: the config side holds the component, binds its width mode, limit, action and context
- * menu states and creates/removes its elements (quick actions, context menu, edge handles, grips), the public side reads and
- * changes the table without exposing the component. Returns the config side; the public side reaches the consumer only
- * with the elements.
+ * Creates the handle of one table: the config side holds the component, binds its states and creates/removes its
+ * elements, the public side reads and changes the table without exposing the component. Returns the config side; the
+ * public side reaches the consumer only with the elements.
  */
 export const createTableHandle = ({
   component,
@@ -43,6 +44,7 @@ export const createTableHandle = ({
   contextMenuRegistry,
   edgeHandleRegistry,
   gripRegistry,
+  cellSelectRegistry,
 }: CreateTableHandleParams): CreateTableHandleResult => {
   const widthModeState = createDerivedState<TableWidthMode>({ initialState: "full", scheduler });
   const limitReachedState = createDerivedState<TableLimitReachedState>({
@@ -83,6 +85,12 @@ export const createTableHandle = ({
     defaultOptions: defaultGripElementOptions,
     getContext: getAxisContext,
   });
+  const cellSelectionPort = createTableCellSelectionPort({
+    scheduler,
+    cellSelectRegistry,
+    defaultOptions: defaultCellSelectElementOptions,
+    getContext: (params) => ({ handle: publicHandle, ...params }),
+  });
 
   const configHandle: TableConfigHandle = extendObjectProperties(
     removePort.configPort,
@@ -91,6 +99,7 @@ export const createTableHandle = ({
     contextMenuPort.configPort,
     edgeHandlesPort.configPort,
     gripsPort.configPort,
+    cellSelectionPort.configPort,
     {
       get component() {
         return component;
@@ -131,6 +140,7 @@ export const createTableHandle = ({
     actionsPort.publicPort,
     contextMenuPort.publicPort,
     gripsPort.publicPort,
+    cellSelectionPort.publicPort,
     {
       get widthMode() {
         return widthMode;

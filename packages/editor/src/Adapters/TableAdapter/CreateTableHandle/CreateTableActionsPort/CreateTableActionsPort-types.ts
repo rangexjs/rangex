@@ -12,6 +12,7 @@ import type {
   TableActionsState,
   TableCellResizingAction,
   TableCellResizingState,
+  TableCellSelectionState,
   TableCellTypeAction,
   TableCellTypeState,
   TableClearContentsState,
@@ -48,6 +49,7 @@ export interface TableActionsPublicPort {
   readonly verticalAlignment: ReadableState<TableVerticalAlignmentState>;
   readonly cellResizing: ReadableState<TableCellResizingState>;
   readonly clearContents: ReadableState<TableClearContentsState>;
+  readonly cellSelection: ReadableState<TableCellSelectionState>;
 
   changeSectionType(action: TableSectionTypeAction): void;
   changeMergeSplit(action: TableMergeSplitAction): void;

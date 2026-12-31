@@ -1,6 +1,10 @@
 export type { TableWidthMode } from "@rangex/core";
 export type {
   AxisElementContext,
+  CellSelectAnchorName,
+  CellSelectAnchorStyleFn,
+  CellSelectElementContext,
+  CellSelectElementOptions,
   ContextMenuAnchorName,
   ContextMenuAnchorStyleFn,
   ContextMenuElementContext,
@@ -18,6 +22,7 @@ export type {
   OnContextMenuMoveCallbackFn,
   OnGripMoveCallbackFn,
   QuickActionsElementContext,
+  MountCellSelectElementFn,
   MountContextMenuElementFn,
   MountEdgeHandleElementFn,
   MountGripElementFn,
@@ -29,6 +34,8 @@ export type {
   TableAxis,
   TableCellResizingAction,
   TableCellResizingState,
+  TableCellSelectionReason,
+  TableCellSelectionState,
   TableCellTypeAction,
   TableCellTypeState,
   TableClearContentsState,

@@ -7,6 +7,7 @@ import { watchComponents } from "#engine-links";
 import { handleLineRemove, handleQuickActionsAppearance } from "../../_Utilities";
 import { handleTableActionsInteraction } from "./HandleTableActionsInteraction";
 import { handleTableActionsState } from "./HandleTableActionsState";
+import { handleTableCellSelection } from "./HandleTableCellSelection";
 import { handleTableContextMenuAppearance } from "./HandleTableContextMenuAppearance";
 import { handleTableContextMenuSync } from "./HandleTableContextMenuSync";
 import { handleTableEdgeHandles } from "./HandleTableEdgeHandles";
@@ -22,9 +23,10 @@ import type {
 /*
  * Gives every table in the RootEditable a handle while it's there: binds its widthMode, limit and action states, wires
  * its commands and removal, and creates its elements: quick actions, edge handles and grips, shown while it's hovered,
- * and a context menu, shown at the TableCell of the selection while the table holds it. All of them are removed when the
- * table leaves. Keeps the context menus in sync as the selection, the table selection or a table's shape changes: only
- * the table holding the selection shows its context menu. Returns a cleanup function.
+ * a context menu, shown at the TableCell of the selection while the table holds it, and cell select elements, shown
+ * during its cell selection mode. All of them are removed when the table leaves. Keeps the context menus in sync as the
+ * selection, the table selection or a table's shape changes: only the table holding the selection shows its context
+ * menu. Returns a cleanup function.
  */
 export const watchTableHandles = ({
   configPort,
@@ -105,12 +107,20 @@ export const watchTableHandles = ({
 
     const gripsCleanup = handleTableGrips({ configHandle, component, editorAPI });
 
+    const cellSelectionCleanup = handleTableCellSelection({
+      configHandle,
+      component,
+      editorAPI,
+      editorStore,
+    });
+
     const contextMenuAppearance = handleTableContextMenuAppearance({ configHandle });
 
     trackedTables.set(component, {
       contextMenuAppearance,
       cleanup: () => {
         contextMenuAppearance.cleanup();
+        cellSelectionCleanup();
         gripsCleanup();
         edgeHandlesCleanup();
         quickActionsCleanup();

@@ -11,6 +11,8 @@ import type {
 } from "../../_Utilities";
 import type {
   AxisElementContext,
+  CellSelectElementContext,
+  CellSelectElementOptions,
   ContextMenuElementContext,
   ContextMenuElementOptions,
   EdgeHandleElementOptions,
@@ -21,6 +23,10 @@ import type {
   TableLimitReachedState,
 } from "../TableAdapter-types";
 import type { TableActionsConfigPort, TableActionsPublicPort } from "./CreateTableActionsPort";
+import type {
+  TableCellSelectionConfigPort,
+  TableCellSelectionPublicPort,
+} from "./CreateTableCellSelectionPort";
 import type {
   TableContextMenuConfigPort,
   TableContextMenuPublicPort,
@@ -47,7 +53,8 @@ export interface TableConfigHandle
     TableActionsConfigPort,
     TableContextMenuConfigPort,
     TableEdgeHandlesConfigPort,
-    TableGripsConfigPort {}
+    TableGripsConfigPort,
+    TableCellSelectionConfigPort {}
 
 export interface TablePublicHandleProps {
   readonly widthMode: WritableState<TableWidthMode>;
@@ -61,7 +68,8 @@ export interface TablePublicHandle
     QuickActionsPublicPort,
     TableActionsPublicPort,
     TableContextMenuPublicPort,
-    TableGripsPublicPort {}
+    TableGripsPublicPort,
+    TableCellSelectionPublicPort {}
 
 export interface CreateTableHandleParams {
   component: BlockComponent;
@@ -70,6 +78,7 @@ export interface CreateTableHandleParams {
   contextMenuRegistry: ElementRegistry<ContextMenuElementContext, ContextMenuElementOptions>;
   edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
   gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
+  cellSelectRegistry: ElementRegistry<CellSelectElementContext, CellSelectElementOptions>;
 }
 
 export interface CreateTableHandleResult extends TableConfigHandle {}

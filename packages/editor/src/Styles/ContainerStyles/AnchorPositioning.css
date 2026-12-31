@@ -18,6 +18,12 @@
   position-visibility: anchor-valid;
 }
 
+[data-er-class~="table-cell-select"] {
+  position-visibility: anchor-valid anchor-visible;
+  /* Lets the table below be scrolled and tapped */
+  pointer-events: none;
+}
+
 /* Positioning hack: collapses the menu to a zero-width, centered strip on the cell's right edge */
 [data-er-class~="table-context-menu"] {
   display: inline-flex;

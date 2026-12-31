@@ -110,6 +110,7 @@ export const TableGrip = (props: TableGripProps) => {
       ref={(el) => {
         grip = el;
       }}
+      hidden={$handle.cellSelectionActive()}
       class={[
         "absolute top-1/2 left-1/2 -translate-1/2",
         "overflow-visible bg-neutral-500",
