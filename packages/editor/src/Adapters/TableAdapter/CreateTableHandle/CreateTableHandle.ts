@@ -10,15 +10,14 @@ import {
 
 import { createQuickActionsPort, createRemovePort } from "../../_Utilities";
 import {
-  defaultCellSelectElementOptions,
   defaultContextMenuElementOptions,
   defaultEdgeHandleElementOptions,
   defaultGripElementOptions,
   defaultQuickActionsElementOptions,
+  defaultTouchCellSelectElementOptions,
 } from "../TableAdapter-default";
 import type { TableAxis, TableLimitReachedState } from "../TableAdapter-types";
 import { createTableActionsPort } from "./CreateTableActionsPort";
-import { createTableCellSelectionPort } from "./CreateTableCellSelectionPort";
 import { createTableContextMenuPort } from "./CreateTableContextMenuPort";
 import { createTableEdgeHandlesPort } from "./CreateTableEdgeHandlesPort";
 import { createTableGripsPort } from "./CreateTableGripsPort";
@@ -31,6 +30,7 @@ import type {
   TablePublicHandle,
   TablePublicHandleProps,
 } from "./CreateTableHandle-types";
+import { createTableTouchCellSelectionPort } from "./CreateTableTouchCellSelectionPort";
 
 /*
  * Creates the handle of one table: the config side holds the component, binds its states and creates/removes its
@@ -44,7 +44,7 @@ export const createTableHandle = ({
   contextMenuRegistry,
   edgeHandleRegistry,
   gripRegistry,
-  cellSelectRegistry,
+  touchCellSelectRegistry,
 }: CreateTableHandleParams): CreateTableHandleResult => {
   const widthModeState = createDerivedState<TableWidthMode>({ initialState: "full", scheduler });
   const limitReachedState = createDerivedState<TableLimitReachedState>({
@@ -85,10 +85,10 @@ export const createTableHandle = ({
     defaultOptions: defaultGripElementOptions,
     getContext: getAxisContext,
   });
-  const cellSelectionPort = createTableCellSelectionPort({
+  const touchCellSelectionPort = createTableTouchCellSelectionPort({
     scheduler,
-    cellSelectRegistry,
-    defaultOptions: defaultCellSelectElementOptions,
+    touchCellSelectRegistry,
+    defaultOptions: defaultTouchCellSelectElementOptions,
     getContext: (params) => ({ handle: publicHandle, ...params }),
   });
 
@@ -99,7 +99,7 @@ export const createTableHandle = ({
     contextMenuPort.configPort,
     edgeHandlesPort.configPort,
     gripsPort.configPort,
-    cellSelectionPort.configPort,
+    touchCellSelectionPort.configPort,
     {
       get component() {
         return component;
@@ -140,7 +140,7 @@ export const createTableHandle = ({
     actionsPort.publicPort,
     contextMenuPort.publicPort,
     gripsPort.publicPort,
-    cellSelectionPort.publicPort,
+    touchCellSelectionPort.publicPort,
     {
       get widthMode() {
         return widthMode;

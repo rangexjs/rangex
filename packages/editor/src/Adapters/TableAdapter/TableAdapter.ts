@@ -11,8 +11,6 @@ import { createElementRegistry, createUnwrapPort } from "../_Utilities";
 import { createTableHandle } from "./CreateTableHandle";
 import type {
   AxisElementContext,
-  CellSelectElementContext,
-  CellSelectElementOptions,
   ContextMenuElementContext,
   ContextMenuElementOptions,
   CreateTableAdapterParams,
@@ -26,6 +24,8 @@ import type {
   TableConfigPortProps,
   TablePublicPort,
   TablePublicPortProps,
+  TouchCellSelectElementContext,
+  TouchCellSelectElementOptions,
   ValidatePartialProviderFn,
   ValidateProviderFn,
 } from "./TableAdapter-types";
@@ -73,9 +73,9 @@ export const createTableAdapter = (
   const gripRegistry = createElementRegistry<AxisElementContext, GripElementOptions>({
     container: floatingContainer,
   });
-  const cellSelectRegistry = createElementRegistry<
-    CellSelectElementContext,
-    CellSelectElementOptions
+  const touchCellSelectRegistry = createElementRegistry<
+    TouchCellSelectElementContext,
+    TouchCellSelectElementOptions
   >({
     container: floatingContainer,
   });
@@ -121,7 +121,7 @@ export const createTableAdapter = (
         contextMenuRegistry,
         edgeHandleRegistry,
         gripRegistry,
-        cellSelectRegistry,
+        touchCellSelectRegistry,
       });
 
       return configHandle;
@@ -173,8 +173,8 @@ export const createTableAdapter = (
       gripRegistry.register(mount, options);
     },
 
-    registerCellSelectElement(mount, options) {
-      cellSelectRegistry.register(mount, options);
+    registerTouchCellSelectElement(mount, options) {
+      touchCellSelectRegistry.register(mount, options);
     },
   } satisfies TablePublicPortProps);
 

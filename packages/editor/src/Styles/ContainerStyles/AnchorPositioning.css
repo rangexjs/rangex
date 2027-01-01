@@ -18,7 +18,7 @@
   position-visibility: anchor-valid;
 }
 
-[data-er-class~="table-cell-select"] {
+[data-er-class~="table-touch-cell-select"] {
   position-visibility: anchor-valid anchor-visible;
   /* Lets the table below be scrolled and tapped */
   pointer-events: none;

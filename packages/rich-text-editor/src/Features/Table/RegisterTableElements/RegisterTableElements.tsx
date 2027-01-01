@@ -1,9 +1,9 @@
 import { render } from "@solidjs/web";
 
-import { TableCellSelectIndicator } from "../TableCellSelectIndicator";
 import { TableContextMenu } from "../TableContextMenu";
 import { TableEdgeHandle } from "../TableEdgeHandles";
 import { TableGrip } from "../TableGrips";
+import { TableTouchCellSelectIndicator } from "../TableTouchCellSelectIndicator";
 import type { RegisterTableElementsParams } from "./RegisterTableElements-types";
 
 const edgeHandleClass = {
@@ -14,7 +14,7 @@ const edgeHandleClass = {
 const gripClass = "shadow-md shadow-neutral-900";
 
 /*
- * Renders a TableContextMenu, TableEdgeHandles, TableGrips and TableCellSelectIndicators into every table's elements the
+ * Renders a TableContextMenu, TableEdgeHandles, TableGrips and TableTouchCellSelectIndicators into every table's elements the
  * editor creates.
  */
 export const registerTableElements = ({ editor }: RegisterTableElementsParams) => {
@@ -57,9 +57,9 @@ export const registerTableElements = ({ editor }: RegisterTableElementsParams) =
     };
   });
 
-  table.registerCellSelectElement((element, { isCurrent }) => {
+  table.registerTouchCellSelectElement((element, { isCurrent }) => {
     const dispose = render(
-      () => <TableCellSelectIndicator editor={editor} isCurrent={isCurrent} />,
+      () => <TableTouchCellSelectIndicator editor={editor} isCurrent={isCurrent} />,
       element,
     );
 

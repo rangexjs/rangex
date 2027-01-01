@@ -4,30 +4,30 @@ import { addERClass, createEmitter } from "#utilities";
 
 import { getComponentTable, getSelectionTableCell } from "../../_Utilities";
 import type {
-  CellSelectionInternals,
-  EndCellSelectionParams,
-  HandleTableCellSelectionParams,
+  EndTouchCellSelectionParams,
   HandleTableTapsParams,
+  HandleTableTouchCellSelectionParams,
   SelectToTableCellParams,
-  ShowCellSelectOverlayParams,
-  StartCellSelectionParams,
-} from "./HandleTableCellSelection-types";
+  ShowTouchCellSelectOverlayParams,
+  StartTouchCellSelectionParams,
+  TouchCellSelectionInternals,
+} from "./HandleTableTouchCellSelection-types";
 
 const touchCellSelectionProperty = "--rx-table-touch-cell-selection";
 
 /*
- * Creates the TableCell's cell select element and shows it on the TableCell.
+ * Creates the TableCell's touch cell select element and shows it on the TableCell.
  */
-const showCellSelectOverlay = ({
+const showTouchCellSelectOverlay = ({
   configHandle,
   currentTableCell,
   tableCell,
-}: ShowCellSelectOverlayParams) => {
-  const element = configHandle.createCellSelectElement({
+}: ShowTouchCellSelectOverlayParams) => {
+  const element = configHandle.createTouchCellSelectElement({
     isCurrent: tableCell === currentTableCell,
   });
 
-  addERClass(element, "table-cell-select");
+  addERClass(element, "table-touch-cell-select");
 
   const controller = createAnchoredOverlayController({
     element,
@@ -36,7 +36,7 @@ const showCellSelectOverlay = ({
 
   const { block, table } = getTableParts({ blockComponent: configHandle.component });
 
-  const { getAnchorStyle } = configHandle.getCellSelectOptions();
+  const { getAnchorStyle } = configHandle.getTouchCellSelectOptions();
 
   controller.show({ block, table, tableCell }, (anchorNames) => {
     const style = getAnchorStyle(anchorNames);
@@ -47,12 +47,12 @@ const showCellSelectOverlay = ({
   return controller;
 };
 
-const endCellSelection = ({
+const endTouchCellSelection = ({
   configHandle,
   editorAPI,
   internals,
   activeChangeEmitter,
-}: EndCellSelectionParams) => {
+}: EndTouchCellSelectionParams) => {
   if (!internals.mode) {
     return;
   }
@@ -61,7 +61,7 @@ const endCellSelection = ({
 
   for (const controller of internals.mode.controllers) {
     controller.cleanup();
-    configHandle.removeCellSelectElement(controller.element);
+    configHandle.removeTouchCellSelectElement(controller.element);
   }
 
   internals.mode = null;
@@ -84,12 +84,12 @@ const selectToTableCell = ({
   tableCell,
 }: SelectToTableCellParams) => {
   if (!internals.mode) {
-    throw new Error("Cell selection mode must be active.");
+    throw new Error("Touch cell selection mode must be active.");
   }
 
   const { currentTableCell } = internals.mode;
 
-  endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
+  endTouchCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
 
   if (tableCell === currentTableCell) {
     return;
@@ -105,7 +105,7 @@ const selectToTableCell = ({
 };
 
 /*
- * Selects up to the tapped TableCell. The cell select elements let the pointer through, so that the table can still be
+ * Selects up to the tapped TableCell. The touch cell select elements let the pointer through, so that the table can still be
  * scrolled. The events are stopped before they reach the TableCells: they would move the caret, resize the table or
  * open a link. Returns a cleanup function.
  */
@@ -173,16 +173,16 @@ const handleTableTaps = ({
 
 /*
  * Starts the mode from the TableCell of the selection, if it's in this table: ends the table selection, if there's one,
- * and shows a cell select element on every TableCell.
+ * and shows a touch cell select element on every TableCell.
  */
-const startCellSelection = ({
+const startTouchCellSelection = ({
   configHandle,
   component,
   editorAPI,
   internals,
   activeChangeEmitter,
-}: StartCellSelectionParams) => {
-  endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
+}: StartTouchCellSelectionParams) => {
+  endTouchCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
 
   const table = getComponentTable({ component });
   const { $$tableCells } = table;
@@ -201,7 +201,7 @@ const startCellSelection = ({
   }
 
   const controllers = $$tableCells.map((tableCell) =>
-    showCellSelectOverlay({ configHandle, currentTableCell, tableCell }),
+    showTouchCellSelectOverlay({ configHandle, currentTableCell, tableCell }),
   );
 
   const tableTapsCleanup = handleTableTaps({
@@ -222,23 +222,23 @@ const startCellSelection = ({
 };
 
 /*
- * Handles one table's cell selection mode, in which every TableCell has an element over it and tapping one selects up to
+ * Handles one table's touch cell selection mode, in which every TableCell has an element over it and tapping one selects up to
  * it from the TableCell the mode started from. It ends once a TableCell is tapped, on a tap or click in the RootEditable
  * outside the table, or when the content changes. Returns a cleanup function that ends it too.
  */
-export const handleTableCellSelection = ({
+export const handleTableTouchCellSelection = ({
   configHandle,
   component,
   editorAPI,
   editorStore,
-}: HandleTableCellSelectionParams) => {
-  const internals: CellSelectionInternals = {
+}: HandleTableTouchCellSelectionParams) => {
+  const internals: TouchCellSelectionInternals = {
     mode: null,
   };
 
   const activeChangeEmitter = createEmitter<() => void>();
 
-  const activeCleanup = configHandle.bindCellSelectionActive({
+  const activeCleanup = configHandle.bindTouchCellSelectionActive({
     compute: () => {
       const isActive = internals.mode !== null;
 
@@ -247,12 +247,12 @@ export const handleTableCellSelection = ({
     sources: [activeChangeEmitter],
   });
 
-  const unsubscribeStart = configHandle.onStartCellSelection(() => {
-    startCellSelection({ configHandle, component, editorAPI, internals, activeChangeEmitter });
+  const unsubscribeStart = configHandle.onStartTouchCellSelection(() => {
+    startTouchCellSelection({ configHandle, component, editorAPI, internals, activeChangeEmitter });
   });
 
   const unsubscribeContentChange = editorStore.contentChange.subscribe(() => {
-    endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
+    endTouchCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
   });
 
   const abortController = new AbortController();
@@ -263,7 +263,7 @@ export const handleTableCellSelection = ({
     "pointerup",
     (event) => {
       if (!event.composedPath().includes(component)) {
-        endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
+        endTouchCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
       }
     },
     { signal },
@@ -273,7 +273,7 @@ export const handleTableCellSelection = ({
     abortController.abort();
     unsubscribeContentChange();
     unsubscribeStart();
-    endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
+    endTouchCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
     activeCleanup();
   };
 };

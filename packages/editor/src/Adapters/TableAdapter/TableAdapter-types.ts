@@ -36,7 +36,7 @@ export type TableInsertRowReason = "insertNotAllowed" | "maxRows";
 export type TableInsertColumnReason = "insertNotAllowed" | "maxCols";
 export type TableDeleteReason = "deleteNotAllowed";
 export type TableSectionTypeReason = "alreadyInSection";
-export type TableCellSelectionReason = "singleCell";
+export type TableTouchCellSelectionReason = "singleCell";
 export type TableHeaderColumnReason = "noBodyRows" | "notFirstColumn";
 
 export interface TableSectionTypeState {
@@ -85,7 +85,7 @@ export interface TableHeaderColumnState extends TableActionButtonState<TableHead
 
 export interface TableClearContentsState extends TableActionButtonState<never> {}
 
-export interface TableCellSelectionState extends TableActionButtonState<TableCellSelectionReason> {}
+export interface TableTouchCellSelectionState extends TableActionButtonState<TableTouchCellSelectionReason> {}
 
 export interface TableActionsState {
   sectionType: TableSectionTypeState;
@@ -96,7 +96,7 @@ export interface TableActionsState {
   verticalAlignment: TableVerticalAlignmentState;
   cellResizing: TableCellResizingState;
   clearContents: TableClearContentsState;
-  cellSelection: TableCellSelectionState;
+  touchCellSelection: TableTouchCellSelectionState;
 }
 
 export type TableSectionTypeAction = "header" | "body" | "footer";
@@ -134,12 +134,12 @@ export interface AxisElementContext extends HandleElementContext<TablePublicHand
   axis: TableAxis;
 }
 
-export interface CreateCellSelectElementParams {
+export interface CreateTouchCellSelectElementParams {
   isCurrent: boolean;
 }
 
-export interface CellSelectElementContext
-  extends HandleElementContext<TablePublicHandle>, CreateCellSelectElementParams {}
+export interface TouchCellSelectElementContext
+  extends HandleElementContext<TablePublicHandle>, CreateTouchCellSelectElementParams {}
 
 export interface TablePlacementOption {
   row: number;
@@ -191,7 +191,7 @@ export type OnChangeVerticalAlignmentCallbackFn = (action: TableVerticalAlignmen
 export type OnChangeCellResizingCallbackFn = (action: TableCellResizingAction) => void;
 export type OnClearContentsCallbackFn = () => void;
 export type OnContextMenuMoveCallbackFn = () => void;
-export type OnStartCellSelectionCallbackFn = () => void;
+export type OnStartTouchCellSelectionCallbackFn = () => void;
 
 export type QuickActionsAnchorName = keyof GetTablePartsResult;
 
@@ -240,16 +240,16 @@ export interface GripElementOptions {
   hideDelayMs?: number;
 }
 
-export type MountCellSelectElementFn = MountElementFn<CellSelectElementContext>;
+export type MountTouchCellSelectElementFn = MountElementFn<TouchCellSelectElementContext>;
 
-export type CellSelectAnchorName = "block" | "table" | "tableCell";
+export type TouchCellSelectAnchorName = "block" | "table" | "tableCell";
 
-export type CellSelectAnchorStyleFn = (
-  anchorNames: AnchorNames<CellSelectAnchorName>,
+export type TouchCellSelectAnchorStyleFn = (
+  anchorNames: AnchorNames<TouchCellSelectAnchorName>,
 ) => Omit<AnchorPositionStyle, "position">;
 
-export interface CellSelectElementOptions {
-  getAnchorStyle?: CellSelectAnchorStyleFn;
+export interface TouchCellSelectElementOptions {
+  getAnchorStyle?: TouchCellSelectAnchorStyleFn;
 }
 
 export interface TableConfigPortProps {
@@ -292,9 +292,9 @@ export interface TablePublicPortProps {
     options?: EdgeHandleElementOptions,
   ): void;
   registerGripElement(mount: MountGripElementFn, options?: GripElementOptions): void;
-  registerCellSelectElement(
-    mount: MountCellSelectElementFn,
-    options?: CellSelectElementOptions,
+  registerTouchCellSelectElement(
+    mount: MountTouchCellSelectElementFn,
+    options?: TouchCellSelectElementOptions,
   ): void;
 }
 

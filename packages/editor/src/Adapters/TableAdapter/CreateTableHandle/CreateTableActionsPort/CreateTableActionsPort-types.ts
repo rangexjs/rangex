@@ -12,7 +12,6 @@ import type {
   TableActionsState,
   TableCellResizingAction,
   TableCellResizingState,
-  TableCellSelectionState,
   TableCellTypeAction,
   TableCellTypeState,
   TableClearContentsState,
@@ -23,6 +22,7 @@ import type {
   TableMergeSplitState,
   TableSectionTypeAction,
   TableSectionTypeState,
+  TableTouchCellSelectionState,
   TableVerticalAlignmentAction,
   TableVerticalAlignmentState,
 } from "../../TableAdapter-types";
@@ -49,7 +49,7 @@ export interface TableActionsPublicPort {
   readonly verticalAlignment: ReadableState<TableVerticalAlignmentState>;
   readonly cellResizing: ReadableState<TableCellResizingState>;
   readonly clearContents: ReadableState<TableClearContentsState>;
-  readonly cellSelection: ReadableState<TableCellSelectionState>;
+  readonly touchCellSelection: ReadableState<TableTouchCellSelectionState>;
 
   changeSectionType(action: TableSectionTypeAction): void;
   changeMergeSplit(action: TableMergeSplitAction): void;

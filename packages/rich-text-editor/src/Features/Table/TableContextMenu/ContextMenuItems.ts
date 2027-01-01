@@ -39,9 +39,9 @@ export const createContextMenu = ({
       label: "Select cells",
       icon: "Selection",
       closesMenu: true,
-      disabled: () => !openedByTouch() || $handle.cellSelection().disabled,
+      disabled: () => !openedByTouch() || $handle.touchCellSelection().disabled,
       checked: () => undefined,
-      onClick: () => handle.startCellSelection(),
+      onClick: () => handle.startTouchCellSelection(),
     },
     {
       type: "button",

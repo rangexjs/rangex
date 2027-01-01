@@ -1,9 +1,9 @@
 import type {
-  CellSelectElementOptions,
   ContextMenuElementOptions,
   EdgeHandleElementOptions,
   GripElementOptions,
   QuickActionsElementOptions,
+  TouchCellSelectElementOptions,
 } from "./TableAdapter-types";
 
 export const defaultQuickActionsElementOptions: Required<QuickActionsElementOptions> = {
@@ -62,7 +62,7 @@ export const defaultContextMenuElementOptions: Required<ContextMenuElementOption
   }),
 };
 
-export const defaultCellSelectElementOptions: Required<CellSelectElementOptions> = {
+export const defaultTouchCellSelectElementOptions: Required<TouchCellSelectElementOptions> = {
   // Covers the TableCell
   getAnchorStyle: (anchorNames) => ({
     "position-anchor": anchorNames.tableCell,

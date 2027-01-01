@@ -11,8 +11,6 @@ import type {
 } from "../../_Utilities";
 import type {
   AxisElementContext,
-  CellSelectElementContext,
-  CellSelectElementOptions,
   ContextMenuElementContext,
   ContextMenuElementOptions,
   EdgeHandleElementOptions,
@@ -21,18 +19,20 @@ import type {
   QuickActionsElementContext,
   QuickActionsElementOptions,
   TableLimitReachedState,
+  TouchCellSelectElementContext,
+  TouchCellSelectElementOptions,
 } from "../TableAdapter-types";
 import type { TableActionsConfigPort, TableActionsPublicPort } from "./CreateTableActionsPort";
-import type {
-  TableCellSelectionConfigPort,
-  TableCellSelectionPublicPort,
-} from "./CreateTableCellSelectionPort";
 import type {
   TableContextMenuConfigPort,
   TableContextMenuPublicPort,
 } from "./CreateTableContextMenuPort";
 import type { TableEdgeHandlesConfigPort } from "./CreateTableEdgeHandlesPort";
 import type { TableGripsConfigPort, TableGripsPublicPort } from "./CreateTableGripsPort";
+import type {
+  TableTouchCellSelectionConfigPort,
+  TableTouchCellSelectionPublicPort,
+} from "./CreateTableTouchCellSelectionPort";
 
 export type OnSetWidthModeCallbackFn = (widthMode: TableWidthMode) => void;
 
@@ -54,7 +54,7 @@ export interface TableConfigHandle
     TableContextMenuConfigPort,
     TableEdgeHandlesConfigPort,
     TableGripsConfigPort,
-    TableCellSelectionConfigPort {}
+    TableTouchCellSelectionConfigPort {}
 
 export interface TablePublicHandleProps {
   readonly widthMode: WritableState<TableWidthMode>;
@@ -69,7 +69,7 @@ export interface TablePublicHandle
     TableActionsPublicPort,
     TableContextMenuPublicPort,
     TableGripsPublicPort,
-    TableCellSelectionPublicPort {}
+    TableTouchCellSelectionPublicPort {}
 
 export interface CreateTableHandleParams {
   component: BlockComponent;
@@ -78,7 +78,10 @@ export interface CreateTableHandleParams {
   contextMenuRegistry: ElementRegistry<ContextMenuElementContext, ContextMenuElementOptions>;
   edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
   gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
-  cellSelectRegistry: ElementRegistry<CellSelectElementContext, CellSelectElementOptions>;
+  touchCellSelectRegistry: ElementRegistry<
+    TouchCellSelectElementContext,
+    TouchCellSelectElementOptions
+  >;
 }
 
 export interface CreateTableHandleResult extends TableConfigHandle {}

@@ -5,45 +5,45 @@ import type { EditorStore } from "#editor-store";
 import type { AnchoredOverlayController } from "#engine-links";
 import type { Emitter } from "#utilities";
 
-export interface CellSelectionMode {
+export interface TouchCellSelectionMode {
   // The one it started from
   currentTableCell: TableCell;
   controllers: AnchoredOverlayController<HTMLDivElement>[];
   tableTapsCleanup: () => void;
 }
 
-export interface CellSelectionInternals {
+export interface TouchCellSelectionInternals {
   // Set while the mode is active
-  mode: CellSelectionMode | null;
+  mode: TouchCellSelectionMode | null;
 }
 
-export interface ShowCellSelectOverlayParams {
+export interface ShowTouchCellSelectOverlayParams {
   configHandle: TableConfigHandle;
   currentTableCell: TableCell;
   tableCell: TableCell;
 }
 
-export interface EndCellSelectionParams {
+export interface EndTouchCellSelectionParams {
   configHandle: TableConfigHandle;
   editorAPI: EditorAPI;
-  internals: CellSelectionInternals;
+  internals: TouchCellSelectionInternals;
   activeChangeEmitter: Emitter<() => void>;
 }
 
-export interface SelectToTableCellParams extends EndCellSelectionParams {
+export interface SelectToTableCellParams extends EndTouchCellSelectionParams {
   component: BlockComponent;
   tableCell: TableCell;
 }
 
-export interface StartCellSelectionParams extends EndCellSelectionParams {
+export interface StartTouchCellSelectionParams extends EndTouchCellSelectionParams {
   component: BlockComponent;
 }
 
-export interface HandleTableTapsParams extends EndCellSelectionParams {
+export interface HandleTableTapsParams extends EndTouchCellSelectionParams {
   component: BlockComponent;
 }
 
-export interface HandleTableCellSelectionParams {
+export interface HandleTableTouchCellSelectionParams {
   configHandle: TableConfigHandle;
   component: BlockComponent;
   editorAPI: EditorAPI;

@@ -233,7 +233,7 @@ export const getTableActionsState = ({
 
   const hasMultipleTableCells = table.$$tableCells.length > 1;
 
-  const cellSelectionReason = resolveReason([[hasMultipleTableCells, "singleCell"]]);
+  const touchCellSelectionReason = resolveReason([[hasMultipleTableCells, "singleCell"]]);
 
   const sectionTypeState = getSectionTypeButtonsState({ editorAPI, table });
 
@@ -329,7 +329,7 @@ export const getTableActionsState = ({
       minimizeRows: { disabled: false },
     },
     clearContents: { disabled: clearContentsDisabled },
-    cellSelection: { disabled: !hasMultipleTableCells, reason: cellSelectionReason },
+    touchCellSelection: { disabled: !hasMultipleTableCells, reason: touchCellSelectionReason },
   };
 
   return actions;

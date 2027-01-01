@@ -18,7 +18,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
 
   const isHidden = () =>
     !!$readOnly?.enabled() ||
-    $handle.cellSelectionActive() ||
+    $handle.touchCellSelectionActive() ||
     !menuGroups.some((group) => isTableMenuGroupAvailable(group));
 
   const popoverId = createUniqueId();
