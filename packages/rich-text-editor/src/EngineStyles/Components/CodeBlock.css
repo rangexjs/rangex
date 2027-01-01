@@ -46,23 +46,27 @@
       display: grid;
       grid-template-columns: min-content 1fr;
       gap: 8px;
-
-      & > :first-child {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 40px;
-        background-color: light-dark(
-          color-mix(in oklab, var(--bg-light, var(--color-neutral-50)) 85%, gray),
-          color-mix(in oklab, var(--bg-dark, var(--color-neutral-900)) 85%, gray)
-        );
-        font-size: 10px;
-        color: light-dark(var(--fg-light, inherit), var(--fg-dark, inherit));
-
-        &::selection {
-          background: transparent;
-        }
-      }
     }
+  }
+}
+
+/*
+ * The line number. Outside of the @scope, as WebKit never matches a scoped rule to a shadow host inside a shadow tree.
+ * https://bugs.webkit.org/show_bug.cgi?id=327165
+ */
+[data-rx-name="code-block"] [data-rx-editor-role="detached-context"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  background-color: light-dark(
+    color-mix(in oklab, var(--bg-light, var(--color-neutral-50)) 85%, gray),
+    color-mix(in oklab, var(--bg-dark, var(--color-neutral-900)) 85%, gray)
+  );
+  font-size: 10px;
+  color: light-dark(var(--fg-light, inherit), var(--fg-dark, inherit));
+
+  &::selection {
+    background: transparent;
   }
 }
