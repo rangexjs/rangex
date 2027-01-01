@@ -59,14 +59,17 @@ export const CaretMenu = (props: CaretMenuProps) => {
         { hidden: !props.items().length },
       ]}
     >
-      <ul ref={listEl} class="flex flex-col gap-0.5 p-1">
+      <ul
+        ref={listEl}
+        class="flex flex-col gap-0.5 p-1"
+        onMouseDown={(event) => event.preventDefault()}
+      >
         <For each={props.items()}>
           {(item, index) => {
             const isActive = () => props.$caretMenu.activeIndex() === index();
             return (
               <li
                 class="scroll-my-1"
-                onPointerDown={(event) => event.preventDefault()}
                 onPointerMove={() => props.caretMenu.activeIndex.set(index())}
               >
                 {item({ index, isActive })}
