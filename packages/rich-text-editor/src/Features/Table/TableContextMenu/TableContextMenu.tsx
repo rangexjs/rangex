@@ -64,7 +64,8 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       ref={contextMenu}
       hidden={isHidden()}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
-      onPointerDown={(event) => event.preventDefault()}
+      role="presentation"
+      onMouseDown={(event) => event.preventDefault()}
     >
       <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
         <button
