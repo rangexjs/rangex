@@ -99,9 +99,11 @@ const selectToTableCell = ({
 
   table.$$setTableSelection({ anchorTableCell: currentTableCell, focusTableCell: tableCell });
 
-  const selection = editorAPI.getEditorSelection();
+  if (editorAPI.getIsFocused()) {
+    const selection = editorAPI.getEditorSelection();
 
-  selection.syncToNativeSelection();
+    selection.syncToNativeSelection();
+  }
 };
 
 /*
@@ -217,8 +219,6 @@ const startTouchCellSelection = ({
   editorAPI.host.style.setProperty(touchCellSelectionProperty, "active");
 
   activeChangeEmitter.emit();
-
-  editorAPI.focus();
 };
 
 /*
