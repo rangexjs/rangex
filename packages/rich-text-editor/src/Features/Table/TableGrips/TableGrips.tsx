@@ -148,10 +148,12 @@ export const TableGrip = (props: TableGripProps) => {
         id={popoverId}
         popover="auto"
         class={[
-          "flex-col gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
+          "scrollbar-thin flex-col gap-0.5 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-1 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex",
           {
-            "[position-area:left_span-all] [position-try:flip-inline]": props.axis === "row",
-            "[position-area:top_span-all] [position-try:flip-block]": props.axis === "col",
+            "max-h-[calc(100%-8px)] [position-area:left_span-all] [position-try:flip-inline]":
+              props.axis === "row",
+            "max-h-[max(180px,100%-8px)] [position-area:top_span-all] [position-try:flip-block]":
+              props.axis === "col",
           },
         ]}
         onToggle={onSubMenuToggle}
