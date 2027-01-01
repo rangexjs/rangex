@@ -11,6 +11,7 @@ export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandl
     contextMenuOpen: createStateAccessor(publicHandle.contextMenuOpen),
     gripsOpen: createStateAccessor(publicHandle.gripsOpen),
     lockedGrip: createStateAccessor(publicHandle.lockedGrip),
+    touchCellSelectionActive: createStateAccessor(publicHandle.touchCellSelectionActive),
     sectionType: createStateAccessor(publicHandle.sectionType),
     mergeSplit: createStateAccessor(publicHandle.mergeSplit),
     insertDelete: createStateAccessor(publicHandle.insertDelete),
@@ -19,6 +20,7 @@ export const TableHandle = (publicHandle: TablePublicHandle): ReactiveTableHandl
     verticalAlignment: createStateAccessor(publicHandle.verticalAlignment),
     cellResizing: createStateAccessor(publicHandle.cellResizing),
     clearContents: createStateAccessor(publicHandle.clearContents),
+    touchCellSelection: createStateAccessor(publicHandle.touchCellSelection),
   };
 
   return handle;

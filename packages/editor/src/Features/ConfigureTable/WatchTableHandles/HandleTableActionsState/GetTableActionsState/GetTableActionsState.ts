@@ -231,6 +231,10 @@ export const getTableActionsState = ({
 
   const deleteColReason = resolveReason([[deleteColsValidityState.canDelete, "deleteNotAllowed"]]);
 
+  const hasMultipleTableCells = table.$$tableCells.length > 1;
+
+  const touchCellSelectionReason = resolveReason([[hasMultipleTableCells, "singleCell"]]);
+
   const sectionTypeState = getSectionTypeButtonsState({ editorAPI, table });
 
   const cellTypeState = getCellTypeButtonsState({ editorAPI, table });
@@ -325,6 +329,7 @@ export const getTableActionsState = ({
       minimizeRows: { disabled: false },
     },
     clearContents: { disabled: clearContentsDisabled },
+    touchCellSelection: { disabled: !hasMultipleTableCells, reason: touchCellSelectionReason },
   };
 
   return actions;

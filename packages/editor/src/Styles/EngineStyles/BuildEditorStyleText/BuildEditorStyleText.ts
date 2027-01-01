@@ -1,4 +1,4 @@
-import { BaseEditor } from "../Base";
+import { AnchorPositioningEditor, BaseEditor } from "../Base";
 import { buildCommonStyleText } from "../BuildCommonStyleText";
 
 /*
@@ -8,5 +8,5 @@ import { buildCommonStyleText } from "../BuildCommonStyleText";
 export const buildEditorStyleText = (styles: string) => {
   const common = buildCommonStyleText();
 
-  return [common, BaseEditor, styles].join("");
+  return [common, BaseEditor, AnchorPositioningEditor, styles].join("");
 };

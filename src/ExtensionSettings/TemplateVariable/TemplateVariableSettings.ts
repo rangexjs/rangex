@@ -1,11 +1,12 @@
 import type {
-  TemplateVariableExtensionSettings,
-  TemplateVariableModalSettings,
+  TemplateVariableSection,
+  TemplateVariableSettings,
+  TemplateVariableUISettings,
 } from "@rangex/rich-text-editor/template-variable";
 
 type FieldName = "fullName" | "firstName" | "lastName" | "email" | "date";
 
-const nameModalSettings: TemplateVariableModalSettings<FieldName> = {
+const nameSection: TemplateVariableSection<FieldName> = {
   title: "Name",
   inputs: [
     {
@@ -32,7 +33,43 @@ const nameModalSettings: TemplateVariableModalSettings<FieldName> = {
   },
 };
 
-export const templateVariableSettings: TemplateVariableExtensionSettings<FieldName> = {
+const emailSection: TemplateVariableSection<FieldName> = {
+  title: "Email",
+  inputs: [
+    {
+      label: "Email",
+      placeholder: "name@mail.com",
+      patterns: [{ value: /.+@.+\..+/, message: "Email's format is invalid." }],
+      readFields: ({ email }, fieldsConfig) =>
+        email === fieldsConfig.email.placeholder ? "" : email,
+    },
+  ],
+  onUpdate: ([emailValue], fieldsConfig) => ({
+    email: emailValue || fieldsConfig.email.placeholder,
+  }),
+};
+
+const dateSection: TemplateVariableSection<FieldName> = {
+  title: "Date",
+  inputs: [
+    {
+      label: "Date",
+      placeholder: "2012-05-22",
+      patterns: [
+        {
+          value: /\d{4}-\d{2}-\d{2}/,
+          message: "Date must be a valid ISO format. (YYYY-MM-DD)",
+        },
+      ],
+      readFields: ({ date }, fieldsConfig) => (date === fieldsConfig.date.placeholder ? "" : date),
+    },
+  ],
+  onUpdate: ([dateValue], fieldsConfig) => ({
+    date: dateValue || fieldsConfig.date.placeholder,
+  }),
+};
+
+export const templateVariableSettings: TemplateVariableSettings<FieldName> = {
   fieldsConfig: {
     fullName: { placeholder: "{{Full name}}" },
     firstName: { placeholder: "{{First name}}" },
@@ -40,64 +77,15 @@ export const templateVariableSettings: TemplateVariableExtensionSettings<FieldNa
     email: { placeholder: "{{Email}}" },
     date: { placeholder: "{{Date}}" },
   },
+};
+
+export const templateVariableUISettings: TemplateVariableUISettings<FieldName> = {
   dropdown: [
-    {
-      label: "Full name",
-      fieldName: "fullName",
-      settings: nameModalSettings,
-    },
-    {
-      label: "First name",
-      fieldName: "firstName",
-      settings: nameModalSettings,
-    },
-    {
-      label: "Last name",
-      fieldName: "lastName",
-      settings: nameModalSettings,
-    },
-    {
-      label: "Email",
-      fieldName: "email",
-      settings: {
-        title: "Email",
-        inputs: [
-          {
-            label: "Email",
-            placeholder: "name@mail.com",
-            patterns: [{ value: /.+@.+\..+/, message: "Email's format is invalid." }],
-            readFields: ({ email }, fieldsConfig) =>
-              email === fieldsConfig.email.placeholder ? "" : email,
-          },
-        ],
-        onUpdate: ([emailValue], fieldsConfig) => ({
-          email: emailValue || fieldsConfig.email.placeholder,
-        }),
-      },
-    },
-    {
-      label: "Date",
-      fieldName: "date",
-      settings: {
-        title: "Date",
-        inputs: [
-          {
-            label: "Date",
-            placeholder: "2012-05-22",
-            patterns: [
-              {
-                value: /\d{4}-\d{2}-\d{2}/,
-                message: "Date must be a valid ISO format. (YYYY-MM-DD)",
-              },
-            ],
-            readFields: ({ date }, fieldsConfig) =>
-              date === fieldsConfig.date.placeholder ? "" : date,
-          },
-        ],
-        onUpdate: ([dateValue], fieldsConfig) => ({
-          date: dateValue || fieldsConfig.date.placeholder,
-        }),
-      },
-    },
+    { label: "Full name", fieldName: "fullName" },
+    { label: "First name", fieldName: "firstName" },
+    { label: "Last name", fieldName: "lastName" },
+    { label: "Email", fieldName: "email" },
+    { label: "Date", fieldName: "date" },
   ],
+  sections: [nameSection, emailSection, dateSection],
 };

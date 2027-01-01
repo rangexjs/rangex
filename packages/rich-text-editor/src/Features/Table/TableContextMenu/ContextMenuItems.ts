@@ -1,7 +1,12 @@
-import type { CreateTableMenuParams, TableMenuGroup } from "../TableMenu";
+import type { TableMenuGroup } from "../TableMenu";
+import type { CreateContextMenuParams } from "./TableContextMenu-types";
 
-/** The context menu's items, in groups. */
-export const createContextMenu = ({ handle, $handle }: CreateTableMenuParams): TableMenuGroup[] => [
+/** The context menu's items, in groups. Selecting cells is only offered on touch, where they can't be dragged over. */
+export const createContextMenu = ({
+  handle,
+  $handle,
+  openedByTouch,
+}: CreateContextMenuParams): TableMenuGroup[] => [
   [
     {
       type: "segmented",
@@ -29,6 +34,15 @@ export const createContextMenu = ({ handle, $handle }: CreateTableMenuParams): T
     },
   ],
   [
+    {
+      type: "button",
+      label: "Select cells",
+      icon: "Selection",
+      closesMenu: true,
+      disabled: () => !openedByTouch() || $handle.touchCellSelection().disabled,
+      checked: () => undefined,
+      onClick: () => handle.startTouchCellSelection(),
+    },
     {
       type: "button",
       label: "Merge selected",

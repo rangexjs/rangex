@@ -1,2 +1,2 @@
-export type { ReadOnlyExtensionSettings } from "#extensions";
+export type { ReadOnlySettings } from "@rangex/editor/read-only";
 export { ReadOnly } from "#extensions";

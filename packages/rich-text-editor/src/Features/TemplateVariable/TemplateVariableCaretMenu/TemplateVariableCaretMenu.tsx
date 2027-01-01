@@ -42,8 +42,12 @@ export const TemplateVariableCaretMenu = () => {
         <button
           type="button"
           class={[
-            "flex w-full items-center rounded-sm px-2 py-1.5 text-left font-mono text-sm active:bg-neutral-200 active:dark:bg-neutral-700",
-            { "bg-neutral-100 dark:bg-neutral-800": isActive() },
+            "flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-left font-mono text-sm active:bg-neutral-200 active:dark:bg-neutral-700",
+            { "text-neutral-700 dark:text-neutral-300": !isActive() },
+            {
+              "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200":
+                isActive(),
+            },
           ]}
           onClick={() => templateVariable.select(item)}
         >

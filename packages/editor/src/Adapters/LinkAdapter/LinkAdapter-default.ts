@@ -7,7 +7,7 @@ export const defaultInlineMenuElementOptions: Required<InlineMenuElementOptions>
     margin: "8px 0px 0px 0px",
     "position-area": "center bottom",
   }),
-  openAt: ["click", "after-insertion"],
+  openAt: ["click", "after-insertion", "shortcut"],
 };
 
 export const defaultSelectionMenuOptions: Required<SelectionMenuOptions> = {

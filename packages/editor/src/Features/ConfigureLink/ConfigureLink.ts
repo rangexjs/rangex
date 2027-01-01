@@ -8,13 +8,14 @@ import { handleDisplayTextRegistration } from "./HandleDisplayTextRegistration";
 import { handleLinkInsertion } from "./HandleLinkInsertion";
 import { handleLinkPlacementState } from "./HandleLinkPlacementState";
 import { handleLinkSelectionState } from "./HandleLinkSelectionState";
+import { handleLinkShortcut } from "./HandleLinkShortcut";
 import { handleSelectionMenuOpen } from "./HandleSelectionMenuOpen";
 import { watchLinkHandles } from "./WatchLinkHandles";
 
 /*
  * Wires up the link feature: the params' validation, the selection menu for inserting or wrapping, display text,
  * placement and selection state, insertion, and a handle for every link with its inline menu, opened and closed by the
- * user's interaction. Returns a cleanup function that tears down all of it.
+ * user's interaction, also with a shortcut. Returns a cleanup function that tears down all of it.
  */
 export const configureLink = ({
   configPort,
@@ -73,6 +74,8 @@ export const configureLink = ({
     inlineMenuTriggers,
   });
 
+  const shortcutCleanup = handleLinkShortcut({ editorAPI, componentLookup, inlineMenuTriggers });
+
   const insertionCleanup = handleLinkInsertion({
     configPort,
     editorAPI,
@@ -85,6 +88,7 @@ export const configureLink = ({
     placementStateCleanup();
     selectionStateCleanup();
     menuOpenCleanup();
+    shortcutCleanup();
     insertionCleanup();
     linkHandlesCleanup();
     inlineMenuTriggers.cleanup();

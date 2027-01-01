@@ -6,7 +6,9 @@ import type {
 
 /*
  * Builds the RichTextEditor object returned to the consumer. destroy() runs every cleanup in the given list, in order.
- * Calling it again does nothing. After destroy(), only isDestroyed can be read: the other members must not be used.
+ * One of them destroys the editor, which calls the onDestroy() callbacks first: the UI is already removed then, but the
+ * object can still be used. Calling destroy() again does nothing. After it, only isDestroyed can be read: the other
+ * members must not be used.
  *
  * Locking needs the ReadOnly extension: setLocked() throws without it. Locking saves the user's read-only choice
  * and forces read-only on; unlocking restores the saved choice.
@@ -156,6 +158,12 @@ export const createRichTextEditorInstance = ({
       for (const cleanup of cleanupList) {
         cleanup();
       }
+    },
+
+    onDestroy(callback) {
+      const unsubscribe = editor.onDestroy(callback);
+
+      return unsubscribe;
     },
   };
 

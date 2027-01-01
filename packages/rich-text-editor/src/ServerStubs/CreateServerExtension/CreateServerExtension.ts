@@ -9,10 +9,6 @@ import { createClientOnlyFn } from "../CreateClientOnlyFn";
 export const createServerExtension = (): Extension => {
   return {
     createAdapter: createClientOnlyFn("createAdapter"),
-    components: {
-      toolbarButtons: {},
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

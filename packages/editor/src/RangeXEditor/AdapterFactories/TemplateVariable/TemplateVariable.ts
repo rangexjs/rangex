@@ -6,7 +6,7 @@ import { configureTemplateVariable } from "#features";
 
 import type { AdapterFactoryFn } from "../_Utilities";
 
-export const TemplateVariable: AdapterFactoryFn<TemplateVariableSettings> = (settings) => {
+export const TemplateVariable: AdapterFactoryFn<TemplateVariableSettings<string>> = (settings) => {
   return (options, { editor }) => {
     const adapter = createTemplateVariableAdapter(settings, options);
 

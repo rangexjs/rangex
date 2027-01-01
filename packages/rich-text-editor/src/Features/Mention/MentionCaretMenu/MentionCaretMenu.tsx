@@ -86,7 +86,7 @@ export const MentionCaretMenu = () => {
           <button
             type="button"
             class={[
-              "flex w-full items-center gap-2 rounded-sm border border-transparent p-1 text-left active:border-neutral-200 active:bg-neutral-100 active:dark:border-neutral-700 active:dark:bg-neutral-800",
+              "flex w-full cursor-pointer items-center gap-2 rounded-sm border border-transparent p-1 text-left active:border-neutral-200 active:bg-neutral-100 active:dark:border-neutral-700 active:dark:bg-neutral-800",
               { "bg-neutral-100 dark:bg-neutral-800": isActive() },
             ]}
             onClick={() => selectItem(item)}

@@ -80,7 +80,7 @@ export const TableSegmentedControl = (props: TableSegmentedControlProps) => {
             <button
               type="button"
               class={[
-                "relative z-10 inline-flex w-full items-center justify-center rounded-sm px-2 py-1 text-xs font-semibold",
+                "relative z-10 inline-flex w-full cursor-pointer items-center justify-center rounded-sm px-2 py-1 text-xs font-semibold",
                 "text-neutral-500 dark:text-neutral-400",
                 "hover:text-neutral-800 dark:hover:text-neutral-200",
                 "aria-pressed:text-neutral-900 dark:aria-pressed:text-white",

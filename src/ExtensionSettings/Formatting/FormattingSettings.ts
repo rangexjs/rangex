@@ -1,6 +1,6 @@
-import type { FormattingExtensionSettings } from "@rangex/rich-text-editor/formatting";
+import type { FormattingUISettings } from "@rangex/rich-text-editor/formatting";
 
-const fontFamilyOptions: FormattingExtensionSettings["fontFamilyOptions"] = [
+const fontFamilyOptions: FormattingUISettings["fontFamilyOptions"] = [
   { value: "Inter", group: "sans-serif" },
   { value: "system-ui", group: "sans-serif" },
   { value: "Arial", group: "sans-serif" },
@@ -14,6 +14,6 @@ const fontFamilyOptions: FormattingExtensionSettings["fontFamilyOptions"] = [
   { value: "monospace", group: "monospace" },
 ];
 
-export const formattingSettings: FormattingExtensionSettings = {
+export const formattingUISettings: FormattingUISettings = {
   fontFamilyOptions,
 };

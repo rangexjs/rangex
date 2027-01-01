@@ -3,6 +3,7 @@ import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
+import { returnFocusAfterKeyboardClick } from "#utilities";
 
 import { ToolbarButton } from "../../_Utilities";
 
@@ -19,8 +20,10 @@ export const SuperscriptToolbarButton = () => {
 
   const disabled = createMemo(() => $superscript.disabled() || !!$readOnly?.enabled());
 
-  const onClick = () => {
+  const onClick = (event: MouseEvent) => {
     formatting.superscript.toggle();
+
+    returnFocusAfterKeyboardClick(event);
   };
 
   return (

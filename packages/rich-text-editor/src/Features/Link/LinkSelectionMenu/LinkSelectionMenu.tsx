@@ -53,7 +53,10 @@ export const LinkSelectionMenu = () => {
 
     flush();
 
-    const input = selectionMenuEl.querySelector<HTMLInputElement>(`#${displayTextHandle.id}`);
+    // With selected text, only the URL is left to fill in
+    const inputId = value || disabled ? urlHandle.id : displayTextHandle.id;
+
+    const input = selectionMenuEl.querySelector<HTMLInputElement>(`#${inputId}`);
 
     if (!input) {
       throw new Error("Input wasn't found.");
@@ -103,6 +106,7 @@ export const LinkSelectionMenu = () => {
 
   const onCancel = () => {
     link.selectionMenu.hide();
+    editor.selection.focus({});
   };
 
   return (

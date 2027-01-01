@@ -1,0 +1,76 @@
+/*
+ * Shows a shadow on each side of a row that has more content to scroll to.
+ * --rx-toolbar-scroll tells how the row is scrolled horizontally: "none" (it doesn't overflow), "start", "middle" or
+ * "end".
+ * Each state has its own animation, applied only within its part of the scroll range, with no fill. A finished scroll
+ * animation keeps its value in Chrome when the row stops overflowing, so the middle and end states end 1px past the
+ * scroll range, never finishing.
+ */
+.toolbar-scroll-shadow {
+  --scroll-shadow-color: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.5));
+  --scroll-shadow-size: 28px;
+  --rx-toolbar-scroll: none;
+  scroll-timeline: --rx-toolbar-scroll inline;
+  animation-name: rx-toolbar-scroll-middle, rx-toolbar-scroll-start, rx-toolbar-scroll-end;
+  animation-timing-function: linear;
+  animation-fill-mode: none;
+  animation-timeline: --rx-toolbar-scroll;
+  animation-range:
+    0% calc(100% + 1px),
+    0% 1px,
+    calc(100% - 1px) calc(100% + 1px);
+
+  &::before,
+  &::after {
+    content: "";
+    position: sticky;
+    z-index: 1;
+    flex-shrink: 0;
+    width: var(--scroll-shadow-size);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 50ms;
+  }
+
+  &::before {
+    left: 0;
+    /* Takes up no space in the row */
+    margin-right: calc(-1 * var(--scroll-shadow-size));
+    box-shadow: inset 24px 0 20px -16px var(--scroll-shadow-color);
+
+    @container style(--rx-toolbar-scroll: middle) or style(--rx-toolbar-scroll: end) {
+      opacity: 1;
+    }
+  }
+
+  &::after {
+    right: 0;
+    margin-left: calc(-1 * var(--scroll-shadow-size));
+    box-shadow: inset -24px 0 20px -16px var(--scroll-shadow-color);
+
+    @container style(--rx-toolbar-scroll: start) or style(--rx-toolbar-scroll: middle) {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes rx-toolbar-scroll-middle {
+  from,
+  to {
+    --rx-toolbar-scroll: middle;
+  }
+}
+
+@keyframes rx-toolbar-scroll-start {
+  from,
+  to {
+    --rx-toolbar-scroll: start;
+  }
+}
+
+@keyframes rx-toolbar-scroll-end {
+  from,
+  to {
+    --rx-toolbar-scroll: end;
+  }
+}

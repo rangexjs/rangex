@@ -1,12 +1,12 @@
 import { createMemo, createSignal, untrack } from "solid-js";
 
+import { getClickPointerType } from "#utilities";
+
 import { ColorFormat, type HslFormat } from "../../Color";
 import { TransparentBackground } from "../ComplexSVGs";
-import { type OnThumbChangeFn, type RenderChildrenFn, Slider } from "../Slider";
+import { Slider } from "../Slider";
 import type {
-  GetAlphaThumbPositionProps,
   GetHorizontalThumbPositionProps,
-  GetHueThumbPositionProps,
   GetPositionFromSaturationLightnessProps,
   GetPositionFromSaturationLightnessReturn,
   GetSaturationLightnessFromPositionProps,
@@ -35,10 +35,6 @@ const getPositionFromSaturationLightness = ({
 
   return { xPosition, yPosition };
 };
-
-const getHueThumbPosition = ({ hue }: GetHueThumbPositionProps) => Math.round((hue / 359) * 100);
-
-const getAlphaThumbPosition = ({ alpha }: GetAlphaThumbPositionProps) => Math.round(alpha * 100);
 
 const isSameHsl = (a: HslFormat, b: HslFormat) =>
   a.h === b.h && a.s === b.s && a.l === b.l && a.a === b.a;
@@ -140,7 +136,17 @@ const panelAnchor = "--panel-anchor";
 
 const thumbSize = 18;
 
+// In percentage of the panel's size
+const thumbKeySteps: Record<string, ThumbPosition> = {
+  ArrowUp: { xPosition: 0, yPosition: 2 },
+  ArrowDown: { xPosition: 0, yPosition: -2 },
+  ArrowLeft: { xPosition: -2, yPosition: 0 },
+  ArrowRight: { xPosition: 2, yPosition: 0 },
+};
+
 const transparentBgAnchor = "--transparent-bg-anchor";
+
+const checkerboard = "repeating-conic-gradient(#ffffff 0 25%, #dcdcdc 0 50%) 0 0 / 12px 12px";
 
 export const SpectrumColor = (props: SpectrumColorProps) => {
   // The last HSL this component emitted or received from outside; a plain guard, not reactive.
@@ -172,15 +178,13 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     }),
   );
 
-  const [hueThumbPosition, setHueThumbPosition] = createSignal<number>(() =>
-    getHueThumbPosition({ hue: externalHsl().h }),
-  );
-
-  const [alphaThumbPosition, setAlphaThumbPosition] = createSignal<number>(() =>
-    getAlphaThumbPosition({ alpha: externalHsl().a }),
-  );
+  const [isThumbEnlarged, setIsThumbEnlarged] = createSignal(false);
 
   let panel: HTMLDivElement | undefined;
+
+  // The distance between the pointer and the thumb's center
+  let grabOffset = { x: 0, y: 0 };
+  let hasThumbMoved = false;
 
   const hslColor = createMemo(() => ColorFormat.hsl(props.hsl).color());
 
@@ -203,13 +207,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     props.onColorChange({ hsl });
   };
 
-  const manageThumbUpdate = ({ clientX, clientY, panel }: ManageThumbUpdateProps) => {
-    const { xPosition, yPosition } = getThumbPositionInPercentage({
-      clientX,
-      clientY,
-      panel,
-    });
-
+  const moveThumb = ({ xPosition, yPosition }: ThumbPosition) => {
     setSpectrumThumbPosition({ xPosition, yPosition });
 
     const { saturation, lightness } = getSaturationLightnessFromPosition({
@@ -223,10 +221,46 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     manageColorUpdate({ hsl: { ...props.hsl, s: roundedS, l: roundedL } });
   };
 
-  const onPointerDown = (pointerEvent: PointerEvent) => {
-    pointerEvent.preventDefault();
+  const manageThumbUpdate = ({ clientX, clientY, panel }: ManageThumbUpdateProps) => {
+    const thumbPosition = getThumbPositionInPercentage({ clientX, clientY, panel });
 
-    const { pointerId, clientX, clientY } = pointerEvent;
+    moveThumb(thumbPosition);
+  };
+
+  const onThumbKeyDown = (event: KeyboardEvent) => {
+    const step = thumbKeySteps[event.key];
+
+    if (!step) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const { xPosition, yPosition } = spectrumThumbPosition();
+
+    moveThumb({
+      xPosition: Math.max(0, Math.min(100, xPosition + step.xPosition)),
+      yPosition: Math.max(0, Math.min(100, yPosition + step.yPosition)),
+    });
+  };
+
+  const thumbValueText = createMemo(() => {
+    const { xPosition, yPosition } = spectrumThumbPosition();
+
+    return `Saturation ${Math.round(xPosition)}%, brightness ${Math.round(yPosition)}%`;
+  });
+
+  // Touch and pen can only drag the thumb, so the rest of the panel stays scrollable
+  const onPointerDown = (pointerEvent: PointerEvent) => {
+    const { pointerId, pointerType, clientX, clientY } = pointerEvent;
+
+    hasThumbMoved = false;
+
+    if (pointerType !== "mouse") {
+      return;
+    }
+
+    pointerEvent.preventDefault();
 
     if (!panel) {
       throw new Error("Panel can't be null.");
@@ -237,6 +271,30 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     panel.style.cursor = "move";
 
     manageThumbUpdate({ clientX, clientY, panel });
+  };
+
+  const onThumbPointerDown = (pointerEvent: PointerEvent) => {
+    const { pointerId, pointerType, currentTarget, clientX, clientY } = pointerEvent;
+
+    if (pointerType === "mouse") {
+      return;
+    }
+
+    if (!panel) {
+      throw new Error("Panel can't be null.");
+    }
+
+    if (!(currentTarget instanceof HTMLElement)) {
+      throw new Error("CurrentTarget's type is invalid.");
+    }
+
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+
+    grabOffset = { x: clientX - (left + width / 2), y: clientY - (top + height / 2) };
+
+    panel.setPointerCapture(pointerId);
+
+    setIsThumbEnlarged(true);
   };
 
   const onPointerMove = (pointerEvent: PointerEvent) => {
@@ -250,65 +308,53 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
       return;
     }
 
-    manageThumbUpdate({ clientX, clientY, panel });
+    hasThumbMoved = true;
+
+    manageThumbUpdate({ clientX: clientX - grabOffset.x, clientY: clientY - grabOffset.y, panel });
   };
 
-  const onPointerUp = (pointerEvent: PointerEvent) => {
-    const { pointerId } = pointerEvent;
+  // Moves the thumb to a tap. A short drag ends with a click too, which is ignored.
+  const onClick = (event: MouseEvent) => {
+    const { clientX, clientY } = event;
+    const pointerType = getClickPointerType(event);
+
+    if (pointerType === "mouse" || hasThumbMoved) {
+      return;
+    }
 
     if (!panel) {
       throw new Error("Panel can't be null.");
     }
 
-    panel.releasePointerCapture(pointerId);
+    manageThumbUpdate({ clientX, clientY, panel });
+  };
+
+  const onLostPointerCapture = () => {
+    if (!panel) {
+      throw new Error("Panel can't be null.");
+    }
 
     panel.style.removeProperty("cursor");
+
+    grabOffset = { x: 0, y: 0 };
+
+    setIsThumbEnlarged(false);
   };
 
-  const onHueThumbChange: OnThumbChangeFn = ({ position: value }) => {
-    const hue = Math.round(359 * (value / 100));
-
+  const onHueChange = (hue: number) => {
     manageColorUpdate({ hsl: { ...props.hsl, h: hue } });
-
-    setHueThumbPosition(value);
   };
 
-  const onAlphaThumbChange: OnThumbChangeFn = ({ position: value }) => {
-    const alpha = +(value / 100).toFixed(2);
-
+  const onAlphaChange = (alpha: number) => {
     manageColorUpdate({ hsl: { ...props.hsl, a: alpha } });
-
-    setAlphaThumbPosition(value);
   };
-
-  const renderAlphaSliderChildren: RenderChildrenFn = ({ sliderAnchor }) => (
-    <div>
-      <TransparentBackground
-        class="absolute rounded-full"
-        squareSize={6}
-        style={{
-          "position-anchor": sliderAnchor,
-          inset: "anchor(top) anchor(right) anchor(bottom) anchor(left)",
-          width: "anchor-size(width)",
-          height: "anchor-size(height)",
-        }}
-      />
-      <div
-        class="absolute rounded-full"
-        style={{
-          "position-anchor": sliderAnchor,
-          inset: "anchor(top) anchor(right) anchor(bottom) anchor(left)",
-          background: `linear-gradient(to left, ${alphaSliderTrackColor()}, #fff0)`,
-        }}
-      />
-    </div>
-  );
 
   return (
     <div class={["inline-block", props.class]} style={props.style}>
       <div
         ref={panel}
-        class="cursor-crosshair"
+        role="presentation"
+        class="cursor-crosshair touch-manipulation"
         style={{
           "anchor-scope": panelAnchor,
           "anchor-name": panelAnchor,
@@ -318,7 +364,8 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+        onLostPointerCapture={onLostPointerCapture}
+        onClick={onClick}
       >
         <div
           class="absolute"
@@ -333,7 +380,17 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
           }}
         />
         <span
-          class="absolute rounded-full border-2 border-white shadow-[0px_0px_4px_1px_#888]"
+          role="slider"
+          tabindex={0}
+          aria-label="Saturation and brightness"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(spectrumThumbPosition().xPosition)}
+          aria-valuetext={thumbValueText()}
+          class={[
+            "absolute touch-none rounded-full border-2 border-white shadow-[0px_0px_4px_1px_#888] focus-ring transition-[scale] any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-3.75 any-pointer-coarse:before:rounded-full",
+            { "scale-150": isThumbEnlarged() },
+          ]}
           style={{
             "position-anchor": panelAnchor,
             top: `calc(anchor(${100 - spectrumThumbPosition().yPosition}%) - ${thumbSize / 2}px)`,
@@ -342,8 +399,8 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
             height: `${thumbSize}px`,
             "background-color": filledHslColor(),
           }}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
+          onPointerDown={onThumbPointerDown}
+          onKeyDown={onThumbKeyDown}
         />
       </div>
       <div class="px-2 py-4">
@@ -368,22 +425,26 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
           </span>
           <div class="flex grow flex-col justify-between">
             <Slider
+              label="Hue"
+              min={0}
+              max={359}
+              step={2}
+              value={props.hsl.h}
+              trackColor={`linear-gradient(to right, ${hueSliderTrackColor()})`}
               thumbColor={hueColor()}
-              thumbSize={22}
-              trackHeight={18}
-              sliderTrackColor={`linear-gradient(to right, ${hueSliderTrackColor()})`}
-              position={hueThumbPosition()}
-              onThumbChange={onHueThumbChange}
               class="cursor-crosshair"
+              onChange={onHueChange}
             />
             <Slider
+              label="Opacity"
+              min={0}
+              max={1}
+              step={0.01}
+              value={props.hsl.a}
+              trackColor={`linear-gradient(to left, ${alphaSliderTrackColor()}, #fff0), ${checkerboard}`}
               thumbColor="#b3b3b3"
-              thumbSize={22}
-              trackHeight={18}
-              position={alphaThumbPosition()}
-              onThumbChange={onAlphaThumbChange}
               class="cursor-crosshair"
-              renderChildren={renderAlphaSliderChildren}
+              onChange={onAlphaChange}
             />
           </div>
         </div>

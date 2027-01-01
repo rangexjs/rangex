@@ -6,12 +6,12 @@ import type { ConfigureLineHandlerParams } from "./ConfigureLineHandler-types";
 import { handleComponentConversion } from "./HandleComponentConversion";
 import { handleDragMenuState } from "./HandleDragMenuState";
 import { handleLineDragStart } from "./HandleLineDragStart";
-import { handleLineHover } from "./HandleLineHover";
 import { handleLineLocalName } from "./HandleLineLocalName";
+import { handleLineOverlay } from "./HandleLineOverlay";
 import { handleLineUnwrap } from "./HandleLineUnwrap";
 
 /*
- * Wires the line-handler drag handle to the engine: hover tracking, the drag menu's states,
+ * Wires the line-handler drag handle to the engine: the overlay's current line, the drag menu's states,
  * drag start, component conversion, line format, unwrap, duplicate, and remove. Returns a cleanup
  * function that tears down all of it.
  */
@@ -28,7 +28,7 @@ export const configureLineHandler = ({
 
   const lineChangeEmitter = createEmitter<() => void>();
 
-  const { getCurrentLine, cleanup: hoverCleanup } = handleLineHover({
+  const { getCurrentLine, cleanup: overlayCleanup } = handleLineOverlay({
     configPort,
     editorAPI,
     onLineChange: () => {
@@ -90,7 +90,7 @@ export const configureLineHandler = ({
 
   return () => {
     dragMenuStateCleanup();
-    hoverCleanup();
+    overlayCleanup();
     insertRootLineCleanup();
     dragStartCleanup();
     componentConversionCleanup();

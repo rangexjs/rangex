@@ -1,3 +1,4 @@
+export * from "./CreateSourcePlaceholderOption";
 export * from "./RegisterSourcePlaceholder";
 export type {
   SourcePlaceholderSlotSettings,

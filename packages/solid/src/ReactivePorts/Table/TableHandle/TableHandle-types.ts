@@ -8,6 +8,7 @@ import type {
   TableLimitReachedState,
   TableMergeSplitState,
   TableSectionTypeState,
+  TableTouchCellSelectionState,
   TableVerticalAlignmentState,
   TableWidthMode,
 } from "@rangex/editor/table";
@@ -20,6 +21,7 @@ export interface ReactiveTableHandle {
   contextMenuOpen: Accessor<boolean>;
   gripsOpen: Accessor<boolean>;
   lockedGrip: Accessor<TableAxis | null>;
+  touchCellSelectionActive: Accessor<boolean>;
   sectionType: Accessor<TableSectionTypeState>;
   mergeSplit: Accessor<TableMergeSplitState>;
   insertDelete: Accessor<TableInsertDeleteState>;
@@ -28,4 +30,5 @@ export interface ReactiveTableHandle {
   verticalAlignment: Accessor<TableVerticalAlignmentState>;
   cellResizing: Accessor<TableCellResizingState>;
   clearContents: Accessor<TableClearContentsState>;
+  touchCellSelection: Accessor<TableTouchCellSelectionState>;
 }

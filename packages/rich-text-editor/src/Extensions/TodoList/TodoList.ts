@@ -1,20 +1,10 @@
-import { TodoList as TodoListFactory } from "@rangex/editor/todo-list";
-
-import { toolbarButtonsName } from "#constants";
-import { CheckboxListToolbarButton } from "#features";
+import { TodoList as TodoListFactory, type TodoListSettings } from "@rangex/editor/todo-list";
 
 import type { Extension } from "../_Utilities";
-import type { TodoListExtensionSettings } from "./TodoList-types";
 
-export const TodoList = (settings: TodoListExtensionSettings): Extension => {
+export const TodoList = (settings: TodoListSettings): Extension => {
   return {
     createAdapter: () => TodoListFactory(settings),
-    components: {
-      toolbarButtons: {
-        [toolbarButtonsName.checkboxList]: CheckboxListToolbarButton,
-      },
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

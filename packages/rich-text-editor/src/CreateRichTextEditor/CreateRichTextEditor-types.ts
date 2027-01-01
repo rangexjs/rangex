@@ -2,6 +2,7 @@ import type {
   FocusParams,
   InitialEditorSettings,
   OnContentChangeCallbackFn,
+  OnDestroyCallbackFn,
   ResolvePlaceholderFn,
 } from "@rangex/editor";
 import type {
@@ -11,9 +12,9 @@ import type {
   StoredSnapshot,
 } from "@rangex/editor/snapshot";
 
-import type { ToolbarButtonsLayout } from "#constants";
 import type { ThemeValue } from "#context";
 import type { Extension } from "#extensions";
+import type { Toolbar } from "#toolbar";
 
 export type OnThemeUpdateCallbackFn = (theme: ThemeValue) => void;
 
@@ -45,6 +46,7 @@ export interface RichTextEditor {
   focus(params: FocusParams): void;
   readonly isDestroyed: boolean;
   destroy(): void;
+  onDestroy(callback: OnDestroyCallbackFn): () => void;
 }
 
 export interface CreateRichTextEditorParams {
@@ -52,7 +54,7 @@ export interface CreateRichTextEditorParams {
   storedSnapshot?: StoredSnapshot;
   snapshotSchema: SnapshotSchema;
   extensions: Extension[];
-  toolbarButtonsLayout?: ToolbarButtonsLayout;
+  toolbar?: Toolbar;
   theme?: ThemeValue;
   placeholder?: ResolvePlaceholderFn;
   settings?: InitialEditorSettings;

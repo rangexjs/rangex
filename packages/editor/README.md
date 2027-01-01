@@ -69,7 +69,7 @@ A snapshot that doesn't match `snapshotSchema` isn't loaded: the editor starts e
 
 To open another snapshot in a running editor, use `editor.snapshot.load(storedSnapshot)`. It replaces the content and clears the undo history. An invalid snapshot leaves the editor unchanged and returns the failure, `null` otherwise.
 
-Call `editor.destroy()` when you remove the editor.
+Call `editor.destroy()` when you remove the editor. To clean up your own UI with it, subscribe with `editor.onDestroy(callback)`: the callback runs right before, while the editor can still be used.
 
 ## Snapshot schema and XSS rules
 

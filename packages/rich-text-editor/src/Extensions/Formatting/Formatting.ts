@@ -1,30 +1,12 @@
-import { Formatting as FormattingFactory } from "@rangex/editor/formatting";
-
-import { toolbarButtonsName } from "#constants";
-import type { FontFamilyOption } from "#context";
 import {
-  BackgroundColorToolbarButton,
-  BoldToolbarButton,
-  CodeToolbarButton,
-  ColorToolbarButton,
-  FontFamilyToolbarButton,
-  FontSizeToolbarButton,
-  IndentationToolbarButton,
-  ItalicToolbarButton,
-  LetterSpacingToolbarButton,
-  LineHeightToolbarButton,
-  LineLocalNameToolbarButton,
-  LineSpacingToolbarButton,
-  RemoveFormatToolbarButton,
-  StrikethroughToolbarButton,
-  SubscriptToolbarButton,
-  SuperscriptToolbarButton,
-  TextAlignToolbarButton,
-  UnderlineToolbarButton,
-} from "#features";
+  Formatting as FormattingFactory,
+  type FormattingSettings,
+} from "@rangex/editor/formatting";
+
+import type { FontFamilyOption } from "#context";
 
 import type { Extension } from "../_Utilities";
-import type { FormattingExtensionSettings } from "./Formatting-types";
+import type { FormattingUISettings } from "./Formatting-types";
 
 // Generic CSS families and web-safe fonts — no loading required
 const defaultFontFamilyOptions: FontFamilyOption[] = [
@@ -40,35 +22,15 @@ const defaultFontFamilyOptions: FontFamilyOption[] = [
   { value: "monospace", group: "monospace" },
 ];
 
-export const Formatting = (settings: FormattingExtensionSettings): Extension => {
-  const { fontFamilyOptions = defaultFontFamilyOptions, ...adapterSettings } = settings;
+export const Formatting = (
+  settings: FormattingSettings,
+  uiSettings: FormattingUISettings = {},
+): Extension => {
+  const { fontFamilyOptions = defaultFontFamilyOptions } = uiSettings;
 
   return {
-    createAdapter: () => FormattingFactory(adapterSettings),
-    components: {
-      toolbarButtons: {
-        [toolbarButtonsName.backgroundColor]: BackgroundColorToolbarButton,
-        [toolbarButtonsName.bold]: BoldToolbarButton,
-        [toolbarButtonsName.code]: CodeToolbarButton,
-        [toolbarButtonsName.color]: ColorToolbarButton,
-        [toolbarButtonsName.fontFamily]: FontFamilyToolbarButton,
-        [toolbarButtonsName.fontSize]: FontSizeToolbarButton,
-        [toolbarButtonsName.indentation]: IndentationToolbarButton,
-        [toolbarButtonsName.italic]: ItalicToolbarButton,
-        [toolbarButtonsName.letterSpacing]: LetterSpacingToolbarButton,
-        [toolbarButtonsName.lineHeight]: LineHeightToolbarButton,
-        [toolbarButtonsName.lineLocalName]: LineLocalNameToolbarButton,
-        [toolbarButtonsName.lineSpacing]: LineSpacingToolbarButton,
-        [toolbarButtonsName.removeFormat]: RemoveFormatToolbarButton,
-        [toolbarButtonsName.strikethrough]: StrikethroughToolbarButton,
-        [toolbarButtonsName.subscript]: SubscriptToolbarButton,
-        [toolbarButtonsName.superscript]: SuperscriptToolbarButton,
-        [toolbarButtonsName.textAlign]: TextAlignToolbarButton,
-        [toolbarButtonsName.underline]: UnderlineToolbarButton,
-      },
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    createAdapter: () => FormattingFactory(settings),
+    components: {},
     uiOptions: {
       formatting: { fontFamilyOptions },
     },

@@ -1,5 +1,7 @@
+export * from "./CreateTableOption";
 export * from "./RegisterTableElements";
 export * from "./TableActionButton";
+export * from "./TableTouchCellSelectIndicator";
 export * from "./TableContextMenu";
 export * from "./TableEdgeHandles";
 export * from "./TableGrips";

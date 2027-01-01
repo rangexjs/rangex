@@ -43,8 +43,8 @@ export interface ApplyAnchorPositionParams {
   style: AnchorPositionStyle;
 }
 
-export interface OverlayController {
-  readonly element: HTMLElement;
+export interface OverlayController<ElementType extends HTMLElement = HTMLElement> {
+  readonly element: ElementType;
   readonly isOpen: boolean;
   show<Keys extends string>(anchors: Anchors<Keys>, getStyle: GetAnchorStyleFn<Keys>): void;
   hide: HideFn;
@@ -62,12 +62,14 @@ export interface AnchoredOverlayControllerOptions {
   onEscape?: OnEscapeFn;
 }
 
-export interface CreateAnchoredOverlayControllerParams {
-  element: HTMLElement;
+export interface CreateAnchoredOverlayControllerParams<ElementType extends HTMLElement> {
+  element: ElementType;
   options: AnchoredOverlayControllerOptions;
 }
 
-export interface AnchoredOverlayController extends OverlayController {}
+export interface AnchoredOverlayController<
+  ElementType extends HTMLElement = HTMLElement,
+> extends OverlayController<ElementType> {}
 
 export type OnPopoverOverlayToggleFn = (isOpen: boolean) => void;
 

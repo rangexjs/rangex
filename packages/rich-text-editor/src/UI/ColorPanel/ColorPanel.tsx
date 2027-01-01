@@ -19,38 +19,83 @@ import { SpectrumColor } from "../SpectrumColor";
 import { getGridPaletteColors } from "./_Utilities";
 
 interface ColorPaletteProps {
-  paletteColors: HslFormat[];
-  paletteCols: number;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  colors: HslFormat[];
+  cols: number;
   onColorChange: (hsl: HslFormat) => void;
 }
 
+/*
+ * A grid of colors with one Tab stop, the arrow keys move inside it.
+ */
 const ColorPalette = (props: ColorPaletteProps) => {
+  let palette: HTMLFieldSetElement | undefined;
+
+  const [lastFocusedIndex, setLastFocusedIndex] = createSignal(0);
+
+  // The active colors can get fewer
+  const tabStopIndex = createMemo(() => Math.min(lastFocusedIndex(), props.colors.length - 1));
+
+  const onColorKeyDown = (event: KeyboardEvent, index: number) => {
+    const arrowKeySteps: Record<string, number> = {
+      ArrowUp: -props.cols,
+      ArrowDown: props.cols,
+      ArrowLeft: -1,
+      ArrowRight: 1,
+    };
+
+    const step = arrowKeySteps[event.key];
+
+    if (!step) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const nextIndex = index + step;
+
+    if (nextIndex < 0) {
+      return;
+    }
+
+    if (!palette) {
+      throw new Error("Palette can't be undefined.");
+    }
+
+    const colorButtons = [...palette.querySelectorAll("button")];
+
+    colorButtons.at(nextIndex)?.focus({ focusVisible: true });
+  };
+
   return (
-    <div
-      class="grid justify-center gap-0.5"
-      style={{
-        "grid-template-columns": `repeat(${props.paletteCols}, 1fr)`,
-      }}
+    <fieldset
+      ref={palette}
+      aria-label={props["aria-label"]}
+      aria-labelledby={props["aria-labelledby"]}
+      class="grid min-w-0 gap-0.5"
+      style={{ "grid-template-columns": `repeat(${props.cols}, 1fr)` }}
     >
-      <For each={props.paletteColors}>
-        {(hsl) => {
+      <For each={props.colors}>
+        {(hsl, index) => {
           const backgroundColor = ColorFormat.hsl(hsl).color();
           const hex = ColorFormat.hsl(hsl).hex().hex;
 
           return (
             <button
               type="button"
-              class="inline-block aspect-square scale-100 border-white outline-primary-500 transition-transform hover:z-10 hover:scale-110 hover:border-2 hover:outline-2 dark:border-neutral-900"
-              style={{
-                "background-color": backgroundColor,
-              }}
+              tabindex={index() === tabStopIndex() ? 0 : -1}
+              class="inline-block aspect-square scale-100 cursor-pointer border-white outline-primary-500 transition-transform hover:z-10 hover:scale-110 hover:border-2 hover:outline-2 focus-visible:z-10 focus-visible:scale-110 focus-visible:border-2 dark:border-neutral-900"
+              style={{ "background-color": backgroundColor }}
               aria-label={hex}
+              onFocus={() => setLastFocusedIndex(index())}
               onClick={() => props.onColorChange(hsl)}
+              onKeyDown={(event) => onColorKeyDown(event, index())}
             />
           );
         }}
       </For>
-    </div>
+    </fieldset>
   );
 };
 
@@ -180,6 +225,7 @@ type ContentId = "Grid" | "Spectrum";
 
 interface OnActionParams {
   type: "apply" | "cancel" | "remove";
+  event: MouseEvent;
 }
 
 export type OnActionFn = (params: OnActionParams) => void;
@@ -284,8 +330,9 @@ export const ColorPanel = (props: ColorPanelProps) => {
 
         <div class={[{ hidden: contentId() !== "Grid" }]}>
           <ColorPalette
-            paletteColors={paletteColors}
-            paletteCols={props.paletteCols}
+            aria-label="Colors"
+            colors={paletteColors}
+            cols={props.paletteCols}
             onColorChange={(hsl) => {
               onColorChange(hsl);
             }}
@@ -296,8 +343,8 @@ export const ColorPanel = (props: ColorPanelProps) => {
       <div class="mt-6 flex justify-between">
         <button
           type="button"
-          class="btn-neutral-solid inline-flex min-w-20 items-center gap-2 rounded-sm px-2 py-1 text-sm font-medium"
-          onClick={() => props.onAction({ type: "remove" })}
+          class="inline-flex min-w-20 btn-neutral-solid items-center gap-2 rounded-sm px-2 py-1 text-sm font-medium"
+          onClick={(event) => props.onAction({ type: "remove", event })}
         >
           <Icon name="Trash" class="size-4" />
           <span>Remove</span>
@@ -305,15 +352,15 @@ export const ColorPanel = (props: ColorPanelProps) => {
         <div class="flex gap-2">
           <button
             type="button"
-            class="btn-neutral-solid min-w-20 rounded-sm px-2 py-1 text-sm font-medium"
-            onClick={() => props.onAction({ type: "cancel" })}
+            class="min-w-20 btn-neutral-solid rounded-sm px-2 py-1 text-sm font-medium"
+            onClick={(event) => props.onAction({ type: "cancel", event })}
           >
             Cancel
           </button>
           <button
             type="button"
-            class="btn-primary-solid min-w-20 rounded-sm px-2 py-1 text-sm font-medium"
-            onClick={() => props.onAction({ type: "apply" })}
+            class="min-w-20 btn-primary-solid rounded-sm px-2 py-1 text-sm font-medium"
+            onClick={(event) => props.onAction({ type: "apply", event })}
           >
             Apply
           </button>
@@ -321,39 +368,21 @@ export const ColorPanel = (props: ColorPanelProps) => {
       </div>
 
       <div class={["mt-2", { hidden: !props.activeColors.length }]}>
-        <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-300 dark:bg-neutral-700" />
+        <hr class="mb-2 h-0.5 rounded-sm border-0 bg-neutral-200 dark:bg-neutral-800" />
         <div
           id={activeColorsLabelId}
           class="mb-1 text-sm font-medium text-neutral-600 [text-box:trim-start_cap_alphabetic] dark:text-neutral-300"
         >
           Active colors
         </div>
-        <fieldset
+        <ColorPalette
           aria-labelledby={activeColorsLabelId}
-          class="grid min-w-0 gap-0.5"
-          style={{
-            "grid-template-columns": `repeat(${props.paletteCols}, 1fr)`,
+          colors={activeColors()}
+          cols={props.paletteCols}
+          onColorChange={(hsl) => {
+            onColorChange(hsl);
           }}
-        >
-          <For each={activeColors()}>
-            {(hsl) => {
-              const backgroundColor = ColorFormat.hsl(hsl).color();
-              const hex = ColorFormat.hsl(hsl).hex().hex;
-
-              return (
-                <button
-                  type="button"
-                  class="inline-block aspect-square scale-100 border-white outline-primary-500 transition-transform hover:z-10 hover:scale-110 hover:border-2 hover:outline-2 dark:border-neutral-900"
-                  style={{ "background-color": backgroundColor }}
-                  aria-label={hex}
-                  onClick={() => {
-                    onColorChange(hsl);
-                  }}
-                />
-              );
-            }}
-          </For>
-        </fieldset>
+        />
       </div>
     </div>
   );

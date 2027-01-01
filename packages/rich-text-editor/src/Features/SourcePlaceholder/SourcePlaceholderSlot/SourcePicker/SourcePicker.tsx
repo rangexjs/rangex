@@ -125,7 +125,7 @@ export const SourcePicker = (props: SourcePickerProps) => {
       <div class={{ hidden: activeTab() !== "upload" }}>
         <button
           type="button"
-          class="btn-neutral-solid w-full rounded-sm px-3 py-2 text-left text-sm font-medium"
+          class="w-full btn-neutral-solid rounded-sm px-3 py-2 text-left text-sm font-medium"
           onClick={() => fileInput?.click()}
         >
           {selectedFileName() ?? "Choose file…"}

@@ -1,7 +1,4 @@
-import type {
-  GetMentionItemsParams,
-  MentionExtensionSettings,
-} from "@rangex/rich-text-editor/mention";
+import type { GetMentionItemsParams, MentionUISettings } from "@rangex/rich-text-editor/mention";
 
 import { mentionItems } from "../../DemoData/MentionItems";
 
@@ -19,6 +16,6 @@ const getMentionItems = async ({ query }: GetMentionItemsParams) => {
   });
 };
 
-export const mentionSettings: MentionExtensionSettings = {
+export const mentionUISettings: MentionUISettings = {
   getItems: getMentionItems,
 };

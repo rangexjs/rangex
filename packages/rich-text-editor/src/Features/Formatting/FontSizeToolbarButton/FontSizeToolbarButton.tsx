@@ -1,12 +1,11 @@
 import type { FontSizeValue } from "@rangex/editor/formatting";
 import { FontSize, ReadOnly } from "@rangex/solid";
-import { createEffect, createMemo, createUniqueId, untrack } from "solid-js";
+import { createMemo } from "solid-js";
 
 import { useEditorContext } from "#context";
-import { createTextFieldController, Icon, InputTextField, TextFieldWrapper } from "#ui";
 import { isDeepEqual } from "#utilities";
 
-import { ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { type ComboboxOption, ToolbarCombobox } from "../_Utilities";
 
 const fontSizeValues: FontSizeValue[] = [
   { type: "px", value: 10 },
@@ -63,63 +62,6 @@ export const FontSizeToolbarButton = () => {
     getInputValueFromActiveValues($fontSize.values(), $fontSize.hasUnset()),
   );
 
-  const [fontSizeHandle, fontSizeControls] = createTextFieldController<HTMLInputElement>({
-    defaultValue: untrack(() => activeInputValue()),
-  });
-
-  const popoverId = createUniqueId();
-
-  createEffect(
-    () => activeInputValue(),
-    (value) => {
-      fontSizeHandle.setValue(value);
-    },
-  );
-
-  const handleKeydown = (event: KeyboardEvent) => {
-    const { code, currentTarget } = event;
-
-    if (!(currentTarget instanceof HTMLInputElement)) {
-      throw new Error("CurrentTarget's type is invalid.");
-    }
-
-    if (code !== "Enter") {
-      return;
-    }
-
-    const { value } = currentTarget;
-
-    if (!value) {
-      formatting.fontSize.set(null);
-      return;
-    }
-
-    if (/[^\d]/.test(value)) {
-      return;
-    }
-
-    formatting.fontSize.set({ type: "px", value: +value });
-  };
-
-  const handleBlur = (event: FocusEvent) => {
-    const { currentTarget } = event;
-
-    if (!(currentTarget instanceof HTMLInputElement)) {
-      throw new Error("CurrentTarget's type is invalid.");
-    }
-
-    const { value } = currentTarget;
-
-    const activeValue = activeInputValue();
-
-    if (!value || value === activeValue || /[^\d]/.test(value)) {
-      fontSizeHandle.setValue(activeValue);
-      return;
-    }
-
-    formatting.fontSize.set({ type: "px", value: +value });
-  };
-
   const sortedFontSizes = createMemo(
     () => {
       const deduplicatedValues: FontSizeValue[] = [];
@@ -143,81 +85,53 @@ export const FontSizeToolbarButton = () => {
     { equals: isDeepEqual },
   );
 
-  const list = createMemo<ToolbarDropdownList>(() => {
-    const activeValues = $fontSize.values();
+  const defaultOption: ComboboxOption = {
+    label: "Default",
+    isChecked: () => $fontSize.hasUnset(),
+    apply: () => formatting.fontSize.set(null),
+  };
 
-    const contains = (value: FontSizeValue) => {
-      return !![...activeValues].find(
-        (activeValue) => activeValue.type === value.type && activeValue.value === value.value,
+  const createOption = (fontSize: FontSizeValue): ComboboxOption => ({
+    label: `${fontSize.value}`,
+    isChecked: () => {
+      const activeValues = [...$fontSize.values()];
+
+      return activeValues.some(
+        ({ type, value }) => type === fontSize.type && value === fontSize.value,
       );
-    };
-
-    const defaultItem: ToolbarDropdownList[number] = {
-      checked: $fontSize.hasUnset(),
-      text: "Default",
-      button: {
-        onClick: () => formatting.fontSize.set(null),
-        class: "justify-center",
-      },
-    };
-
-    const fontSizeItems = sortedFontSizes().map<ToolbarDropdownList[number]>((fontSizeItem) => {
-      return {
-        checked: contains(fontSizeItem),
-        text: `${fontSizeItem.value}`,
-        button: {
-          onClick: () => formatting.fontSize.set(fontSizeItem),
-          class: "justify-center",
-        },
-      };
-    });
-
-    return [defaultItem, ...fontSizeItems];
+    },
+    apply: () => formatting.fontSize.set(fontSize),
   });
+
+  const options = createMemo(() => [
+    defaultOption,
+    ...sortedFontSizes().map((fontSize) => createOption(fontSize)),
+  ]);
+
+  const applyText = (text: string) => {
+    if (!text) {
+      formatting.fontSize.set(null);
+      return;
+    }
+
+    if (/[^\d]/.test(text)) {
+      return;
+    }
+
+    formatting.fontSize.set({ type: "px", value: +text });
+  };
 
   const disabled = createMemo(() => $fontSize.disabled() || !!$readOnly?.enabled());
 
-  const anchorName = "--font-size-anchor";
-
   return (
-    <span style={{ "anchor-scope": anchorName }}>
-      <TextFieldWrapper
-        appearance="neutral-filled-underline"
-        size="small"
-        class="inline-block max-h-6.5 align-top"
-        style={{ "anchor-name": anchorName }}
-        postfix={
-          <span class="relative inline-block size-2">
-            <button
-              type="button"
-              popovertarget={popoverId}
-              popovertargetaction="toggle"
-              class="absolute -top-1 -left-1 rounded-xs p-1 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
-              disabled={disabled()}
-            >
-              <Icon name="CaretDown" title="Show font sizes" class="size-2" />
-            </button>
-          </span>
-        }
-      >
-        <InputTextField
-          type="text"
-          class="max-w-12"
-          aria-label="Font size"
-          placeholder="Size"
-          disabled={disabled()}
-          onKeyDown={handleKeydown}
-          onBlur={handleBlur}
-          spellcheck={false}
-          {...fontSizeControls}
-        />
-      </TextFieldWrapper>
-      <ToolbarDropdown
-        id={popoverId}
-        list={list()}
-        class="absolute [position-area:center_bottom]"
-        style={{ "position-anchor": anchorName }}
-      />
-    </span>
+    <ToolbarCombobox
+      label="Font size"
+      listLabel="Font sizes"
+      placeholder="Size"
+      value={activeInputValue()}
+      disabled={disabled()}
+      options={options()}
+      applyText={applyText}
+    />
   );
 };

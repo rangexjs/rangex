@@ -24,6 +24,8 @@ import type {
   TableConfigPortProps,
   TablePublicPort,
   TablePublicPortProps,
+  TouchCellSelectElementContext,
+  TouchCellSelectElementOptions,
   ValidatePartialProviderFn,
   ValidateProviderFn,
 } from "./TableAdapter-types";
@@ -71,6 +73,12 @@ export const createTableAdapter = (
   const gripRegistry = createElementRegistry<AxisElementContext, GripElementOptions>({
     container: floatingContainer,
   });
+  const touchCellSelectRegistry = createElementRegistry<
+    TouchCellSelectElementContext,
+    TouchCellSelectElementOptions
+  >({
+    container: floatingContainer,
+  });
 
   const configPort: TableConfigPort = extendObjectProperties(unwrapPort.configPort, {
     get limits() {
@@ -113,6 +121,7 @@ export const createTableAdapter = (
         contextMenuRegistry,
         edgeHandleRegistry,
         gripRegistry,
+        touchCellSelectRegistry,
       });
 
       return configHandle;
@@ -162,6 +171,10 @@ export const createTableAdapter = (
 
     registerGripElement(mount, options) {
       gripRegistry.register(mount, options);
+    },
+
+    registerTouchCellSelectElement(mount, options) {
+      touchCellSelectRegistry.register(mount, options);
     },
   } satisfies TablePublicPortProps);
 

@@ -1,12 +1,18 @@
 import type { LineHeightValue } from "@rangex/editor/formatting";
 import { LineHeight, ReadOnly } from "@rangex/solid";
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 
 import { useEditorContext } from "#context";
 import { Icon } from "#ui";
-import { isDeepEqual } from "#utilities";
+import {
+  isDeepEqual,
+  navigateOptions,
+  openPopoverOnArrowDown,
+  returnFocusAfterKeyboardClick,
+  returnFocusToInvoker,
+} from "#utilities";
 
-import { ToolbarButton, ToolbarDropdown, type ToolbarDropdownList } from "../../_Utilities";
+import { ToolbarButton } from "../../_Utilities";
 
 const defaultValues: Set<LineHeightValue> = new Set([
   { type: "number", value: 0.8 },
@@ -33,15 +39,7 @@ export const LineHeightToolbarButton = () => {
 
   const [checked, setChecked] = createSignal(false);
 
-  const popoverId = createUniqueId();
-
-  const onPopoverToggle = (event: ToggleEvent) => {
-    const { newState } = event;
-
-    setChecked(newState === "open");
-  };
-
-  const sortedList = createMemo(
+  const sortedValues = createMemo(
     () => {
       const deduplicatedValues: LineHeightValue[] = [];
 
@@ -64,59 +62,84 @@ export const LineHeightToolbarButton = () => {
     { equals: isDeepEqual },
   );
 
-  const list = createMemo<ToolbarDropdownList>(() => {
-    const activeValues = $lineHeight.values();
+  const options = createMemo<(LineHeightValue | null)[]>(() => [null, ...sortedValues()]);
 
-    const contains = (value: LineHeightValue) => {
-      return !![...activeValues].find(
-        (activeValue) => activeValue.type === value.type && activeValue.value === value.value,
-      );
-    };
+  const isOptionChecked = (option: LineHeightValue | null) => {
+    if (!option) {
+      return $lineHeight.hasUnset();
+    }
 
-    const defaultItem: ToolbarDropdownList[number] = {
-      checked: $lineHeight.hasUnset(),
-      text: "Default",
-      button: {
-        onClick: () => formatting.lineHeight.set(null),
-        class: "justify-center",
-      },
-    };
+    const activeValues = [...$lineHeight.values()];
 
-    const lineHeightItems = sortedList().map<ToolbarDropdownList[number]>((lineHeightItem) => {
-      return {
-        checked: contains(lineHeightItem),
-        text: `${lineHeightItem.value}`,
-        button: {
-          onClick: () => {
-            formatting.lineHeight.set(lineHeightItem);
-          },
-          class: "justify-center",
-        },
-      };
-    });
+    return activeValues.some(({ type, value }) => type === option.type && value === option.value);
+  };
 
-    return [defaultItem, ...lineHeightItems];
-  });
+  const autofocusedOption = createMemo(() => options().find((option) => isOptionChecked(option)));
 
   const disabled = createMemo(() => $lineHeight.disabled() || !!$readOnly?.enabled());
+
+  const popoverId = createUniqueId();
+
+  let button: HTMLButtonElement | undefined;
+  let popover: HTMLDivElement | undefined;
+
+  const onPopoverToggle = ({ newState }: ToggleEvent) => {
+    setChecked(newState === "open");
+  };
+
+  const applyOption = (event: MouseEvent, option: LineHeightValue | null) => {
+    formatting.lineHeight.set(option);
+
+    returnFocusAfterKeyboardClick(event);
+  };
 
   return (
     <span>
       <ToolbarButton
+        ref={(el) => (button = el)}
         checked={checked()}
         disabled={disabled()}
         hasChevron={true}
         commandfor={popoverId}
         command="toggle-popover"
+        onKeyDown={(event) => openPopoverOnArrowDown({ event, popover })}
       >
         <Icon name="LineHeight" title="Line height" class="size-4" />
       </ToolbarButton>
-      <ToolbarDropdown
+
+      <div
+        ref={popover}
         id={popoverId}
+        popover="auto"
+        class="mt-1 max-h-[min(100%,360px)] scrollbar-thin rounded-md border border-neutral-200 bg-white p-1 shadow-sm [position-area:bottom_center] dark:border-neutral-700 dark:bg-neutral-900"
+        onBeforeToggle={(event) => returnFocusToInvoker({ event, invoker: button })}
         onToggle={onPopoverToggle}
-        list={list()}
-        class="[position-area:center_bottom]"
-      />
+      >
+        <ul class="space-y-0.5">
+          <For each={options()}>
+            {(option) => (
+              <li>
+                <button
+                  type="button"
+                  autofocus={option === autofocusedOption()}
+                  class="btn-neutral-ghost flex w-full items-center justify-between gap-2 rounded-xs px-2 py-1 text-xs font-semibold whitespace-nowrap"
+                  data-checked={`${isOptionChecked(option)}`}
+                  commandfor={popoverId}
+                  command="hide-popover"
+                  onClick={(event) => applyOption(event, option)}
+                  onKeyDown={(event) => navigateOptions({ event, popover })}
+                >
+                  <span>{option ? option.value : "Default"}</span>
+                  <Icon
+                    name="Check"
+                    class={["size-3 shrink-0", { invisible: !isOptionChecked(option) }]}
+                  />
+                </button>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
     </span>
   );
 };

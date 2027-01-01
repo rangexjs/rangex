@@ -24,6 +24,7 @@ import { Symbols } from "@rangex/rich-text-editor/symbols";
 import { Table } from "@rangex/rich-text-editor/table";
 import { TemplateVariable } from "@rangex/rich-text-editor/template-variable";
 import { TodoList } from "@rangex/rich-text-editor/todo-list";
+import { defaultToolbar } from "@rangex/rich-text-editor/toolbar";
 import { UndoRedo } from "@rangex/rich-text-editor/undo-redo";
 import { Video } from "@rangex/rich-text-editor/video";
 
@@ -31,11 +32,13 @@ import storedSnapshot from "../DemoData/Demo.json" with { type: "json" };
 import { resolvePlaceholder } from "../EditorSettings";
 import {
   codeBlockSettings,
-  formattingSettings,
+  codeBlockUISettings,
+  formattingUISettings,
   markdownSettings,
-  mentionSettings,
-  sourcePlaceholderSettings,
+  mentionUISettings,
+  sourcePlaceholderUISettings,
   templateVariableSettings,
+  templateVariableUISettings,
 } from "../ExtensionSettings";
 import { snapshotSchema } from "../SnapshotSchema";
 
@@ -50,23 +53,23 @@ export const initRichTextEditor = () => {
     CharacterCount({}),
     Embed({}),
     Emoji({}),
-    SourcePlaceholder(sourcePlaceholderSettings),
+    SourcePlaceholder({}, sourcePlaceholderUISettings),
     FindReplace({}),
-    Formatting(formattingSettings),
-    CodeBlock(codeBlockSettings),
+    Formatting({}, formattingUISettings),
+    CodeBlock(codeBlockSettings, codeBlockUISettings),
     CommandMenu({}),
     Image({}),
     LineHandler({}),
     Link({}),
     List({}),
     Markdown(markdownSettings),
-    Mention(mentionSettings),
+    Mention({}, mentionUISettings),
     ReadOnly({}),
     Separator({}),
     Shortcuts({}),
     Symbols({}),
     Table({}),
-    TemplateVariable(templateVariableSettings),
+    TemplateVariable(templateVariableSettings, templateVariableUISettings),
     TodoList({}),
     UndoRedo({}),
     Video({}),
@@ -90,6 +93,7 @@ export const initRichTextEditor = () => {
     storedSnapshot: snapshot as StoredSnapshot,
     snapshotSchema,
     extensions,
+    toolbar: defaultToolbar,
     placeholder: resolvePlaceholder,
   });
 

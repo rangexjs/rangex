@@ -54,8 +54,16 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   click sets the selection to its rows or columns (`gripSelect`), and the other grip hides. Like the context menu's
   `onContextMenuMove`, `onGripMove` tells the UI when an open grip moves to other rows or columns:
   `Features/ConfigureTable/WatchTableHandles/HandleTableGrips/`.
+- **One per TableCell, only during a mode** — Table's touch cell select elements exist while cells are being picked,
+  started with the handle's `startTouchCellSelection`. They're only visual and let the pointer through: the Feature
+  handles the taps on the table. Their context has `{ handle, isCurrent }`, and `touchCellSelectionActive`
+  tells the UI when to hide its other elements. The engine's resizers sit in the shadow root, so styles hide them
+  through the `--rx-table-touch-cell-selection: active` custom property, set on the editor's host during the mode:
+  `Features/ConfigureTable/WatchTableHandles/HandleTableTouchCellSelection/`.
 - **Not shown on hover: the inline menu** — an opt-in popover for inline components (Link today), opened on click, on
-  selection-in or after insertion, as the handle's `openAt` option allows. It's split in two:
+  selection-in, after insertion or with a shortcut, as the handle's `openAt` option allows. The shortcut (Ctrl+K in a
+  link, `Features/ConfigureLink/HandleLinkShortcut/`) also emits the handle's `onInlineMenuFocusRequest`, where the UI
+  moves the focus into the menu. It's split in two:
   `handleInlineMenuAppearance` per handle (element, popover, `inlineMenuOpen` binding, `open`/`close`/`opensAt`) and
   `handleInlineMenuTriggers` per kind (one click listener and one selection subscription for every component of the
   kind, one open menu at a time). The configure phase creates the triggers, the watcher attaches each component's menu

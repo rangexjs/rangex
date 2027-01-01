@@ -10,3 +10,4 @@ export * from "./FinishTransitions";
 export * from "./IsDeepEqual";
 export * from "./IsSafeURL";
 export * from "./JSONCheck";
+export * from "./Platform";

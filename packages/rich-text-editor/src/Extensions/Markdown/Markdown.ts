@@ -1,15 +1,10 @@
-import { Markdown as MarkdownFactory } from "@rangex/editor/markdown";
+import { Markdown as MarkdownFactory, type MarkdownSettings } from "@rangex/editor/markdown";
 
 import type { Extension } from "../_Utilities";
-import type { MarkdownExtensionSettings } from "./Markdown-types";
 
-export const Markdown = (settings: MarkdownExtensionSettings): Extension => {
+export const Markdown = (settings: MarkdownSettings): Extension => {
   return {
     createAdapter: () => MarkdownFactory(settings),
-    components: {
-      toolbarButtons: {},
-      floatingComponents: [],
-      statusBarComponents: [],
-    },
+    components: {},
   };
 };

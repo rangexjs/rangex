@@ -1,4 +1,5 @@
 .toggle-button {
+  cursor: pointer;
   display: inline-block;
   width: 28px;
   height: 16px;

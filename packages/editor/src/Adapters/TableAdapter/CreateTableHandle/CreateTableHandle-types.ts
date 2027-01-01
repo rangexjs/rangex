@@ -19,6 +19,8 @@ import type {
   QuickActionsElementContext,
   QuickActionsElementOptions,
   TableLimitReachedState,
+  TouchCellSelectElementContext,
+  TouchCellSelectElementOptions,
 } from "../TableAdapter-types";
 import type { TableActionsConfigPort, TableActionsPublicPort } from "./CreateTableActionsPort";
 import type {
@@ -27,6 +29,10 @@ import type {
 } from "./CreateTableContextMenuPort";
 import type { TableEdgeHandlesConfigPort } from "./CreateTableEdgeHandlesPort";
 import type { TableGripsConfigPort, TableGripsPublicPort } from "./CreateTableGripsPort";
+import type {
+  TableTouchCellSelectionConfigPort,
+  TableTouchCellSelectionPublicPort,
+} from "./CreateTableTouchCellSelectionPort";
 
 export type OnSetWidthModeCallbackFn = (widthMode: TableWidthMode) => void;
 
@@ -47,7 +53,8 @@ export interface TableConfigHandle
     TableActionsConfigPort,
     TableContextMenuConfigPort,
     TableEdgeHandlesConfigPort,
-    TableGripsConfigPort {}
+    TableGripsConfigPort,
+    TableTouchCellSelectionConfigPort {}
 
 export interface TablePublicHandleProps {
   readonly widthMode: WritableState<TableWidthMode>;
@@ -61,7 +68,8 @@ export interface TablePublicHandle
     QuickActionsPublicPort,
     TableActionsPublicPort,
     TableContextMenuPublicPort,
-    TableGripsPublicPort {}
+    TableGripsPublicPort,
+    TableTouchCellSelectionPublicPort {}
 
 export interface CreateTableHandleParams {
   component: BlockComponent;
@@ -70,6 +78,10 @@ export interface CreateTableHandleParams {
   contextMenuRegistry: ElementRegistry<ContextMenuElementContext, ContextMenuElementOptions>;
   edgeHandleRegistry: ElementRegistry<AxisElementContext, EdgeHandleElementOptions>;
   gripRegistry: ElementRegistry<AxisElementContext, GripElementOptions>;
+  touchCellSelectRegistry: ElementRegistry<
+    TouchCellSelectElementContext,
+    TouchCellSelectElementOptions
+  >;
 }
 
 export interface CreateTableHandleResult extends TableConfigHandle {}

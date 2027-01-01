@@ -42,4 +42,5 @@ export const disabledTableActions: TableActionsState = {
     minimizeRows: { disabled: true },
   },
   clearContents: { disabled: true },
+  touchCellSelection: { disabled: true },
 };

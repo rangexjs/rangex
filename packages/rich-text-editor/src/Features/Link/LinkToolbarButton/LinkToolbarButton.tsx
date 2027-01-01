@@ -1,13 +1,28 @@
+import { platform } from "@rangex/editor/helpers";
 import { Link, ReadOnly } from "@rangex/solid";
 import { createMemo, onSettled } from "solid-js";
 
-import { useEditorContext } from "#context";
+import { useEditorContext, useEditorLayoutContext } from "#context";
 import { Icon } from "#ui";
 
 import { ToolbarButton } from "../../_Utilities";
 
+/*
+ * Matches Ctrl+K, or Cmd+K on Apple devices.
+ */
+const isLinkShortcut = ({ key, ctrlKey, metaKey, shiftKey, altKey }: KeyboardEvent) => {
+  if (key.toLowerCase() !== "k" || shiftKey || altKey) {
+    return false;
+  }
+
+  const isApple = platform.os === "macos" || platform.os === "ios";
+
+  return isApple ? metaKey && !ctrlKey : ctrlKey && !metaKey;
+};
+
 export const LinkToolbarButton = () => {
   const editor = useEditorContext();
+  const editorLayout = useEditorLayoutContext();
   const { link, readOnly } = editor;
 
   if (!link) {
@@ -36,6 +51,32 @@ export const LinkToolbarButton = () => {
       link.selectionMenu.show();
     }
   };
+
+  // In a link, the shortcut belongs to the editor, which opens the link's own menu
+  const onLinkShortcut = (event: KeyboardEvent) => {
+    if (!isLinkShortcut(event) || !editor.selection.isFocused || link.selectionActive.get()) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (disabled()) {
+      return;
+    }
+
+    link.selectionMenu.show();
+  };
+
+  onSettled(() => {
+    const editorShell = editorLayout.editorShell();
+
+    editorShell.addEventListener("keydown", onLinkShortcut);
+
+    return () => {
+      editorShell.removeEventListener("keydown", onLinkShortcut);
+    };
+  });
 
   return (
     <span ref={(el) => (containerRef = el)}>

@@ -60,15 +60,17 @@ import HighlighterWorker from "./highlighter-worker?worker";
 
 const getHighlightInfo = createEditorHighlighter(new HighlighterWorker());
 
-const codeBlock = CodeBlock({
-	getHighlightInfo,
-	languages: languageDefinitions.map(({ label, value }) => ({ label, value })),
-	themes: themeDefinitions.map(({ label, value }) => ({ label, value })),
-	defaultTheme: { light: "github-light", dark: "github-dark" },
-});
+const codeBlock = CodeBlock(
+	{ getHighlightInfo },
+	{
+		languages: languageDefinitions.map(({ label, value }) => ({ label, value })),
+		themes: themeDefinitions.map(({ label, value }) => ({ label, value })),
+		defaultTheme: { light: "github-light", dark: "github-dark" },
+	},
+);
 ```
 
-When building on `@rangex/editor` directly, pass the same `getHighlightInfo` to its `CodeBlock` adapter (`@rangex/editor/code-block`).
+When building on `@rangex/editor` directly, pass the same first argument to its `CodeBlock` adapter (`@rangex/editor/code-block`).
 
 **Server-side rendering:** `Worker` only exists in the browser, so creating the worker on the server throws. Create the worker and call `createEditorHighlighter` in client-only code, e.g. right before `createRichTextEditor`, not at the top of a module that also runs on the server.
 

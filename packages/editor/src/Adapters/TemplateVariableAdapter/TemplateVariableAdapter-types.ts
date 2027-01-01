@@ -128,10 +128,12 @@ export interface TemplateVariableAdapter {
   publicPort: TemplateVariablePublicPort;
 }
 
-export interface TemplateVariableSettings {
-  fieldsConfig: TemplateVariableFieldsConfig;
+export interface TemplateVariableSettings<FieldName extends string> {
+  fieldsConfig: TemplateVariableFieldsConfig<FieldName>;
 }
 
-export interface CreateTemplateVariableAdapterParams extends CreateAdapterParams<TemplateVariableSettings> {}
+export interface CreateTemplateVariableAdapterParams extends CreateAdapterParams<
+  TemplateVariableSettings<string>
+> {}
 
 export interface CreateTemplateVariableAdapterResult extends TemplateVariableAdapter {}

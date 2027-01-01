@@ -6,6 +6,7 @@
  * scroll range, never finishing.
  */
 [data-er-class~="caret-menu"] {
+  position-visibility: anchor-valid anchor-visible;
   --rx-caret-menu-scroll: none;
   scroll-timeline: --rx-caret-menu-scroll block;
   animation-name: rx-caret-menu-scroll-middle, rx-caret-menu-scroll-start, rx-caret-menu-scroll-end;
@@ -16,6 +17,10 @@
     0% calc(100% + 1px),
     0% 1px,
     calc(100% - 1px) calc(100% + 1px);
+}
+
+[data-er-class~="caret-menu-settling"] {
+  display: none !important;
 }
 
 @keyframes rx-caret-menu-scroll-middle {

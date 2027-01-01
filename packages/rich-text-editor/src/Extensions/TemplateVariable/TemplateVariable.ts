@@ -1,27 +1,24 @@
-import { TemplateVariable as TemplateVariableFactory } from "@rangex/editor/template-variable";
+import {
+  TemplateVariable as TemplateVariableFactory,
+  type TemplateVariableSettings,
+} from "@rangex/editor/template-variable";
 
-import { toolbarButtonsName } from "#constants";
-import { TemplateVariableCaretMenu, TemplateVariableToolbarButton } from "#features";
+import { TemplateVariableCaretMenu } from "#features";
 
 import type { Extension } from "../_Utilities";
-import type { TemplateVariableExtensionSettings } from "./TemplateVariable-types";
+import type { TemplateVariableUISettings } from "./TemplateVariable-types";
 
 export const TemplateVariable = <FieldName extends string>(
-  settings: TemplateVariableExtensionSettings<FieldName>,
+  settings: TemplateVariableSettings<FieldName>,
+  uiSettings: TemplateVariableUISettings<NoInfer<FieldName>>,
 ): Extension => {
-  const { fieldsConfig, dropdown } = settings;
-
   return {
-    createAdapter: () => TemplateVariableFactory({ fieldsConfig }),
+    createAdapter: () => TemplateVariableFactory(settings),
     components: {
-      toolbarButtons: {
-        [toolbarButtonsName.templateVariable]: TemplateVariableToolbarButton,
-      },
       floatingComponents: [TemplateVariableCaretMenu],
-      statusBarComponents: [],
     },
     uiOptions: {
-      templateVariable: { dropdown },
+      templateVariable: uiSettings,
     },
   };
 };

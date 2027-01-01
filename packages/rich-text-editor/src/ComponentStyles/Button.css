@@ -1,4 +1,5 @@
-.btn-primary-solid {
+@utility btn-primary-solid {
+  cursor: pointer;
   border-width: 1px;
   border-style: solid;
   border-color: light-dark(var(--color-primary-500), var(--color-primary-700));
@@ -24,7 +25,8 @@
   }
 }
 
-.btn-primary-outline {
+@utility btn-primary-outline {
+  cursor: pointer;
   border-width: 1px;
   border-style: solid;
   border-color: light-dark(
@@ -67,7 +69,8 @@
   }
 }
 
-.btn-neutral-solid {
+@utility btn-neutral-solid {
+  cursor: pointer;
   border-width: 1px;
   border-style: solid;
   border-color: light-dark(var(--color-neutral-200), var(--color-neutral-700));
@@ -94,7 +97,8 @@
   }
 }
 
-.btn-neutral-ghost {
+@utility btn-neutral-ghost {
+  cursor: pointer;
   color: light-dark(var(--color-neutral-700), var(--color-neutral-300));
 
   & > svg {

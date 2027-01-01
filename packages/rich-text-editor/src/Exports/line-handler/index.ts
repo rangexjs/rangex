@@ -1,2 +1,2 @@
-export type { LineHandlerExtensionSettings } from "#extensions";
+export type { LineHandlerSettings } from "@rangex/editor/line-handler";
 export { LineHandler } from "#extensions";

@@ -3198,7 +3198,7 @@
                                             "editorRole": "basic-text",
                                             "uniqueId": "1787515569941-458088269",
                                             "customStorage": null,
-                                            "data": "  extensions: [UndoRedo({}), Formatting({}), Link({}), Table({}), SourcePlaceholder({ uploadFile })]"
+                                            "data": "  extensions: [UndoRedo({}), Formatting({}), Link({}), Table({}), SourcePlaceholder({}, { uploadFile })]"
                                           }
                                         ]
                                       }

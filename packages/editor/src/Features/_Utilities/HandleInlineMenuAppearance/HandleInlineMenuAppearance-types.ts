@@ -13,6 +13,7 @@ export interface InlineMenuAppearance {
   opensAt(trigger: InlineMenuOpenTrigger): boolean;
   open(): void;
   close(): void;
+  requestFocus(): void;
   cleanup(): void;
 }
 

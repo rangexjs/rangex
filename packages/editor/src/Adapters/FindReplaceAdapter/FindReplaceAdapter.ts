@@ -19,6 +19,7 @@ import type {
   OnReplaceAllCallbackFn,
   OnReplaceCallbackFn,
   OnSearchCallbackFn,
+  OnSelectCurrentMatchCallbackFn,
   OnStepBackCallbackFn,
   OnStepForwardCallbackFn,
 } from "./FindReplaceAdapter-types";
@@ -45,6 +46,7 @@ export const createFindReplaceAdapter = (
   const stepBackEmitter = createEmitter<OnStepBackCallbackFn>();
   const stepForwardEmitter = createEmitter<OnStepForwardCallbackFn>();
   const navigateToIndexEmitter = createEmitter<OnNavigateToIndexCallbackFn>();
+  const selectCurrentMatchEmitter = createEmitter<OnSelectCurrentMatchCallbackFn>();
   const replaceEmitter = createEmitter<OnReplaceCallbackFn>();
   const replaceAllEmitter = createEmitter<OnReplaceAllCallbackFn>();
 
@@ -83,6 +85,10 @@ export const createFindReplaceAdapter = (
 
     onNavigateToIndex(callback) {
       return navigateToIndexEmitter.subscribe(callback);
+    },
+
+    onSelectCurrentMatch(callback) {
+      return selectCurrentMatchEmitter.subscribe(callback);
     },
 
     onReplace(callback) {
@@ -125,6 +131,10 @@ export const createFindReplaceAdapter = (
 
     navigateToIndex(params) {
       navigateToIndexEmitter.emit(params);
+    },
+
+    selectCurrentMatch() {
+      selectCurrentMatchEmitter.emit();
     },
 
     replace(params) {

@@ -149,10 +149,10 @@ const createCloseWatcher = ({ hide, onEscape, signal }: CreateCloseWatcherParams
 /**
  * Sets `element` up as a CSS-anchor-positioned overlay and returns `show`/`hide` to toggle it.
  */
-export const createAnchoredOverlayController = ({
+export const createAnchoredOverlayController = <ElementType extends HTMLElement>({
   element,
   options,
-}: CreateAnchoredOverlayControllerParams): AnchoredOverlayController => {
+}: CreateAnchoredOverlayControllerParams<ElementType>): AnchoredOverlayController<ElementType> => {
   const { onToggle, lightDismiss, closeOnEscape, onEscape } = options;
 
   addERClass(element, anchoredOverlayClass, hideAnchoredClass);
@@ -189,7 +189,7 @@ export const createAnchoredOverlayController = ({
       })
     : null;
 
-  const controller: AnchoredOverlayController = {
+  const controller: AnchoredOverlayController<ElementType> = {
     get element() {
       return element;
     },

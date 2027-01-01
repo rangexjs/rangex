@@ -110,6 +110,7 @@ export const TableGrip = (props: TableGripProps) => {
       ref={(el) => {
         grip = el;
       }}
+      hidden={$handle.touchCellSelectionActive()}
       class={[
         "absolute top-1/2 left-1/2 -translate-1/2",
         "overflow-visible bg-neutral-500",
@@ -128,7 +129,7 @@ export const TableGrip = (props: TableGripProps) => {
         title={gripLabel[props.axis]}
         class={[
           "absolute top-1/2 left-1/2 -translate-1/2",
-          "btn-neutral-solid rounded-sm opacity-0 hover:opacity-100 [&:has(+_[popover]:popover-open)]:opacity-100",
+          "btn-neutral-solid rounded-sm opacity-0 hover:opacity-100 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 [&:has(+_[popover]:popover-open)]:opacity-100",
           {
             "px-0.5 py-1": props.axis === "row",
             "px-1 py-0.5": props.axis === "col",
