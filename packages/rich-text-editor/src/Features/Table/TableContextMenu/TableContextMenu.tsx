@@ -64,6 +64,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
       ref={contextMenu}
       hidden={isHidden()}
       class="z-20 inline-flex justify-center overflow-visible bg-transparent"
+      onPointerDown={(event) => event.preventDefault()}
     >
       <div class="group size-3 leading-0 transition-all hover:size-5 [&:has(+_[popover]:popover-open)]:size-5">
         <button
@@ -85,9 +86,9 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
         ref={mainMenu}
         id={popoverId}
         popover="auto"
-        class="flex-col gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-sm [position-area:right_span-all] [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex"
+        class="max-h-[calc(100%-8px)] scrollbar-thin flex-col gap-0.5 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-1 shadow-sm [position-area:right_span-all] [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex"
       >
-        <TableMenu mainPopoverId={popoverId} groups={menuGroups} />
+        <TableMenu editor={props.editor} mainPopoverId={popoverId} groups={menuGroups} />
       </div>
     </div>
   );

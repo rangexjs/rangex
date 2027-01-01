@@ -1,11 +1,16 @@
+import type { RangeXEditor } from "@rangex/editor";
 import { createUniqueId, For, Match, Show, Switch } from "solid-js";
 
 import { Icon } from "#ui";
-import { assertNever } from "#utilities";
+import { assertNever, getClickPointerType } from "#utilities";
 
 import { TableActionButton } from "../TableActionButton";
-import { TableSegmentedControl } from "../TableSegmentedControl";
+import {
+  TableSegmentedControl,
+  type TableSegmentedControlOptionClickParams,
+} from "../TableSegmentedControl";
 import type {
+  RunTableActionParams,
   TableMenuButtonItem,
   TableMenuGroup,
   TableMenuItem,
@@ -36,7 +41,22 @@ export const isTableMenuGroupAvailable = (group: TableMenuGroup) => {
   return isAvailable;
 };
 
+/*
+ * Runs the action and focuses the text after it, if it had the focus before or the action was clicked with a mouse.
+ * With touch or a pen, focusing it would open the keyboard.
+ */
+const runTableAction = ({ editor, event, action }: RunTableActionParams) => {
+  const wasFocused = editor.selection.isFocused;
+
+  action();
+
+  if (wasFocused || getClickPointerType(event) === "mouse") {
+    editor.selection.focus({});
+  }
+};
+
 interface MenuButtonProps {
+  editor: RangeXEditor;
   mainPopoverId: string;
   item: TableMenuButtonItem;
 }
@@ -46,6 +66,10 @@ interface MenuButtonProps {
  */
 const MenuButton = (props: MenuButtonProps) => {
   const infoPopoverId = createUniqueId();
+
+  const onClick = (event: MouseEvent) => {
+    runTableAction({ editor: props.editor, event, action: () => props.item.onClick() });
+  };
 
   return (
     <div class="relative">
@@ -57,7 +81,7 @@ const MenuButton = (props: MenuButtonProps) => {
         class={{ "pr-8": !!props.item.info }}
         disabled={props.item.disabled}
         checked={props.item.checked}
-        onClick={props.item.onClick}
+        onClick={onClick}
       />
 
       <Show when={props.item.info}>
@@ -85,6 +109,10 @@ const MenuButton = (props: MenuButtonProps) => {
 
 /** Renders a table menu's available items. A group starts with a separator, hidden when it's the menu's first child. */
 export const TableMenu = (props: TableMenuProps) => {
+  const onOptionClick = ({ event, option }: TableSegmentedControlOptionClickParams) => {
+    runTableAction({ editor: props.editor, event, action: () => option.onClick() });
+  };
+
   return (
     <For each={props.groups}>
       {(group) => (
@@ -97,7 +125,11 @@ export const TableMenu = (props: TableMenuProps) => {
                 <Switch>
                   <Match when={item.type === "button" && item} keyed>
                     {(buttonItem) => (
-                      <MenuButton mainPopoverId={props.mainPopoverId} item={buttonItem} />
+                      <MenuButton
+                        editor={props.editor}
+                        mainPopoverId={props.mainPopoverId}
+                        item={buttonItem}
+                      />
                     )}
                   </Match>
                   <Match when={item.type === "segmented" && item} keyed>
@@ -105,6 +137,7 @@ export const TableMenu = (props: TableMenuProps) => {
                       <TableSegmentedControl
                         label={segmentedItem.label}
                         options={segmentedItem.options}
+                        onOptionClick={onOptionClick}
                       />
                     )}
                   </Match>

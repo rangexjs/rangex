@@ -49,7 +49,10 @@ export const registerTableElements = ({ editor }: RegisterTableElementsParams) =
   table.registerGripElement((element, { handle, axis }) => {
     element.className = gripClass;
 
-    const dispose = render(() => <TableGrip handle={handle} axis={axis} />, element);
+    const dispose = render(
+      () => <TableGrip editor={editor} handle={handle} axis={axis} />,
+      element,
+    );
 
     return () => {
       dispose();

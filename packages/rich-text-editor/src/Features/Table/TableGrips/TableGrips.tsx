@@ -156,7 +156,7 @@ export const TableGrip = (props: TableGripProps) => {
         ]}
         onToggle={onSubMenuToggle}
       >
-        <TableMenu mainPopoverId={popoverId} groups={menuGroups} />
+        <TableMenu editor={props.editor} mainPopoverId={popoverId} groups={menuGroups} />
       </div>
     </span>
   );

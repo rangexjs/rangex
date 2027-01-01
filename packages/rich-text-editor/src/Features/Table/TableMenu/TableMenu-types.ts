@@ -1,3 +1,4 @@
+import type { RangeXEditor } from "@rangex/editor";
 import type { TablePublicHandle } from "@rangex/editor/table";
 import type { ReactiveTableHandle } from "@rangex/solid";
 import type { JSX } from "@solidjs/web";
@@ -32,7 +33,14 @@ export interface CreateTableMenuParams {
   $handle: ReactiveTableHandle;
 }
 
+export interface RunTableActionParams {
+  editor: RangeXEditor;
+  event: MouseEvent;
+  action: () => void;
+}
+
 export interface TableMenuProps {
+  editor: RangeXEditor;
   mainPopoverId: string;
   groups: TableMenuGroup[];
 }

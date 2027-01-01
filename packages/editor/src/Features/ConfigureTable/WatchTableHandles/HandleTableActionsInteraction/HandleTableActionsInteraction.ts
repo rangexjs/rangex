@@ -29,11 +29,7 @@ import type {
   SetHeaderColumnsParams,
 } from "./HandleTableActionsInteraction-types";
 
-const handleSelectionType = ({
-  configHandle,
-  editorAPI,
-  getActiveTable,
-}: HandleSelectionTypeParams) => {
+const handleSelectionType = ({ configHandle, getActiveTable }: HandleSelectionTypeParams) => {
   return configHandle.onChangeSectionType((type) => {
     const toSection: TableSectionLocalName = (
       {
@@ -54,8 +50,6 @@ const handleSelectionType = ({
       toSection,
       tableCellTagMode: "section",
     });
-
-    editorAPI.focus();
   });
 };
 
@@ -97,8 +91,6 @@ const handleMergeSplit = ({
       splitVertically: () => table.$$splitCell({ type: "selection", direction: "vertical" }),
       splitFully: () => table.$$splitSpannedCells({ type: "selection" }),
     })[action]();
-
-    editorAPI.focus();
   });
 };
 
@@ -139,12 +131,10 @@ const handleInsertDelete = ({
       deleteRow: () => table.$$deleteRows({ type: "selection" }),
       deleteColumn: () => table.$$deleteCols({ type: "selection" }),
     })[action]();
-
-    editorAPI.focus();
   });
 };
 
-const handleCellType = ({ configHandle, editorAPI, getActiveTable }: HandleCellTypeParams) => {
+const handleCellType = ({ configHandle, getActiveTable }: HandleCellTypeParams) => {
   return configHandle.onChangeCellType((action) => {
     const table = getActiveTable();
 
@@ -164,8 +154,6 @@ const handleCellType = ({ configHandle, editorAPI, getActiveTable }: HandleCellT
           toLocalName: "td",
         }),
     })[action]();
-
-    editorAPI.focus();
   });
 };
 
@@ -226,7 +214,6 @@ const setHeaderColumns = ({ table, isHeader, headerColumnMode }: SetHeaderColumn
 
 const handleHeaderColumn = ({
   configHandle,
-  editorAPI,
   getActiveTable,
   headerColumnMode,
 }: HandleHeaderColumnParams) => {
@@ -238,8 +225,6 @@ const handleHeaderColumn = ({
     }
 
     setHeaderColumns({ table, isHeader, headerColumnMode });
-
-    editorAPI.focus();
   });
 
   return unsubscribe;
@@ -274,16 +259,10 @@ const handleVerticalAlignment = ({
     }
 
     snapshotTimeline.registerSnapshotBoundary();
-
-    editorAPI.focus();
   });
 };
 
-const handleCellResizing = ({
-  configHandle,
-  editorAPI,
-  getActiveTable,
-}: HandleCellResizingParams) => {
+const handleCellResizing = ({ configHandle, getActiveTable }: HandleCellResizingParams) => {
   return configHandle.onChangeCellResizing((action) => {
     const table = getActiveTable();
 
@@ -327,8 +306,6 @@ const handleCellResizing = ({
     };
 
     ({ equalizeColumns, minimizeRows })[action]();
-
-    editorAPI.focus();
   });
 };
 
@@ -367,8 +344,6 @@ const handleClearContents = ({
     }
 
     snapshotTimeline.registerSnapshotBoundary();
-
-    editorAPI.focus();
   });
 };
 

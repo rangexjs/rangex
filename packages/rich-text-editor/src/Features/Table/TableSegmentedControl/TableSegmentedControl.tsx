@@ -7,9 +7,15 @@ export interface TableSegmentedControlOption {
   onClick: () => void;
 }
 
+export interface TableSegmentedControlOptionClickParams {
+  event: MouseEvent;
+  option: TableSegmentedControlOption;
+}
+
 export interface TableSegmentedControlProps {
   label: string;
   options: TableSegmentedControlOption[];
+  onOptionClick: (params: TableSegmentedControlOptionClickParams) => void;
 }
 
 const firstAnchorName = "--segment-first";
@@ -35,15 +41,6 @@ const getAnchorName = ({ index, firstIndex, lastIndex }: GetAnchorNameParams) =>
   return anchorName;
 };
 
-/** Runs the option's action unless it's disabled. */
-const onOptionClick = (option: TableSegmentedControlOption) => {
-  if (option.disabled()) {
-    return;
-  }
-
-  option.onClick();
-};
-
 /*
  * A captioned segmented control where several options can be active. Adjacent active options read as one box, others as
  * separate boxes.
@@ -64,6 +61,14 @@ export const TableSegmentedControl = (props: TableSegmentedControlProps) => {
   });
 
   const isHidden = createMemo(() => !activeIndexes().length);
+
+  const onClick = ({ event, option }: TableSegmentedControlOptionClickParams) => {
+    if (option.disabled()) {
+      return;
+    }
+
+    props.onOptionClick({ event, option });
+  };
 
   return (
     <div class="flex flex-col gap-1">
@@ -93,7 +98,7 @@ export const TableSegmentedControl = (props: TableSegmentedControlProps) => {
                   lastIndex: lastIndex(),
                 }),
               }}
-              onClick={() => onOptionClick(option)}
+              onClick={(event) => onClick({ event, option })}
             >
               {option.label}
             </button>

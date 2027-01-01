@@ -10,7 +10,7 @@ export interface TableActionButtonProps {
   class?: JSX.ClassValue;
   disabled: () => boolean;
   checked: () => boolean | undefined;
-  onClick: () => void;
+  onClick: (event: MouseEvent) => void;
 }
 
 /*
