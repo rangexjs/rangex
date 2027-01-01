@@ -1,4 +1,4 @@
-import { TableHandle } from "@rangex/solid";
+import { ReadOnly, TableHandle } from "@rangex/solid";
 import { createUniqueId, onCleanup } from "solid-js";
 
 import { Icon, IconName } from "#ui";
@@ -17,6 +17,7 @@ const createGripMenu = { row: createRowGripMenu, col: createColGripMenu } as con
 
 export const TableGrip = (props: TableGripProps) => {
   const $handle = TableHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
   const menuGroups = createGripMenu[props.axis]({ handle: props.handle, $handle });
 
@@ -110,7 +111,7 @@ export const TableGrip = (props: TableGripProps) => {
       ref={(el) => {
         grip = el;
       }}
-      hidden={$handle.touchCellSelectionActive()}
+      hidden={!!$readOnly?.enabled() || $handle.touchCellSelectionActive()}
       class={[
         "absolute inset-0 [place-self:unsafe_center]",
         "overflow-visible bg-neutral-500",

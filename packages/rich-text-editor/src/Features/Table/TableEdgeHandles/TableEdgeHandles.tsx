@@ -1,4 +1,4 @@
-import { TableHandle } from "@rangex/solid";
+import { ReadOnly, TableHandle } from "@rangex/solid";
 import { Show } from "solid-js";
 
 import { Icon } from "#ui";
@@ -15,6 +15,7 @@ const edgeHandleTitle = {
  */
 export const TableEdgeHandle = (props: TableEdgeHandleProps) => {
   const $handle = TableHandle(props.handle);
+  const $readOnly = ReadOnly(props.editor.readOnly);
 
   const isLimitReached = () => $handle.limitReached()[props.axis];
 
@@ -29,6 +30,7 @@ export const TableEdgeHandle = (props: TableEdgeHandleProps) => {
 
   return (
     <div
+      hidden={!!$readOnly?.enabled()}
       class={[
         "flex btn-neutral-solid cursor-[inherit] items-center justify-center rounded-sm",
         {

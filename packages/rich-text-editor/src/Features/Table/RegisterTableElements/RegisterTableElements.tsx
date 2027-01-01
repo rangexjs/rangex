@@ -36,7 +36,7 @@ export const registerTableElements = ({ editor }: RegisterTableElementsParams) =
     element.className = edgeHandleClass[axis];
 
     const dispose = render(
-      () => <TableEdgeHandle handle={handle} axis={axis} limits={table.limits} />,
+      () => <TableEdgeHandle editor={editor} handle={handle} axis={axis} limits={table.limits} />,
       element,
     );
 
