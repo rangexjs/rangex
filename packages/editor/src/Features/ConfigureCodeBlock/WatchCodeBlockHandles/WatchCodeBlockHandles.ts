@@ -74,6 +74,7 @@ export const watchCodeBlockHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getCodeBlockParts({ blockComponent: component });
 

@@ -18,6 +18,7 @@ import type {
 export const watchTodoListHandles = ({
   configPort,
   editorAPI,
+  editorStore,
 }: WatchTodoListHandlesParams): WatchTodoListHandlesResult => {
   const todoListCleanups = new Map<BlockComponent, () => void>();
 
@@ -38,6 +39,7 @@ export const watchTodoListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getTodoListParts({ blockComponent: component });
 

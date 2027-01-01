@@ -1,20 +1,64 @@
 import type { EditorElement } from "@rangex/core";
 
+import { assertNever } from "#utilities";
+
 import { createHoverOverlayTrigger } from "./CreateHoverOverlayTrigger";
 import type {
   CreateOverlayTriggerParams,
   CreateOverlayTriggerResult,
+  CreateTouchOverlayTriggerParams,
+  CreateTouchOverlayTriggerResult,
   OverlayCallbackParams,
 } from "./CreateOverlayTrigger-types";
+import { createSelectionOverlayTrigger } from "./CreateSelectionOverlayTrigger";
 import { createTapOverlayTrigger } from "./CreateTapOverlayTrigger";
 
+const createTouchOverlayTrigger = <T extends EditorElement>({
+  editorAPI,
+  editorStore,
+  touchOption,
+  when,
+  overlays,
+  onShow,
+  onHide,
+}: CreateTouchOverlayTriggerParams<T>): CreateTouchOverlayTriggerResult => {
+  if (touchOption === "selection") {
+    const selectionOverlayTrigger = createSelectionOverlayTrigger({
+      editorAPI,
+      editorStore,
+      when,
+      onShow,
+      onHide,
+    });
+
+    return selectionOverlayTrigger;
+  }
+
+  if (touchOption === "tap") {
+    const tapOverlayTrigger = createTapOverlayTrigger({
+      editorAPI,
+      when,
+      overlays,
+      onShow,
+      onHide,
+    });
+
+    return tapOverlayTrigger;
+  }
+
+  return assertNever(touchOption);
+};
+
 /**
- * Shows the overlays for the element that `when` accepts while it's hovered with a mouse, or once it's tapped with touch
- * or a pen. Only one element has the overlays at a time, whichever input showed them. Returns the current element's
- * getter and a cleanup function.
+ * Shows the overlays for the element that `when` accepts while it's hovered with a mouse. With touch or a pen,
+ * `touchOption` decides: `"tap"` shows them for the tapped element, `"selection"` for the one around the selection. Only
+ * one element has the overlays at a time, whichever input showed them. Returns the current element's getter and a
+ * cleanup function.
  */
 export const createOverlayTrigger = <T extends EditorElement>({
   editorAPI,
+  editorStore,
+  touchOption,
   when,
   overlays,
   getHideDelayMs,
@@ -53,8 +97,10 @@ export const createOverlayTrigger = <T extends EditorElement>({
     onHide: hide,
   });
 
-  const tapOverlayTrigger = createTapOverlayTrigger({
+  const touchOverlayTrigger = createTouchOverlayTrigger({
     editorAPI,
+    editorStore,
+    touchOption,
     when,
     overlays,
     onShow: show,
@@ -65,7 +111,7 @@ export const createOverlayTrigger = <T extends EditorElement>({
     getCurrentElement: () => currentElement,
     cleanup: () => {
       hoverOverlayTrigger.cleanup();
-      tapOverlayTrigger.cleanup();
+      touchOverlayTrigger.cleanup();
     },
   };
 };

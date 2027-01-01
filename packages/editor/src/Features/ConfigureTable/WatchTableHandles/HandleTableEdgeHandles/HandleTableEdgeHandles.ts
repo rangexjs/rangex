@@ -418,18 +418,19 @@ const resolveEdgeDrag = ({
 };
 
 /*
- * Creates one table's edge handles and shows them, one below the table and one right of it, while the table or a handle
- * is hovered, or once the table is tapped. Dragging the row handle adds rows past the table's bottom and removes the
- * empty last ones it covers; the column handle does the same with columns, and a "full" table that ends up narrower
- * than its container stays in the "exact" WidthMode. A click adds one row or column. Snapshots are cancelled during a
- * drag, and one is registered when it ends, refocusing the editor. Returns a cleanup function that hides and removes
- * the handles.
+ * Creates one table's edge handles and shows them, one below the table and one right of it, while the table or a
+ * handle is hovered, or while it holds the selection on touch. Dragging the row handle adds rows past the table's
+ * bottom and removes the empty last ones it covers; the column handle does the same with columns, and a "full" table
+ * that ends up narrower than its container stays in the "exact" WidthMode. A click adds one row or column. Snapshots
+ * are cancelled during a drag, and one is registered when it ends, refocusing the editor. Returns a cleanup function
+ * that hides and removes the handles.
  */
 export const handleTableEdgeHandles = ({
   configHandle,
   component,
   editorAPI,
   limits,
+  editorStore,
 }: HandleTableEdgeHandlesParams) => {
   const handleEls = configHandle.createEdgeHandleElements();
 
@@ -470,6 +471,8 @@ export const handleTableEdgeHandles = ({
 
   const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
+    editorStore,
+    touchOption: "selection",
     when: (element: EditorElement): element is BlockComponent => element === component,
     overlays: [rowEdgeHandleEl, colEdgeHandleEl],
     getHideDelayMs: () => {

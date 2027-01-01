@@ -1,5 +1,7 @@
 import type { EditorAPI, EditorElement } from "@rangex/core";
 
+import type { EditorStore } from "#editor-store";
+
 /**
  * Picks the elements that can show the overlay. Runs when the engine attaches the listeners, so it should only check
  * what can't change, like the element's role or name.
@@ -27,13 +29,34 @@ export type OnOverlayHideFn<T extends EditorElement> = (params: OverlayCallbackP
  */
 export type GetHideDelayMsFn = () => number;
 
+/**
+ * What picks the element on touch and with a pen: the tap, or the selection.
+ */
+export type OverlayTouchOption = "tap" | "selection";
+
 export interface CreateOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
+  touchOption: OverlayTouchOption;
   when: OverlayElementPredicateFn<T>;
   overlays: HTMLElement[];
   getHideDelayMs: GetHideDelayMsFn;
   onShow: OnOverlayShowFn<T>;
   onHide: OnOverlayHideFn<T>;
+}
+
+export interface CreateTouchOverlayTriggerParams<T extends EditorElement> {
+  editorAPI: EditorAPI;
+  editorStore: EditorStore;
+  touchOption: OverlayTouchOption;
+  when: OverlayElementPredicateFn<T>;
+  overlays: HTMLElement[];
+  onShow: OnOverlayShowFn<T>;
+  onHide: OnOverlayHideFn<T>;
+}
+
+export interface CreateTouchOverlayTriggerResult {
+  cleanup: () => void;
 }
 
 export interface CreateOverlayTriggerResult<T extends EditorElement> {

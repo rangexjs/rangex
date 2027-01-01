@@ -1,6 +1,7 @@
 import type { BlockComponent, EditorAPI, InlineComponent } from "@rangex/core";
 
 import type { QuickActionsConfigPort } from "#adapters";
+import type { EditorStore } from "#editor-store";
 import type { AnchoredOverlayController, Anchors, CreateOverlayTriggerResult } from "#engine-links";
 
 export interface QuickActionsSuppression {
@@ -27,6 +28,7 @@ export interface HandleQuickActionsAppearanceParams<AnchorName extends string> {
   configPort: QuickActionsConfigPort<AnchorName>;
   component: BlockComponent | InlineComponent;
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
   getAnchors: () => Anchors<AnchorName>;
   suppression?: QuickActionsSuppression;
 }

@@ -14,6 +14,7 @@ export const configureImage = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureImageParams) => {
   const { attrValidators } = componentsStore.get(componentsName.image);
 
@@ -33,6 +34,7 @@ export const configureImage = ({
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
     blockResize: configPort.blockResize,
     editorAPI,
+    editorStore,
     componentName: componentsName.image,
     getAnchors: (blockComponent) => {
       const parts = getImageParts({ blockComponent });
@@ -50,6 +52,7 @@ export const configureImage = ({
   const handlesCleanup = watchImageHandles({
     configPort,
     editorAPI,
+    editorStore,
     componentsStore,
     blockComponentPlacement,
     attrValidators,

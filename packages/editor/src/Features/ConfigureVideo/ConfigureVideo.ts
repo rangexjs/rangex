@@ -14,6 +14,7 @@ export const configureVideo = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureVideoParams) => {
   const { attrValidators } = componentsStore.get(componentsName.video);
 
@@ -33,6 +34,7 @@ export const configureVideo = ({
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
     blockResize: configPort.blockResize,
     editorAPI,
+    editorStore,
     componentName: componentsName.video,
     getAnchors: (blockComponent) => {
       const parts = getVideoParts({ blockComponent });
@@ -50,6 +52,7 @@ export const configureVideo = ({
   const handlesCleanup = watchVideoHandles({
     configPort,
     editorAPI,
+    editorStore,
     componentsStore,
     blockComponentPlacement,
     attrValidators,

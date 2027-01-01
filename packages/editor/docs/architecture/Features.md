@@ -49,8 +49,8 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   selection shows it: the table's action states are bound together (`bindActions`, all disabled while the table
   doesn't hold the selection), its actions' commands act only while the table holds the selection, and the watcher's
   shared subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
-- **Locked by its UI** — Table's grips follow the hovered TableCell, but the UI locks one while its menu is open
-  (`lockedGrip`, a writable state the Feature applies): the locked grip stays on the TableCell it was locked on, a grip
+- **Locked by its UI** — Table's grips follow the hovered TableCell, or the TableCell of the selection on touch, but
+  the UI locks one while its menu is open (`lockedGrip`, a writable state the Feature applies): the locked grip stays on the TableCell it was locked on, a grip
   click sets the selection to its rows or columns (`gripSelect`), and the other grip hides. Like the context menu's
   `onContextMenuMove`, `onGripMove` tells the UI when an open grip moves to other rows or columns:
   `Features/ConfigureTable/WatchTableHandles/HandleTableGrips/`.

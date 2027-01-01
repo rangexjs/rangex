@@ -17,6 +17,7 @@ import type { WatchListHandlesParams, WatchListHandlesResult } from "./WatchList
 export const watchListHandles = ({
   configPort,
   editorAPI,
+  editorStore,
 }: WatchListHandlesParams): WatchListHandlesResult => {
   const listCleanups = new Map<BlockComponent, () => void>();
 
@@ -57,6 +58,7 @@ export const watchListHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getListParts({ blockComponent: component });
 

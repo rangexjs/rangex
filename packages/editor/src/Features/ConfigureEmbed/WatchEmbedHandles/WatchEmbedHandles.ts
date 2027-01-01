@@ -22,6 +22,7 @@ import type { WatchEmbedHandlesParams, WatchEmbedHandlesResult } from "./WatchEm
 export const watchEmbedHandles = ({
   configPort,
   editorAPI,
+  editorStore,
   componentsStore,
   blockComponentPlacement,
   attrValidators,
@@ -79,6 +80,7 @@ export const watchEmbedHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getEmbedParts({ blockComponent: component });
 

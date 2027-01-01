@@ -18,6 +18,7 @@ export const createTapOverlayTrigger = <T extends EditorElement>({
   onHide,
 }: CreateTapOverlayTriggerParams<T>): CreateTapOverlayTriggerResult => {
   let tappedElement: T | null = null;
+  let pendingElement: T | null = null;
 
   const insideEvents = new WeakSet<Event>();
 
@@ -46,12 +47,37 @@ export const createTapOverlayTrigger = <T extends EditorElement>({
 
         insideEvents.add(event);
 
-        tappedElement = currentTarget;
-
-        onShow({ element: currentTarget });
+        pendingElement = currentTarget;
       },
     },
   });
+
+  // The overlays are only shown on click, the tap's last event: shown earlier, an overlay under the finger would get the
+  // rest of the tap
+  const unsubscribeClick = editorAPI.registerDOMEvent({
+    when: ({ element }) => when(element),
+    eventListener: {
+      type: "click",
+      listener({ currentTarget }) {
+        if (!pendingElement || currentTarget !== pendingElement) {
+          return;
+        }
+
+        tappedElement = pendingElement;
+        pendingElement = null;
+
+        onShow({ element: tappedElement });
+      },
+    },
+  });
+
+  document.addEventListener(
+    "pointerup",
+    () => {
+      pendingElement = null;
+    },
+    { capture: true, signal },
+  );
 
   for (const overlay of overlays) {
     overlay.addEventListener("pointerup", (event) => insideEvents.add(event), {
@@ -78,6 +104,7 @@ export const createTapOverlayTrigger = <T extends EditorElement>({
     cleanup: () => {
       abortController.abort();
       unsubscribePointerUp();
+      unsubscribeClick();
     },
   };
 };

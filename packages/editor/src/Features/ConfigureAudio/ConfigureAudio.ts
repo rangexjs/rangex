@@ -14,6 +14,7 @@ export const configureAudio = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureAudioParams) => {
   const { attrValidators } = componentsStore.get(componentsName.audio);
 
@@ -33,6 +34,7 @@ export const configureAudio = ({
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
     blockResize: configPort.blockResize,
     editorAPI,
+    editorStore,
     componentName: componentsName.audio,
     getAnchors: (blockComponent) => {
       const parts = getAudioParts({ blockComponent });
@@ -50,6 +52,7 @@ export const configureAudio = ({
   const handlesCleanup = watchAudioHandles({
     configPort,
     editorAPI,
+    editorStore,
     componentsStore,
     blockComponentPlacement,
     attrValidators,

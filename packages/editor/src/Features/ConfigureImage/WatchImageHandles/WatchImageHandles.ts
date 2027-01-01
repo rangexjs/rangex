@@ -22,6 +22,7 @@ import type { WatchImageHandlesParams, WatchImageHandlesResult } from "./WatchIm
 export const watchImageHandles = ({
   configPort,
   editorAPI,
+  editorStore,
   componentsStore,
   blockComponentPlacement,
   attrValidators,
@@ -79,6 +80,7 @@ export const watchImageHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getImageParts({ blockComponent: component });
 

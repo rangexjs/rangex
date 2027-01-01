@@ -22,6 +22,7 @@ import type { WatchVideoHandlesParams, WatchVideoHandlesResult } from "./WatchVi
 export const watchVideoHandles = ({
   configPort,
   editorAPI,
+  editorStore,
   componentsStore,
   blockComponentPlacement,
   attrValidators,
@@ -79,6 +80,7 @@ export const watchVideoHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getVideoParts({ blockComponent: component });
 

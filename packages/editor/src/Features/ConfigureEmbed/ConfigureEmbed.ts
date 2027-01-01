@@ -14,6 +14,7 @@ export const configureEmbed = ({
   componentsStore,
   configPort,
   editorAPI,
+  editorStore,
 }: ConfigureEmbedParams) => {
   const { attrValidators } = componentsStore.get(componentsName.embed);
 
@@ -31,6 +32,7 @@ export const configureEmbed = ({
   const resizeAppearanceCleanup = handleBlockResizeAppearance({
     blockResize: configPort.blockResize,
     editorAPI,
+    editorStore,
     componentName: componentsName.embed,
     getAnchors: (blockComponent) => {
       const parts = getEmbedParts({ blockComponent });
@@ -48,6 +50,7 @@ export const configureEmbed = ({
   const handlesCleanup = watchEmbedHandles({
     configPort,
     editorAPI,
+    editorStore,
     componentsStore,
     blockComponentPlacement,
     attrValidators,

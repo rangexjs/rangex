@@ -76,6 +76,7 @@ export const configureAccordionItem = ({
   const handlesCleanup = watchAccordionItemHandles({
     configPort,
     editorAPI,
+    editorStore,
     attrValidators,
   });
 

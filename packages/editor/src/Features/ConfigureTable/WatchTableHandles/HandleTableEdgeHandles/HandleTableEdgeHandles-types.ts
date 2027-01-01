@@ -2,6 +2,7 @@ import type { BlockComponent, EditorAPI, Table, TableCell, TableCol } from "@ran
 
 import type { TableConfigHandle } from "#adapters/Table";
 import type { TableLimits } from "#components/Table";
+import type { EditorStore } from "#editor-store";
 
 export type TableEdgeAxis = "row" | "col";
 
@@ -89,4 +90,5 @@ export interface HandleTableEdgeHandlesParams {
   component: BlockComponent;
   editorAPI: EditorAPI;
   limits: TableLimits;
+  editorStore: EditorStore;
 }

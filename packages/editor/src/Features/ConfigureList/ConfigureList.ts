@@ -56,7 +56,7 @@ export const configureList = ({
     blockComponentPlacement,
   });
 
-  const handlesCleanup = watchListHandles({ configPort, editorAPI });
+  const handlesCleanup = watchListHandles({ configPort, editorAPI, editorStore });
 
   return () => {
     selectionStateCleanup();

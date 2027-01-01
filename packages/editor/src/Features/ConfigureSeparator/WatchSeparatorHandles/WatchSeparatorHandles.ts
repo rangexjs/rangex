@@ -18,6 +18,7 @@ import type {
 export const watchSeparatorHandles = ({
   configPort,
   editorAPI,
+  editorStore,
 }: WatchSeparatorHandlesParams): WatchSeparatorHandlesResult => {
   const separatorCleanups = new Map<BlockComponent, () => void>();
 
@@ -38,6 +39,7 @@ export const watchSeparatorHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getSeparatorParts({ blockComponent: component });
 

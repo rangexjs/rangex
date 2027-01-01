@@ -61,6 +61,7 @@ const calcFlexBasis = ({
 export const handleBlockResizeAppearance = <AnchorName extends string>({
   blockResize,
   editorAPI,
+  editorStore,
   componentName,
   getAnchors,
 }: HandleBlockResizeAppearanceParams<AnchorName>) => {
@@ -76,6 +77,8 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
 
   const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
+    editorStore,
+    touchOption: "tap",
     when: (element): element is BlockComponent =>
       element.$$editorRole === blockComponentRole && element.$$name === componentName,
     overlays: [blockResize.element],

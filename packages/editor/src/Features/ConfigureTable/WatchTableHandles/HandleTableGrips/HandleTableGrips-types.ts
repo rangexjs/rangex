@@ -7,6 +7,7 @@ import type {
 } from "@rangex/core";
 
 import type { TableAxis, TableConfigHandle } from "#adapters/Table";
+import type { EditorStore } from "#editor-store";
 import type { AnchoredOverlayController, OnAnchoredOverlayToggleFn } from "#engine-links";
 import type { Emitter } from "#utilities";
 
@@ -172,4 +173,5 @@ export interface HandleTableGripsParams {
   configHandle: TableConfigHandle;
   component: BlockComponent;
   editorAPI: EditorAPI;
+  editorStore: EditorStore;
 }

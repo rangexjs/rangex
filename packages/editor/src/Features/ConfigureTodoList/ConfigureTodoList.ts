@@ -58,7 +58,7 @@ export const configureTodoList = ({
 
   const checkboxStateCleanup = handleTodoListCheckboxState({ editorAPI });
 
-  const handlesCleanup = watchTodoListHandles({ configPort, editorAPI });
+  const handlesCleanup = watchTodoListHandles({ configPort, editorAPI, editorStore });
 
   return () => {
     selectionStateCleanup();

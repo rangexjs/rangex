@@ -65,6 +65,7 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
   configPort,
   component,
   editorAPI,
+  editorStore,
   getAnchors,
   suppression,
 }: HandleQuickActionsAppearanceParams<AnchorName>) => {
@@ -90,6 +91,8 @@ export const handleQuickActionsAppearance = <AnchorName extends string>({
 
   const overlayTrigger = createOverlayTrigger({
     editorAPI,
+    editorStore,
+    touchOption: "tap",
     when: (element: EditorElement): element is BlockComponent | InlineComponent =>
       element === component,
     overlays: [quickActionsElement],

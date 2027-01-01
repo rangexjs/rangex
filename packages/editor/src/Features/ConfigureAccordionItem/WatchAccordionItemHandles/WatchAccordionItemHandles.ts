@@ -18,6 +18,7 @@ import type {
 export const watchAccordionItemHandles = ({
   configPort,
   editorAPI,
+  editorStore,
   attrValidators,
 }: WatchAccordionItemHandlesParams): WatchAccordionItemHandlesResult => {
   const accordionItemCleanups = new Map<BlockComponent, () => void>();
@@ -48,6 +49,7 @@ export const watchAccordionItemHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getAccordionItemParts({ blockComponent: component });
 

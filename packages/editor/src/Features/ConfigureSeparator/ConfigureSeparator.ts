@@ -32,7 +32,7 @@ export const configureSeparator = ({
     blockComponentPlacement,
   });
 
-  const handlesCleanup = watchSeparatorHandles({ configPort, editorAPI });
+  const handlesCleanup = watchSeparatorHandles({ configPort, editorAPI, editorStore });
 
   return () => {
     placementStateCleanup();

@@ -544,18 +544,20 @@ const handleGripDragStart = ({
 };
 
 /*
- * Creates one table's grips and shows them for its hovered or tapped TableCell: a row grip left of its rows and a
- * column grip above its columns. Each grip spans the rows or columns that would move together, so it never cuts through
- * a merged TableCell. A grip acts on its TableCell's rows or columns, or on every row or column the selection covers
- * when the TableCell is selected: clicking it selects them, dragging it hands them to the engine, which moves them, and
- * refocuses the editor when it ends. While the UI locks a grip, it stays on the TableCell it was locked on instead of
- * following the pointer, and the other grip hides. Binds the handle's gripsOpen and lockedGrip, and notifies the handle
- * when an open grip moves to other rows or columns. Returns a cleanup function that hides and removes the grips.
+ * Creates one table's grips and shows them for its hovered TableCell, or for the TableCell of the selection on touch:
+ * a row grip left of its rows and a column grip above its columns. Each grip spans the rows or columns that would move
+ * together, so it never cuts through a merged TableCell. A grip acts on its TableCell's rows or columns, or on every
+ * row or column the selection covers when the TableCell is selected: clicking it selects them, dragging it hands them
+ * to the engine, which moves them, and refocuses the editor when it ends. While the UI locks a grip, it stays on the
+ * TableCell it was locked on instead of following the pointer, and the other grip hides. Binds the handle's gripsOpen
+ * and lockedGrip, and notifies the handle when an open grip moves to other rows or columns. Returns a cleanup function
+ * that hides and removes the grips.
  */
 export const handleTableGrips = ({
   configHandle,
   component,
   editorAPI,
+  editorStore,
 }: HandleTableGripsParams) => {
   const gripsToggleEmitter = createEmitter<() => void>();
   const lockedGripChangeEmitter = createEmitter<() => void>();
@@ -593,6 +595,8 @@ export const handleTableGrips = ({
 
   const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
+    editorStore,
+    touchOption: "selection",
     when: (element): element is TableCell => {
       if (element.$$editorRole !== tableCellRole) {
         return false;

@@ -55,7 +55,7 @@ export const configureBlockQuote = ({
     blockComponentPlacement,
   });
 
-  const handlesCleanup = watchBlockQuoteHandles({ configPort, editorAPI });
+  const handlesCleanup = watchBlockQuoteHandles({ configPort, editorAPI, editorStore });
 
   return () => {
     selectionStateCleanup();

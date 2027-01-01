@@ -96,6 +96,7 @@ export const watchMentionHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getMentionParts({ inlineComponent: component });
 

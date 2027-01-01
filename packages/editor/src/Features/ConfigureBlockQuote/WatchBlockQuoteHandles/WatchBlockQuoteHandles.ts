@@ -18,6 +18,7 @@ import type {
 export const watchBlockQuoteHandles = ({
   configPort,
   editorAPI,
+  editorStore,
 }: WatchBlockQuoteHandlesParams): WatchBlockQuoteHandlesResult => {
   const blockQuoteCleanups = new Map<BlockComponent, () => void>();
 
@@ -38,6 +39,7 @@ export const watchBlockQuoteHandles = ({
       configPort: configHandle,
       component,
       editorAPI,
+      editorStore,
       getAnchors: () => {
         const parts = getBlockQuoteParts({ blockComponent: component });
 
