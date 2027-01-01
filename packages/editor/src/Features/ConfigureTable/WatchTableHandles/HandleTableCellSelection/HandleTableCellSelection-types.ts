@@ -25,24 +25,22 @@ export interface ShowCellSelectOverlayParams {
 
 export interface EndCellSelectionParams {
   configHandle: TableConfigHandle;
+  editorAPI: EditorAPI;
   internals: CellSelectionInternals;
   activeChangeEmitter: Emitter<() => void>;
 }
 
 export interface SelectToTableCellParams extends EndCellSelectionParams {
   component: BlockComponent;
-  editorAPI: EditorAPI;
   tableCell: TableCell;
 }
 
 export interface StartCellSelectionParams extends EndCellSelectionParams {
   component: BlockComponent;
-  editorAPI: EditorAPI;
 }
 
 export interface HandleTableTapsParams extends EndCellSelectionParams {
   component: BlockComponent;
-  editorAPI: EditorAPI;
 }
 
 export interface HandleTableCellSelectionParams {

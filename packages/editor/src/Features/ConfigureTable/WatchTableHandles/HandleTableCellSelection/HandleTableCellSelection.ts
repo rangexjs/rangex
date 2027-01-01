@@ -13,6 +13,8 @@ import type {
   StartCellSelectionParams,
 } from "./HandleTableCellSelection-types";
 
+const touchCellSelectionProperty = "--rx-table-touch-cell-selection";
+
 /*
  * Creates the TableCell's cell select element and shows it on the TableCell.
  */
@@ -47,6 +49,7 @@ const showCellSelectOverlay = ({
 
 const endCellSelection = ({
   configHandle,
+  editorAPI,
   internals,
   activeChangeEmitter,
 }: EndCellSelectionParams) => {
@@ -62,6 +65,8 @@ const endCellSelection = ({
   }
 
   internals.mode = null;
+
+  editorAPI.host.style.removeProperty(touchCellSelectionProperty);
 
   activeChangeEmitter.emit();
 };
@@ -84,7 +89,7 @@ const selectToTableCell = ({
 
   const { currentTableCell } = internals.mode;
 
-  endCellSelection({ configHandle, internals, activeChangeEmitter });
+  endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
 
   if (tableCell === currentTableCell) {
     return;
@@ -177,7 +182,7 @@ const startCellSelection = ({
   internals,
   activeChangeEmitter,
 }: StartCellSelectionParams) => {
-  endCellSelection({ configHandle, internals, activeChangeEmitter });
+  endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
 
   const table = getComponentTable({ component });
   const { $$tableCells } = table;
@@ -208,6 +213,8 @@ const startCellSelection = ({
   });
 
   internals.mode = { currentTableCell, controllers, tableTapsCleanup };
+
+  editorAPI.host.style.setProperty(touchCellSelectionProperty, "active");
 
   activeChangeEmitter.emit();
 
@@ -245,7 +252,7 @@ export const handleTableCellSelection = ({
   });
 
   const unsubscribeContentChange = editorStore.contentChange.subscribe(() => {
-    endCellSelection({ configHandle, internals, activeChangeEmitter });
+    endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
   });
 
   const abortController = new AbortController();
@@ -256,7 +263,7 @@ export const handleTableCellSelection = ({
     "pointerup",
     (event) => {
       if (!event.composedPath().includes(component)) {
-        endCellSelection({ configHandle, internals, activeChangeEmitter });
+        endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
       }
     },
     { signal },
@@ -266,7 +273,7 @@ export const handleTableCellSelection = ({
     abortController.abort();
     unsubscribeContentChange();
     unsubscribeStart();
-    endCellSelection({ configHandle, internals, activeChangeEmitter });
+    endCellSelection({ configHandle, editorAPI, internals, activeChangeEmitter });
     activeCleanup();
   };
 };

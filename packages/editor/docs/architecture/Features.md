@@ -57,7 +57,9 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
 - **One per TableCell, only during a mode** — Table's cell select elements exist while cells are being selected, started
   with the handle's `startCellSelection`. They're only visual and let the pointer through: the Feature
   handles the taps on the table. Their context has `{ handle, isCurrent }`, and `cellSelectionActive`
-  tells the UI when to hide its other elements: `Features/ConfigureTable/WatchTableHandles/HandleTableCellSelection/`.
+  tells the UI when to hide its other elements. The engine's resizers sit in the shadow root, so styles hide them
+  through the `--rx-table-touch-cell-selection: active` custom property, set on the editor's host during the mode:
+  `Features/ConfigureTable/WatchTableHandles/HandleTableCellSelection/`.
 - **Not shown on hover: the inline menu** — an opt-in popover for inline components (Link today), opened on click, on
   selection-in, after insertion or with a shortcut, as the handle's `openAt` option allows. The shortcut (Ctrl+K in a
   link, `Features/ConfigureLink/HandleLinkShortcut/`) also emits the handle's `onInlineMenuFocusRequest`, where the UI
