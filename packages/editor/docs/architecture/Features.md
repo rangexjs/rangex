@@ -51,8 +51,10 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   shared subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
 - **Passes its state to the styles** — an embed's iframe, and a player's controls in Chrome on touch, keep their events
   to themselves, so a tap on them couldn't open the quick actions. While the quick actions of an image, video, audio or
-  embed are open, its anchor name is the editor host's `--rx-active-source` custom property, and the styles make only
-  that one interactive. In read-only mode all of them are: `Features/_Utilities/HandleActiveSource/`.
+  embed are open, its anchor name is the editor host's `--rx-active-source` custom property, and only that one gets the
+  pointer (`Styles/EngineStyles/Components/Source.css`). In read-only mode all of them do. The consumer's styles read
+  `--rx-source-state` (`active` or `inactive`, always `inactive` in read-only mode), set on each one's figure:
+  `Features/_Utilities/HandleActiveSource/`.
 - **Locked by its UI** — Table's grips follow the hovered TableCell, or the TableCell of the selection on touch, but
   the UI locks one while its menu is open (`lockedGrip`, a writable state the Feature applies): the locked grip stays on the TableCell it was locked on, a grip
   click sets the selection to its rows or columns (`gripSelect`), and the other grip hides. Like the context menu's

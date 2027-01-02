@@ -1,34 +1,12 @@
-/* What the image, video, audio and embed have in common */
-@scope (
-    [data-rx-name="image"],
-    [data-rx-name="video"],
-    [data-rx-name="audio"],
-    [data-rx-name="embed"]
-  )
-  to (:scope [data-rx-editor-role$="-component"]) {
-  :scope {
-    --rx-source-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
-  }
-
-  figure > :is(img, video, audio, iframe) {
-    /* While editing, it's only interactive while its quick actions are open */
-    @container style(--rx-read-only: false) {
-      pointer-events: none;
-    }
-
-    @container style(--rx-active-source: var(--rx-source-anchor-name)) {
-      pointer-events: auto;
-    }
-
-    /* On touch, the first tap only makes it interactive, so the outline shows that it did */
-    @media (pointer: coarse) {
-      @container style(--rx-read-only: false) and style(--rx-active-source: var(--rx-source-anchor-name)) {
-        outline: 2px solid
-          light-dark(
-            color(from var(--color-primary-500) srgb r g b / 0.7),
-            color(from var(--color-primary-600) srgb r g b / 0.7)
-          );
-      }
+/* On touch, the first tap only makes an image, video, audio or embed interactive, so the outline shows that it did */
+@media (pointer: coarse) {
+  @container style(--rx-source-state: active) {
+    figure > :is(img, video, audio, iframe) {
+      outline: 2px solid
+        light-dark(
+          color(from var(--color-primary-500) srgb r g b / 0.7),
+          color(from var(--color-primary-600) srgb r g b / 0.7)
+        );
     }
   }
 }

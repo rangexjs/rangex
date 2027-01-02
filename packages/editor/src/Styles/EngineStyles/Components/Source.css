@@ -1,0 +1,29 @@
+/*
+ * While editing, an image, video, audio or embed only gets the pointer while it's the active source (see
+ * handleActiveSource). --rx-source-state on its figure tells the consumer's styles whether it is: "active" or "inactive".
+ */
+@scope (
+    [data-rx-name="image"],
+    [data-rx-name="video"],
+    [data-rx-name="audio"],
+    [data-rx-name="embed"]
+  )
+  to (:scope [data-rx-editor-role$="-component"]) {
+  :scope {
+    --rx-source-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
+  }
+
+  figure {
+    --rx-source-state: inactive;
+
+    @container style(--rx-read-only: false) and style(--rx-active-source: var(--rx-source-anchor-name)) {
+      --rx-source-state: active;
+    }
+  }
+
+  figure > :is(img, video, audio, iframe) {
+    @container style(--rx-read-only: false) and style(--rx-source-state: inactive) {
+      pointer-events: none;
+    }
+  }
+}
