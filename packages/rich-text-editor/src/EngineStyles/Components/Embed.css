@@ -3,10 +3,6 @@
 }
 
 @scope ([data-rx-name="embed"]) to (:scope [data-rx-editor-role$="-component"]) {
-  :scope {
-    --rx-embed-anchor-name: attr(data-rx-anchor-name type(<custom-ident>));
-  }
-
   figure {
     display: flex;
     flex-direction: column;
@@ -22,15 +18,6 @@
 
     &:not([data-aspect-ratio]) {
       aspect-ratio: 16 / 9;
-    }
-
-    /* While editing, it's only interactive while its quick actions are open */
-    @container style(--rx-read-only: false) {
-      pointer-events: none;
-    }
-
-    @container style(--rx-active-embed: var(--rx-embed-anchor-name)) {
-      pointer-events: auto;
     }
   }
 }

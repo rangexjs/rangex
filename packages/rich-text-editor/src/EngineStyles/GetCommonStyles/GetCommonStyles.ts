@@ -11,6 +11,7 @@ import {
   List,
   Mention,
   Separator,
+  Source,
   Table,
   TemplateVariable,
   TodoList,
@@ -37,6 +38,7 @@ export const getCommonStyles = () => {
     List +
     Mention +
     Separator +
+    Source +
     Table +
     TemplateVariable +
     TodoList +

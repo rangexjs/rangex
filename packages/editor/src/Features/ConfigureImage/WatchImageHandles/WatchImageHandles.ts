@@ -5,6 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
+  handleActiveSource,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -89,10 +90,17 @@ export const watchImageHandles = ({
       },
     });
 
+    const activeSourceCleanup = handleActiveSource({
+      configPort: configHandle,
+      component,
+      editorAPI,
+    });
+
     const tapFocusCleanup = handleTapFocus({ component, editorAPI });
 
     imageCleanups.set(component, () => {
       tapFocusCleanup();
+      activeSourceCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();

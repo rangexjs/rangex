@@ -5,6 +5,7 @@ import { componentsName } from "#constants";
 import { watchComponents } from "#engine-links";
 
 import {
+  handleActiveSource,
   handleBlockAlignState,
   handleCaptionState,
   handleDOMAttrs,
@@ -13,7 +14,6 @@ import {
   handleSwapToSourcePlaceholder,
   handleTapFocus,
 } from "../../_Utilities";
-import { handleActiveEmbed } from "./HandleActiveEmbed";
 import type { WatchEmbedHandlesParams, WatchEmbedHandlesResult } from "./WatchEmbedHandles-types";
 
 /*
@@ -90,13 +90,17 @@ export const watchEmbedHandles = ({
       },
     });
 
-    const activeEmbedCleanup = handleActiveEmbed({ configHandle, component, editorAPI });
+    const activeSourceCleanup = handleActiveSource({
+      configPort: configHandle,
+      component,
+      editorAPI,
+    });
 
     const tapFocusCleanup = handleTapFocus({ component, editorAPI });
 
     embedCleanups.set(component, () => {
       tapFocusCleanup();
-      activeEmbedCleanup();
+      activeSourceCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();
