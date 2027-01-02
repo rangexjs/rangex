@@ -12,6 +12,7 @@ import {
   handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
 } from "../../_Utilities";
+import { handleActiveEmbed } from "./HandleActiveEmbed";
 import type { WatchEmbedHandlesParams, WatchEmbedHandlesResult } from "./WatchEmbedHandles-types";
 
 /*
@@ -88,7 +89,10 @@ export const watchEmbedHandles = ({
       },
     });
 
+    const activeEmbedCleanup = handleActiveEmbed({ configHandle, component, editorAPI });
+
     embedCleanups.set(component, () => {
+      activeEmbedCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();

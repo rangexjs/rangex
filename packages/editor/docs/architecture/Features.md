@@ -49,6 +49,10 @@ Reference: `Features/ConfigureAccordionItem/WatchAccordionItemHandles/`; for own
   selection shows it: the table's action states are bound together (`bindActions`, all disabled while the table
   doesn't hold the selection), its actions' commands act only while the table holds the selection, and the watcher's
   shared subscriptions show the active table's menu and hide the others: `Features/ConfigureTable/WatchTableHandles/`.
+- **Passes its state to the styles** — the editor doesn't get the events of an embed's iframe, so a tap on it couldn't
+  open the quick actions. While they're open, the embed's anchor name is the editor host's `--rx-active-embed` custom
+  property, and the styles make only that embed's iframe interactive. In read-only mode every iframe is:
+  `Features/ConfigureEmbed/WatchEmbedHandles/HandleActiveEmbed/`.
 - **Locked by its UI** — Table's grips follow the hovered TableCell, or the TableCell of the selection on touch, but
   the UI locks one while its menu is open (`lockedGrip`, a writable state the Feature applies): the locked grip stays on the TableCell it was locked on, a grip
   click sets the selection to its rows or columns (`gripSelect`), and the other grip hides. Like the context menu's

@@ -29,6 +29,10 @@ export const createQuickActionsPort = <Context, AnchorName extends string>({
   const quickActionsOpen = createReadableState({ state: quickActionsOpenState });
 
   const configPort: QuickActionsConfigPort<AnchorName> = {
+    get quickActionsOpen() {
+      return quickActionsOpen;
+    },
+
     bindQuickActionsOpen(params) {
       const unbind = quickActionsOpenState.bind(params);
 

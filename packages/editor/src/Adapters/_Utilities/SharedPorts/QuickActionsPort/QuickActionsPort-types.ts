@@ -13,6 +13,8 @@ export interface QuickActionsRegistryOptions<AnchorName extends string> {
 }
 
 export interface QuickActionsConfigPort<AnchorName extends string> {
+  readonly quickActionsOpen: ReadableState<boolean>;
+
   bindQuickActionsOpen(params: BindDerivedStateParams<boolean>): () => void;
 
   createQuickActionsElement(): HTMLDivElement;
