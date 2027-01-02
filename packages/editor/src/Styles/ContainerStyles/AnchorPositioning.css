@@ -29,6 +29,7 @@
   display: inline-flex;
   justify-content: center;
   width: 0px;
+  position-visibility: anchor-valid anchor-visible;
 }
 
 [data-er-class~="anchored-overlay"],
