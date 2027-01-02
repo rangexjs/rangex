@@ -19,5 +19,16 @@
     @container style(--rx-active-source: var(--rx-source-anchor-name)) {
       pointer-events: auto;
     }
+
+    /* On touch, the first tap only makes it interactive, so the outline shows that it did */
+    @media (pointer: coarse) {
+      @container style(--rx-read-only: false) and style(--rx-active-source: var(--rx-source-anchor-name)) {
+        outline: 2px solid
+          light-dark(
+            color(from var(--color-primary-500) srgb r g b / 0.7),
+            color(from var(--color-primary-600) srgb r g b / 0.7)
+          );
+      }
+    }
   }
 }
