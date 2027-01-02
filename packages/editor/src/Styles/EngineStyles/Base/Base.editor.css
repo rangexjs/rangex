@@ -1,3 +1,4 @@
 :host {
   --rx-mode: editor;
+  --rx-read-only: false;
 }

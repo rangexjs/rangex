@@ -1,6 +1,17 @@
 import { createEmitter } from "#utilities";
 
-import type { ConfigureReadOnlyParams } from "./ConfigureReadOnly-types";
+import type { ConfigureReadOnlyParams, SetReadOnlyParams } from "./ConfigureReadOnly-types";
+
+const readOnlyProperty = "--rx-read-only";
+
+/*
+ * Makes the editor read-only or editable, and tells the styles through the editor's host.
+ */
+const setReadOnly = ({ editorAPI, enabled }: SetReadOnlyParams) => {
+  editorAPI.setIsTextAreaEditable(!enabled);
+
+  editorAPI.host.style.setProperty(readOnlyProperty, `${enabled}`);
+};
 
 /*
  * Makes the editor read-only if it starts so, binds the enabled state to the editor's editability and applies its set.
@@ -8,7 +19,7 @@ import type { ConfigureReadOnlyParams } from "./ConfigureReadOnly-types";
  */
 export const configureReadOnly = ({ configPort, editorAPI }: ConfigureReadOnlyParams) => {
   if (configPort.initialEnabled) {
-    editorAPI.setIsTextAreaEditable(false);
+    setReadOnly({ editorAPI, enabled: true });
   }
 
   const editableChangeEmitter = createEmitter<() => void>();
@@ -23,7 +34,7 @@ export const configureReadOnly = ({ configPort, editorAPI }: ConfigureReadOnlyPa
   });
 
   const unsubscribeSetEnabled = configPort.onSetEnabled((enabled) => {
-    editorAPI.setIsTextAreaEditable(!enabled);
+    setReadOnly({ editorAPI, enabled });
 
     editableChangeEmitter.emit();
   });

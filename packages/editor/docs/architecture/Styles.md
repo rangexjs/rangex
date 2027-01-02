@@ -46,6 +46,10 @@ query:
 }
 ```
 
+In editor mode, `--rx-read-only` is `true` while the editor is read-only, otherwise `false`. `configureReadOnly` sets it
+on the editor's host. View mode doesn't have it, so `@container style(--rx-read-only: false)` only matches while the
+content can be edited.
+
 `@keyframes` stay at the top level, outside the query. A `.editor.css` file needs no query.
 
 ## Build functions
