@@ -46,14 +46,18 @@ const createTouchOverlayTrigger = <T extends EditorElement>({
     return tapOverlayTrigger;
   }
 
+  if (touchOption === null) {
+    return null;
+  }
+
   return assertNever(touchOption);
 };
 
 /**
  * Shows the overlays for the element that `when` accepts while it's hovered with a mouse. With touch or a pen,
- * `touchOption` decides: `"tap"` shows them for the tapped element, `"selection"` for the one around the selection. Only
- * one element has the overlays at a time, whichever input showed them. Returns the current element's getter and a
- * cleanup function.
+ * `touchOption` decides: `"tap"` shows them for the tapped element, `"selection"` for the one around the selection, and
+ * `null` never shows them. Only one element has the overlays at a time, whichever input showed them. Returns the current
+ * element's getter and a cleanup function.
  */
 export const createOverlayTrigger = <T extends EditorElement>({
   editorAPI,
@@ -111,7 +115,7 @@ export const createOverlayTrigger = <T extends EditorElement>({
     getCurrentElement: () => currentElement,
     cleanup: () => {
       hoverOverlayTrigger.cleanup();
-      touchOverlayTrigger.cleanup();
+      touchOverlayTrigger?.cleanup();
     },
   };
 };

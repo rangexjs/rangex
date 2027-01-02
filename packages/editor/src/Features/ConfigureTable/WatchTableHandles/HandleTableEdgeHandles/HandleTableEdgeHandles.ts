@@ -473,7 +473,7 @@ export const handleTableEdgeHandles = ({
   const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
     editorStore,
-    touchOption: "selection",
+    touchOption: null,
     when: (element: EditorElement): element is BlockComponent => element === component,
     overlays: [rowEdgeHandleEl, colEdgeHandleEl],
     getHideDelayMs: () => {

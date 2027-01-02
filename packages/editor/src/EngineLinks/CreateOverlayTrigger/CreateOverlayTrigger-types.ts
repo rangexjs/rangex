@@ -30,9 +30,9 @@ export type OnOverlayHideFn<T extends EditorElement> = (params: OverlayCallbackP
 export type GetHideDelayMsFn = () => number;
 
 /**
- * What picks the element on touch and with a pen: the tap, or the selection.
+ * What picks the element on touch and with a pen: the tap, or the selection. With `null`, they don't show the overlays.
  */
-export type OverlayTouchOption = "tap" | "selection";
+export type OverlayTouchOption = "tap" | "selection" | null;
 
 export interface CreateOverlayTriggerParams<T extends EditorElement> {
   editorAPI: EditorAPI;
@@ -55,9 +55,9 @@ export interface CreateTouchOverlayTriggerParams<T extends EditorElement> {
   onHide: OnOverlayHideFn<T>;
 }
 
-export interface CreateTouchOverlayTriggerResult {
+export type CreateTouchOverlayTriggerResult = {
   cleanup: () => void;
-}
+} | null;
 
 export interface CreateOverlayTriggerResult<T extends EditorElement> {
   getCurrentElement: () => T | null;
