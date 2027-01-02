@@ -103,7 +103,7 @@ export const TableGrip = (props: TableGripProps) => {
     props.handle.gripDragStart({ axis: props.axis, dragEvent: event });
   };
 
-  // Lets the user undo the move with the keyboard. With touch or a pen, it would open the virtual keyboard.
+  // Lets the user undo the move with the keyboard. On touch, it would open the virtual keyboard.
   const onDragEnd = () => {
     if (pointerType === "mouse") {
       props.editor.selection.focus({});

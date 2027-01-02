@@ -12,7 +12,7 @@ import {
   handleLineRemove,
   handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
-  handleTapFocus,
+  handleTouchFocus,
 } from "../../_Utilities";
 import type { WatchEmbedHandlesParams, WatchEmbedHandlesResult } from "./WatchEmbedHandles-types";
 
@@ -96,10 +96,10 @@ export const watchEmbedHandles = ({
       editorAPI,
     });
 
-    const tapFocusCleanup = handleTapFocus({ component, editorAPI });
+    const touchFocusCleanup = handleTouchFocus({ component, editorAPI });
 
     embedCleanups.set(component, () => {
-      tapFocusCleanup();
+      touchFocusCleanup();
       activeSourceCleanup();
       quickActionsCleanup();
       removeCleanup();

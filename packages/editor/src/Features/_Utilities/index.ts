@@ -17,5 +17,5 @@ export * from "./HandleLineRemove";
 export * from "./HandleQuickActionsAppearance";
 export * from "./HandleSelectionMenuInteraction";
 export * from "./HandleSwapToSourcePlaceholder";
-export * from "./HandleTapFocus";
+export * from "./HandleTouchFocus";
 export * from "./Utilities-types";

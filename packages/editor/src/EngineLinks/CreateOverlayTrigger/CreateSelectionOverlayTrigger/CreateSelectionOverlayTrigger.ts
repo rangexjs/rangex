@@ -34,8 +34,8 @@ const getSelectionElement = <T extends EditorElement>({
 };
 
 /**
- * Shows the overlays for the closest element that `when` accepts around the selection while touch or a pen is the last
- * used input, and hides them once the selection leaves it or the mouse is used again. Returns a cleanup function.
+ * Shows the overlays for the closest element that `when` accepts around the selection while touch is the last used
+ * input, and hides them once the selection leaves it or the mouse is used again. Returns a cleanup function.
  */
 export const createSelectionOverlayTrigger = <T extends EditorElement>({
   editorAPI,

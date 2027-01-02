@@ -43,7 +43,7 @@ export const isTableMenuGroupAvailable = (group: TableMenuGroup) => {
 
 /*
  * Runs the action and focuses the text after it, if it had the focus before or the action was clicked with a mouse.
- * With touch or a pen, focusing it would open the virtual keyboard.
+ * On touch, focusing it would open the virtual keyboard.
  */
 const runTableAction = ({ editor, event, action }: RunTableActionParams) => {
   const wasFocused = editor.selection.isFocused;

@@ -6,9 +6,9 @@ import type {
 } from "./CreateTapOverlayTrigger-types";
 
 /**
- * Shows the overlays for the element that `when` accepts once it's tapped with touch or a pen, and hides them on a tap
- * outside both the element and the overlays. When accepted elements are nested, the innermost one is shown. Scrolling
- * neither shows nor hides them. Returns a cleanup function.
+ * Shows the overlays for the element that `when` accepts once it's tapped, and hides them on a tap outside both the
+ * element and the overlays. When accepted elements are nested, the innermost one is shown. Scrolling neither shows nor
+ * hides them. Returns a cleanup function.
  */
 export const createTapOverlayTrigger = <T extends EditorElement>({
   editorAPI,

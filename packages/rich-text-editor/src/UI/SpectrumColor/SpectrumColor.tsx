@@ -250,7 +250,7 @@ export const SpectrumColor = (props: SpectrumColorProps) => {
     return `Saturation ${Math.round(xPosition)}%, brightness ${Math.round(yPosition)}%`;
   });
 
-  // Touch and pen can only drag the thumb, so the rest of the panel stays scrollable
+  // Touch can only drag the thumb, so the rest of the panel stays scrollable
   const onPointerDown = (pointerEvent: PointerEvent) => {
     const { pointerId, pointerType, clientX, clientY } = pointerEvent;
 
