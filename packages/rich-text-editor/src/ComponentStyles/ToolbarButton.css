@@ -10,7 +10,7 @@
   background-color: transparent;
   padding: 4px;
   user-select: none;
-  transition-property: background-color, border-color, box-shadow, filter;
+  transition-property: background-color, border-color, box-shadow, color;
   transition-duration: 200ms;
   color: light-dark(var(--color-neutral-800), var(--color-neutral-200));
 
@@ -43,7 +43,11 @@
 
   &[aria-disabled="true"] {
     cursor: default;
-    filter: contrast(0%);
     pointer-events: none;
+    color: light-dark(var(--color-neutral-400), var(--color-neutral-600));
+
+    &[data-checked="true"] {
+      background-color: color(from var(--color-neutral-500) srgb r g b / 0.1);
+    }
   }
 }
