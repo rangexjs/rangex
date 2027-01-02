@@ -13,6 +13,7 @@ import { createAnchoredOverlayController, createOverlayTrigger } from "#engine-l
 import { assertNever } from "#utilities";
 
 import { isTableCellEmpty } from "../../_Utilities";
+import { getTableColRect } from "./GetTableColRect";
 import type {
   AddLastParams,
   CanAddParams,
@@ -89,7 +90,7 @@ const getEdge = ({ axis, table }: GetEdgeParams) => {
       throw new Error("TableCols can't be empty.");
     }
 
-    const { right } = lastTableCol.getBoundingClientRect();
+    const { right } = getTableColRect({ table, tableCol: lastTableCol });
 
     return right;
   }
@@ -168,7 +169,7 @@ const getLastGroup = ({ axis, table }: GetLastGroupParams): TableEdgeGroup => {
       throw new Error("TableCol can't be undefined.");
     }
 
-    const { left } = startTableCol.getBoundingClientRect();
+    const { left } = getTableColRect({ table, tableCol: startTableCol });
 
     return {
       tableCells: tableCellsInFullColGridArea,
