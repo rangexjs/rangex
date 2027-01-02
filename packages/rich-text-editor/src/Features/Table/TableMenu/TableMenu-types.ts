@@ -41,6 +41,6 @@ export interface RunTableActionParams {
 
 export interface TableMenuProps {
   editor: RangeXEditor;
-  mainPopoverId: string;
   groups: TableMenuGroup[];
+  onClose: () => void;
 }

@@ -55,6 +55,14 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
     unsubscribeContextMenuMove();
   });
 
+  const onMenuClose = () => {
+    if (!mainMenu) {
+      throw new Error("MainMenu can't be undefined.");
+    }
+
+    hidePopoverIfOpen(mainMenu);
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     setOpenedByTouch(event.pointerType !== "mouse");
   };
@@ -89,7 +97,7 @@ export const TableContextMenu = (props: TableContextMenuProps) => {
         popover="auto"
         class="max-h-[calc(100%-8px)] scrollbar-thin flex-col gap-0.5 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-1 shadow-sm [position-area:right_span-all] [position-try:flip-inline] dark:border-neutral-700 dark:bg-neutral-900 [&:popover-open]:flex"
       >
-        <TableMenu editor={props.editor} mainPopoverId={popoverId} groups={menuGroups} />
+        <TableMenu editor={props.editor} groups={menuGroups} onClose={onMenuClose} />
       </div>
     </div>
   );

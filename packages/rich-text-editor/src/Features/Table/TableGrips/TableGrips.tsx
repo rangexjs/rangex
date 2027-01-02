@@ -76,6 +76,14 @@ export const TableGrip = (props: TableGripProps) => {
     props.handle.gripDragStart({ axis: props.axis, dragEvent: event });
   };
 
+  const onMenuClose = () => {
+    if (!subMenu) {
+      throw new Error("SubMenu can't be undefined.");
+    }
+
+    hidePopoverIfOpen(subMenu);
+  };
+
   const onSubMenuToggle = (event: ToggleEvent) => {
     outsidePointerDownController?.abort();
     outsidePointerDownController = null;
@@ -159,7 +167,7 @@ export const TableGrip = (props: TableGripProps) => {
         ]}
         onToggle={onSubMenuToggle}
       >
-        <TableMenu editor={props.editor} mainPopoverId={popoverId} groups={menuGroups} />
+        <TableMenu editor={props.editor} groups={menuGroups} onClose={onMenuClose} />
       </div>
     </span>
   );

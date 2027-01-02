@@ -57,8 +57,8 @@ const runTableAction = ({ editor, event, action }: RunTableActionParams) => {
 
 interface MenuButtonProps {
   editor: RangeXEditor;
-  mainPopoverId: string;
   item: TableMenuButtonItem;
+  onClose: () => void;
 }
 
 /*
@@ -69,13 +69,16 @@ const MenuButton = (props: MenuButtonProps) => {
 
   const onClick = (event: MouseEvent) => {
     runTableAction({ editor: props.editor, event, action: () => props.item.onClick() });
+
+    // A command on the button wouldn't run if the action removes the item from the menu
+    if (props.item.closesMenu) {
+      props.onClose();
+    }
   };
 
   return (
     <div class="relative">
       <TableActionButton
-        commandfor={props.mainPopoverId}
-        command={props.item.closesMenu ? "hide-popover" : undefined}
         label={props.item.label}
         icon={props.item.icon}
         class={{ "pr-8": !!props.item.info }}
@@ -125,11 +128,7 @@ export const TableMenu = (props: TableMenuProps) => {
                 <Switch>
                   <Match when={item.type === "button" && item} keyed>
                     {(buttonItem) => (
-                      <MenuButton
-                        editor={props.editor}
-                        mainPopoverId={props.mainPopoverId}
-                        item={buttonItem}
-                      />
+                      <MenuButton editor={props.editor} item={buttonItem} onClose={props.onClose} />
                     )}
                   </Match>
                   <Match when={item.type === "segmented" && item} keyed>
