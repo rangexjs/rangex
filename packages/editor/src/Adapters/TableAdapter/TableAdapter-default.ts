@@ -42,12 +42,12 @@ export const defaultGripElementOptions: Required<GripElementOptions> = {
     right: `min(anchor(${anchorNames.firstCell} left), anchor(${anchorNames.block} left))`,
     "align-self": "center",
   }),
-  // Above the column, centered on it, but within the block's edges when the table overflows it
+  // Above the column, centered on it. Only the position-anchor's scroll moves the grip, so it must be a TableCell
   getColAnchorStyle: (anchorNames) => ({
-    "position-anchor": anchorNames.block,
-    top: `anchor(${anchorNames.firstCell} top)`,
-    left: `max(anchor(${anchorNames.firstCell} left), anchor(${anchorNames.block} left))`,
-    right: `max(anchor(${anchorNames.lastCell} right), anchor(${anchorNames.block} right))`,
+    "position-anchor": anchorNames.firstCell,
+    top: "anchor(top)",
+    left: "anchor(left)",
+    right: `anchor(${anchorNames.lastCell} right)`,
     "justify-self": "center",
   }),
   hideDelayMs: 300,
