@@ -54,9 +54,9 @@ const calcFlexBasis = ({
 };
 
 /*
- * Shows a block's resize handles while it's hovered with a mouse or once it's tapped, and drives the actual resize
- * by setting the block's width attribute (its flex basis, see BlockComponentLine.css) as resize move/end events fire.
- * On resize end, a width wider than the block can grow is removed, so it falls back to the full width.
+ * Shows a block's resize handles while it's hovered with a mouse, and drives the actual resize by setting the block's
+ * width attribute (its flex basis, see BlockComponentLine.css) as resize move/end events fire. On resize end, a width
+ * wider than the block can grow is removed, so it falls back to the full width.
  */
 export const handleBlockResizeAppearance = <AnchorName extends string>({
   blockResize,
@@ -78,7 +78,7 @@ export const handleBlockResizeAppearance = <AnchorName extends string>({
   const { getCurrentElement, cleanup: overlayTriggerCleanup } = createOverlayTrigger({
     editorAPI,
     editorStore,
-    touchOption: "tap",
+    touchOption: null,
     when: (element): element is BlockComponent =>
       element.$$editorRole === blockComponentRole && element.$$name === componentName,
     overlays: [blockResize.element],
