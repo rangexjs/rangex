@@ -11,6 +11,7 @@ import {
   handleLineRemove,
   handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
+  handleTapFocus,
 } from "../../_Utilities";
 import type { WatchVideoHandlesParams, WatchVideoHandlesResult } from "./WatchVideoHandles-types";
 
@@ -88,7 +89,10 @@ export const watchVideoHandles = ({
       },
     });
 
+    const tapFocusCleanup = handleTapFocus({ component, editorAPI });
+
     videoCleanups.set(component, () => {
+      tapFocusCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();

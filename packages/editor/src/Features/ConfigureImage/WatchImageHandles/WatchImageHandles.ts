@@ -11,6 +11,7 @@ import {
   handleLineRemove,
   handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
+  handleTapFocus,
 } from "../../_Utilities";
 import type { WatchImageHandlesParams, WatchImageHandlesResult } from "./WatchImageHandles-types";
 
@@ -88,7 +89,10 @@ export const watchImageHandles = ({
       },
     });
 
+    const tapFocusCleanup = handleTapFocus({ component, editorAPI });
+
     imageCleanups.set(component, () => {
+      tapFocusCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();

@@ -11,6 +11,7 @@ import {
   handleLineRemove,
   handleQuickActionsAppearance,
   handleSwapToSourcePlaceholder,
+  handleTapFocus,
 } from "../../_Utilities";
 import type { WatchAudioHandlesParams, WatchAudioHandlesResult } from "./WatchAudioHandles-types";
 
@@ -88,7 +89,10 @@ export const watchAudioHandles = ({
       },
     });
 
+    const tapFocusCleanup = handleTapFocus({ component, editorAPI });
+
     audioCleanups.set(component, () => {
+      tapFocusCleanup();
       quickActionsCleanup();
       removeCleanup();
       swapCleanup();
